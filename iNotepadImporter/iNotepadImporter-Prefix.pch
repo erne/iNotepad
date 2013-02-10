@@ -1,0 +1,6 @@
+//
+// Prefix header for all source files of the 'iNotepadImporter' target in the 'iNotepadImporter' project
+//
+
+#ifdef __OBJC__
+#endif
