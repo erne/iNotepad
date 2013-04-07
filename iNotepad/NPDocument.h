@@ -8,6 +8,25 @@
 
 #import <Cocoa/Cocoa.h>
 
-@interface NPDocument : NSPersistentDocument
+@class NPTableView;
+
+@interface NPDocument : BSManagedDocument <NSTableViewDelegate, NSTextFieldDelegate>
+
+@property (strong) IBOutlet NSArrayController *categoriesController;
+@property (strong) IBOutlet NSArrayController *notesController;
+@property (strong) IBOutlet NSDateFormatter *createdDateFormatter;
+@property (strong) IBOutlet NSDateFormatter *modifiedDateFormatter;
+
+@property (weak) IBOutlet NSSplitView *splitView;
+@property (weak) IBOutlet NSTableView *categoriesTable;
+@property (weak) IBOutlet NPTableView *notesTable;
+@property (unsafe_unretained) IBOutlet NSTextView *noteText;
+
+
+
+// Windows handling
+- (NSWindow *)mainWindow;
+- (NSWindow *)keyWindow;
+
 
 @end
