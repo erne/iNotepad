@@ -7,6 +7,14 @@
 //
 
 #import "NPMainWindowController.h"
+#import "NPGlobalConstants.h"
+#import "NSWindow+Additions.h"
+#import "NPDocument.h"
+#import "DocumentPreference+Additions.h"
+#import "NPTableView.h"
+#import "NPCategoriesArraySortDescriptor.h"
+#import "NPNotesArraySortDescriptor.h"
+#import "NPPageController.h"
 
 //@interface NSCoder (PlistExplorer)
 //
@@ -17,6 +25,22 @@
 //@end
 
 @interface NPMainWindowController ()
+
+// Data handling
+- (NSArray *)selectedIDsInController:(NSArrayController *)controller;
+
+// Interface handling
+- (void)updateDateFormatter:(NSDateFormatter *)dateFormatter forWidth:(double)width;
+- (void)setSplitterFrames;
+
+// Persistence handling
+- (void)savePreferences;
+- (void)loadPreferences;
+
+@property (readwrite) BOOL preferencesInited;
+@property (readwrite) BOOL swipeNavigating;
+@property (readwrite) BOOL updateHistory;
+@property (readwrite) BOOL loadingText;
 
 @end
 
@@ -30,6 +54,7 @@
     if (self) {
         // Closing the main window will close also the document
 		[self setShouldCloseDocument:YES];
+        self.shouldCascadeWindows = NO;
     }
     
     return self;
@@ -63,34 +88,47 @@
     
 }
 
+- (void)dealloc
+{
+    
+    // we're about to die, make sure no table refers to us as delegate - crash when restoring versions
+    self.notesTable.delegate = nil;
+    self.categoriesTable.delegate = nil;
+    
+}
+
 - (void)windowDidLoad
 {
     [super windowDidLoad];
     
+    self.noteText.layoutManager.delegate = self;
+    
     // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
+    [self loadPreferences];
+    
 }
 
 //- (void)encodeRestorableStateWithCoder:(NSCoder *)coder
 //{
 //
-//    NSSplitView *splitView = [[[self.window contentView] subviews] objectAtIndex:0];
-//    
-//    NSAssert([splitView isKindOfClass:[NSSplitView class]], @"Not the expected NSSplitview object");
-//   
-//    NSArray *splitViewPanes = splitView.subviews;
-//    NSInteger count = splitViewPanes.count;
-//    
-//    NSMutableArray *splitPaneWidths = [NSMutableArray arrayWithCapacity:count];
-//    for (NSView *pane in splitViewPanes) {
-//        [splitPaneWidths addObject:@(pane.bounds.size.width)];
-//    }
-//    
-//    NSLog(@"Window panes: %@", splitPaneWidths);
-//    
-//    [coder encodeObject:splitPaneWidths forKey:@"splitPaneWidths"];
+////    NSSplitView *splitView = [[[self.window contentView] subviews] objectAtIndex:0];
+////    
+////    NSAssert([splitView isKindOfClass:[NSSplitView class]], @"Not the expected NSSplitview object");
+////   
+////    NSArray *splitViewPanes = splitView.subviews;
+////    NSInteger count = splitViewPanes.count;
+////    
+////    NSMutableArray *splitPaneWidths = [NSMutableArray arrayWithCapacity:count];
+////    for (NSView *pane in splitViewPanes) {
+////        [splitPaneWidths addObject:@(pane.bounds.size.width)];
+////    }
+////    
+////    NSLog(@"Window panes: %@", splitPaneWidths);
+////    
+////    [coder encodeObject:splitPaneWidths forKey:@"splitPaneWidths"];
 //    
 //}
-//
+
 //- (void)restoreStateWithCoder:(NSCoder *)coder
 //{
 //  
@@ -111,5 +149,631 @@
 //    }
 //
 //}
+
+
+#pragma mark - Persistence handling
+
+- (void)savePreferences
+{
+	
+	NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
+    	
+	[userDefaults setBool:[self.noteText smartInsertDeleteEnabled] forKey:@"smartCopyPaste"];
+	[userDefaults setBool:[self.noteText isAutomaticQuoteSubstitutionEnabled] forKey:@"smartQuotes"];
+	[userDefaults setBool:[self.noteText isAutomaticLinkDetectionEnabled] forKey:@"smartLinks"];
+	[userDefaults setBool:[self.noteText isContinuousSpellCheckingEnabled] forKey:@"checkSpelling"];
+	[userDefaults setBool:[self.noteText isGrammarCheckingEnabled] forKey:@"checkGrammar"];
+    [userDefaults setBool:[self.noteText isAutomaticTextReplacementEnabled] forKey:@"textReplacement"];
+    [userDefaults setBool:[self.noteText isAutomaticDashSubstitutionEnabled] forKey:@"smartDashes"];
+    [userDefaults setBool:[self.noteText isAutomaticSpellingCorrectionEnabled] forKey:@"autoCorrectSpelling"];
+    
+    // store preferences on a DB basis
+	
+	// the subwindows
+    
+    //	NSArray *orderedWindows = [NSApp orderedWindows];
+    //
+    //	NSArray *windowControllers = [self windowControllers];
+    //	NSMutableArray *windowsArray = [NSMutableArray arrayWithCapacity:[windowControllers count] - 1];
+    //	NSUInteger i, count = [windowControllers count];
+    //	for (i = 1; i < count; i++) {
+    //		NoteWindowController *windowController = [windowControllers objectAtIndex:i];
+    //		[windowsArray addObject:[NSDictionary dictionaryWithObjectsAndKeys:
+    //								 [NSNumber numberWithInteger:[windowController noteID]], @"noteID",
+    //								 [[windowController window] stringWithSavedFrame], @"windowFrame",
+    //								 [NSNumber numberWithInteger:[orderedWindows indexOfObject:[windowController window]]], @"windowOrder",
+    //								 [NSNumber numberWithBool:[[windowController window] isMiniaturized]], @"windowMinimized", nil]];
+    //	}
+    //
+    //	NSData *windowsArrayData = [NSKeyedArchiver archivedDataWithRootObject:windowsArray];
+    //	[prefs setPrefBlobValue:windowsArrayData
+    //					forType:@"Window"
+    //				   withName:@"SubWindows"];
+    
+	// the window frame
+    [DocumentPreference setPrefString:[self.window stringWithSavedFrame]
+                              forType:@"Window"
+                             withName:@"Frame"
+               inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefStringValue:[[self mainWindow] stringWithSavedFrame] forType:@"Window" withName:@"Frame"];
+	
+	// the Lists Frames
+    NSArray *splitViewPanes = self.splitView.subviews;
+    
+    [DocumentPreference setPrefString:NSStringFromRect([[splitViewPanes objectAtIndex:0] frame])
+                              forType:@"Splitter"
+                             withName:@"CategoriesFrame"
+               inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefStringValue:rectString forType:@"Sidebar" withName:@"CategoriesFrame"];
+	
+    [DocumentPreference setPrefString:NSStringFromRect([[splitViewPanes objectAtIndex:1] frame])
+                              forType:@"Splitter"
+                             withName:@"NotesFrame"
+               inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefStringValue:rectString forType:@"Sidebar" withName:@"NotesFrame"];
+	
+	// the collapsed status
+    //	[prefs setPrefBoolValue:[noteSplitter listsHidden] forType:@"Sidebar" withName:@"ListHidden"];
+	
+	// the Main frames
+    //	rectString = NSStringFromRect([[listsView superview] frame]);
+    //	[prefs setPrefStringValue:rectString forType:@"Sidebar" withName:@"ListsFrame"];
+	
+    [DocumentPreference setPrefString:NSStringFromRect([[splitViewPanes objectAtIndex:2] frame])
+                              forType:@"Splitter"
+                             withName:@"NoteTextFrame"
+               inManagedObjectContext:self.managedObjectContext];
+    //	rectString = NSStringFromRect([noteView frame]);
+    //	[prefs setPrefStringValue:rectString forType:@"Sidebar" withName:@"NoteTextFrame"];
+	
+	// categories sidebar prefs
+    [DocumentPreference setPrefBoolean:self.showNoCategory
+                               forType:@"Sidebar"
+                              withName:@"ShowNoCategory"
+                inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefBoolValue:showNoCategory forType:@"Sidebar" withName:@"ShowNoCategory"];
+    [DocumentPreference setPrefBoolean:self.showLastImport
+                               forType:@"Sidebar"
+                              withName:@"ShowLastImport"
+                inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefBoolValue:showLastImport forType:@"Sidebar" withName:@"ShowLastImport"];
+    
+	// notes list prefs
+    [DocumentPreference setPrefString:[self.notesTable saveColumnsString]
+                              forType:@"Sidebar"
+                             withName:@"NotesColumns"
+               inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefStringValue:[tableNotesController saveColumnsString]
+    //					  forType:@"Sidebar" withName:@"NotesColumns"];
+    [DocumentPreference setPrefBoolean:self.showNoteCreatedColumn
+                               forType:@"Sidebar"
+                              withName:@"ShowNoteCreatedColumn"
+                inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefBoolValue:showNoteCreatedColumn
+    //					forType:@"Sidebar" withName:@"NotesCreatedColumnVisible"];
+    [DocumentPreference setPrefBoolean:self.showNoteModifiedColumn
+                               forType:@"Sidebar"
+                              withName:@"ShowNoteModifiedColumn"
+                inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefBoolValue:showNoteModifiedColumn
+    //					forType:@"Sidebar" withName:@"NotesModifiedColumnVisible"];
+	
+	// sort prefs
+	NSData *sortDescriptorsData;
+	
+	// categories sort
+	sortDescriptorsData = [NSKeyedArchiver archivedDataWithRootObject:[self.categoriesController sortDescriptors]];
+	//NSLog(@"sort data: %@", sortDescriptorsData);
+    [DocumentPreference setPrefBlob:sortDescriptorsData
+                            forType:@"Sidebar"
+                           withName:@"CategoriesSortDescriptors"
+             inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefBlobValue:sortDescriptorsData forType:@"Sidebar" withName:@"CategoriesSortDescriptors"];
+    
+	// notes sort
+	sortDescriptorsData = [NSKeyedArchiver archivedDataWithRootObject:[self.notesController sortDescriptors]];
+	//NSLog(@"sort data: %@", sortDescriptorsData);
+    [DocumentPreference setPrefBlob:sortDescriptorsData
+                            forType:@"Sidebar"
+                           withName:@"NotesSortDescriptors"
+             inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefBlobValue:sortDescriptorsData forType:@"Sidebar" withName:@"NotesSortDescriptors"];
+    
+	// search mode (1 simple, 2 regex)
+    [DocumentPreference setPrefInteger:self.searchMode
+                               forType:@"Find"
+                              withName:@"SearchMode"
+                inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefIntegerValue:searchMode forType:@"Find" withName:@"SearchMode"];
+	// search style (1 found notes, 2 wrap around)
+    [DocumentPreference setPrefInteger:self.searchStyle
+                               forType:@"Find"
+                              withName:@"SearchStyle"
+                inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefIntegerValue:searchStyle forType:@"Find" withName:@"SearchStyle"];
+	// search string
+    [DocumentPreference setPrefString:self.searchString
+                              forType:@"Find"
+                             withName:@"SearchString"
+               inManagedObjectContext:self.managedObjectContext];
+	// search scope
+    [DocumentPreference setPrefInteger:self.searchScope
+                               forType:@"Find"
+                              withName:@"SearchScope"
+                inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefIntegerValue:[[scopeMatrix selectedCell] tag] forType:@"Find" withName:@"SearchScope"];
+	
+	// cursor persistence
+    //	BOOL setSelection = NO;
+    //	if ([notesArray count] != [[mDB notes] recordCount]) {
+    //		setSelection = YES;
+    //		[self setSelectionFlag:YES];
+    //	}
+    //	[prefs setPrefBoolValue:setSelection forType:@"Notes" withName:@"SqlQuery"];
+    
+	// Current categories ids
+    [DocumentPreference setPrefBlob:[NSKeyedArchiver archivedDataWithRootObject:[self selectedCategoryIDs]]
+                            forType:@"Notes"
+                           withName:@"Categories"
+             inManagedObjectContext:self.managedObjectContext];
+    
+	// Current notes ids
+    [DocumentPreference setPrefBlob:[NSKeyedArchiver archivedDataWithRootObject:[self selectedNoteIDs]]
+                            forType:@"Notes"
+                           withName:@"List"
+             inManagedObjectContext:self.managedObjectContext];
+    
+//    NSLog(@"saving notes selection: %@", [self selectedNoteIDs]);
+	
+	// ruler status
+    [DocumentPreference setPrefBoolean:[self.noteText isRulerVisible]
+                               forType:@"Notes"
+                              withName:@"RulerVisible"
+                inManagedObjectContext:self.managedObjectContext];
+    //	[prefs setPrefBoolValue:[noteText isRulerVisible] forType:@"Notes" withName:@"RulerVisible"];
+
+    // make sure prefs get saved in context
+    [self.managedObjectContext save:nil];
+	
+}
+
+- (void)loadPreferences
+{
+  
+    // the window settings
+    NSString *savedWindowFrame = [DocumentPreference prefStringForType:@"Window"
+                                                              withName:@"Frame"
+                                                          defaultValue:nil
+                                                inManagedObjectContext:self.managedObjectContext];
+
+    if (savedWindowFrame) {
+		[self.window setFrameFromString:savedWindowFrame];
+		// ensure window visibility
+		[self.window validateWindowPosition];
+	}
+
+    // the category list settings
+    [self.notesTable setColumns:[DocumentPreference prefStringForType:@"Sidebar"
+                                                             withName:@"NotesColumns"
+                                                         defaultValue:nil
+                                               inManagedObjectContext:self.managedObjectContext]];
+    
+    
+    // the splitters settings
+	[self setSplitterFrames];
+
+    // pref data
+	NSData *data = nil;
+	NSArray *array = nil;
+    
+    // sort prefs
+	
+    // categories sort
+	
+	// try to retrieve them from prefs
+    data = [DocumentPreference prefBlobForType:@"Sidebar"
+                                      withName:@"CategoriesSortDescriptors"
+                                  defaultValue:nil
+                        inManagedObjectContext:self.managedObjectContext];
+
+	if (data) {
+		//NSLog(@"sort data: %@", sortDescriptorsData);
+        @try {
+            array = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+        }
+        @catch (NSException *exception) {
+            if ([exception.name isEqualToString:NSInvalidArchiveOperationException]) {
+                array = nil;
+            }
+        }
+    }
+	
+	if (!array) {
+		// create a default descriptor
+		NPCategoriesArraySortDescriptor *defaultSort = [[NPCategoriesArraySortDescriptor alloc] initWithKey:@"categoryName"
+                                                                                                  ascending:YES
+                                                                                                   selector:@selector(localizedCaseInsensitiveCompare:)];
+		array = [NSArray arrayWithObject:defaultSort];
+	}
+    
+	// this will trigger a change so lock change trigger
+	[self.categoriesController setSortDescriptors:array];
+
+    // reset props
+	data = nil;
+	array = nil;
+    
+	// notes sort
+    data = [DocumentPreference prefBlobForType:@"Sidebar"
+                                      withName:@"NotesSortDescriptors"
+                                  defaultValue:nil
+                        inManagedObjectContext:self.managedObjectContext];
+
+	if (data) {
+		//NSLog(@"sort data: %@", sortDescriptorsData);
+        @try {
+            array = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+        }
+        @catch (NSException *exception) {
+            if ([exception.name isEqualToString:NSInvalidArchiveOperationException]) {
+                array = nil;
+            }
+        }
+	}
+	
+	if (!array || [array count] == 0) {
+		// create a default descriptor
+		NPNotesArraySortDescriptor *defaultSort = [[NPNotesArraySortDescriptor alloc] initWithKey:@"noteTitle"
+                                                                                        ascending:YES
+                                                                                         selector:@selector(localizedCaseInsensitiveCompare:)];
+		array = [NSArray arrayWithObject:defaultSort];
+	}
+	
+    self.notesController.sortDescriptors = array;
+    
+    // reset props
+	data = nil;
+	array = nil;
+    
+	// Current categories ids
+    data = [DocumentPreference prefBlobForType:@"Notes"
+                                      withName:@"Categories"
+                                  defaultValue:nil
+                        inManagedObjectContext:self.managedObjectContext];
+    
+    if (data) {
+        //NSLog(@"category ID data: %@", data);
+        @try {
+            array = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+        }
+        @catch (NSException *exception) {
+            if ([exception.name isEqualToString:NSInvalidArchiveOperationException]) {
+                array = nil;
+            }
+        }
+
+    }
+    
+    if (array || array.count > 0) {
+        NSPersistentStoreCoordinator *coordinator = self.managedObjectContext.persistentStoreCoordinator;
+        NSMutableArray *selectedObjects = [NSMutableArray arrayWithCapacity:array.count];
+        for (NSURL *url in array) {
+            NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:url];
+            if (objectID) {
+                NSManagedObject *object = [self.managedObjectContext objectWithID:objectID];
+                if (object) {
+                    [selectedObjects addObject:object];
+                }
+            }
+        }
+        [self.categoriesController setSelectedObjects:selectedObjects];
+    }
+    
+    
+	// Current notes ids
+    data = [DocumentPreference prefBlobForType:@"Notes"
+                                      withName:@"List"
+                                  defaultValue:nil
+                        inManagedObjectContext:self.managedObjectContext];    
+    
+    if (data) {
+        //NSLog(@"category ID data: %@", data);
+        @try {
+            array = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+        }
+        @catch (NSException *exception) {
+            if ([exception.name isEqualToString:NSInvalidArchiveOperationException]) {
+                array = nil;
+            }
+        }
+        
+    }
+ 
+    self.preferencesInited = YES;
+
+    if (array || array.count > 0) {
+        
+//        NSLog(@"loading notes selection ids: %@", [self selectedNoteIDs]);
+
+        NSPersistentStoreCoordinator *coordinator = self.managedObjectContext.persistentStoreCoordinator;
+        NSMutableArray *selectedObjects = [NSMutableArray arrayWithCapacity:array.count];
+        for (NSURL *url in array) {
+            NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:url];
+            if (objectID) {
+                NSManagedObject *object = [self.managedObjectContext objectWithID:objectID];
+                if (object) {
+                    [selectedObjects addObject:object];
+                }
+            }
+        }
+        
+//        NSLog(@"loading notes selection objects: %@", selectedObjects);
+
+        [self.notesController setSelectedObjects:selectedObjects];
+    } else {
+        NSManagedObject *note = self.selectedNote;
+        if (note) {
+            [self.pageController navigateForwardToObject:note];
+        }
+    }
+
+}
+
+#pragma mark - Interface handling
+
+- (void)updateDateFormatter:(NSDateFormatter *)dateFormatter forWidth:(double)width
+{
+    
+    if (width < 125.0) {
+        dateFormatter.dateStyle = NSDateFormatterShortStyle;
+    } else if (width < 140.0) {
+        dateFormatter.dateStyle = NSDateFormatterMediumStyle;
+    } else if (width < 195.0) {
+        dateFormatter.dateStyle = NSDateFormatterLongStyle;
+    } else {
+        dateFormatter.dateStyle = NSDateFormatterFullStyle;
+    }
+    
+}
+
+- (void)setSplitterFrames
+{
+    
+    NSString *rectString = [DocumentPreference prefStringForType:@"Splitter"
+                                                        withName:@"CategoriesFrame"
+                                                    defaultValue:nil
+                                          inManagedObjectContext:self.managedObjectContext];
+    
+    if (!rectString) {
+        // likely first open, just bail out
+        return;
+    }
+    
+    NSRect rect = NSRectFromString(rectString);
+    float categoriesWidth = rect.size.width;
+    
+    if (categoriesWidth > 30) {
+        [self.splitView setPosition:categoriesWidth ofDividerAtIndex:0];
+    }
+    
+    rectString = [DocumentPreference prefStringForType:@"Splitter"
+                                              withName:@"NotesFrame"
+                                          defaultValue:nil
+                                inManagedObjectContext:self.managedObjectContext];
+    
+    rect = NSRectFromString(rectString);
+    float notesWidth = rect.size.width;
+    
+    if (notesWidth > 30) {
+        [self.splitView setPosition:categoriesWidth + notesWidth + self.splitView.dividerThickness ofDividerAtIndex:1];
+    }
+	    
+}
+
+#pragma mark - document events handling
+- (void)documentClosing
+{
+    
+    [self savePreferences];
+    
+}
+
+#pragma mark - data handling
+
+- (NPDocument *)document
+{
+    
+    return (NPDocument *)[super document];
+    
+}
+
+- (NSManagedObjectContext *)managedObjectContext
+{
+    
+    return [self document].managedObjectContext;
+    
+}
+
+- (NSArray *)selectedIDsInController:(NSArrayController *)controller
+{
+    
+    NSArray *selectedObjects = controller.selectedObjects;
+    NSMutableArray *IDs = [NSMutableArray arrayWithCapacity:selectedObjects.count];
+    for (NSManagedObject *obj in selectedObjects) {
+        [IDs addObject:obj.objectID.URIRepresentation];
+    }
+    
+    return IDs;
+    
+}
+
+#pragma mark - Categories handling
+
+- (NSArray *)selectedCategoryIDs
+{
+    
+    return [self selectedIDsInController:self.categoriesController];
+    
+}
+
+#pragma mark - Notes handling
+
+- (NSArray *)selectedNoteIDs
+{
+    
+    return [self selectedIDsInController:self.notesController];
+    
+}
+
+- (NSManagedObject *)selectedNote
+{
+    
+    NSManagedObject *note = nil;
+    
+    NSArray *notes = self.notesController.selectedObjects;
+    if (notes.count == 1) {
+        note = notes[0];
+    }
+    
+    return note;
+    
+}
+
+#pragma mark - Application delegate
+//- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender
+//{
+//    
+//    self.document.appTerminating = YES;
+//    
+//    return NSTerminateNow;
+//    
+//}
+
+#pragma mark - Toolbar delegate
+- (void)toolbarWillAddItem:(NSNotification *)notification
+{
+    
+	NSToolbarItem *item = [[notification userInfo] objectForKey:@"item"];
+	if ([[item itemIdentifier] isEqualToString:kHistoryToolIdentifier]) {
+		[self.pageController setUpMenuForItem:item];
+	}
+    
+//	if ([[item itemIdentifier] isEqualToString:kLockToolIdentifier]) {
+//		if ([self requirePassword]) {
+//			[item setImage:[NSImage imageNamed:@"Locked.tif"]];
+//			[item setLabel:NSLocalizedString(@"Notes Protected", @"Notes Protected")];
+//		} else {
+//			[item setImage:[NSImage imageNamed:@"Unlocked.tif"]];
+//			[item setLabel:NSLocalizedString(@"Protect Notes", @"Protect Notes")];
+//		}
+//	}
+	
+}
+
+#pragma mark - Table delegate
+
+- (void)tableViewSelectionDidChange:(NSNotification *)notification
+{
+    
+    NSTableView *senderTable = [notification object];
+    
+    if (senderTable == self.categoriesTable) {
+        NSLog(@"Selected category: %@", [self.categoriesController.selection valueForKey:@"categoryName"]);
+    }
+    
+    if (senderTable == self.notesTable) {
+        NSLog(@"Selected note: %@", [self.notesController.selection valueForKey:@"noteTitle"]);
+    }
+    
+}
+
+- (void)tableViewColumnDidResize:(NSNotification *)aNotification
+{
+    
+    NSTableView *theTable = aNotification.object;
+    NSTableColumn *theColumn = aNotification.userInfo[@"NSTableColumn"];
+    NSNumber *oldWidth = aNotification.userInfo[@"NSOldWidth"];
+    NSNumber *newWidth = @(theColumn.width);
+    
+    NSLog(@"Tableview %@ resized column %@. Old size was %@, new size is %@", theTable, theColumn, oldWidth, newWidth);
+    
+    if ([oldWidth isEqualToNumber:newWidth]) {
+        return;
+    }
+    
+    if (theTable == self.notesTable) {
+        if ([theColumn.identifier isEqual: @"CreatedColumn"]) {
+            [self updateDateFormatter:self.createdDateFormatter forWidth:newWidth.doubleValue];
+        }
+        if ([theColumn.identifier isEqual: @"ModifiedColumn"]) {
+            [self updateDateFormatter:self.modifiedDateFormatter forWidth:newWidth.doubleValue];
+        }
+        [self.notesTable reloadDataForRowIndexes:[NSIndexSet indexSetWithIndexesInRange:[self.notesTable rowsInRect:self.notesTable.superview.bounds]] columnIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)]];
+    }
+    
+}
+
+- (void)tableView:(NSTableView *)tableView didAddRowView:(NSTableRowView *)rowView forRow:(NSInteger)row
+{
+    
+    if (tableView == self.notesTable) {
+        NSTableCellView *createdCell = [rowView viewAtColumn:1];
+        createdCell.textField.formatter = self.createdDateFormatter;
+        createdCell = [rowView viewAtColumn:2];
+        createdCell.textField.formatter = self.modifiedDateFormatter;
+    }
+    
+}
+
+#pragma mark - Text View delegate
+
+#pragma mark layoutManagerDelegate
+
+- (void)layoutManager:(NSLayoutManager *)aLayoutManager didCompleteLayoutForTextContainer:(NSTextContainer *)aTextContainer atEnd:(BOOL)flag
+{
+    
+    static NSManagedObject *note;
+    
+    if (!(self.preferencesInited && flag)) {
+        return;
+    }
+    
+    NSManagedObject *currentNote = [self selectedNote];
+    
+    if (note != currentNote) {
+        note = currentNote;
+        if (note  && !self.swipeNavigating) {
+            [self.pageController navigateForwardToObject:note];
+        }
+    }
+    
+}
+
+#pragma mark - Page Controller delegate
+
+- (void)pageControllerWillStartLiveTransition:(NSPageController *)pageController
+{
+    
+    self.swipeNavigating = YES;
+    
+}
+
+- (void)pageController:(NSPageController *)pageController didTransitionToObject:(id)object
+{
+    
+    if (self.swipeNavigating) {
+        [self.notesController setSelectedObjects:@[object]];
+    }
+
+}
+
+- (void)pageControllerDidEndLiveTransition:(NSPageController *)pageController
+{
+    
+    self.swipeNavigating = NO;
+    
+    [pageController completeTransition];
+    
+}
 
 @end

@@ -48,15 +48,15 @@
     
 }
 
-- (void)rearrangeObjects
-{
-    
-    NSLog(@"rearranging categories");
-    
-    
-    
-    [super rearrangeObjects];
-
-}
+//- (void)rearrangeObjects
+//{
+//    
+//    NSLog(@"rearranging categories");
+//    
+//    
+//    
+//    [super rearrangeObjects];
+//
+//}
 
 @end

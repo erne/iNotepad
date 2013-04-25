@@ -7,7 +7,49 @@
 //
 
 #import <Cocoa/Cocoa.h>
+@class NPDocument;
+@class NPTableView;
+@class NPPageController;
 
-@interface NPMainWindowController : NSWindowController
+@interface NPMainWindowController : NSWindowController <NSToolbarDelegate, NSTableViewDelegate, NSLayoutManagerDelegate, NSPageControllerDelegate>
+
+@property (strong) IBOutlet NSArrayController *categoriesController;
+@property (strong) IBOutlet NSArrayController *notesController;
+@property (strong) IBOutlet NSDateFormatter *createdDateFormatter;
+@property (strong) IBOutlet NSDateFormatter *modifiedDateFormatter;
+
+@property (weak) IBOutlet NSSplitView *splitView;
+@property (weak) IBOutlet NSTableView *categoriesTable;
+@property (weak) IBOutlet NPTableView *notesTable;
+@property (unsafe_unretained) IBOutlet NSTextView *noteText;
+@property (strong) IBOutlet NPPageController *pageController;
+
+// Sidebar properties
+@property (readwrite) BOOL showNoCategory;
+@property (readwrite) BOOL showLastImport;
+@property (readwrite) BOOL showNoteCreatedColumn;
+@property (readwrite) BOOL showNoteModifiedColumn;
+
+// Search properties
+@property (readwrite) NSInteger searchMode;
+@property (readwrite) NSInteger searchStyle;
+@property (strong, nonatomic) NSString *searchString;
+@property (readwrite) NSInteger searchScope;
+@property (readwrite) NSRange rangeToSelect;
+
+// document events handling
+- (void)documentClosing;
+
+// data handling
+- (NSManagedObjectContext *)managedObjectContext;
+- (NPDocument *)document;
+
+// Categories handling
+- (NSArray *)selectedCategoryIDs;
+
+// Notes handling
+- (NSArray *)selectedNoteIDs;
+- (NSManagedObject *)selectedNote;
+
 
 @end

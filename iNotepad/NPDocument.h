@@ -7,22 +7,24 @@
 //
 
 #import <Cocoa/Cocoa.h>
+#import "NPWrappedPersistentDocument.h"
 
 @class NPTableView;
 
-@interface NPDocument : BSManagedDocument <NSTableViewDelegate, NSTextFieldDelegate>
+//@interface NPDocument : BSManagedDocument <NSTableViewDelegate, NSTextFieldDelegate>
+@interface NPDocument : NPWrappedPersistentDocument <NSTextFieldDelegate>
 
-@property (strong) IBOutlet NSArrayController *categoriesController;
-@property (strong) IBOutlet NSArrayController *notesController;
-@property (strong) IBOutlet NSDateFormatter *createdDateFormatter;
-@property (strong) IBOutlet NSDateFormatter *modifiedDateFormatter;
+//@property (strong) IBOutlet NSArrayController *categoriesController;
+//@property (strong) IBOutlet NSArrayController *notesController;
+//@property (strong) IBOutlet NSDateFormatter *createdDateFormatter;
+//@property (strong) IBOutlet NSDateFormatter *modifiedDateFormatter;
 
-@property (weak) IBOutlet NSSplitView *splitView;
-@property (weak) IBOutlet NSTableView *categoriesTable;
-@property (weak) IBOutlet NPTableView *notesTable;
-@property (unsafe_unretained) IBOutlet NSTextView *noteText;
+//@property (weak) IBOutlet NSSplitView *splitView;
+//@property (weak) IBOutlet NSTableView *categoriesTable;
+//@property (weak) IBOutlet NPTableView *notesTable;
+//@property (unsafe_unretained) IBOutlet NSTextView *noteText;
 
-
+//@property BOOL appTerminating;
 
 // Windows handling
 - (NSWindow *)mainWindow;

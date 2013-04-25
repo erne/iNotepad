@@ -9,6 +9,9 @@
 /* Begin PBXBuildFile section */
 		10572BF316DA641500DD34CF /* NPCategoriesArraySortDescriptor.m in Sources */ = {isa = PBXBuildFile; fileRef = 10572BF216DA641500DD34CF /* NPCategoriesArraySortDescriptor.m */; };
 		1070541D16EDF494005749A8 /* NPMainWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 1070541C16EDF494005749A8 /* NPMainWindowController.m */; };
+		1076E73E1712A2EF000A0E11 /* BSManagedDocument.m in Sources */ = {isa = PBXBuildFile; fileRef = 1076E73D1711EE8F000A0E11 /* BSManagedDocument.m */; };
+		1082AA3E171AEBFF006814AE /* NPWrappedPersistentDocument.m in Sources */ = {isa = PBXBuildFile; fileRef = 1082AA3C171AEBFF006814AE /* NPWrappedPersistentDocument.m */; };
+		1082AA42171AF8CE006814AE /* NSPersistentDocument+WrapperSUpport.m in Sources */ = {isa = PBXBuildFile; fileRef = 1082AA41171AF8CE006814AE /* NSPersistentDocument+WrapperSUpport.m */; };
 		10970DCC16D12E1800524012 /* Apimac Logo.tif in Resources */ = {isa = PBXBuildFile; fileRef = 10970DB616D12E1800524012 /* Apimac Logo.tif */; };
 		10970DCD16D12E1800524012 /* BigAddNote.tif in Resources */ = {isa = PBXBuildFile; fileRef = 10970DB716D12E1800524012 /* BigAddNote.tif */; };
 		10970DCE16D12E1800524012 /* BigUpdatesIcon.tif in Resources */ = {isa = PBXBuildFile; fileRef = 10970DB816D12E1800524012 /* BigUpdatesIcon.tif */; };
@@ -49,7 +52,6 @@
 		10CAAF4016C7FDED00C505FD /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = 10CAAF3F16C7FDED00C505FD /* main.c */; };
 		10CAAF4216C7FDED00C505FD /* GetMetadataForFile.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CAAF4116C7FDED00C505FD /* GetMetadataForFile.m */; };
 		10CAAF4516C7FDED00C505FD /* MySpotlightImporter.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CAAF4416C7FDED00C505FD /* MySpotlightImporter.m */; };
-		10CAAF5216C7FEB200C505FD /* BSManagedDocument.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CAAF5116C7FEB200C505FD /* BSManagedDocument.m */; };
 		10CAAF5716C7FF9A00C505FD /* iNotepadDocument.iconset in Resources */ = {isa = PBXBuildFile; fileRef = 10CAAF5516C7FF9A00C505FD /* iNotepadDocument.iconset */; };
 		10CAAF5916C8002100C505FD /* iNotepadApp.iconset in Resources */ = {isa = PBXBuildFile; fileRef = 10CAAF5816C8002100C505FD /* iNotepadApp.iconset */; };
 		10CAAF6916C805CF00C505FD /* iNotepad.xcdatamodel in Sources */ = {isa = PBXBuildFile; fileRef = 10CAAF5C16C805CF00C505FD /* iNotepad.xcdatamodel */; };
@@ -62,8 +64,10 @@
 		10CAAF7516C900AC00C505FD /* NPRTFDataToAttributedStringTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CAAF7416C900AB00C505FD /* NPRTFDataToAttributedStringTransformer.m */; };
 		10CAAF7816C904F600C505FD /* NPDocumentController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CAAF7716C904F500C505FD /* NPDocumentController.m */; };
 		10CAF58516DB691200F8D7BF /* NPTableView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CAF58416DB691200F8D7BF /* NPTableView.m */; };
+		10CE0A4317291D9400D9637A /* NPPageController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CE0A4217291D9400D9637A /* NPPageController.m */; };
+		10CE0A46172924FD00D9637A /* NPGlobalConstants.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CE0A45172924FD00D9637A /* NPGlobalConstants.m */; };
+		10CE0A4C1729769700D9637A /* NPSegmentedToolbarItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CE0A4B1729769700D9637A /* NPSegmentedToolbarItem.m */; };
 		10D4893216DA31F300CB5EEA /* NPCategoriesArrayController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D4893116DA31F300CB5EEA /* NPCategoriesArrayController.m */; };
-		10F860BF171177CC0052709C /* iNotepad.entitlements in Resources */ = {isa = PBXBuildFile; fileRef = 10CAAF5A16C8005300C505FD /* iNotepad.entitlements */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -71,6 +75,12 @@
 		10572BF216DA641500DD34CF /* NPCategoriesArraySortDescriptor.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPCategoriesArraySortDescriptor.m; sourceTree = "<group>"; };
 		1070541B16EDF494005749A8 /* NPMainWindowController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPMainWindowController.h; sourceTree = "<group>"; };
 		1070541C16EDF494005749A8 /* NPMainWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPMainWindowController.m; sourceTree = "<group>"; };
+		1076E73C1711EE8F000A0E11 /* BSManagedDocument.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BSManagedDocument.h; sourceTree = "<group>"; };
+		1076E73D1711EE8F000A0E11 /* BSManagedDocument.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BSManagedDocument.m; sourceTree = "<group>"; };
+		1082AA3B171AEBFF006814AE /* NPWrappedPersistentDocument.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPWrappedPersistentDocument.h; sourceTree = "<group>"; };
+		1082AA3C171AEBFF006814AE /* NPWrappedPersistentDocument.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPWrappedPersistentDocument.m; sourceTree = "<group>"; };
+		1082AA40171AF8CE006814AE /* NSPersistentDocument+WrapperSUpport.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSPersistentDocument+WrapperSUpport.h"; sourceTree = "<group>"; };
+		1082AA41171AF8CE006814AE /* NSPersistentDocument+WrapperSUpport.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSPersistentDocument+WrapperSUpport.m"; sourceTree = "<group>"; };
 		10970DB616D12E1800524012 /* Apimac Logo.tif */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = "Apimac Logo.tif"; sourceTree = "<group>"; };
 		10970DB716D12E1800524012 /* BigAddNote.tif */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = BigAddNote.tif; sourceTree = "<group>"; };
 		10970DB816D12E1800524012 /* BigUpdatesIcon.tif */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = BigUpdatesIcon.tif; sourceTree = "<group>"; };
@@ -126,8 +136,6 @@
 		10CAAF4416C7FDED00C505FD /* MySpotlightImporter.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MySpotlightImporter.m; sourceTree = "<group>"; };
 		10CAAF4616C7FDED00C505FD /* Importer Read Me.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Importer Read Me.txt"; sourceTree = "<group>"; };
 		10CAAF4716C7FDED00C505FD /* iNotepadImporter-Prefix.pch */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "iNotepadImporter-Prefix.pch"; sourceTree = "<group>"; };
-		10CAAF5016C7FEA600C505FD /* BSManagedDocument.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BSManagedDocument.h; sourceTree = "<group>"; };
-		10CAAF5116C7FEB200C505FD /* BSManagedDocument.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = BSManagedDocument.m; sourceTree = "<group>"; };
 		10CAAF5516C7FF9A00C505FD /* iNotepadDocument.iconset */ = {isa = PBXFileReference; lastKnownFileType = folder.iconset; path = iNotepadDocument.iconset; sourceTree = "<group>"; };
 		10CAAF5816C8002100C505FD /* iNotepadApp.iconset */ = {isa = PBXFileReference; lastKnownFileType = folder.iconset; path = iNotepadApp.iconset; sourceTree = SOURCE_ROOT; };
 		10CAAF5A16C8005300C505FD /* iNotepad.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = iNotepad.entitlements; sourceTree = "<group>"; };
@@ -150,6 +158,12 @@
 		10CAAF7716C904F500C505FD /* NPDocumentController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPDocumentController.m; sourceTree = "<group>"; };
 		10CAF58316DB691200F8D7BF /* NPTableView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPTableView.h; sourceTree = "<group>"; };
 		10CAF58416DB691200F8D7BF /* NPTableView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPTableView.m; sourceTree = "<group>"; };
+		10CE0A4117291D9400D9637A /* NPPageController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPPageController.h; sourceTree = "<group>"; };
+		10CE0A4217291D9400D9637A /* NPPageController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPPageController.m; sourceTree = "<group>"; };
+		10CE0A44172924FD00D9637A /* NPGlobalConstants.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPGlobalConstants.h; sourceTree = "<group>"; };
+		10CE0A45172924FD00D9637A /* NPGlobalConstants.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPGlobalConstants.m; sourceTree = "<group>"; };
+		10CE0A4A1729769600D9637A /* NPSegmentedToolbarItem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPSegmentedToolbarItem.h; sourceTree = "<group>"; };
+		10CE0A4B1729769700D9637A /* NPSegmentedToolbarItem.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPSegmentedToolbarItem.m; sourceTree = "<group>"; };
 		10D4893016DA31F300CB5EEA /* NPCategoriesArrayController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPCategoriesArrayController.h; sourceTree = "<group>"; };
 		10D4893116DA31F300CB5EEA /* NPCategoriesArrayController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPCategoriesArrayController.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -253,12 +267,16 @@
 			children = (
 				10CAAF5A16C8005300C505FD /* iNotepad.entitlements */,
 				10CAAF5B16C805B700C505FD /* Core Data */,
+				1076E73C1711EE8F000A0E11 /* BSManagedDocument.h */,
+				1076E73D1711EE8F000A0E11 /* BSManagedDocument.m */,
+				1082AA3B171AEBFF006814AE /* NPWrappedPersistentDocument.h */,
+				1082AA3C171AEBFF006814AE /* NPWrappedPersistentDocument.m */,
+				1082AA40171AF8CE006814AE /* NSPersistentDocument+WrapperSUpport.h */,
+				1082AA41171AF8CE006814AE /* NSPersistentDocument+WrapperSUpport.m */,
 				10CAAF7616C904F500C505FD /* NPDocumentController.h */,
 				10CAAF7716C904F500C505FD /* NPDocumentController.m */,
 				1070541B16EDF494005749A8 /* NPMainWindowController.h */,
 				1070541C16EDF494005749A8 /* NPMainWindowController.m */,
-				10CAAF5016C7FEA600C505FD /* BSManagedDocument.h */,
-				10CAAF5116C7FEB200C505FD /* BSManagedDocument.m */,
 				10CAAF1D16C7FDED00C505FD /* NPDocument.h */,
 				10CAAF1E16C7FDED00C505FD /* NPDocument.m */,
 				10D4893016DA31F300CB5EEA /* NPCategoriesArrayController.h */,
@@ -271,6 +289,10 @@
 				10CAF58416DB691200F8D7BF /* NPTableView.m */,
 				10B3307C16ECB27200C78924 /* NPTableDateFormatter.h */,
 				10B3307D16ECB27200C78924 /* NPTableDateFormatter.m */,
+				10CE0A4117291D9400D9637A /* NPPageController.h */,
+				10CE0A4217291D9400D9637A /* NPPageController.m */,
+				10CE0A4A1729769600D9637A /* NPSegmentedToolbarItem.h */,
+				10CE0A4B1729769700D9637A /* NPSegmentedToolbarItem.m */,
 				10CAAF5316C7FF7F00C505FD /* Resources */,
 				10CAAF1216C7FDED00C505FD /* Supporting Files */,
 			);
@@ -287,6 +309,8 @@
 				10CAAF1A16C7FDED00C505FD /* Credits.rtf */,
 				10A751141709DE15004A00BA /* NSWindow+Additions.h */,
 				10A751151709DE15004A00BA /* NSWindow+Additions.m */,
+				10CE0A44172924FD00D9637A /* NPGlobalConstants.h */,
+				10CE0A45172924FD00D9637A /* NPGlobalConstants.m */,
 			);
 			name = "Supporting Files";
 			sourceTree = "<group>";
@@ -446,7 +470,6 @@
 				10970DDF16D12E1800524012 /* TB_Sidebar.tif in Resources */,
 				10970DE016D12E1800524012 /* Unlocked.tif in Resources */,
 				10970DE116D12E1800524012 /* UpdatesIcon.tif in Resources */,
-				10F860BF171177CC0052709C /* iNotepad.entitlements in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -467,7 +490,6 @@
 			files = (
 				10CAAF1816C7FDED00C505FD /* main.m in Sources */,
 				10CAAF1F16C7FDED00C505FD /* NPDocument.m in Sources */,
-				10CAAF5216C7FEB200C505FD /* BSManagedDocument.m in Sources */,
 				10CAAF6916C805CF00C505FD /* iNotepad.xcdatamodel in Sources */,
 				10CAAF6A16C805CF00C505FD /* Note.m in Sources */,
 				10CAAF6B16C805CF00C505FD /* Note+Additions.m in Sources */,
@@ -484,6 +506,12 @@
 				1070541D16EDF494005749A8 /* NPMainWindowController.m in Sources */,
 				10A751161709DE15004A00BA /* NSWindow+Additions.m in Sources */,
 				10A751191709E316004A00BA /* NPNotesArraySortDescriptor.m in Sources */,
+				1076E73E1712A2EF000A0E11 /* BSManagedDocument.m in Sources */,
+				1082AA3E171AEBFF006814AE /* NPWrappedPersistentDocument.m in Sources */,
+				1082AA42171AF8CE006814AE /* NSPersistentDocument+WrapperSUpport.m in Sources */,
+				10CE0A4317291D9400D9637A /* NPPageController.m in Sources */,
+				10CE0A46172924FD00D9637A /* NPGlobalConstants.m in Sources */,
+				10CE0A4C1729769700D9637A /* NPSegmentedToolbarItem.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
