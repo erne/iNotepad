@@ -15,6 +15,7 @@
 #import "NPCategoriesArraySortDescriptor.h"
 #import "NPNotesArraySortDescriptor.h"
 #import "NPPageController.h"
+#import "NPFadingText.h"
 
 //@interface NSCoder (PlistExplorer)
 //
@@ -37,10 +38,17 @@
 - (void)savePreferences;
 - (void)loadPreferences;
 
+
+// Message properties
+@property (strong, nonatomic) NSString *messageOnNote;
+@property BOOL shouldDisplayMessageOnNote;
+
+// Status properties
 @property (readwrite) BOOL preferencesInited;
 @property (readwrite) BOOL swipeNavigating;
-@property (readwrite) BOOL updateHistory;
-@property (readwrite) BOOL loadingText;
+@property (readwrite) BOOL collapsingPane;
+//@property (readwrite) BOOL updateHistory;
+//@property (readwrite) BOOL loadingText;
 
 @end
 
@@ -102,6 +110,8 @@
     [super windowDidLoad];
     
     self.noteText.layoutManager.delegate = self;
+//    NSScrollView *scrollView = (NSScrollView *)self.noteText.superview.superview;
+//    scrollView.backgroundColor = [NSColor underPageBackgroundColor];
     
     // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
     [self loadPreferences];
@@ -570,6 +580,57 @@
 	    
 }
 
+- (void)updateNoteMessage
+{
+    
+	// the message to display and if it's required
+	
+	BOOL displayMessage = NO;
+	NSString *message = nil;
+    NSInteger noteSelectionCount = self.notesController.selectedObjects.count;
+    
+	if (noteSelectionCount > 1) {
+		
+		// more than 1 note selected requires message display
+		displayMessage = YES;
+		[self.messageView setFont:[NSFont boldSystemFontOfSize:18]];
+        [self.messageView.cell setBackgroundStyle:NSBackgroundStyleRaised];
+		message = [NSString stringWithFormat:NSLocalizedString(@"%d notes selected", @"Notes Selected Message"), noteSelectionCount];
+		
+	} else if (noteSelectionCount == 0) {
+		
+		// no note selected requires message display
+		displayMessage = YES;
+		[self.messageView setFont:[NSFont boldSystemFontOfSize:18]];
+        [self.messageView.cell setBackgroundStyle:NSBackgroundStyleRaised];
+		message = [NSString stringWithFormat:NSLocalizedString(@"no note selected", @"No Note Selected Message"), noteSelectionCount];
+		
+	}
+    
+//	if (!displayMessage) {
+//		if ([[mDB notes] recordCount] == 0 && ![self isNoteFirstResponder] && [[noteText string] isEqualToString:@""]) {
+//			
+//			// empty note on empty DB requires message display
+//			displayMessage = YES;
+//			[messageView setFont:[NSFont systemFontOfSize:18]];
+//            [messageView.cell setBackgroundStyle:NSBackgroundStyleLight];
+//			message = NSLocalizedString(@"Type or paste a new note here", @"Type Your Note Message");
+//			
+//		}
+//	}
+	
+	if (message && ![self.messageOnNote isEqualToString:message]) {
+		// this will trigger KVO for updating related interface
+		self.messageOnNote = message;
+	}
+	
+    //	if (shouldDisplayMessageOnNote != displayMessage) {
+    // this will trigger KVO for updating related interface
+    self.shouldDisplayMessageOnNote = displayMessage;
+    //	}
+	
+}
+
 #pragma mark - document events handling
 - (void)documentClosing
 {
@@ -670,6 +731,22 @@
 	
 }
 
+#pragma mark - Split View delegate
+
+- (BOOL)splitView:(NSSplitView *)splitView canCollapseSubview:(NSView *)subview
+{
+	
+	if (subview == [[splitView subviews] objectAtIndex:1]) {
+		// can't collapse the notes list
+		return NO;
+	}
+	
+    self.collapsingPane = YES;
+    
+	return YES;
+    
+}
+
 #pragma mark - Table delegate
 
 - (void)tableViewSelectionDidChange:(NSNotification *)notification
@@ -684,6 +761,8 @@
     if (senderTable == self.notesTable) {
         NSLog(@"Selected note: %@", [self.notesController.selection valueForKey:@"noteTitle"]);
     }
+    
+    [self updateNoteMessage];
     
 }
 

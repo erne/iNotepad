@@ -10,19 +10,21 @@
 @class NPDocument;
 @class NPTableView;
 @class NPPageController;
+@class NPFadingText;
 
-@interface NPMainWindowController : NSWindowController <NSToolbarDelegate, NSTableViewDelegate, NSLayoutManagerDelegate, NSPageControllerDelegate>
+@interface NPMainWindowController : NSWindowController <NSToolbarDelegate, NSSplitViewDelegate, NSTableViewDelegate, NSLayoutManagerDelegate, NSPageControllerDelegate>
 
 @property (strong) IBOutlet NSArrayController *categoriesController;
 @property (strong) IBOutlet NSArrayController *notesController;
 @property (strong) IBOutlet NSDateFormatter *createdDateFormatter;
 @property (strong) IBOutlet NSDateFormatter *modifiedDateFormatter;
+@property (strong) IBOutlet NPPageController *pageController;
 
 @property (weak) IBOutlet NSSplitView *splitView;
 @property (weak) IBOutlet NSTableView *categoriesTable;
 @property (weak) IBOutlet NPTableView *notesTable;
 @property (unsafe_unretained) IBOutlet NSTextView *noteText;
-@property (strong) IBOutlet NPPageController *pageController;
+@property (weak) IBOutlet NPFadingText *messageView;
 
 // Sidebar properties
 @property (readwrite) BOOL showNoCategory;
