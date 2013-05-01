@@ -677,13 +677,37 @@
     
 }
 
+#pragma mark - Data handling
+- (NSArray *)managedObjectsFromIDArray:(NSArray *)IDArray
+{
+        
+    if (IDArray && IDArray.count > 0) {
+        NSPersistentStoreCoordinator *coordinator = self.managedObjectContext.persistentStoreCoordinator;
+        NSMutableArray *objects = [NSMutableArray arrayWithCapacity:IDArray.count];
+        for (NSURL *url in IDArray) {
+            NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:url];
+            if (objectID) {
+                NSManagedObject *object = [self.managedObjectContext objectWithID:objectID];
+                if (object) {
+                    [objects addObject:object];
+                }
+            }
+        }
+        // make sure to return immutable array
+        return [NSArray arrayWithArray:objects];
+    }
+
+    return nil;
+    
+}
+
 #pragma mark - Windows handling
 
 - (NPMainWindowController *)mainWindowController
 {
     
     // the first controller (the one at index 0) is the main window controller
-    return [[self windowControllers] objectAtIndex:0];
+    return (self.windowControllers.count > 0 ? self.windowControllers[0] : nil);
     
 }
  

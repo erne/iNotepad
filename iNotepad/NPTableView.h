@@ -13,6 +13,9 @@
 
 @property BOOL disableTabEditing;
 
+//@property IBOutlet NSView *nextTabView;
+@property IBOutlet NSView *previousTabView;
+
 // Restoration methods
 - (NSString *)saveColumnsString;
 - (void)setColumns:(NSString *)columnsSaveString;

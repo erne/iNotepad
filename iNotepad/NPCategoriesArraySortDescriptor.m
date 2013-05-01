@@ -14,7 +14,7 @@
 - (NSComparisonResult)compareObject:(id)object1 toObject:(id)object2
 {
     
-	NSLog(@"custom sort called");
+//	NSLog(@"custom sort called");
 	
 	// cast proper objects
 	Category *categoryItem1 = object1;

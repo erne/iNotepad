@@ -26,9 +26,11 @@
 
 //@property BOOL appTerminating;
 
+// Data handling
+- (NSArray *)managedObjectsFromIDArray:(NSArray *)IDArray;
+
 // Windows handling
 - (NSWindow *)mainWindow;
 - (NSWindow *)keyWindow;
-
 
 @end

@@ -15,7 +15,6 @@
     self = [super initWithFrame:frame];
     if (self) {
         // Initialization code here.
-//        self.disableTabEditing = YES;
     }
     
     return self;
@@ -26,7 +25,6 @@
     self = [super initWithCoder:aDecoder];
     if (self) {
         // Initialization code here.
-//        self.disableTabEditing = YES;
     }
     
     return self;
@@ -115,25 +113,81 @@
 //    
 //}
 
-//- (void)keyDown:(NSEvent *)theEvent
+- (void)keyDown:(NSEvent *)theEvent
+{
+    
+    if (self.disableTabEditing) {
+        NSString *characters = theEvent.characters;
+        if (characters.length > 0) {
+            unichar key = [characters characterAtIndex:0];
+            if (key == NSTabCharacter) {
+                [self.window makeFirstResponder:self.nextKeyView];
+                return;
+            } else if (key == NSBackTabCharacter) {
+                [self.window makeFirstResponder:self.previousKeyView];
+                return;
+            }
+        }
+    }
+    
+    [super keyDown:theEvent];
+    
+}
+
+//- (NSView *)nextKeyView
 //{
 //    
-//    if (self.disableTabEditing) {
-//        NSString *characters = theEvent.characters;
-//        if (characters.length > 0) {
-//            unichar key = [characters characterAtIndex:0];
-//            if (key == NSTabCharacter) {
-//                [self.window makeFirstResponder:self.myNextKeyView];
-//                return;
-//            } else if (key == NSBackTabCharacter) {
-//                [self.window makeFirstResponder:self.myPreviousKeyView];
-//                return;
-//            }
-//        }
+//    NSView *view = [super nextKeyView];
+//    
+//    NSLog(@"Next key view for %@: %@", self, view);
+//    
+//    return view;
+//  
+////    if (!self.nextTabView) {
+////        return [super nextKeyView];
+////    }
+////
+////    // override with our settings
+////    return self.nextTabView;
+//    
+//}
+
+- (NSView *)previousKeyView
+{
+    
+//    NSLog(@"Previous Key View: %@", [super previousKeyView]);
+    
+    if (!self.previousTabView) {
+        return [super previousKeyView];
+    }
+
+    // override with our settings
+    return self.previousTabView;
+    
+}
+
+//- (void)_primitiveSetNextKeyView:(NSView *)next
+//{
+// 
+//    NSLog(@"Primitive Setting next key view for %@: %@", self, next);
+//    
+//    if ([next isKindOfClass:[NSScroller class]]) {
+//        NSLog(@"WARNING! SETTING A SCROLLER AS NEXT KEYVIEW");
 //    }
 //    
-//    [super keyDown:theEvent];
+//    [super performSelector:@selector(_primitiveSetNextKeyView:) withObject:next];
+//
+//}
+
+//- (void)setNextKeyView:(NSView *)next
+//{
 //    
+//    NSLog(@"Setting next key view for %@: %@", self, next);
+//    
+//    [super setNextKeyView:next];
+//
+////    NSLog(@"Next key view set for %@: %@", self, self.nextKeyView);
+//
 //}
 
 //- (void)insertBacktab:(id)sender

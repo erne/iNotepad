@@ -21,7 +21,8 @@
 @property (strong) IBOutlet NPPageController *pageController;
 
 @property (weak) IBOutlet NSSplitView *splitView;
-@property (weak) IBOutlet NSTableView *categoriesTable;
+@property (weak) IBOutlet NSSplitView *listsSplitView;
+@property (weak) IBOutlet NPTableView *categoriesTable;
 @property (weak) IBOutlet NPTableView *notesTable;
 @property (unsafe_unretained) IBOutlet NSTextView *noteText;
 @property (weak) IBOutlet NPFadingText *messageView;
@@ -48,10 +49,14 @@
 
 // Categories handling
 - (NSArray *)selectedCategoryIDs;
+- (BOOL)selectCategories:(NSArray *)categories scrollingToSelection:(BOOL)scrollToSelection;
 
 // Notes handling
 - (NSArray *)selectedNoteIDs;
 - (NSManagedObject *)selectedNote;
+- (BOOL)selectNotes:(NSArray *)notes scrollingToSelection:(BOOL)scrollToSelection;
 
+// Actions
+- (IBAction)toggleLists:(id)sender;
 
 @end
