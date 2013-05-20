@@ -1,9 +1,9 @@
 //
 //  Note.h
-//  Notepad
+//  iNotepad
 //
-//  Created by Ernesto Giannotta on 10-05-12.
-//  Copyright (c) 2012 Arti Sonanti. All rights reserved.
+//  Created by Ernesto Giannotta on 13-05-13.
+//  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
 #import <Foundation/Foundation.h>
@@ -13,7 +13,6 @@
 
 @interface Note : NSManagedObject
 
-@property (nonatomic, retain) NSNumber * label;
 @property (nonatomic, retain) NSNumber * lastImportFlag;
 @property (nonatomic, retain) NSDate * noteCreated;
 @property (nonatomic, retain) NSDate * noteModified;
@@ -25,6 +24,8 @@
 @property (nonatomic, retain) NSNumber * selFlag;
 @property (nonatomic, retain) NSNumber * trashFlag;
 @property (nonatomic, retain) NSSet *categories;
+// erne additions - transient property
+@property (nonatomic) NSRange selectedRange;
 @end
 
 @interface Note (CoreDataGeneratedAccessors)

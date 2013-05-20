@@ -14,6 +14,7 @@
 #import "Note+Additions.h"
 #import "DocumentPreference+Additions.h"
 #import "NSWindow+Additions.h"
+#import "NPCategoriesArrayController.h"
 
 @interface NPDocument ()
 
@@ -678,19 +679,24 @@
 }
 
 #pragma mark - Data handling
-- (NSArray *)managedObjectsFromIDArray:(NSArray *)IDArray
+- (NSArray *)managedObjectsFromIDURIArray:(NSArray *)IDArray
 {
-        
+    
     if (IDArray && IDArray.count > 0) {
         NSPersistentStoreCoordinator *coordinator = self.managedObjectContext.persistentStoreCoordinator;
         NSMutableArray *objects = [NSMutableArray arrayWithCapacity:IDArray.count];
-        for (NSURL *url in IDArray) {
-            NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:url];
-            if (objectID) {
-                NSManagedObject *object = [self.managedObjectContext objectWithID:objectID];
-                if (object) {
-                    [objects addObject:object];
-                }
+        for (id url in IDArray) {
+            // check if url contains the allNotesCategory identifier
+            if ([url isEqualTo:kAllNotesCategoryIdentifier]) {
+                [objects addObject:[self mainWindowController].categoriesController.allNotesCategory];
+            } else {
+                NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:url];
+                if (objectID) {
+                    NSManagedObject *object = [self.managedObjectContext objectWithID:objectID];
+                    if (object) {
+                        [objects addObject:object];
+                    }
+                }                
             }
         }
         // make sure to return immutable array

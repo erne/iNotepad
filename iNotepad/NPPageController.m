@@ -45,7 +45,8 @@
 - (BOOL)canSelectNext
 {
     
-    return (self.selectedIndex < self.arrangedObjects.count - 1);
+    NSUInteger objectsCount = self.arrangedObjects.count;
+    return ((objectsCount > 0) && (self.selectedIndex < objectsCount - 1));
     
 }
 

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model name="" userDefinedModelVersionIdentifier="" type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="2061" systemVersion="12D78" minimumToolsVersion="Automatic" macOSVersion="Automatic" iOSVersion="Automatic">
+    <entity name="Category" representedClassName="Category">
+        <attribute name="categoryName" optional="YES" attributeType="String">
+            <userInfo/>
+        </attribute>
+        <attribute name="position" optional="YES" attributeType="Integer 64" defaultValueString="0" syncable="YES"/>
+        <relationship name="notes" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Note" inverseName="categories" inverseEntity="Note">
+            <userInfo/>
+        </relationship>
+        <userInfo/>
+    </entity>
+    <entity name="DocumentPreference" representedClassName="DocumentPreference" syncable="YES">
+        <attribute name="prefBlob" optional="YES" attributeType="Binary" syncable="YES"/>
+        <attribute name="prefBoolean" optional="YES" attributeType="Boolean" syncable="YES"/>
+        <attribute name="prefInteger" optional="YES" attributeType="Integer 64" defaultValueString="0" syncable="YES"/>
+        <attribute name="prefName" optional="YES" attributeType="String" syncable="YES"/>
+        <attribute name="prefPict" optional="YES" attributeType="Binary" syncable="YES"/>
+        <attribute name="prefString" optional="YES" attributeType="String" syncable="YES"/>
+        <attribute name="prefType" optional="YES" attributeType="String" syncable="YES"/>
+    </entity>
+    <entity name="Note" representedClassName="Note">
+        <attribute name="label" optional="YES" attributeType="Integer 16" defaultValueString="0" syncable="YES"/>
+        <attribute name="lastImportFlag" optional="YES" attributeType="Boolean" syncable="YES"/>
+        <attribute name="noteCreated" optional="YES" attributeType="Date" syncable="YES"/>
+        <attribute name="noteModified" optional="YES" attributeType="Date" syncable="YES"/>
+        <attribute name="noteName" optional="YES" attributeType="String">
+            <userInfo/>
+        </attribute>
+        <attribute name="noteStyles" optional="YES" attributeType="Binary" syncable="YES"/>
+        <attribute name="noteText" optional="YES" attributeType="String">
+            <userInfo/>
+        </attribute>
+        <attribute name="noteTitle" optional="YES" attributeType="String" indexed="YES" syncable="YES"/>
+        <attribute name="omitFlag" optional="YES" attributeType="Boolean" syncable="YES"/>
+        <attribute name="selectedRange" optional="YES" transient="YES" syncable="YES"/>
+        <attribute name="selFlag" optional="YES" attributeType="Boolean" syncable="YES"/>
+        <attribute name="trashFlag" optional="YES" attributeType="Boolean" syncable="YES"/>
+        <relationship name="categories" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Category" inverseName="notes" inverseEntity="Category">
+            <userInfo/>
+        </relationship>
+        <userInfo/>
+    </entity>
+    <fetchRequest name="FetchAllCategories" entity="Category"/>
+    <fetchRequest name="FetchAllNotes" entity="Note"/>
+    <elements>
+        <element name="Category" positionX="367" positionY="81" width="128" height="105"/>
+        <element name="DocumentPreference" positionX="-11" positionY="-9" width="128" height="150"/>
+        <element name="Note" positionX="-198" positionY="63" width="128" height="240"/>
+    </elements>
+</model>

@@ -18,17 +18,6 @@ const NSString *kEMPTY_NOTE_NAME = @"…";
 
 @implementation Note (Additions)
 
-//// OVERRIDDING ACCESSOR METHOD IN CATEGORY, DISCOURAGED BUT PLENTY USEFUL
-- (void)setNoteStyles:(NSData *)noteStyles
-{
-    
-    [self willChangeValueForKey:@"noteStyles"];
-    [self setPrimitiveNoteStyles:noteStyles];
-    [self updateNoteText:[self textStyle].string];
-    [self didChangeValueForKey:@"noteStyles"];
-    
-}
-
 // returns a full formed note object already inserted in context
 + (Note *)newNoteInManagedObjectContext:(NSManagedObjectContext *)context
                                withName:(NSString *)name
@@ -51,6 +40,33 @@ const NSString *kEMPTY_NOTE_NAME = @"…";
     }
     
     return newNote;
+    
+}
+
++ (Note *)emptyNewNote
+{
+    
+    static Note *emptyNewNote = nil;
+    
+    if (!emptyNewNote) {
+        NSManagedObjectModel *model = [NSManagedObjectModel mergedModelFromBundles:nil];
+        NSEntityDescription *entity = [[model entitiesByName] objectForKey:@"Note"];
+        emptyNewNote = [[Note alloc] initWithEntity:entity insertIntoManagedObjectContext:nil];
+        emptyNewNote.noteTitle = NSLocalizedString(@"New note", @"New note");
+    }
+    
+    return emptyNewNote;
+    
+}
+
+//// OVERRIDDING ACCESSOR METHOD IN CATEGORY, DISCOURAGED BUT PLENTY USEFUL
+- (void)setNoteStyles:(NSData *)noteStyles
+{
+    
+    [self willChangeValueForKey:@"noteStyles"];
+    [self setPrimitiveNoteStyles:noteStyles];
+    [self updateNoteText:[self textStyle].string];
+    [self didChangeValueForKey:@"noteStyles"];
     
 }
 

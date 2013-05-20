@@ -30,6 +30,14 @@
     return self;
 }
 
+//- (void)dealloc
+//{
+//    
+//    self.nextTabView = nil;
+//    self.previousTabView = nil;
+//    
+//}
+
 #pragma mark - Restoration methods
 
 - (NSString *)saveColumnsString
@@ -121,10 +129,10 @@
         if (characters.length > 0) {
             unichar key = [characters characterAtIndex:0];
             if (key == NSTabCharacter) {
-                [self.window makeFirstResponder:self.nextKeyView];
+                [self.window makeFirstResponder:self.nextTabView];
                 return;
             } else if (key == NSBackTabCharacter) {
-                [self.window makeFirstResponder:self.previousKeyView];
+                [self.window makeFirstResponder:self.previousTabView];
                 return;
             }
         }
@@ -137,34 +145,34 @@
 //- (NSView *)nextKeyView
 //{
 //    
-//    NSView *view = [super nextKeyView];
-//    
-//    NSLog(@"Next key view for %@: %@", self, view);
-//    
-//    return view;
+////    NSView *view = [super nextKeyView];
+////    
+////    NSLog(@"Next key view for %@: %@", self, view);
+////    
+////    return view;
 //  
 ////    if (!self.nextTabView) {
 ////        return [super nextKeyView];
 ////    }
-////
-////    // override with our settings
-////    return self.nextTabView;
+//
+//    // override with our settings
+//    return self.nextTabView;
 //    
 //}
 
-- (NSView *)previousKeyView
-{
-    
-//    NSLog(@"Previous Key View: %@", [super previousKeyView]);
-    
-    if (!self.previousTabView) {
-        return [super previousKeyView];
-    }
-
-    // override with our settings
-    return self.previousTabView;
-    
-}
+//- (NSView *)previousKeyView
+//{
+//    
+////    NSLog(@"Previous Key View: %@", [super previousKeyView]);
+////    
+////    if (!self.previousTabView) {
+////        return [super previousKeyView];
+////    }
+//
+//    // override with our settings
+//    return self.previousTabView;
+//    
+//}
 
 //- (void)_primitiveSetNextKeyView:(NSView *)next
 //{

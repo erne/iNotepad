@@ -11,7 +11,7 @@
 @interface NPTextView : NSTextView
 
 
-@property IBOutlet NSView *nextTabView;
-@property IBOutlet NSView *previousTabView;
+//@property (weak) IBOutlet NSView *nextTabView;
+//@property (weak) IBOutlet NSView *previousTabView;
 
 @end

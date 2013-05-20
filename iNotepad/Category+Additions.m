@@ -7,6 +7,7 @@
 //
 
 #import "Category+Additions.h"
+#import "Note+Additions.h"
 
 #define CATEGORY_ICON [NSImage imageNamed:@"categoryIcon"]
 #define CATEGORY_ALL_ICON [NSImage imageNamed:@"categoryAll"]
@@ -32,6 +33,20 @@
     
     return categories;
 }
+
+//// OVERRIDDING ACCESSOR METHOD IN NOTE, DISCOURAGED BUT PLENTY USEFUL
+//- (NSSet *)notes
+//{
+//    
+//    [self willAccessValueForKey:@"notes"];
+//    NSSet *notes = [self primitiveValueForKey:@"notes"];
+//    if (notes.count == 0) {
+//        notes = [NSSet setWithObject:[Note emptyNewNote]];
+//    }    
+//    [self didAccessValueForKey:@"notes"];
+//    return notes;
+//    
+//}
 
 - (NSImage *)categoryIcon
 {

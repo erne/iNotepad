@@ -8,11 +8,16 @@
 
 #import <Foundation/Foundation.h>
 
+#define NSNotFoundRange ((NSRange){.location = (NSUInteger)NSNotFound, .length = 0UL})
+
 @interface NPGlobalConstants : NSObject
 
 // Notes handling
 extern NSString * const kEmptyNoteName;
 // Toolbar
 extern NSString * const kHistoryToolIdentifier;
+
++ (BOOL)regexValid:(NSString *)regexString error:(NSError *__autoreleasing*)error ;
++ (BOOL)indexValid:(NSInteger)index inArray:(NSArray *)array;
 
 @end

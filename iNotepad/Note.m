@@ -1,17 +1,17 @@
 //
 //  Note.m
-//  Notepad
+//  iNotepad
 //
-//  Created by Ernesto Giannotta on 10-05-12.
-//  Copyright (c) 2012 Arti Sonanti. All rights reserved.
+//  Created by Ernesto Giannotta on 13-05-13.
+//  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
 #import "Note.h"
 #import "Category.h"
 
+
 @implementation Note
 
-@dynamic label;
 @dynamic lastImportFlag;
 @dynamic noteCreated;
 @dynamic noteModified;
@@ -23,5 +23,7 @@
 @dynamic selFlag;
 @dynamic trashFlag;
 @dynamic categories;
+// erne additions - transient propery
+@synthesize selectedRange;
 
 @end

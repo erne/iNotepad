@@ -141,8 +141,12 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
             }
         }
         // Set the document persistent store coordinator to use the internal Core Data store.
-        success = [self configurePersistentStoreCoordinatorForURL:storeURL ofType:typeName
-                                               modelConfiguration:nil storeOptions:nil error:error];
+        success = [self configurePersistentStoreCoordinatorForURL:storeURL
+                                                           ofType:typeName
+                                               modelConfiguration:nil
+                                                     storeOptions:@{NSMigratePersistentStoresAutomaticallyOption: @(YES),
+                                                                    NSInferMappingModelAutomaticallyOption: @(YES)}
+                                                            error:error];
     }
 	
     // Don't read anything else if reading the main store failed.

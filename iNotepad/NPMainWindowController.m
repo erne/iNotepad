@@ -10,12 +10,16 @@
 #import "NPGlobalConstants.h"
 #import "NSWindow+Additions.h"
 #import "NPDocument.h"
+#import "NPManagedObjectsArrayController.h"
+#import "NPCategoriesArrayController.h"
 #import "DocumentPreference+Additions.h"
 #import "NPTableView.h"
 #import "NPCategoriesArraySortDescriptor.h"
 #import "NPNotesArraySortDescriptor.h"
 #import "NPPageController.h"
 #import "NPFadingText.h"
+#import "Note+Additions.h"
+#import "Category+Additions.h"
 
 //@interface NSCoder (PlistExplorer)
 //
@@ -27,31 +31,50 @@
 
 @interface NPMainWindowController ()
 
-// Data handling
-- (NSArray *)selectedIDsInController:(NSArrayController *)controller;
-- (BOOL)selectObjects:(NSArray *)objects inController:(NSArrayController *)controller;
-
-// Interface handling
-- (void)updateDateFormatter:(NSDateFormatter *)dateFormatter forWidth:(double)width;
-- (void)setSplitterFrames;
-
 // Persistence handling
 - (void)savePreferences;
 - (void)loadPreferences;
+- (void)loadSplitterFramesPreferences;
+- (void)loadListsPreferences;
 
-// Lists handling
+// Interface handling
+- (void)updateDateFormatter:(NSDateFormatter *)dateFormatter forWidth:(double)width;
 - (void)toggleLists;
+- (void)selectRange:(NSRange)matchedRange hilite:(BOOL)hilite;
+- (void)scrollToRangeAndHilite:(NSString *)rangeString;
+- (void)hiliteRange:(NSString *)rangeString;
+- (void)updateNoteText:(NSManagedObject *)note;
+
+// Data handling
+- (NSArray *)selectedURIsInController:(NPManagedObjectsArrayController *)controller;
+- (BOOL)selectObjects:(NSArray *)objects inController:(NSArrayController *)controller;
+
+// Notes handling
+- (Note *)noteForRow:(NSInteger)row;
+
+// Search Handling
+- (void)filterNotes:(NSString *)findString keepSelection:(BOOL)keepSelection;
+- (void)findStringInNotes:(NSString *)findString 	// This method will search for a string inside the found notes
+				  upStart:(BOOL)upStart				// if YES, it will start from the beginning of current note
+		   backwardSearch:(BOOL)backwardSearch		// if YES, it will search backward
+		 searchFoundNotes:(BOOL)searchFoundNotes	// if NO, it will search only inside the current note
+			   wrapAround:(BOOL)wrapAround			// if YES, it will keep on searching from the beginning when end of search range is reached
+					quiet:(BOOL)quiet;				// if YES, it will not beep when no match is found
+- (NSRange)findStringInString:(NSString *)findString sourceString:(NSString *)sourceString range:(NSRange)rangeToMatch backwardSearch:(BOOL)backwardSearch;
+- (void)findStringInNotes;
+- (void)updateSearchField:(NSSearchField *)searchField withMenuItem:(NSMenuItem *)menuItem;
 
 // Message properties
 @property (strong, nonatomic) NSString *messageOnNote;
-@property BOOL shouldDisplayMessageOnNote;
+@property (readwrite, nonatomic) BOOL shouldDisplayMessageOnNote;
 
 // Status properties
-@property (readwrite) BOOL preferencesInited;
-@property (readwrite) BOOL swipeNavigating;
-@property (readwrite) BOOL collapsePane;
-//@property (readwrite) BOOL updateHistory;
-//@property (readwrite) BOOL loadingText;
+@property (readwrite, nonatomic) BOOL preferencesInited;
+@property (readwrite, nonatomic) BOOL swipeNavigating;
+@property (readwrite, nonatomic) BOOL swipeTransitionConfirmed;
+@property (readwrite, nonatomic) BOOL collapsePane;
+@property (readwrite, nonatomic) BOOL searchInProgress;
+@property (readwrite, nonatomic) BOOL loadingText;
 
 @end
 
@@ -106,6 +129,9 @@
     self.notesTable.delegate = nil;
     self.categoriesTable.delegate = nil;
     
+    // remove as observer
+    [self.notesController removeObserver:self forKeyPath:@"selectedObjects"];
+    
 }
 
 - (void)windowDidLoad
@@ -124,6 +150,49 @@
     
     // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
     [self loadPreferences];
+    
+    // observe the notes controller's filter predicate
+    [self.notesController addObserver:self
+                           forKeyPath:@"selectedObjects"  // @"selectionIndexes"
+                              options:0  // NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew broken for array controller
+                              context:NULL];
+    
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
+{
+    
+    if (object == self.notesController && [keyPath isEqualToString:@"selectedObjects"]) {
+
+        static Note *lastSelectedNote = nil;
+        
+//        BOOL noteMessageVisible =self.shouldDisplayMessageOnNote;
+        
+//        [self updateNoteMessage];
+        
+//        Note *oldNote = change[NSKeyValueChangeOldKey];
+//        Note *newNote = change[NSKeyValueChangeNewKey];
+        
+        Note *newNote = (Note *)[self selectedNote];
+        
+        if ([newNote isEqual:lastSelectedNote]) {
+            return;
+        }
+        
+        lastSelectedNote.selectedRange = self.noteText.selectedRange;
+        
+        lastSelectedNote = newNote;
+
+        if (!self.swipeNavigating) {
+            [self performSelector:@selector(updateNoteText:) withObject:lastSelectedNote afterDelay:0.25];
+        }
+
+//        if (self.shouldDisplayMessageOnNote) {
+//            // bizarre case when text field is not visible layout manager delegate don't get called
+//            [self updateNoteText:lastSelectedNote];
+//        }
+        
+    }
     
 }
 
@@ -385,7 +454,7 @@
 		[self.window validateWindowPosition];
 	}
 
-    // the category list settings
+    // the notes list columns settings
     [self.notesTable setColumns:[DocumentPreference prefStringForType:@"Sidebar"
                                                              withName:@"NotesColumns"
                                                          defaultValue:nil
@@ -393,7 +462,7 @@
     
     
     // the splitters settings
-	[self setSplitterFrames];
+	[self loadSplitterFramesPreferences];
 
     // pref data
 	NSData *data = nil;
@@ -463,60 +532,67 @@
 	}
 	
     self.notesController.sortDescriptors = array;
-    
-    // reset props
-	data = nil;
-	array = nil;
-    
-	// Current categories ids
-    data = [DocumentPreference prefBlobForType:@"Notes"
-                                      withName:@"Categories"
-                                  defaultValue:nil
-                        inManagedObjectContext:self.managedObjectContext];
-    
-    if (data) {
-        //NSLog(@"category ID data: %@", data);
-        @try {
-            array = [NSKeyedUnarchiver unarchiveObjectWithData:data];
-        }
-        @catch (NSException *exception) {
-            if ([exception.name isEqualToString:NSInvalidArchiveOperationException]) {
-                array = nil;
-            }
-        }
 
+    // must give some time to let the window appear and correctly update the notes list, (.25 seems to be enough, why? quien sabe...)
+    [self performSelector:@selector(loadListsPreferences) withObject:nil afterDelay:0.25];
+    
+}
+
+- (void)loadSplitterFramesPreferences
+{
+    
+    NSString *rectString = [DocumentPreference prefStringForType:@"Splitter"
+                                                        withName:@"CategoriesFrame"
+                                                    defaultValue:nil
+                                          inManagedObjectContext:self.managedObjectContext];
+    
+    if (!rectString) {
+        // likely first open, just bail out
+        return;
     }
     
-    NSArray *selectedObjects = [self.document managedObjectsFromIDArray:array];
-    if (selectedObjects) {
-        [self.categoriesController setSelectedObjects:selectedObjects];
+    NSRect rect = NSRectFromString(rectString);
+    float categoriesWidth = rect.size.width;
+    
+    if (categoriesWidth > 112) {
+        // retrieve the panes splt view
+        //        [self.splitView setPosition:categoriesWidth ofDividerAtIndex:0];
+        [self.listsSplitView setPosition:categoriesWidth ofDividerAtIndex:0];
     }
     
-//    if (array || array.count > 0) {
-//        NSPersistentStoreCoordinator *coordinator = self.managedObjectContext.persistentStoreCoordinator;
-//        NSMutableArray *selectedObjects = [NSMutableArray arrayWithCapacity:array.count];
-//        for (NSURL *url in array) {
-//            NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:url];
-//            if (objectID) {
-//                NSManagedObject *object = [self.managedObjectContext objectWithID:objectID];
-//                if (object) {
-//                    [selectedObjects addObject:object];
-//                }
-//            }
-//        }
-//        [self.categoriesController setSelectedObjects:selectedObjects];
-//    }
+    rectString = [DocumentPreference prefStringForType:@"Splitter"
+                                              withName:@"NotesFrame"
+                                          defaultValue:nil
+                                inManagedObjectContext:self.managedObjectContext];
     
+    rect = NSRectFromString(rectString);
+    float listsWidth = rect.size.width;
+    if (listsWidth > 112 + 150) {
+        [self.splitView setPosition:listsWidth ofDividerAtIndex:0];
+    }
     
-    // reset vars
-    data = nil;
-    selectedObjects = nil;
+    //    float notesWidth = rect.size.width;
+    //
+    //    if (notesWidth > 150) {
+    //        [self.splitView setPosition:categoriesWidth + notesWidth + self.splitView.dividerThickness ofDividerAtIndex:1];
+    ////        [self.splitView setPosition:categoriesWidth + notesWidth + self.splitView.dividerThickness ofDividerAtIndex:0];
+    //    }
     
-	// Current notes ids
+}
+
+- (void)loadListsPreferences
+{
+    
+    // pref data
+    NSArray *array = nil;
+    NSData *data = nil;
+    NSArray *selectedObjects = nil;
+    
+    // Current categories ids
     data = [DocumentPreference prefBlobForType:@"Notes"
-                                      withName:@"List"
-                                  defaultValue:nil
-                        inManagedObjectContext:self.managedObjectContext];    
+                                              withName:@"Categories"
+                                          defaultValue:nil
+                                inManagedObjectContext:self.managedObjectContext];
     
     if (data) {
         //NSLog(@"category ID data: %@", data);
@@ -530,52 +606,101 @@
         }
         
     }
- 
+    
+    selectedObjects = [self.document managedObjectsFromIDURIArray:array];
+    if (!selectedObjects) {
+        selectedObjects = @[self.categoriesController.allNotesCategory];
+    }
+    
+    [self selectObjects:selectedObjects inController:self.categoriesController];
+    
+//    if (selectedObjects) {
+//        [self.categoriesController setSelectedObjects:selectedObjects];
+//    } else {
+//        [self.categoriesController setSelectedObjects:@[self.categoriesController.allNotesCategory]];
+//    }
+
+    // reset pref data
+    array = nil;
+    data = nil;
+    selectedObjects = nil;
+
+    // Search prefs
+    // search mode (1 simple, 2 regex)
+    self.searchMode = [DocumentPreference prefIntegerForType:@"Find"
+                                                    withName:@"SearchMode"
+                                                defaultValue:1
+                                      inManagedObjectContext:self.managedObjectContext];
+    self.searchMode = MIN(2, MAX(1, self.searchMode)); // make sure value within valid range
+    
+    // search style (1 found notes, 2 wrap around) -- disable this pref setting
+    self.searchStyle = (1|2);
+    //    [DocumentPreference prefIntegerForType:@"Find"
+    //                                  withName:@"SearchStyle"
+    //                              defaultValue:1
+    //                    inManagedObjectContext:self.managedObjectContext];
+    
+    // search string
+    self.searchString = [DocumentPreference prefStringForType:@"Find"
+                                                     withName:@"SearchString"
+                                                 defaultValue:@""
+                                       inManagedObjectContext:self.managedObjectContext];
+//    if ([self.searchString isEqualToString:@""]) {
+//        self.searchString = nil;
+//    }
+    
+    // search scope
+    self.searchScope = [DocumentPreference prefIntegerForType:@"Find"
+                                                     withName:@"SearchScope"
+                                                 defaultValue:0
+                                       inManagedObjectContext:self.managedObjectContext];
+    
+    // update our search field interface
+    NSMenuItem *menuItem = [[self.searchField.cell searchMenuTemplate] itemWithTag:self.searchMode];
+    [self updateSearchField:self.searchField withMenuItem:menuItem];
+//    if (self.searchString) {
+        //        [self.searchField setStringValue:self.searchString];
+    [self filterNotes:self.searchString keepSelection:NO];
+//    }
+    
+    // Current notes ids
+    data = [DocumentPreference prefBlobForType:@"Notes"
+                                              withName:@"List"
+                                          defaultValue:nil
+                                inManagedObjectContext:self.managedObjectContext];
+    
+    if (data) {
+        //NSLog(@"category ID data: %@", data);
+        @try {
+            array = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+        }
+        @catch (NSException *exception) {
+            if ([exception.name isEqualToString:NSInvalidArchiveOperationException]) {
+                array = nil;
+            }
+        }
+        
+    }
+    //    self.loadingText = YES;
+    
     // flag needed to start recording history items
     self.preferencesInited = YES;
-
-    selectedObjects = [self.document managedObjectsFromIDArray:array];
-    if (!(selectedObjects && [self selectNotes:selectedObjects scrollingToSelection:YES])) {
-        // we got no saved selected objects or controller aborted the selection
+    
+    BOOL result = NO;
+    
+    selectedObjects = [self.document managedObjectsFromIDURIArray:array];
+    if (selectedObjects) {
+        // try to reload saved selection
+        result = [self selectNotes:selectedObjects scrollingToSelection:YES];
+    }
+    
+    if (!result) {
         NSManagedObject *note = self.selectedNote;
         if (note) {
             // check if we have some note selected on load and tell History Page controller about it
             [self.pageController navigateForwardToObject:note];
         }
     }
-    
-//    if (array || array.count > 0) {
-//        
-////        NSLog(@"loading notes selection ids: %@", [self selectedNoteIDs]);
-//
-//        NSPersistentStoreCoordinator *coordinator = self.managedObjectContext.persistentStoreCoordinator;
-//        NSMutableArray *selectedObjects = [NSMutableArray arrayWithCapacity:array.count];
-//        for (NSURL *url in array) {
-//            NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:url];
-//            if (objectID) {
-//                NSManagedObject *object = [self.managedObjectContext objectWithID:objectID];
-//                if (object) {
-//                    [selectedObjects addObject:object];
-//                }
-//            }
-//        }
-//        
-////        NSLog(@"loading notes selection objects: %@", selectedObjects);
-//        
-//        if (![self selectNotes:selectedObjects scrollingToSelection:YES]) {
-//            NSManagedObject *note = self.selectedNote;
-//            if (note) {
-//                [self.pageController navigateForwardToObject:note];
-//            }
-//        }
-//
-////        [self.notesController setSelectedObjects:selectedObjects];
-//    } else {
-//        NSManagedObject *note = self.selectedNote;
-//        if (note) {
-//            [self.pageController navigateForwardToObject:note];
-//        }
-//    }
 
 }
 
@@ -596,46 +721,23 @@
     
 }
 
-- (void)setSplitterFrames
+- (void)updateNoteText:(NSManagedObject *)note
 {
     
-    NSString *rectString = [DocumentPreference prefStringForType:@"Splitter"
-                                                        withName:@"CategoriesFrame"
-                                                    defaultValue:nil
-                                          inManagedObjectContext:self.managedObjectContext];
+    [self updateNoteMessage];
     
-    if (!rectString) {
-        // likely first open, just bail out
-        return;
+    if (note) {
+        if (!self.swipeNavigating) {
+            if (self.pageController.arrangedObjects.count == 0 || self.pageController.arrangedObjects[self.pageController.selectedIndex] != note) {
+                [self.pageController navigateForwardToObject:note];
+            } else {
+                NSLog(@"Note %@ already in History", note);
+            }
+        }
     }
+
+    [self performSelector:@selector(findStringInNotes) withObject:nil afterDelay:0.1];
     
-    NSRect rect = NSRectFromString(rectString);
-    float categoriesWidth = rect.size.width;
-    
-    if (categoriesWidth > 112) {
-        // retrieve the panes splt view
-//        [self.splitView setPosition:categoriesWidth ofDividerAtIndex:0];
-        [self.listsSplitView setPosition:categoriesWidth ofDividerAtIndex:0];
-    }
-    
-    rectString = [DocumentPreference prefStringForType:@"Splitter"
-                                              withName:@"NotesFrame"
-                                          defaultValue:nil
-                                inManagedObjectContext:self.managedObjectContext];
-    
-    rect = NSRectFromString(rectString);
-    float listsWidth = rect.size.width;
-    if (listsWidth > 112 + 150) {
-        [self.splitView setPosition:listsWidth ofDividerAtIndex:0];
-    }
-    
-//    float notesWidth = rect.size.width;
-//    
-//    if (notesWidth > 150) {
-//        [self.splitView setPosition:categoriesWidth + notesWidth + self.splitView.dividerThickness ofDividerAtIndex:1];
-////        [self.splitView setPosition:categoriesWidth + notesWidth + self.splitView.dividerThickness ofDividerAtIndex:0];
-//    }
-	   
 }
 
 - (void)updateNoteMessage
@@ -689,6 +791,78 @@
 	
 }
 
+- (void)selectRange:(NSRange)matchedRange hilite:(BOOL)hilite
+{
+
+    // Show a match in the note text view
+//    if (!NSEqualRanges(matchedRange, NSNotFoundRange)) {
+//        @try {
+//            NSInteger textLength = self.noteText.string.length;
+//            if (textLength < matchedRange.location | textLength < matchedRange.location + matchedRange.length) {
+//                // invaild range
+//                return;
+//            }
+//            [self.noteText setSelectedRange:matchedRange];
+//            [self.noteText scrollRangeToVisible:matchedRange];
+//            [self.noteText showFindIndicatorForRange:matchedRange];
+//        }
+//        @catch (NSException *e) {
+//            // do nothing, ignore
+//        }
+//    }
+
+//	if (self.loadingText) {
+//		// there's text being loaded
+//		// defer selection to the layout manager delegate
+//		self.rangeToSelect = matchedRange;
+//	} else {
+		// Show a match in the note text view
+		if (!NSEqualRanges(matchedRange, NSNotFoundRange)) {
+			@try {
+                NSInteger textLength = self.noteText.string.length;
+				if (textLength < matchedRange.location + matchedRange.length) {
+					// invaild range
+					return;
+				}
+//                NSString *rangeString = NSStringFromRange(matchedRange);
+				[self.noteText setSelectedRange:matchedRange];
+//                [self scrollToRangeAndHilite:rangeString];
+//                [self performSelector:@selector(scrollToRangeAndHilite:) withObject:rangeString afterDelay:0.1];
+				[self.noteText scrollRangeToVisible:matchedRange];
+//                [self performSelector:@selector(hiliteRange:) withObject:rangeString afterDelay:0.1];
+                if (hilite) {
+                    [self.noteText showFindIndicatorForRange:matchedRange];
+                }
+				
+			}
+			@catch (NSException *e) {
+				// do nothing, ignore
+			}
+		}
+//	}
+	
+}
+
+- (void)scrollToRangeAndHilite:(NSString *)rangeString
+{
+    
+    NSRange range = NSRangeFromString(rangeString);
+    
+    [self.noteText scrollRangeToVisible:range];
+    
+    [self.noteText showFindIndicatorForRange:range];
+    
+}
+
+- (void)hiliteRange:(NSString *)rangeString
+{
+    
+    NSRange range = NSRangeFromString(rangeString);
+    
+    [self.noteText showFindIndicatorForRange:range];
+    
+}
+
 #pragma mark - document events handling
 - (void)documentClosing
 {
@@ -713,17 +887,10 @@
     
 }
 
-- (NSArray *)selectedIDsInController:(NSArrayController *)controller
+- (NSArray *)selectedURIsInController:(NPManagedObjectsArrayController *)controller
 {
     
-    NSArray *selectedObjects = controller.selectedObjects;
-    NSMutableArray *IDs = [NSMutableArray arrayWithCapacity:selectedObjects.count];
-    for (NSManagedObject *obj in selectedObjects) {
-        [IDs addObject:obj.objectID.URIRepresentation];
-    }
-    
-    // make sure to return an immutable array
-    return [NSArray arrayWithArray:IDs];
+    return [controller selectedObjectsIDURIRepresentations];
     
 }
 
@@ -742,13 +909,390 @@
     
 }
 
+#pragma mark - Notes handling
+- (Note *)noteForRow:(NSInteger)row
+{
+    
+    Note *note = nil;
+    
+    if ([NPGlobalConstants indexValid:row inArray:self.notesController.arrangedObjects]) {
+        
+        note = self.notesController.arrangedObjects[row];
+        
+    }
+    
+    return note;
+
+}
+
+#pragma mark - Search handling
+
+- (void)filterNotes:(NSString *)findString keepSelection:(BOOL)keepSelection
+{
+    
+    NSPredicate *filterPredicate = nil;
+
+    if (findString.length > 0) {
+        if (self.searchMode == searchModeEasy) {
+            filterPredicate = [NSPredicate predicateWithFormat:@"noteText CONTAINS[cd] %@", findString];
+        } else {
+            
+            NSError *regexError = nil;
+            if (![NPGlobalConstants regexValid:findString error:&regexError]) {
+                NSLog(@"Regex Error: %@", regexError.localizedDescription);
+                NSBeep();
+                return;
+            }
+            
+            filterPredicate = [NSPredicate predicateWithFormat:@"noteText MATCHES[cd] %@", findString];
+            
+        }
+    }
+    
+    // needed to remember current selection (one would think NSArrayController takes care of this, but seems it does not when filtering, only when changing contents - which really seems odd)
+    NSArray *selectedNotes = self.notesController.selectedObjects;
+    
+    self.notesController.filterPredicate = filterPredicate;
+    
+    if ([self.notesController.arrangedObjects count] > 0) {
+        // something found
+
+        if (keepSelection) {
+            // try to keep selection
+            self.notesController.selectedObjects = selectedNotes;
+            [self performSelector:@selector(findStringInNotes) withObject:nil afterDelay:0.1];
+        }
+
+        if (self.notesController.selectionIndex == NSNotFound) {
+            // try to avoid empty selection
+            self.notesController.selectionIndex = 0;
+        }
+        
+    } else {
+
+        // take care here of case when filter doesn't yield any result since this will fail to trigger tableview selectionDidChange
+        [self updateNoteMessage];
+
+    }
+        
+}
+
+- (NSRange)findStringInString:(NSString *)findString sourceString:(NSString *)sourceString range:(NSRange)rangeToMatch backwardSearch:(BOOL)backwardSearch
+{
+    
+	// this method searches for next occurrence of a string into another string range, moving backward if desired
+	
+	// let's start with an invalid range
+	NSRange matchedRange = NSNotFoundRange;
+    
+	if (self.searchMode == 1) {
+		// simple search
+		
+		// split the search in a words array
+		NSArray *wordsArray = [findString componentsSeparatedByCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+		
+		if ([wordsArray count] > 0) {
+			
+			NSRange testRange;
+			for (NSString *word in wordsArray) {
+				
+				// search for each of the words in the array
+				testRange = [sourceString rangeOfString:word
+												options:(NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch | (backwardSearch ? NSBackwardsSearch : 0))
+												  range:rangeToMatch];
+				
+				if (!NSEqualRanges(testRange, NSNotFoundRange)) {
+					// if we have a valid range
+					if (NSEqualRanges(matchedRange, NSNotFoundRange)) {
+						// if we have no valid range in store
+						matchedRange = testRange;
+					} else if (backwardSearch ? testRange.location > matchedRange.location : testRange.location < matchedRange.location) {
+						// if test range is more appropriate store it
+						matchedRange = testRange;
+					}
+				}
+                
+			}
+            
+		}
+		
+	} else {
+		// regex search
+		
+        NSError *error = nil;
+        NSRegularExpression *regex = [NSRegularExpression regularExpressionWithPattern:findString
+                                                                               options:NSRegularExpressionCaseInsensitive
+                                                                                 error:&error];
+        
+        if (error) {
+            
+            NSLog(@"Regex error: %@", error.localizedDescription);
+            
+        } else {
+            
+            NSTextCheckingResult *result = nil;
+            
+            if (backwardSearch) {
+                // somewhat complicated trick to perform backward regex
+                // get all matches
+                NSArray *matchedResults = [regex matchesInString:sourceString
+                                                         options:NSMatchingWithoutAnchoringBounds
+                                                           range:rangeToMatch];
+                
+                NSUInteger matchedCount = [matchedResults count];
+                if (matchedCount > 0) {
+                    // pick the last result
+                    result = matchedResults.lastObject;
+                
+                }
+            
+            } else {
+                
+                // simply pick the first result
+                result = [regex firstMatchInString:sourceString
+                                           options:NSMatchingWithoutAnchoringBounds
+                                             range:rangeToMatch];
+                
+            }
+            
+            if (result) {
+                
+                result = [result resultByAdjustingRangesWithOffset:rangeToMatch.location];
+                matchedRange = result.range;
+
+            }
+           
+        }
+        
+	}
+	
+	return matchedRange;
+	
+}
+
+- (void)findStringInNotes:(NSString *)findString 	// This method will search for a string inside the found notes
+				  upStart:(BOOL)upStart				// if YES, it will start from the beginning of current note
+		   backwardSearch:(BOOL)backwardSearch		// if YES, it will search backward
+		 searchFoundNotes:(BOOL)searchFoundNotes	// if NO, it will search only inside the current note
+			   wrapAround:(BOOL)wrapAround			// if YES, it will keep on searching from the beginning when end of search range is reached
+					quiet:(BOOL)quiet				// if YES, it will not beep when no match is found
+{
+	
+	NSRange matchedRange = NSNotFoundRange; // here we will store the result
+    NSInteger currentNoteIndex = self.notesController.selectionIndex;
+    
+	if ([NPGlobalConstants indexValid:currentNoteIndex inArray:self.notesController.arrangedObjects]) {
+        
+		// flag to avoid redundant finds when note selection changes
+		self.searchInProgress = YES;
+		
+		// vars to shrink the range
+		NSInteger loc, len;
+		
+		// the string to search - start with current note
+		NSString *sourceString = [self noteForRow:currentNoteIndex].noteText; // [self.noteText string];
+		NSUInteger textLength = [sourceString length];
+		
+		if (upStart) {
+			//  look up entire text
+			loc = 0;
+			len = textLength;
+		} else {
+			//  look only in the remaining portion
+			NSRange selectedRange = [self.noteText selectedRange];
+			loc = (backwardSearch ? 0 : selectedRange.location + selectedRange.length + 1);
+			len = (backwardSearch ? selectedRange.location - 1 : textLength - loc);
+		}
+		
+		if ((loc >= textLength) || (len <= 0)) {
+			// invalid range
+			matchedRange = NSNotFoundRange;
+			
+		} else {
+			
+			matchedRange = [self findStringInString:findString
+									   sourceString:sourceString
+											  range:NSMakeRange(loc, len)
+									 backwardSearch:backwardSearch];
+			
+		}
+		
+		if (NSEqualRanges(matchedRange, NSNotFoundRange)) {
+			// still have to keep searching
+			
+			if (searchFoundNotes) {
+				// keep looking into other notes
+				
+				NSUInteger count = [self.notesController.arrangedObjects count];
+				if (count > 0) {
+					// ok, more notes to search
+                    
+					NSInteger startIndex = currentNoteIndex;
+					NSInteger index = 0;
+					BOOL turnAround = NO;
+					for (NSUInteger i = 1; i < count; i++) {
+						// check if we're at the bottom of the list
+						index = (backwardSearch ? startIndex - i : startIndex + i);
+						if (backwardSearch ? (index < 0) : (index == count)) {
+							if (wrapAround) {
+								//  let's start over
+								startIndex = (backwardSearch ? count - currentNoteIndex : currentNoteIndex - count);
+								index = (backwardSearch ? startIndex - i : startIndex + i);
+								turnAround = YES;
+							} else {
+								break;
+							}
+						} else if (index == currentNoteIndex) {
+							//  we're back where we started
+							break;
+						}
+						
+						// the string to search - get it from database
+						sourceString = [self noteForRow:index].noteText;
+						textLength = [sourceString length];
+						matchedRange = [self findStringInString:findString
+												   sourceString:sourceString
+														  range:NSMakeRange(0, textLength)
+												 backwardSearch:backwardSearch];
+						
+						if (!NSEqualRanges(matchedRange, NSNotFoundRange)) {
+							//  well, some match found - let's select that row
+							self.notesController.selectionIndex = index;
+//							if (turnAround) {
+//								[turnaroundView setFlipped:(backwardSearch ? YES : NO)];
+//								[turnaroundView flashWithContext:nil];
+//							}
+							break;
+						}
+						
+					}
+				}
+			}
+			
+			if (NSEqualRanges(matchedRange, NSNotFoundRange)) {
+				// still not found after all
+				if (wrapAround) {
+					if ((backwardSearch ? loc == 0 : loc > 0)) {
+						//  let's give it a last round in the current note
+						sourceString = [self.noteText string];
+						textLength = [sourceString length];
+						
+						matchedRange = [self findStringInString:findString
+												   sourceString:sourceString
+														  range:NSMakeRange(0, textLength)
+												 backwardSearch:backwardSearch];
+						
+						if (!NSEqualRanges(matchedRange, NSNotFoundRange)) {
+//							[turnaroundView setFlipped:(backwardSearch ? YES : NO)];
+//							[turnaroundView flashWithContext:nil];
+						}
+						
+					}
+				}
+			}
+			
+		}
+		
+		if (NSEqualRanges(matchedRange, NSNotFoundRange)) {
+			//  we made our best but no success
+			if (!quiet) {
+				// make we get heard
+				NSBeep();
+			}
+		} else {
+			// put the matched string in the find pasteboard - Apple likes it
+			NSPasteboard *findPasteboard = [NSPasteboard pasteboardWithName:NSFindPboard];
+			[findPasteboard declareTypes:[NSArray arrayWithObject:NSStringPboardType] owner:nil];
+			NSString *foundString = @"";
+			@try {
+				foundString = [sourceString substringWithRange:matchedRange];
+			}
+			@catch (NSException *e) {
+				// do nothing, ignore
+			}
+			@finally {
+				[findPasteboard setString:foundString forType:NSStringPboardType];
+			}
+		}
+		
+	}
+	
+	// update the scope bar interface
+//	[self handleScopeBar:matchedRange];
+    [self selectRange:matchedRange hilite:YES];
+	
+	// free the flag to trigger searches
+	self.searchInProgress = NO;
+	
+}
+
+- (void)updateSearchField:(NSSearchField *)searchField withMenuItem:(NSMenuItem *)menuItem
+{
+    
+    // update the check marks on menu
+    [[menuItem.menu itemWithTag:(self.searchMode == searchModeEasy ? searchModeRegex : searchModeEasy)] setState:NSOffState];
+    [menuItem setState:NSOnState];
+
+    //    // update formatter
+//    [self.searchField.formatter setValue:(self.searchMode == searchModeEasy ? @(NO) : @(YES)) forKey:@"regexSearch"];
+    // update placeholder
+    
+    [self.searchField.cell setPlaceholderString:[menuItem title]];
+    
+}
+
+- (void)findStringInNotes
+{
+    
+    if (self.searchString.length > 0) {
+        
+        [self findStringInNotes:self.searchString
+                        upStart:YES
+                 backwardSearch:NO
+               searchFoundNotes:YES
+                     wrapAround:YES
+                          quiet:YES];
+        
+    } else {
+        
+        Note *note = (Note *)[self selectedNote];
+        
+        if (!NSEqualRanges(note.selectedRange, NSNotFoundRange)) {
+            NSInteger textLength = self.noteText.string.length;
+            if (textLength >= note.selectedRange.location + note.selectedRange.length) {
+                // valid range
+                self.noteText.selectedRange = note.selectedRange;
+            }
+        }
+        
+    }
+
+}
+
+//- (void)setSearchMode:(NSInteger)searchMode
+//{
+//    
+//    NSDictionary *optionsDictionary = @{NSAlwaysPresentsApplicationModalAlertsBindingOption: @(NO),
+//                                        NSRaisesForNotApplicableKeysBindingOption : @(YES),
+//                                        NSValidatesImmediatelyBindingOption : @(YES),
+//                                        NSDisplayNameBindingOption : @"Easy Search",
+//                                        NSPredicateFormatBindingOption : @"note contains[cd] $value"};
+//    
+//    [self.searchField bind:NSPredicateBinding
+//                  toObject:self.notesController
+//               withKeyPath:NSFilterPredicateBinding
+//                   options:optionsDictionary];
+//    
+//    _searchMode = searchMode;
+//    
+//}
 
 #pragma mark - Categories handling
 
 - (NSArray *)selectedCategoryIDs
 {
     
-    return [self selectedIDsInController:self.categoriesController];
+    return [self selectedURIsInController:self.categoriesController];
     
 }
 
@@ -779,7 +1323,7 @@
 - (NSArray *)selectedNoteIDs
 {
     
-    return [self selectedIDsInController:self.notesController];
+    return [self selectedURIsInController:self.notesController];
     
 }
 
@@ -817,6 +1361,13 @@
 //    }
     
     BOOL success = [self selectObjects:notes inController:self.notesController];
+
+    if (!success && self.searchString.length > 0) {
+        // try to locate the wanted notes removing the search filter
+        self.searchString = @"";
+        [self filterNotes:self.searchString keepSelection:NO];
+        success = [self selectObjects:notes inController:self.notesController];
+    }
 
     if (!success && self.categoriesController.selectionIndex != 0) {
         // try to locate the wanted notes in All Notes virtual category
@@ -867,6 +1418,28 @@
 }
 
 #pragma mark - Split View delegate
+
+- (NSRect)splitView:(NSSplitView *)splitView additionalEffectiveRectOfDividerAtIndex:(NSInteger)dividerIndex
+{
+	
+	// will return the splitter handle at the bottom of the list
+	if ([[[splitView subviews] objectAtIndex:0] isHidden]) {
+		return NSZeroRect;
+	}
+	
+	NSRect splitRect, subViewRect;
+	CGFloat x, y;
+	
+	subViewRect = [[[splitView subviews] objectAtIndex:dividerIndex] frame];
+	
+	x = subViewRect.size.width - 15.00;
+	y = subViewRect.size.height - 23;
+	
+	splitRect = NSMakeRect(x, y, 15.00, 23.00);
+	
+	return splitRect;
+	
+}
 
 - (BOOL)splitView:(NSSplitView *)splitView canCollapseSubview:(NSView *)subview
 {
@@ -930,13 +1503,39 @@
     
     if (senderTable == self.categoriesTable) {
         NSLog(@"Selected category: %@", [self.categoriesController.selection valueForKey:@"categoryName"]);
+
+        if (self.searchString.length > 0) {
+            if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
+                // if not Option key pressed reset the search string
+                //            [self.searchField setStringValue:@""];
+                self.searchString = @"";
+                [self filterNotes:self.searchString keepSelection:YES];
+            }
+
+        }
+
     }
     
     if (senderTable == self.notesTable) {
         NSLog(@"Selected note: %@", [self.notesController.selection valueForKey:@"noteTitle"]);
+
+//        [self updateNoteMessage];
+
+//        self.rangeToSelect = NSNotFoundRange;
+//        self.loadingText = YES;
+        
+//        if (self.preferencesInited && self.searchString) {
+//
+//            [self findStringInNotes:self.searchString
+//                            upStart:YES
+//                     backwardSearch:NO
+//                   searchFoundNotes:YES
+//                         wrapAround:YES
+//                              quiet:YES];
+//
+//        }
+        
     }
-    
-    [self updateNoteMessage];
     
 }
 
@@ -984,31 +1583,74 @@
 
 #pragma mark layoutManagerDelegate
 
-- (void)layoutManager:(NSLayoutManager *)aLayoutManager didCompleteLayoutForTextContainer:(NSTextContainer *)aTextContainer atEnd:(BOOL)flag
-{
-    
-    static NSManagedObject *note;
-    
-    if (!(self.preferencesInited && flag)) {
-        return;
-    }
-    
-    NSManagedObject *currentNote = [self selectedNote];
-    
-    if (note != currentNote) {
-        note = currentNote;
-        if (note  && !self.swipeNavigating) {
-            [self.pageController navigateForwardToObject:note];
-        }
-    }
-    
-}
+//- (void)layoutManagerDidInvalidateLayout:(NSLayoutManager *)sender
+//{
+//    
+//    if (self.preferencesInited) {
+//        self.loadingText = YES;
+//    }
+//    
+//}
+
+//- (void)layoutManager:(NSLayoutManager *)aLayoutManager didCompleteLayoutForTextContainer:(NSTextContainer *)aTextContainer atEnd:(BOOL)flag
+//{
+//    
+//    static NSManagedObject *note;
+//    
+//    return;
+//    
+//    if (!(self.preferencesInited && flag)) {
+//        return;
+//    }
+//    
+////    self.loadingText = NO;
+//    
+////    if (!NSEqualRanges(self.rangeToSelect, NSNotFoundRange)) {
+////        
+////        NSInteger textLength = aLayoutManager.textStorage.string.length;
+////        
+////        if (textLength >= self.rangeToSelect.location + self.rangeToSelect.length) {
+////            // valid range
+////            
+////            // Show a match in the note text view
+////            [self selectRange:self.rangeToSelect];
+////            
+////            // reset the range to hilite
+////            self.rangeToSelect = NSNotFoundRange;
+////
+////        }
+////        
+////	}
+//
+//    NSManagedObject *currentNote = [self selectedNote];
+//    
+//    if (note != currentNote) {
+//        note = currentNote;
+//        if (!self.swipeNavigating) {
+//            [self updateNoteText:note];
+//        }
+//    }
+//    
+////      if (note) {
+////            if (!self.swipeNavigating) {
+//////                if (self.pageController.arrangedObjects.count == 0 || self.pageController.arrangedObjects[self.pageController.selectedIndex] != note) {
+//////                    [self.pageController navigateForwardToObject:note];
+//////                } else {
+//////                    NSLog(@"Note %@ already in History", note);
+//////                }
+//////                [self performSelector:@selector(findStringInNotes) withObject:nil afterDelay:0.1];
+////            }
+////        }
+////    }
+//    
+//}
 
 #pragma mark - Page Controller delegate
 
 - (void)pageControllerWillStartLiveTransition:(NSPageController *)pageController
 {
     
+    // set swiping flag
     self.swipeNavigating = YES;
     
 }
@@ -1016,9 +1658,13 @@
 - (void)pageController:(NSPageController *)pageController didTransitionToObject:(id)object
 {
     
+    // set this flag to tell the pageControllerDidEndLiveTransition event that there's some UI job to do
+    self.swipeTransitionConfirmed = YES;
+    
     if (self.swipeNavigating) {
         
-        if (![self selectNotes:@[object] scrollingToSelection:YES]) {
+        // select here the wanted note, but defer scrolling the table to avoid blocking the animation
+        if (![self selectNotes:@[object] scrollingToSelection:NO]) {
             // something wrong, can't find the wanted note
             NSLog(@"something wrong, can't navigate to note %@", object);
             NSBeep();
@@ -1031,9 +1677,21 @@
 - (void)pageControllerDidEndLiveTransition:(NSPageController *)pageController
 {
     
-    self.swipeNavigating = NO;
-    
+    // lets complete the animation
     [pageController completeTransition];
+    
+    if (self.swipeTransitionConfirmed) {
+        // there's some UI job to do, reset the flag
+        self.swipeTransitionConfirmed = NO;
+        // want the selection to be visible in table, but only after transition is complete avoiding to block the animation
+        [self.notesTable scrollRowToVisible:self.notesTable.selectedRow];
+        // perform text selection and hilite when needed
+        [self performSelector:@selector(updateNoteText:) withObject:[self selectedNote] afterDelay:0.25];
+//        [self updateNoteText:[self selectedNote]];
+    }
+    
+    // reset swiping flag
+    self.swipeNavigating = NO;
     
 }
 
@@ -1046,6 +1704,70 @@
 
     [self toggleLists];
     
+}
+
+- (IBAction)searchNotes:(id)sender {
+    
+	if (self.searchInProgress) {
+		// we're already searching
+		return;
+	}
+	
+//	if ([self.document isDocumentEdited]) {
+//		// save changes if any
+//		[self.document saveDocument:self];
+//	}
+	
+//	id categoryToSearch;
+//	
+//	NSString *theString = [sender stringValue];
+//	if ([theString isEqualToString:@""]) {
+////        [sender setStringValue:@"\\*"];
+//		// Clear search
+//		self.searchString = nil;
+//		theString = nil;
+//		// if no string we want only notes inside selected category
+//		categoryToSearch = [self selectedCategoryIDs] ;
+//	} else {
+//		self.searchString = theString;
+////		if ([[scopeMatrix selectedCell] tag] != 0) {
+////			// if scope is not all we want only notes inside selected category
+////			categoryToSearch = [tableCategoriesController selectedCategoryID ];
+////		}
+//	}
+	
+	[self filterNotes:self.searchString keepSelection:YES];
+
+}
+
+- (IBAction)changeSearchMode:(id)sender {
+
+    // sender is required to have an appropriate tag
+    NSInteger mode = [sender tag];
+    
+    if (mode != self.searchMode) {
+        
+        // need to update the appropriate menu item in search field menu
+        NSMenuItem *menuItem;
+        if ([sender isKindOfClass:[NSMenuItem class]]) {
+            // sender is a menu and we assume this menu is the search field's one
+            menuItem = sender;
+        } else {
+            // sender is some other control, retrieve our search field menu
+            menuItem = [[self.searchField.cell searchMenuTemplate] itemWithTag:mode];
+        }
+		
+        // set new mode
+        self.searchMode = mode;
+        
+        // update the check marks on menu and placeholder on field
+		[self updateSearchField:self.searchField withMenuItem:menuItem];
+        
+        // update filter
+		[self searchNotes:self.searchField];
+		
+	}
+
 }
 
 

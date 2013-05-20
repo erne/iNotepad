@@ -12,6 +12,8 @@
 
 @implementation NPCategoriesArrayController
 
+NSString * const kAllNotesCategoryIdentifier = @"AllNotesCategory";
+
 - (void)prepareContent
 {
     
@@ -23,21 +25,23 @@
         NSLog(@"Error fetching all categories: %@", error.localizedDescription);
     }
 
+    
+    
     NSEntityDescription *entity = [[model entitiesByName] objectForKey:@"Category"];
-    Category *allNotesCategory = [[Category alloc] initWithEntity:entity insertIntoManagedObjectContext:nil];
-    allNotesCategory.categoryName = NSLocalizedString(@"All Notes", @"All Notes");
-    allNotesCategory.position = @(-1);
+    self.allNotesCategory = [[Category alloc] initWithEntity:entity insertIntoManagedObjectContext:nil];
+    self.allNotesCategory.categoryName = NSLocalizedString(@"All Notes", @"All Notes");
+    self.allNotesCategory.position = @(-1);
     
     NSFetchRequest *fetchAllNotes = [model fetchRequestTemplateForName:@"FetchAllNotes"];
     NSArray *allNotesArray = [self.managedObjectContext executeFetchRequest:fetchAllNotes error:&error];
     if (allNotesArray && allNotesArray.count > 0) {
-        [allNotesCategory addNotes:[NSSet setWithArray:allNotesArray]];
+        [self.allNotesCategory addNotes:[NSSet setWithArray:allNotesArray]];
     } else {
         NSLog(@"Error fetching all notes: %@", error.localizedDescription);
     }
     
     NSMutableArray *tempArray = [allCategoriesArray mutableCopy];
-    [tempArray addObject:allNotesCategory];
+    [tempArray addObject:self.allNotesCategory];
     allCategoriesArray = [NSArray arrayWithArray:tempArray];
     
     [self setContent:allCategoriesArray];
@@ -45,18 +49,25 @@
     NPCategoriesArraySortDescriptor *categoriesArraySortDescriptor = [NPCategoriesArraySortDescriptor sortDescriptorWithKey:@"position" ascending:YES];
     NSSortDescriptor *categoriesArraySortDescriptor2 = [NSSortDescriptor sortDescriptorWithKey:@"categoryName" ascending:YES selector:@selector(localizedCaseInsensitiveCompare:)];
     [self setSortDescriptors:@[categoriesArraySortDescriptor, categoriesArraySortDescriptor2]];
-    
+
 }
 
-//- (void)rearrangeObjects
-//{
-//    
-//    NSLog(@"rearranging categories");
-//    
-//    
-//    
-//    [super rearrangeObjects];
-//
-//}
+- (NSArray *)selectedObjectsIDURIRepresentations
+{
+    
+    NSArray *selectedObjects = self.selectedObjects;
+    NSMutableArray *IDURIs = [NSMutableArray arrayWithCapacity:selectedObjects.count];
+    for (NSManagedObject *obj in selectedObjects) {
+        if ([obj isEqual:self.allNotesCategory]) {
+            [IDURIs addObject:kAllNotesCategoryIdentifier];
+        } else {
+            [IDURIs addObject:obj.objectID.URIRepresentation];            
+        }
+    }
+    
+    // make sure to return an immutable array
+    return [NSArray arrayWithArray:IDURIs];   
+    
+}
 
 @end

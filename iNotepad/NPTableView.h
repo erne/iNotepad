@@ -13,8 +13,8 @@
 
 @property BOOL disableTabEditing;
 
-//@property IBOutlet NSView *nextTabView;
-@property IBOutlet NSView *previousTabView;
+@property (unsafe_unretained) IBOutlet NSView *nextTabView;
+@property (unsafe_unretained) IBOutlet NSView *previousTabView;
 
 // Restoration methods
 - (NSString *)saveColumnsString;

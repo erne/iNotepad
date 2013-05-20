@@ -15,6 +15,8 @@
                   withName:(NSString *)name
              forCategories:(NSSet *)categories;
 
++ (Note *)emptyNewNote;
+
 // preferred utility method to set the name of a note
 - (void)updateNoteName:(NSString *)name;
 // preferred utility method to set the text of a note

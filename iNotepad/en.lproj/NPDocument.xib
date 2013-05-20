@@ -11,16 +11,23 @@
 			<string key="NS.object.0">3084</string>
 		</object>
 		<array key="IBDocument.IntegratedClassDependencies">
+			<string>IBCustomFormatter</string>
 			<string>IBNSLayoutConstraint</string>
 			<string>NSArrayController</string>
+			<string>NSButton</string>
+			<string>NSButtonCell</string>
 			<string>NSCustomObject</string>
 			<string>NSCustomView</string>
 			<string>NSDateFormatter</string>
 			<string>NSImageCell</string>
 			<string>NSImageView</string>
+			<string>NSMenu</string>
+			<string>NSMenuItem</string>
 			<string>NSPageController</string>
 			<string>NSScrollView</string>
 			<string>NSScroller</string>
+			<string>NSSearchField</string>
+			<string>NSSearchFieldCell</string>
 			<string>NSSegmentedCell</string>
 			<string>NSSegmentedControl</string>
 			<string>NSSplitView</string>
@@ -109,6 +116,91 @@
 			<object class="NSPageController" id="707254226">
 				<int key="NSTransitionStyle">0</int>
 			</object>
+			<object class="NSCustomObject" id="388978760">
+				<string key="NSClassName">NPRegexValidator</string>
+			</object>
+			<object class="IBCustomFormatter" id="351077304"/>
+			<object class="NSMenu" id="589059883">
+				<string key="NSTitle">SearchMenu</string>
+				<array class="NSMutableArray" key="NSMenuItems">
+					<object class="NSMenuItem" id="210639342">
+						<reference key="NSMenu" ref="589059883"/>
+						<bool key="NSIsDisabled">YES</bool>
+						<string key="NSTitle">Search Mode</string>
+						<string key="NSKeyEquiv"/>
+						<int key="NSMnemonicLoc">2147483647</int>
+						<object class="NSCustomResource" key="NSOnImage" id="298423093">
+							<string key="NSClassName">NSImage</string>
+							<string key="NSResourceName">NSMenuCheckmark</string>
+						</object>
+						<object class="NSCustomResource" key="NSMixedImage" id="749132841">
+							<string key="NSClassName">NSImage</string>
+							<string key="NSResourceName">NSMenuMixedState</string>
+						</object>
+					</object>
+					<object class="NSMenuItem" id="1042740742">
+						<reference key="NSMenu" ref="589059883"/>
+						<int key="NSIndent">1</int>
+						<string key="NSTitle">Easy Search</string>
+						<string key="NSKeyEquiv"/>
+						<int key="NSMnemonicLoc">2147483647</int>
+						<int key="NSState">1</int>
+						<reference key="NSOnImage" ref="298423093"/>
+						<reference key="NSMixedImage" ref="749132841"/>
+						<int key="NSTag">1</int>
+					</object>
+					<object class="NSMenuItem" id="18758940">
+						<reference key="NSMenu" ref="589059883"/>
+						<int key="NSIndent">1</int>
+						<string key="NSTitle">Regular Expression</string>
+						<string key="NSKeyEquiv"/>
+						<int key="NSMnemonicLoc">2147483647</int>
+						<reference key="NSOnImage" ref="298423093"/>
+						<reference key="NSMixedImage" ref="749132841"/>
+						<int key="NSTag">2</int>
+					</object>
+					<object class="NSMenuItem" id="820538556">
+						<reference key="NSMenu" ref="589059883"/>
+						<bool key="NSIsDisabled">YES</bool>
+						<string key="NSTitle">Recent Searches</string>
+						<string key="NSKeyEquiv"/>
+						<int key="NSMnemonicLoc">2147483647</int>
+						<reference key="NSOnImage" ref="298423093"/>
+						<reference key="NSMixedImage" ref="749132841"/>
+						<int key="NSTag">1000</int>
+					</object>
+					<object class="NSMenuItem" id="228705010">
+						<reference key="NSMenu" ref="589059883"/>
+						<int key="NSIndent">1</int>
+						<string key="NSTitle">Item</string>
+						<string key="NSKeyEquiv"/>
+						<int key="NSMnemonicLoc">2147483647</int>
+						<reference key="NSOnImage" ref="298423093"/>
+						<reference key="NSMixedImage" ref="749132841"/>
+						<int key="NSTag">1001</int>
+					</object>
+					<object class="NSMenuItem" id="299170660">
+						<reference key="NSMenu" ref="589059883"/>
+						<int key="NSIndent">1</int>
+						<string key="NSTitle">Clear Recents</string>
+						<string key="NSKeyEquiv"/>
+						<int key="NSMnemonicLoc">2147483647</int>
+						<reference key="NSOnImage" ref="298423093"/>
+						<reference key="NSMixedImage" ref="749132841"/>
+						<int key="NSTag">1002</int>
+					</object>
+					<object class="NSMenuItem" id="208307358">
+						<reference key="NSMenu" ref="589059883"/>
+						<int key="NSIndent">1</int>
+						<string key="NSTitle">No Recents</string>
+						<string key="NSKeyEquiv"/>
+						<int key="NSMnemonicLoc">2147483647</int>
+						<reference key="NSOnImage" ref="298423093"/>
+						<reference key="NSMixedImage" ref="749132841"/>
+						<int key="NSTag">1003</int>
+					</object>
+				</array>
+			</object>
 			<object class="NSWindowTemplate" id="963162155">
 				<int key="NSWindowStyleMask">15</int>
 				<int key="NSWindowBacking">2</int>
@@ -128,6 +220,99 @@
 					<int key="NSToolbarDisplayMode">1</int>
 					<int key="NSToolbarSizeMode">1</int>
 					<dictionary class="NSMutableDictionary" key="NSToolbarIBIdentifiedItems">
+						<object class="NSToolbarItem" key="4AF0B9F9-7B85-4F7B-9823-CED39C1258C5" id="377162082">
+							<object class="NSMutableString" key="NSToolbarItemIdentifier">
+								<characters key="NS.bytes">4AF0B9F9-7B85-4F7B-9823-CED39C1258C5</characters>
+							</object>
+							<string key="NSToolbarItemLabel">Search</string>
+							<string key="NSToolbarItemPaletteLabel">Search</string>
+							<nil key="NSToolbarItemToolTip"/>
+							<object class="NSSearchField" key="NSToolbarItemView" id="710021001">
+								<nil key="NSNextResponder"/>
+								<int key="NSvFlags">268</int>
+								<string key="NSFrame">{{0, 14}, {116, 22}}</string>
+								<string key="NSReuseIdentifierKey">_NS:9</string>
+								<int key="NSTag">100</int>
+								<bool key="NSEnabled">YES</bool>
+								<object class="NSSearchFieldCell" key="NSCell" id="868191054">
+									<int key="NSCellFlags">342884416</int>
+									<int key="NSCellFlags2">268436544</int>
+									<object class="NSFont" key="NSSupport" id="779203010">
+										<string key="NSName">LucidaGrande</string>
+										<double key="NSSize">13</double>
+										<int key="NSfFlags">1044</int>
+									</object>
+									<string key="NSPlaceholderString">Easy Search</string>
+									<string key="NSCellIdentifier">_NS:9</string>
+									<reference key="NSControlView" ref="710021001"/>
+									<bool key="NSDrawsBackground">YES</bool>
+									<int key="NSTextBezelStyle">1</int>
+									<object class="NSColor" key="NSBackgroundColor" id="519156476">
+										<int key="NSColorSpace">6</int>
+										<string key="NSCatalogName">System</string>
+										<string key="NSColorName">textBackgroundColor</string>
+										<object class="NSColor" key="NSColor" id="1004646504">
+											<int key="NSColorSpace">3</int>
+											<bytes key="NSWhite">MQA</bytes>
+										</object>
+									</object>
+									<object class="NSColor" key="NSTextColor" id="883685769">
+										<int key="NSColorSpace">6</int>
+										<string key="NSCatalogName">System</string>
+										<string key="NSColorName">controlTextColor</string>
+										<object class="NSColor" key="NSColor" id="467398870">
+											<int key="NSColorSpace">3</int>
+											<bytes key="NSWhite">MAA</bytes>
+										</object>
+									</object>
+									<object class="NSButtonCell" key="NSSearchButtonCell">
+										<int key="NSCellFlags">0</int>
+										<int key="NSCellFlags2">0</int>
+										<string key="NSContents">search</string>
+										<reference key="NSControlView" ref="710021001"/>
+										<string key="NSAction">_searchFieldSearch:</string>
+										<reference key="NSTarget" ref="868191054"/>
+										<int key="NSButtonFlags">138690560</int>
+										<int key="NSButtonFlags2">0</int>
+										<string key="NSKeyEquivalent"/>
+										<int key="NSPeriodicDelay">400</int>
+										<int key="NSPeriodicInterval">75</int>
+									</object>
+									<object class="NSButtonCell" key="NSCancelButtonCell">
+										<int key="NSCellFlags">0</int>
+										<int key="NSCellFlags2">0</int>
+										<string key="NSContents">clear</string>
+										<array class="NSMutableArray" key="NSAccessibilityOverriddenAttributes">
+											<dictionary class="NSMutableDictionary">
+												<string key="AXDescription">cancel</string>
+												<integer value="1" key="NSAccessibilityEncodedAttributesValueType"/>
+											</dictionary>
+										</array>
+										<reference key="NSControlView" ref="710021001"/>
+										<string key="NSAction">_searchFieldCancel:</string>
+										<reference key="NSTarget" ref="868191054"/>
+										<int key="NSButtonFlags">138690560</int>
+										<int key="NSButtonFlags2">0</int>
+										<string key="NSKeyEquivalent"/>
+										<int key="NSPeriodicDelay">400</int>
+										<int key="NSPeriodicInterval">75</int>
+									</object>
+									<string key="NSRecentsAutosaveName">RecentSearches</string>
+									<int key="NSMaximumRecents">10</int>
+								</object>
+								<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
+							</object>
+							<nil key="NSToolbarItemImage"/>
+							<nil key="NSToolbarItemTarget"/>
+							<nil key="NSToolbarItemAction"/>
+							<string key="NSToolbarItemMinSize">{96, 22}</string>
+							<string key="NSToolbarItemMaxSize">{300, 22}</string>
+							<bool key="NSToolbarItemEnabled">YES</bool>
+							<bool key="NSToolbarItemAutovalidates">YES</bool>
+							<int key="NSToolbarItemTag">100</int>
+							<bool key="NSToolbarIsUserRemovable">YES</bool>
+							<int key="NSToolbarItemVisibilityPriority">0</int>
+						</object>
 						<object class="NSToolbarItem" key="8FA41934-B90D-4211-AC46-97D65E5BED12" id="335272163">
 							<object class="NSMutableString" key="NSToolbarItemIdentifier">
 								<characters key="NS.bytes">8FA41934-B90D-4211-AC46-97D65E5BED12</characters>
@@ -144,11 +329,7 @@
 								<object class="NSSegmentedCell" key="NSCell" id="301598708">
 									<int key="NSCellFlags">67108864</int>
 									<int key="NSCellFlags2">0</int>
-									<object class="NSFont" key="NSSupport" id="779203010">
-										<string key="NSName">LucidaGrande</string>
-										<double key="NSSize">13</double>
-										<int key="NSfFlags">1044</int>
-									</object>
+									<reference key="NSSupport" ref="779203010"/>
 									<string key="NSCellIdentifier">_NS:9</string>
 									<reference key="NSControlView" ref="127139237"/>
 									<array class="NSMutableArray" key="NSSegmentImages">
@@ -237,14 +418,8 @@
 								<string key="NSKeyEquiv"/>
 								<int key="NSKeyEquivModMask">1048576</int>
 								<int key="NSMnemonicLoc">2147483647</int>
-								<object class="NSCustomResource" key="NSOnImage" id="694256553">
-									<string key="NSClassName">NSImage</string>
-									<string key="NSResourceName">NSMenuCheckmark</string>
-								</object>
-								<object class="NSCustomResource" key="NSMixedImage" id="75741282">
-									<string key="NSClassName">NSImage</string>
-									<string key="NSResourceName">NSMenuMixedState</string>
-								</object>
+								<reference key="NSOnImage" ref="298423093"/>
+								<reference key="NSMixedImage" ref="749132841"/>
 							</object>
 						</object>
 						<object class="NSToolbarItem" key="NSToolbarPrintItem" id="979900487">
@@ -330,8 +505,8 @@
 								<string key="NSKeyEquiv"/>
 								<int key="NSKeyEquivModMask">1048576</int>
 								<int key="NSMnemonicLoc">2147483647</int>
-								<reference key="NSOnImage" ref="694256553"/>
-								<reference key="NSMixedImage" ref="75741282"/>
+								<reference key="NSOnImage" ref="298423093"/>
+								<reference key="NSMixedImage" ref="749132841"/>
 							</object>
 						</object>
 					</dictionary>
@@ -343,6 +518,7 @@
 						<reference ref="979900487"/>
 						<reference ref="363086722"/>
 						<reference ref="220469206"/>
+						<reference ref="377162082"/>
 					</array>
 					<array key="NSToolbarIBDefaultItems">
 						<reference ref="491336856"/>
@@ -351,6 +527,8 @@
 						<reference ref="451658793"/>
 						<reference ref="220469206"/>
 						<reference ref="979900487"/>
+						<reference ref="220469206"/>
+						<reference ref="377162082"/>
 					</array>
 					<array key="NSToolbarIBSelectableItems" id="0"/>
 				</object>
@@ -371,6 +549,65 @@
 											<reference key="NSNextResponder" ref="62283736"/>
 											<int key="NSvFlags">256</int>
 											<array class="NSMutableArray" key="NSSubviews">
+												<object class="NSButton" id="845340912">
+													<reference key="NSNextResponder" ref="392652553"/>
+													<int key="NSvFlags">268</int>
+													<string key="NSFrame">{{32, -1}, {82, 26}}</string>
+													<reference key="NSSuperview" ref="392652553"/>
+													<reference key="NSWindow"/>
+													<reference key="NSNextKeyView" ref="211078476"/>
+													<string key="NSReuseIdentifierKey">_NS:22</string>
+													<bool key="NSEnabled">YES</bool>
+													<object class="NSButtonCell" key="NSCell" id="191911214">
+														<int key="NSCellFlags">-2080374784</int>
+														<int key="NSCellFlags2">134217728</int>
+														<string key="NSContents"/>
+														<reference key="NSSupport" ref="779203010"/>
+														<string key="NSCellIdentifier">_NS:22</string>
+														<reference key="NSControlView" ref="845340912"/>
+														<int key="NSButtonFlags">145506304</int>
+														<int key="NSButtonFlags2">34</int>
+														<object class="NSCustomResource" key="NSNormalImage" id="68018111">
+															<string key="NSClassName">NSImage</string>
+															<string key="NSResourceName">SplitterHandle</string>
+														</object>
+														<reference key="NSAlternateImage" ref="68018111"/>
+														<string key="NSAlternateContents"/>
+														<string key="NSKeyEquivalent"/>
+														<int key="NSPeriodicDelay">400</int>
+														<int key="NSPeriodicInterval">75</int>
+													</object>
+													<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
+												</object>
+												<object class="NSButton" id="610863114">
+													<reference key="NSNextResponder" ref="392652553"/>
+													<int key="NSvFlags">268</int>
+													<string key="NSFrame">{{-1, -1}, {34, 26}}</string>
+													<reference key="NSSuperview" ref="392652553"/>
+													<reference key="NSWindow"/>
+													<reference key="NSNextKeyView" ref="845340912"/>
+													<string key="NSReuseIdentifierKey">_NS:22</string>
+													<bool key="NSEnabled">YES</bool>
+													<object class="NSButtonCell" key="NSCell" id="532674256">
+														<int key="NSCellFlags">-2080374784</int>
+														<int key="NSCellFlags2">134217728</int>
+														<string key="NSContents"/>
+														<reference key="NSSupport" ref="779203010"/>
+														<string key="NSCellIdentifier">_NS:22</string>
+														<reference key="NSControlView" ref="610863114"/>
+														<int key="NSButtonFlags">-2033434624</int>
+														<int key="NSButtonFlags2">162</int>
+														<object class="NSCustomResource" key="NSNormalImage" id="696164570">
+															<string key="NSClassName">NSImage</string>
+															<string key="NSResourceName">NSAddTemplate</string>
+														</object>
+														<string key="NSAlternateContents"/>
+														<string key="NSKeyEquivalent"/>
+														<int key="NSPeriodicDelay">400</int>
+														<int key="NSPeriodicInterval">75</int>
+													</object>
+													<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
+												</object>
 												<object class="NSScrollView" id="639713353">
 													<reference key="NSNextResponder" ref="392652553"/>
 													<int key="NSvFlags">268</int>
@@ -383,7 +620,7 @@
 																	<reference key="NSNextResponder" ref="682714489"/>
 																	<int key="NSvFlags">256</int>
 																	<array class="NSMutableArray" key="NSSubviews"/>
-																	<string key="NSFrameSize">{113, 491}</string>
+																	<string key="NSFrameSize">{115, 467}</string>
 																	<reference key="NSSuperview" ref="682714489"/>
 																	<reference key="NSWindow"/>
 																	<reference key="NSNextKeyView" ref="1004134078"/>
@@ -394,7 +631,7 @@
 																	<object class="NSTableHeaderView" key="NSHeaderView" id="9625894">
 																		<reference key="NSNextResponder" ref="718870848"/>
 																		<int key="NSvFlags">256</int>
-																		<string key="NSFrameSize">{113, 17}</string>
+																		<string key="NSFrameSize">{115, 17}</string>
 																		<reference key="NSSuperview" ref="718870848"/>
 																		<reference key="NSWindow"/>
 																		<reference key="NSNextKeyView" ref="682714489"/>
@@ -410,7 +647,7 @@
 																	</object>
 																	<array class="NSMutableArray" key="NSTableColumns">
 																		<object class="NSTableColumn" id="623910045">
-																			<double key="NSWidth">110</double>
+																			<double key="NSWidth">112</double>
 																			<double key="NSMinWidth">110</double>
 																			<double key="NSMaxWidth">300</double>
 																			<object class="NSTableHeaderCell" key="NSHeaderCell">
@@ -430,10 +667,7 @@
 																					<int key="NSColorSpace">6</int>
 																					<string key="NSCatalogName">System</string>
 																					<string key="NSColorName">headerTextColor</string>
-																					<object class="NSColor" key="NSColor" id="467398870">
-																						<int key="NSColorSpace">3</int>
-																						<bytes key="NSWhite">MAA</bytes>
-																					</object>
+																					<reference key="NSColor" ref="467398870"/>
 																				</object>
 																			</object>
 																			<object class="NSTextFieldCell" key="NSDataCell" id="528285271">
@@ -451,12 +685,7 @@
 																						<bytes key="NSWhite">MC42NjY2NjY2NjY3AA</bytes>
 																					</object>
 																				</object>
-																				<object class="NSColor" key="NSTextColor" id="883685769">
-																					<int key="NSColorSpace">6</int>
-																					<string key="NSCatalogName">System</string>
-																					<string key="NSColorName">controlTextColor</string>
-																					<reference key="NSColor" ref="467398870"/>
-																				</object>
+																				<reference key="NSTextColor" ref="883685769"/>
 																			</object>
 																			<int key="NSResizingMask">1</int>
 																			<bool key="NSIsResizeable">YES</bool>
@@ -502,7 +731,7 @@
 																	<int key="NSTableViewGroupRowStyle">1</int>
 																</object>
 															</array>
-															<string key="NSFrame">{{1, 17}, {113, 491}}</string>
+															<string key="NSFrame">{{0, 17}, {115, 467}}</string>
 															<reference key="NSSuperview" ref="639713353"/>
 															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="957520302"/>
@@ -528,16 +757,16 @@
 														<object class="NSScroller" id="390748781">
 															<reference key="NSNextResponder" ref="639713353"/>
 															<int key="NSvFlags">-2147483392</int>
-															<string key="NSFrame">{{1, 492}, {1, 16}}</string>
+															<string key="NSFrame">{{0, 473}, {107, 15}}</string>
 															<reference key="NSSuperview" ref="639713353"/>
 															<reference key="NSWindow"/>
-															<reference key="NSNextKeyView" ref="211078476"/>
+															<reference key="NSNextKeyView" ref="610863114"/>
 															<string key="NSReuseIdentifierKey">_NS:60</string>
 															<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
 															<int key="NSsFlags">1</int>
 															<reference key="NSTarget" ref="639713353"/>
 															<string key="NSAction">_doScroller:</string>
-															<double key="NSPercent">0.0088495575221238937</double>
+															<double key="NSPercent">0.94690265486725667</double>
 														</object>
 														<object class="NSClipView" id="718870848">
 															<reference key="NSNextResponder" ref="639713353"/>
@@ -545,7 +774,7 @@
 															<array class="NSMutableArray" key="NSSubviews">
 																<reference ref="9625894"/>
 															</array>
-															<string key="NSFrame">{{1, 0}, {113, 17}}</string>
+															<string key="NSFrameSize">{115, 17}</string>
 															<reference key="NSSuperview" ref="639713353"/>
 															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="9625894"/>
@@ -555,12 +784,12 @@
 															<int key="NScvFlags">4</int>
 														</object>
 													</array>
-													<string key="NSFrame">{{-1, -1}, {115, 509}}</string>
+													<string key="NSFrame">{{-1, 24}, {115, 484}}</string>
 													<reference key="NSSuperview" ref="392652553"/>
 													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="718870848"/>
 													<string key="NSReuseIdentifierKey">_NS:9</string>
-													<int key="NSsFlags">133682</int>
+													<int key="NSsFlags">133680</int>
 													<reference key="NSVScroller" ref="371041395"/>
 													<reference key="NSHScroller" ref="390748781"/>
 													<reference key="NSContentView" ref="682714489"/>
@@ -583,6 +812,58 @@
 											<reference key="NSNextResponder" ref="62283736"/>
 											<int key="NSvFlags">256</int>
 											<array class="NSMutableArray" key="NSSubviews">
+												<object class="NSButton" id="406222696">
+													<reference key="NSNextResponder" ref="211078476"/>
+													<int key="NSvFlags">268</int>
+													<string key="NSFrame">{{32, -1}, {119, 26}}</string>
+													<reference key="NSSuperview" ref="211078476"/>
+													<reference key="NSWindow"/>
+													<string key="NSReuseIdentifierKey">_NS:22</string>
+													<bool key="NSEnabled">YES</bool>
+													<object class="NSButtonCell" key="NSCell" id="168959751">
+														<int key="NSCellFlags">-2080374784</int>
+														<int key="NSCellFlags2">134217728</int>
+														<string key="NSContents"/>
+														<reference key="NSSupport" ref="779203010"/>
+														<string key="NSCellIdentifier">_NS:22</string>
+														<reference key="NSControlView" ref="406222696"/>
+														<int key="NSButtonFlags">145506304</int>
+														<int key="NSButtonFlags2">34</int>
+														<reference key="NSNormalImage" ref="68018111"/>
+														<reference key="NSAlternateImage" ref="68018111"/>
+														<string key="NSAlternateContents"/>
+														<string key="NSKeyEquivalent"/>
+														<int key="NSPeriodicDelay">400</int>
+														<int key="NSPeriodicInterval">75</int>
+													</object>
+													<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
+												</object>
+												<object class="NSButton" id="808094650">
+													<reference key="NSNextResponder" ref="211078476"/>
+													<int key="NSvFlags">268</int>
+													<string key="NSFrame">{{-1, -1}, {34, 26}}</string>
+													<reference key="NSSuperview" ref="211078476"/>
+													<reference key="NSWindow"/>
+													<reference key="NSNextKeyView" ref="232563314"/>
+													<string key="NSReuseIdentifierKey">_NS:22</string>
+													<bool key="NSEnabled">YES</bool>
+													<object class="NSButtonCell" key="NSCell" id="750072371">
+														<int key="NSCellFlags">-2080374784</int>
+														<int key="NSCellFlags2">134217728</int>
+														<string key="NSContents"/>
+														<reference key="NSSupport" ref="779203010"/>
+														<string key="NSCellIdentifier">_NS:22</string>
+														<reference key="NSControlView" ref="808094650"/>
+														<int key="NSButtonFlags">-2033434624</int>
+														<int key="NSButtonFlags2">162</int>
+														<reference key="NSNormalImage" ref="696164570"/>
+														<string key="NSAlternateContents"/>
+														<string key="NSKeyEquivalent"/>
+														<int key="NSPeriodicDelay">400</int>
+														<int key="NSPeriodicInterval">75</int>
+													</object>
+													<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
+												</object>
 												<object class="NSScrollView" id="832541028">
 													<reference key="NSNextResponder" ref="211078476"/>
 													<int key="NSvFlags">268</int>
@@ -595,7 +876,7 @@
 																	<reference key="NSNextResponder" ref="897526210"/>
 																	<int key="NSvFlags">256</int>
 																	<array class="NSMutableArray" key="NSSubviews"/>
-																	<string key="NSFrameSize">{459, 491}</string>
+																	<string key="NSFrameSize">{459, 452}</string>
 																	<reference key="NSSuperview" ref="897526210"/>
 																	<reference key="NSWindow"/>
 																	<reference key="NSNextKeyView" ref="771376000"/>
@@ -609,14 +890,16 @@
 																		<string key="NSFrameSize">{459, 17}</string>
 																		<reference key="NSSuperview" ref="602514729"/>
 																		<reference key="NSWindow"/>
-																		<reference key="NSNextKeyView" ref="897526210"/>
+																		<reference key="NSNextKeyView" ref="50103210"/>
 																		<string key="NSReuseIdentifierKey">_NS:16</string>
 																		<reference key="NSTableView" ref="424971520"/>
 																	</object>
-																	<object class="_NSCornerView" key="NSCornerView">
-																		<nil key="NSNextResponder"/>
+																	<object class="_NSCornerView" key="NSCornerView" id="50103210">
+																		<reference key="NSNextResponder" ref="832541028"/>
 																		<int key="NSvFlags">-2147483392</int>
 																		<string key="NSFrame">{{224, 0}, {16, 17}}</string>
+																		<reference key="NSSuperview" ref="832541028"/>
+																		<reference key="NSWindow"/>
 																		<reference key="NSNextKeyView" ref="897526210"/>
 																		<string key="NSReuseIdentifierKey">_NS:19</string>
 																	</object>
@@ -701,10 +984,7 @@
 																					<int key="NSColorSpace">6</int>
 																					<string key="NSCatalogName">System</string>
 																					<string key="NSColorName">headerColor</string>
-																					<object class="NSColor" key="NSColor" id="1004646504">
-																						<int key="NSColorSpace">3</int>
-																						<bytes key="NSWhite">MQA</bytes>
-																					</object>
+																					<reference key="NSColor" ref="1004646504"/>
 																				</object>
 																				<reference key="NSTextColor" ref="648149422"/>
 																			</object>
@@ -743,7 +1023,7 @@
 																	<int key="NSTableViewGroupRowStyle">1</int>
 																</object>
 															</array>
-															<string key="NSFrame">{{1, 17}, {150, 491}}</string>
+															<string key="NSFrame">{{0, 17}, {152, 452}}</string>
 															<reference key="NSSuperview" ref="832541028"/>
 															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="424971520"/>
@@ -763,23 +1043,22 @@
 															<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
 															<reference key="NSTarget" ref="832541028"/>
 															<string key="NSAction">_doScroller:</string>
-															<double key="NSCurValue">37</double>
-															<double key="NSPercent">0.1947367936372757</double>
+															<double key="NSPercent">0.96781115879828328</double>
 														</object>
 														<object class="NSScroller" id="213896418">
 															<reference key="NSNextResponder" ref="832541028"/>
 															<int key="NSvFlags">256</int>
-															<string key="NSFrame">{{1, 492}, {150, 16}}</string>
+															<string key="NSFrame">{{0, 469}, {152, 15}}</string>
 															<reference key="NSSuperview" ref="832541028"/>
 															<reference key="NSWindow"/>
-															<reference key="NSNextKeyView" ref="232563314"/>
+															<reference key="NSNextKeyView" ref="808094650"/>
 															<string key="NSReuseIdentifierKey">_NS:60</string>
 															<bool key="NSEnabled">YES</bool>
 															<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
 															<int key="NSsFlags">1</int>
 															<reference key="NSTarget" ref="832541028"/>
 															<string key="NSAction">_doScroller:</string>
-															<double key="NSPercent">0.32679738562091504</double>
+															<double key="NSPercent">0.33115468409586057</double>
 														</object>
 														<object class="NSClipView" id="602514729">
 															<reference key="NSNextResponder" ref="832541028"/>
@@ -787,7 +1066,7 @@
 															<array class="NSMutableArray" key="NSSubviews">
 																<reference ref="300728183"/>
 															</array>
-															<string key="NSFrame">{{1, 0}, {150, 17}}</string>
+															<string key="NSFrameSize">{152, 17}</string>
 															<reference key="NSSuperview" ref="832541028"/>
 															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="300728183"/>
@@ -796,17 +1075,19 @@
 															<reference key="NSBGColor" ref="230296952"/>
 															<int key="NScvFlags">4</int>
 														</object>
+														<reference ref="50103210"/>
 													</array>
-													<string key="NSFrame">{{-1, -1}, {152, 509}}</string>
+													<string key="NSFrame">{{-1, 24}, {152, 484}}</string>
 													<reference key="NSSuperview" ref="211078476"/>
 													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="602514729"/>
 													<string key="NSReuseIdentifierKey">_NS:9</string>
-													<int key="NSsFlags">133810</int>
+													<int key="NSsFlags">133808</int>
 													<reference key="NSVScroller" ref="262738889"/>
 													<reference key="NSHScroller" ref="213896418"/>
 													<reference key="NSContentView" ref="897526210"/>
 													<reference key="NSHeaderClipView" ref="602514729"/>
+													<reference key="NSCornerView" ref="50103210"/>
 													<bytes key="NSScrollAmts">QSAAAEEgAABBmAAAQZgAAA</bytes>
 													<double key="NSMinMagnification">0.25</double>
 													<double key="NSMaxMagnification">4</double>
@@ -857,6 +1138,7 @@
 													<string key="NSFrame">{{17, 273}, {450, 59}}</string>
 													<reference key="NSSuperview" ref="172961619"/>
 													<reference key="NSWindow"/>
+													<reference key="NSNextKeyView"/>
 													<string key="NSReuseIdentifierKey">_NS:9</string>
 													<bool key="NSEnabled">YES</bool>
 													<object class="NSTextFieldCell" key="NSCell" id="140716895">
@@ -870,12 +1152,7 @@
 														</object>
 														<string key="NSCellIdentifier">_NS:9</string>
 														<reference key="NSControlView" ref="10849027"/>
-														<object class="NSColor" key="NSBackgroundColor">
-															<int key="NSColorSpace">6</int>
-															<string key="NSCatalogName">System</string>
-															<string key="NSColorName">textBackgroundColor</string>
-															<reference key="NSColor" ref="1004646504"/>
-														</object>
+														<reference key="NSBackgroundColor" ref="519156476"/>
 														<object class="NSColor" key="NSTextColor">
 															<int key="NSColorSpace">1</int>
 															<bytes key="NSRGB">MC41MDM5MjYxNzk4IDAuNTAzOTI2MTc5OCAwLjUwMzkyNjE3OTgAA</bytes>
@@ -1206,6 +1483,46 @@
 					<int key="connectionID">101969</int>
 				</object>
 				<object class="IBConnectionRecord">
+					<object class="IBActionConnection" key="connection">
+						<string key="label">changeSearchMode:</string>
+						<reference key="source" ref="512844837"/>
+						<reference key="destination" ref="1042740742"/>
+					</object>
+					<int key="connectionID">102023</int>
+				</object>
+				<object class="IBConnectionRecord">
+					<object class="IBActionConnection" key="connection">
+						<string key="label">changeSearchMode:</string>
+						<reference key="source" ref="512844837"/>
+						<reference key="destination" ref="18758940"/>
+					</object>
+					<int key="connectionID">102024</int>
+				</object>
+				<object class="IBConnectionRecord">
+					<object class="IBOutletConnection" key="connection">
+						<string key="label">searchField</string>
+						<reference key="source" ref="512844837"/>
+						<reference key="destination" ref="710021001"/>
+					</object>
+					<int key="connectionID">102025</int>
+				</object>
+				<object class="IBConnectionRecord">
+					<object class="IBOutletConnection" key="connection">
+						<string key="label">tv</string>
+						<reference key="source" ref="512844837"/>
+						<reference key="destination" ref="821734083"/>
+					</object>
+					<int key="connectionID">102026</int>
+				</object>
+				<object class="IBConnectionRecord">
+					<object class="IBActionConnection" key="connection">
+						<string key="label">searchNotes:</string>
+						<reference key="source" ref="512844837"/>
+						<reference key="destination" ref="710021001"/>
+					</object>
+					<int key="connectionID">102050</int>
+				</object>
+				<object class="IBConnectionRecord">
 					<object class="IBBindingConnection" key="connection">
 						<string key="label">managedObjectContext: managedObjectContext</string>
 						<reference key="source" ref="379481166"/>
@@ -1284,7 +1601,7 @@
 						<reference key="source" ref="963162155"/>
 						<reference key="destination" ref="821734083"/>
 					</object>
-					<int key="connectionID">102000</int>
+					<int key="connectionID">102096</int>
 				</object>
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
@@ -1337,27 +1654,19 @@
 				</object>
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
-						<string key="label">nextTabView</string>
-						<reference key="source" ref="957520302"/>
-						<reference key="destination" ref="424971520"/>
-					</object>
-					<int key="connectionID">101993</int>
-				</object>
-				<object class="IBConnectionRecord">
-					<object class="IBOutletConnection" key="connection">
 						<string key="label">previousTabView</string>
 						<reference key="source" ref="957520302"/>
 						<reference key="destination" ref="821734083"/>
 					</object>
-					<int key="connectionID">101996</int>
+					<int key="connectionID">102091</int>
 				</object>
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
-						<string key="label">nextKeyView</string>
+						<string key="label">nextTabView</string>
 						<reference key="source" ref="957520302"/>
 						<reference key="destination" ref="424971520"/>
 					</object>
-					<int key="connectionID">102009</int>
+					<int key="connectionID">102094</int>
 				</object>
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
@@ -1401,7 +1710,7 @@
 								<object class="NSTextField" id="228481598">
 									<reference key="NSNextResponder" ref="1004134078"/>
 									<int key="NSvFlags">266</int>
-									<string key="NSFrame">{{25, 0}, {85, 20}}</string>
+									<string key="NSFrame">{{25, 0}, {87, 20}}</string>
 									<reference key="NSSuperview" ref="1004134078"/>
 									<reference key="NSNextKeyView" ref="371041395"/>
 									<string key="NSReuseIdentifierKey">_NS:20</string>
@@ -1426,7 +1735,7 @@
 									<bool key="NSControlAllowsExpansionToolTips">YES</bool>
 								</object>
 							</array>
-							<string key="NSFrame">{{1, 1}, {110, 20}}</string>
+							<string key="NSFrame">{{1, 1}, {112, 20}}</string>
 							<reference key="NSNextKeyView" ref="411841321"/>
 							<string key="NSReuseIdentifierKey">_NS:9</string>
 						</object>
@@ -1550,27 +1859,19 @@
 				</object>
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
-						<string key="label">nextTabView</string>
-						<reference key="source" ref="424971520"/>
-						<reference key="destination" ref="821734083"/>
-					</object>
-					<int key="connectionID">101994</int>
-				</object>
-				<object class="IBConnectionRecord">
-					<object class="IBOutletConnection" key="connection">
 						<string key="label">previousTabView</string>
 						<reference key="source" ref="424971520"/>
 						<reference key="destination" ref="957520302"/>
 					</object>
-					<int key="connectionID">101995</int>
+					<int key="connectionID">102093</int>
 				</object>
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
-						<string key="label">nextKeyView</string>
+						<string key="label">nextTabView</string>
 						<reference key="source" ref="424971520"/>
 						<reference key="destination" ref="821734083"/>
 					</object>
-					<int key="connectionID">102008</int>
+					<int key="connectionID">102095</int>
 				</object>
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
@@ -1842,27 +2143,11 @@
 				</object>
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
-						<string key="label">nextTabView</string>
-						<reference key="source" ref="821734083"/>
-						<reference key="destination" ref="957520302"/>
-					</object>
-					<int key="connectionID">101997</int>
-				</object>
-				<object class="IBConnectionRecord">
-					<object class="IBOutletConnection" key="connection">
-						<string key="label">previousTabView</string>
-						<reference key="source" ref="821734083"/>
-						<reference key="destination" ref="424971520"/>
-					</object>
-					<int key="connectionID">101999</int>
-				</object>
-				<object class="IBConnectionRecord">
-					<object class="IBOutletConnection" key="connection">
 						<string key="label">nextKeyView</string>
 						<reference key="source" ref="821734083"/>
-						<reference key="destination" ref="639713353"/>
+						<reference key="destination" ref="710021001"/>
 					</object>
-					<int key="connectionID">102005</int>
+					<int key="connectionID">102089</int>
 				</object>
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
@@ -1931,6 +2216,66 @@
 						</object>
 					</object>
 					<int key="connectionID">101628</int>
+				</object>
+				<object class="IBConnectionRecord">
+					<object class="IBOutletConnection" key="connection">
+						<string key="label">delegate</string>
+						<reference key="source" ref="62283736"/>
+						<reference key="destination" ref="512844837"/>
+					</object>
+					<int key="connectionID">102431</int>
+				</object>
+				<object class="IBConnectionRecord">
+					<object class="IBOutletConnection" key="connection">
+						<string key="label">delegate</string>
+						<reference key="source" ref="710021001"/>
+						<reference key="destination" ref="388978760"/>
+					</object>
+					<int key="connectionID">102074</int>
+				</object>
+				<object class="IBConnectionRecord">
+					<object class="IBOutletConnection" key="connection">
+						<string key="label">searchMenuTemplate</string>
+						<reference key="source" ref="710021001"/>
+						<reference key="destination" ref="589059883"/>
+					</object>
+					<int key="connectionID">102080</int>
+				</object>
+				<object class="IBConnectionRecord">
+					<object class="IBBindingConnection" key="connection">
+						<string key="label">value: searchString</string>
+						<reference key="source" ref="710021001"/>
+						<reference key="destination" ref="512844837"/>
+						<object class="NSNibBindingConnector" key="connector">
+							<reference key="NSSource" ref="710021001"/>
+							<reference key="NSDestination" ref="512844837"/>
+							<string key="NSLabel">value: searchString</string>
+							<string key="NSBinding">value</string>
+							<string key="NSKeyPath">searchString</string>
+							<object class="NSDictionary" key="NSOptions">
+								<string key="NS.key.0">NSAllowsEditingMultipleValuesSelection</string>
+								<boolean value="NO" key="NS.object.0"/>
+							</object>
+							<int key="NSNibBindingConnectorVersion">2</int>
+						</object>
+					</object>
+					<int key="connectionID">102101</int>
+				</object>
+				<object class="IBConnectionRecord">
+					<object class="IBOutletConnection" key="connection">
+						<string key="label">notesArrayController</string>
+						<reference key="source" ref="388978760"/>
+						<reference key="destination" ref="706284424"/>
+					</object>
+					<int key="connectionID">102078</int>
+				</object>
+				<object class="IBConnectionRecord">
+					<object class="IBOutletConnection" key="connection">
+						<string key="label">notesArrayController</string>
+						<reference key="source" ref="351077304"/>
+						<reference key="destination" ref="706284424"/>
+					</object>
+					<int key="connectionID">102079</int>
 				</object>
 			</array>
 			<object class="IBMutableOrderedSet" key="objectRecords">
@@ -2372,6 +2717,7 @@
 							<reference ref="979900487"/>
 							<reference ref="335272163"/>
 							<reference ref="491336856"/>
+							<reference ref="377162082"/>
 						</array>
 						<reference key="parent" ref="963162155"/>
 					</object>
@@ -2474,37 +2820,117 @@
 						<int key="objectID">101676</int>
 						<reference key="object" ref="392652553"/>
 						<array class="NSMutableArray" key="children">
-							<object class="IBNSLayoutConstraint" id="249200639">
-								<reference key="firstItem" ref="639713353"/>
-								<int key="firstAttribute">9</int>
-								<int key="relation">0</int>
-								<reference key="secondItem" ref="392652553"/>
-								<int key="secondAttribute">9</int>
-								<float key="multiplier">1</float>
-								<object class="IBLayoutConstant" key="constant">
-									<double key="value">0.0</double>
-								</object>
-								<float key="priority">1000</float>
-								<reference key="containingView" ref="392652553"/>
-								<int key="scoringType">5</int>
-								<float key="scoringTypeFloat">22</float>
-								<int key="contentType">2</int>
-							</object>
-							<object class="IBNSLayoutConstraint" id="683233799">
-								<reference key="firstItem" ref="639713353"/>
+							<object class="IBNSLayoutConstraint" id="198010015">
+								<reference key="firstItem" ref="845340912"/>
 								<int key="firstAttribute">5</int>
 								<int key="relation">0</int>
-								<reference key="secondItem" ref="392652553"/>
-								<int key="secondAttribute">5</int>
+								<reference key="secondItem" ref="610863114"/>
+								<int key="secondAttribute">6</int>
 								<float key="multiplier">1</float>
 								<object class="IBLayoutConstant" key="constant">
 									<double key="value">-1</double>
 								</object>
 								<float key="priority">1000</float>
 								<reference key="containingView" ref="392652553"/>
-								<int key="scoringType">3</int>
-								<float key="scoringTypeFloat">9</float>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
 								<int key="contentType">3</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="473782255">
+								<reference key="firstItem" ref="845340912"/>
+								<int key="firstAttribute">4</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="392652553"/>
+								<int key="secondAttribute">4</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">0.0</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="392652553"/>
+								<int key="scoringType">8</int>
+								<float key="scoringTypeFloat">29</float>
+								<int key="contentType">3</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="1058998706">
+								<reference key="firstItem" ref="845340912"/>
+								<int key="firstAttribute">6</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="639713353"/>
+								<int key="secondAttribute">6</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">0.0</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="392652553"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">2</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="166929920">
+								<reference key="firstItem" ref="845340912"/>
+								<int key="firstAttribute">3</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="610863114"/>
+								<int key="secondAttribute">3</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">0.0</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="392652553"/>
+								<int key="scoringType">6</int>
+								<float key="scoringTypeFloat">24</float>
+								<int key="contentType">2</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="617729735">
+								<reference key="firstItem" ref="610863114"/>
+								<int key="firstAttribute">3</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="639713353"/>
+								<int key="secondAttribute">4</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">0.0</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="392652553"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">3</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="590189767">
+								<reference key="firstItem" ref="610863114"/>
+								<int key="firstAttribute">4</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="392652553"/>
+								<int key="secondAttribute">4</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">0.0</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="392652553"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">3</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="965485638">
+								<reference key="firstItem" ref="610863114"/>
+								<int key="firstAttribute">5</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="639713353"/>
+								<int key="secondAttribute">5</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">0.0</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="392652553"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">2</int>
 							</object>
 							<object class="IBNSLayoutConstraint" id="771876647">
 								<reference key="firstItem" ref="639713353"/>
@@ -2522,21 +2948,37 @@
 								<float key="scoringTypeFloat">9</float>
 								<int key="contentType">3</int>
 							</object>
-							<object class="IBNSLayoutConstraint" id="831490182">
+							<object class="IBNSLayoutConstraint" id="249200639">
 								<reference key="firstItem" ref="639713353"/>
-								<int key="firstAttribute">10</int>
+								<int key="firstAttribute">9</int>
 								<int key="relation">0</int>
 								<reference key="secondItem" ref="392652553"/>
-								<int key="secondAttribute">10</int>
+								<int key="secondAttribute">9</int>
 								<float key="multiplier">1</float>
 								<object class="IBLayoutConstant" key="constant">
 									<double key="value">0.0</double>
 								</object>
 								<float key="priority">1000</float>
 								<reference key="containingView" ref="392652553"/>
-								<int key="scoringType">5</int>
-								<float key="scoringTypeFloat">22</float>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
 								<int key="contentType">2</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="683233799">
+								<reference key="firstItem" ref="639713353"/>
+								<int key="firstAttribute">5</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="392652553"/>
+								<int key="secondAttribute">5</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">-1</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="392652553"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">3</int>
 							</object>
 							<object class="IBNSLayoutConstraint" id="790426471">
 								<reference key="firstItem" ref="392652553"/>
@@ -2571,6 +3013,8 @@
 								<int key="contentType">1</int>
 							</object>
 							<reference ref="639713353"/>
+							<reference ref="610863114"/>
+							<reference ref="845340912"/>
 						</array>
 						<reference key="parent" ref="62283736"/>
 						<string key="objectName">Categories Pane</string>
@@ -2579,7 +3023,119 @@
 						<int key="objectID">101677</int>
 						<reference key="object" ref="211078476"/>
 						<array class="NSMutableArray" key="children">
-							<object class="IBNSLayoutConstraint" id="320296160">
+							<object class="IBNSLayoutConstraint" id="246812235">
+								<reference key="firstItem" ref="406222696"/>
+								<int key="firstAttribute">5</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="808094650"/>
+								<int key="secondAttribute">6</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">-1</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="211078476"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">3</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="709692943">
+								<reference key="firstItem" ref="406222696"/>
+								<int key="firstAttribute">4</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="211078476"/>
+								<int key="secondAttribute">4</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">0.0</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="211078476"/>
+								<int key="scoringType">8</int>
+								<float key="scoringTypeFloat">29</float>
+								<int key="contentType">3</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="885028237">
+								<reference key="firstItem" ref="406222696"/>
+								<int key="firstAttribute">3</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="808094650"/>
+								<int key="secondAttribute">3</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">0.0</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="211078476"/>
+								<int key="scoringType">6</int>
+								<float key="scoringTypeFloat">24</float>
+								<int key="contentType">2</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="985943240">
+								<reference key="firstItem" ref="808094650"/>
+								<int key="firstAttribute">3</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="832541028"/>
+								<int key="secondAttribute">4</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">0.0</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="211078476"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">3</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="1055540861">
+								<reference key="firstItem" ref="808094650"/>
+								<int key="firstAttribute">5</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="832541028"/>
+								<int key="secondAttribute">5</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">0.0</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="211078476"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">2</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="468626560">
+								<reference key="firstItem" ref="808094650"/>
+								<int key="firstAttribute">4</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="211078476"/>
+								<int key="secondAttribute">4</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">0.0</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="211078476"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">3</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="953045349">
+								<reference key="firstItem" ref="832541028"/>
+								<int key="firstAttribute">6</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="406222696"/>
+								<int key="secondAttribute">6</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">0.0</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="211078476"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">2</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="1014299663">
 								<reference key="firstItem" ref="832541028"/>
 								<int key="firstAttribute">9</int>
 								<int key="relation">0</int>
@@ -2591,9 +3147,25 @@
 								</object>
 								<float key="priority">1000</float>
 								<reference key="containingView" ref="211078476"/>
-								<int key="scoringType">5</int>
-								<float key="scoringTypeFloat">22</float>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
 								<int key="contentType">2</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="166994405">
+								<reference key="firstItem" ref="832541028"/>
+								<int key="firstAttribute">3</int>
+								<int key="relation">0</int>
+								<reference key="secondItem" ref="211078476"/>
+								<int key="secondAttribute">3</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">-1</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="211078476"/>
+								<int key="scoringType">3</int>
+								<float key="scoringTypeFloat">9</float>
+								<int key="contentType">3</int>
 							</object>
 							<object class="IBNSLayoutConstraint" id="385746759">
 								<reference key="firstItem" ref="211078476"/>
@@ -2610,38 +3182,6 @@
 								<int key="scoringType">9</int>
 								<float key="scoringTypeFloat">40</float>
 								<int key="contentType">3</int>
-							</object>
-							<object class="IBNSLayoutConstraint" id="427354915">
-								<reference key="firstItem" ref="832541028"/>
-								<int key="firstAttribute">3</int>
-								<int key="relation">0</int>
-								<reference key="secondItem" ref="211078476"/>
-								<int key="secondAttribute">3</int>
-								<float key="multiplier">1</float>
-								<object class="IBLayoutConstant" key="constant">
-									<double key="value">-1</double>
-								</object>
-								<float key="priority">1000</float>
-								<reference key="containingView" ref="211078476"/>
-								<int key="scoringType">3</int>
-								<float key="scoringTypeFloat">9</float>
-								<int key="contentType">3</int>
-							</object>
-							<object class="IBNSLayoutConstraint" id="234421913">
-								<reference key="firstItem" ref="832541028"/>
-								<int key="firstAttribute">10</int>
-								<int key="relation">0</int>
-								<reference key="secondItem" ref="211078476"/>
-								<int key="secondAttribute">10</int>
-								<float key="multiplier">1</float>
-								<object class="IBLayoutConstant" key="constant">
-									<double key="value">0.0</double>
-								</object>
-								<float key="priority">1000</float>
-								<reference key="containingView" ref="211078476"/>
-								<int key="scoringType">5</int>
-								<float key="scoringTypeFloat">22</float>
-								<int key="contentType">2</int>
 							</object>
 							<object class="IBNSLayoutConstraint" id="927217545">
 								<reference key="firstItem" ref="211078476"/>
@@ -2676,6 +3216,8 @@
 								<int key="contentType">1</int>
 							</object>
 							<reference ref="832541028"/>
+							<reference ref="808094650"/>
+							<reference ref="406222696"/>
 						</array>
 						<reference key="parent" ref="62283736"/>
 						<string key="objectName">Notes Pane</string>
@@ -3396,26 +3938,6 @@
 						<reference key="parent" ref="770543368"/>
 					</object>
 					<object class="IBObjectRecord">
-						<int key="objectID">101747</int>
-						<reference key="object" ref="831490182"/>
-						<reference key="parent" ref="392652553"/>
-					</object>
-					<object class="IBObjectRecord">
-						<int key="objectID">101748</int>
-						<reference key="object" ref="771876647"/>
-						<reference key="parent" ref="392652553"/>
-					</object>
-					<object class="IBObjectRecord">
-						<int key="objectID">101776</int>
-						<reference key="object" ref="234421913"/>
-						<reference key="parent" ref="211078476"/>
-					</object>
-					<object class="IBObjectRecord">
-						<int key="objectID">101777</int>
-						<reference key="object" ref="427354915"/>
-						<reference key="parent" ref="211078476"/>
-					</object>
-					<object class="IBObjectRecord">
 						<int key="objectID">101787</int>
 						<reference key="object" ref="792894004"/>
 						<reference key="parent" ref="392652553"/>
@@ -3466,21 +3988,6 @@
 						<reference key="parent" ref="232563314"/>
 					</object>
 					<object class="IBObjectRecord">
-						<int key="objectID">101932</int>
-						<reference key="object" ref="385746759"/>
-						<reference key="parent" ref="211078476"/>
-					</object>
-					<object class="IBObjectRecord">
-						<int key="objectID">101934</int>
-						<reference key="object" ref="683233799"/>
-						<reference key="parent" ref="392652553"/>
-					</object>
-					<object class="IBObjectRecord">
-						<int key="objectID">101935</int>
-						<reference key="object" ref="249200639"/>
-						<reference key="parent" ref="392652553"/>
-					</object>
-					<object class="IBObjectRecord">
 						<int key="objectID">101962</int>
 						<reference key="object" ref="515035700"/>
 						<reference key="parent" ref="172961619"/>
@@ -3494,11 +4001,6 @@
 						<int key="objectID">101968</int>
 						<reference key="object" ref="491336856"/>
 						<reference key="parent" ref="1043175046"/>
-					</object>
-					<object class="IBObjectRecord">
-						<int key="objectID">101978</int>
-						<reference key="object" ref="320296160"/>
-						<reference key="parent" ref="211078476"/>
 					</object>
 					<object class="IBObjectRecord">
 						<int key="objectID">101987</int>
@@ -3515,6 +4017,326 @@
 						<reference key="object" ref="33650136"/>
 						<reference key="parent" ref="172961619"/>
 					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102012</int>
+						<reference key="object" ref="377162082"/>
+						<array class="NSMutableArray" key="children">
+							<reference ref="710021001"/>
+						</array>
+						<reference key="parent" ref="1043175046"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102010</int>
+						<reference key="object" ref="710021001"/>
+						<array class="NSMutableArray" key="children">
+							<reference ref="868191054"/>
+						</array>
+						<reference key="parent" ref="377162082"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102011</int>
+						<reference key="object" ref="868191054"/>
+						<reference key="parent" ref="710021001"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102013</int>
+						<reference key="object" ref="589059883"/>
+						<array class="NSMutableArray" key="children">
+							<reference ref="208307358"/>
+							<reference ref="299170660"/>
+							<reference ref="210639342"/>
+							<reference ref="228705010"/>
+							<reference ref="820538556"/>
+							<reference ref="18758940"/>
+							<reference ref="1042740742"/>
+						</array>
+						<reference key="parent" ref="0"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102014</int>
+						<reference key="object" ref="208307358"/>
+						<reference key="parent" ref="589059883"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102015</int>
+						<reference key="object" ref="299170660"/>
+						<reference key="parent" ref="589059883"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102016</int>
+						<reference key="object" ref="210639342"/>
+						<reference key="parent" ref="589059883"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102017</int>
+						<reference key="object" ref="228705010"/>
+						<reference key="parent" ref="589059883"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102018</int>
+						<reference key="object" ref="820538556"/>
+						<reference key="parent" ref="589059883"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102019</int>
+						<reference key="object" ref="18758940"/>
+						<reference key="parent" ref="589059883"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102020</int>
+						<reference key="object" ref="1042740742"/>
+						<reference key="parent" ref="589059883"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102073</int>
+						<reference key="object" ref="388978760"/>
+						<reference key="parent" ref="0"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102076</int>
+						<reference key="object" ref="351077304"/>
+						<reference key="parent" ref="0"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">101932</int>
+						<reference key="object" ref="385746759"/>
+						<reference key="parent" ref="211078476"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">101935</int>
+						<reference key="object" ref="249200639"/>
+						<reference key="parent" ref="392652553"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">101934</int>
+						<reference key="object" ref="683233799"/>
+						<reference key="parent" ref="392652553"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102387</int>
+						<reference key="object" ref="610863114"/>
+						<array class="NSMutableArray" key="children">
+							<reference ref="532674256"/>
+							<object class="IBNSLayoutConstraint" id="273117195">
+								<reference key="firstItem" ref="610863114"/>
+								<int key="firstAttribute">8</int>
+								<int key="relation">0</int>
+								<nil key="secondItem"/>
+								<int key="secondAttribute">0</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">24</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="610863114"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">1</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="265949021">
+								<reference key="firstItem" ref="610863114"/>
+								<int key="firstAttribute">7</int>
+								<int key="relation">0</int>
+								<nil key="secondItem"/>
+								<int key="secondAttribute">0</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">34</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="610863114"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">1</int>
+							</object>
+						</array>
+						<reference key="parent" ref="392652553"/>
+						<string key="objectName">Add Category Button</string>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102388</int>
+						<reference key="object" ref="532674256"/>
+						<reference key="parent" ref="610863114"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102390</int>
+						<reference key="object" ref="965485638"/>
+						<reference key="parent" ref="392652553"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102394</int>
+						<reference key="object" ref="265949021"/>
+						<reference key="parent" ref="610863114"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102396</int>
+						<reference key="object" ref="273117195"/>
+						<reference key="parent" ref="610863114"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102400</int>
+						<reference key="object" ref="590189767"/>
+						<reference key="parent" ref="392652553"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102406</int>
+						<reference key="object" ref="771876647"/>
+						<reference key="parent" ref="392652553"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102407</int>
+						<reference key="object" ref="617729735"/>
+						<reference key="parent" ref="392652553"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102408</int>
+						<reference key="object" ref="808094650"/>
+						<array class="NSMutableArray" key="children">
+							<object class="IBNSLayoutConstraint" id="875774336">
+								<reference key="firstItem" ref="808094650"/>
+								<int key="firstAttribute">7</int>
+								<int key="relation">0</int>
+								<nil key="secondItem"/>
+								<int key="secondAttribute">0</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">34</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="808094650"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">1</int>
+							</object>
+							<object class="IBNSLayoutConstraint" id="862916515">
+								<reference key="firstItem" ref="808094650"/>
+								<int key="firstAttribute">8</int>
+								<int key="relation">0</int>
+								<nil key="secondItem"/>
+								<int key="secondAttribute">0</int>
+								<float key="multiplier">1</float>
+								<object class="IBLayoutConstant" key="constant">
+									<double key="value">24</double>
+								</object>
+								<float key="priority">1000</float>
+								<reference key="containingView" ref="808094650"/>
+								<int key="scoringType">9</int>
+								<float key="scoringTypeFloat">40</float>
+								<int key="contentType">1</int>
+							</object>
+							<reference ref="750072371"/>
+						</array>
+						<reference key="parent" ref="211078476"/>
+						<string key="objectName">Add Note Button</string>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102409</int>
+						<reference key="object" ref="875774336"/>
+						<reference key="parent" ref="808094650"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102410</int>
+						<reference key="object" ref="862916515"/>
+						<reference key="parent" ref="808094650"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102411</int>
+						<reference key="object" ref="750072371"/>
+						<reference key="parent" ref="808094650"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102413</int>
+						<reference key="object" ref="468626560"/>
+						<reference key="parent" ref="211078476"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102414</int>
+						<reference key="object" ref="1055540861"/>
+						<reference key="parent" ref="211078476"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102419</int>
+						<reference key="object" ref="166994405"/>
+						<reference key="parent" ref="211078476"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102420</int>
+						<reference key="object" ref="985943240"/>
+						<reference key="parent" ref="211078476"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102421</int>
+						<reference key="object" ref="845340912"/>
+						<array class="NSMutableArray" key="children">
+							<reference ref="191911214"/>
+						</array>
+						<reference key="parent" ref="392652553"/>
+						<string key="objectName">Category Splitter</string>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102422</int>
+						<reference key="object" ref="191911214"/>
+						<reference key="parent" ref="845340912"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102423</int>
+						<reference key="object" ref="166929920"/>
+						<reference key="parent" ref="392652553"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102424</int>
+						<reference key="object" ref="1058998706"/>
+						<reference key="parent" ref="392652553"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102426</int>
+						<reference key="object" ref="473782255"/>
+						<reference key="parent" ref="392652553"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102427</int>
+						<reference key="object" ref="198010015"/>
+						<reference key="parent" ref="392652553"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102432</int>
+						<reference key="object" ref="406222696"/>
+						<array class="NSMutableArray" key="children">
+							<reference ref="168959751"/>
+						</array>
+						<reference key="parent" ref="211078476"/>
+						<string key="objectName">Note Splitter</string>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102433</int>
+						<reference key="object" ref="168959751"/>
+						<reference key="parent" ref="406222696"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102436</int>
+						<reference key="object" ref="885028237"/>
+						<reference key="parent" ref="211078476"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102438</int>
+						<reference key="object" ref="709692943"/>
+						<reference key="parent" ref="211078476"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102440</int>
+						<reference key="object" ref="1014299663"/>
+						<reference key="parent" ref="211078476"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102443</int>
+						<reference key="object" ref="953045349"/>
+						<reference key="parent" ref="211078476"/>
+					</object>
+					<object class="IBObjectRecord">
+						<int key="objectID">102444</int>
+						<reference key="object" ref="246812235"/>
+						<reference key="parent" ref="211078476"/>
+					</object>
 				</array>
 			</object>
 			<dictionary class="NSMutableDictionary" key="flattenedProperties">
@@ -3529,6 +4351,7 @@
 				<string key="100373.CustomClassName">NPCategoriesArrayController</string>
 				<string key="100373.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<string key="100376.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="100387.CustomClassName">NPNotesArrayController</string>
 				<string key="100387.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<boolean value="YES" key="101118.IBNSWindowAutoPositionCentersHorizontal"/>
 				<boolean value="YES" key="101118.IBNSWindowAutoPositionCentersVertical"/>
@@ -3669,7 +4492,6 @@
 				<string key="101295.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<boolean value="NO" key="101307.IBNSViewMetadataTranslatesAutoresizingMaskIntoConstraints"/>
 				<string key="101307.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
-				<string key="101308.CustomClassName">NPTextView</string>
 				<string key="101308.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<string key="101309.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<string key="101310.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
@@ -3724,25 +4546,33 @@
 				<array key="101676.IBNSViewMetadataConstraints">
 					<reference ref="792894004"/>
 					<reference ref="790426471"/>
-					<reference ref="831490182"/>
-					<reference ref="771876647"/>
 					<reference ref="683233799"/>
 					<reference ref="249200639"/>
+					<reference ref="771876647"/>
+					<reference ref="965485638"/>
+					<reference ref="590189767"/>
+					<reference ref="617729735"/>
+					<reference ref="166929920"/>
+					<reference ref="1058998706"/>
+					<reference ref="473782255"/>
+					<reference ref="198010015"/>
 				</array>
 				<string key="101676.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<array key="101677.IBNSViewMetadataConstraints">
 					<reference ref="838388620"/>
 					<reference ref="927217545"/>
-					<reference ref="234421913"/>
-					<reference ref="427354915"/>
 					<reference ref="385746759"/>
-					<reference ref="320296160"/>
+					<reference ref="166994405"/>
+					<reference ref="1014299663"/>
+					<reference ref="953045349"/>
+					<reference ref="468626560"/>
+					<reference ref="1055540861"/>
+					<reference ref="985943240"/>
+					<reference ref="885028237"/>
+					<reference ref="709692943"/>
+					<reference ref="246812235"/>
 				</array>
 				<string key="101677.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
-				<string key="101747.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
-				<string key="101748.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
-				<string key="101776.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
-				<string key="101777.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<string key="101787.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<string key="101788.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<string key="101791.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
@@ -3760,22 +4590,77 @@
 				<string key="101963.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<string key="101968.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<string key="101968.designableToolbarItemIdentifier">com.apimac.notepad.sidebartool</string>
-				<string key="101978.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<string key="101987.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<string key="101988.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 				<string key="101989.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102010.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102011.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102012.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102012.designableToolbarItemIdentifier">com.apimac.notepad.SearchToolbarItemIdentifier</string>
+				<string key="102013.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102014.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102015.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102016.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102017.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102018.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102019.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102020.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102073.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102076.CustomClassName">NPSearchStringFormatter</string>
+				<string key="102076.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<array class="NSMutableArray" key="102387.IBNSViewMetadataConstraints">
+					<reference ref="265949021"/>
+					<reference ref="273117195"/>
+				</array>
+				<boolean value="NO" key="102387.IBNSViewMetadataTranslatesAutoresizingMaskIntoConstraints"/>
+				<string key="102387.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102388.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102390.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102394.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102396.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102400.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102406.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102407.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<array class="NSMutableArray" key="102408.IBNSViewMetadataConstraints">
+					<reference ref="875774336"/>
+					<reference ref="862916515"/>
+				</array>
+				<boolean value="NO" key="102408.IBNSViewMetadataTranslatesAutoresizingMaskIntoConstraints"/>
+				<string key="102408.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102409.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102410.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102411.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102413.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102414.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102419.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102420.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<boolean value="NO" key="102421.IBNSViewMetadataTranslatesAutoresizingMaskIntoConstraints"/>
+				<string key="102421.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102422.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102423.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102424.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102426.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102427.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<boolean value="NO" key="102432.IBNSViewMetadataTranslatesAutoresizingMaskIntoConstraints"/>
+				<string key="102432.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102433.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102436.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102438.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102440.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102443.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
+				<string key="102444.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
 			</dictionary>
 			<dictionary class="NSMutableDictionary" key="unlocalizedProperties"/>
 			<nil key="activeLocalization"/>
 			<dictionary class="NSMutableDictionary" key="localizations"/>
 			<nil key="sourceID"/>
-			<int key="maxID">102009</int>
+			<int key="maxID">102444</int>
 		</object>
 		<object class="IBClassDescriber" key="IBDocument.Classes">
 			<array class="NSMutableArray" key="referencedPartialClassDescriptions">
 				<object class="IBPartialClassDescription">
 					<string key="className">NPCategoriesArrayController</string>
-					<string key="superclassName">NSArrayController</string>
+					<string key="superclassName">NPManagedObjectsArrayController</string>
 					<object class="IBClassDescriptionSource" key="sourceIdentifier">
 						<string key="majorKey">IBProjectSource</string>
 						<string key="minorKey">./Classes/NPCategoriesArrayController.h</string>
@@ -3803,34 +4688,43 @@
 				<object class="IBPartialClassDescription">
 					<string key="className">NPMainWindowController</string>
 					<string key="superclassName">NSWindowController</string>
-					<object class="NSMutableDictionary" key="actions">
-						<string key="NS.key.0">toggleLists:</string>
-						<string key="NS.object.0">id</string>
-					</object>
-					<object class="NSMutableDictionary" key="actionInfosByName">
-						<string key="NS.key.0">toggleLists:</string>
-						<object class="IBActionInfo" key="NS.object.0">
+					<dictionary class="NSMutableDictionary" key="actions">
+						<string key="changeSearchMode:">id</string>
+						<string key="searchNotes:">id</string>
+						<string key="toggleLists:">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="actionInfosByName">
+						<object class="IBActionInfo" key="changeSearchMode:">
+							<string key="name">changeSearchMode:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="searchNotes:">
+							<string key="name">searchNotes:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="toggleLists:">
 							<string key="name">toggleLists:</string>
 							<string key="candidateClassName">id</string>
 						</object>
-					</object>
+					</dictionary>
 					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="categoriesController">NSArrayController</string>
+						<string key="categoriesController">NPCategoriesArrayController</string>
 						<string key="categoriesTable">NPTableView</string>
 						<string key="createdDateFormatter">NSDateFormatter</string>
 						<string key="listsSplitView">NSSplitView</string>
 						<string key="messageView">NPFadingText</string>
 						<string key="modifiedDateFormatter">NSDateFormatter</string>
 						<string key="noteText">NSTextView</string>
-						<string key="notesController">NSArrayController</string>
+						<string key="notesController">NPManagedObjectsArrayController</string>
 						<string key="notesTable">NPTableView</string>
 						<string key="pageController">NPPageController</string>
+						<string key="searchField">NSSearchField</string>
 						<string key="splitView">NSSplitView</string>
 					</dictionary>
 					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
 						<object class="IBToOneOutletInfo" key="categoriesController">
 							<string key="name">categoriesController</string>
-							<string key="candidateClassName">NSArrayController</string>
+							<string key="candidateClassName">NPCategoriesArrayController</string>
 						</object>
 						<object class="IBToOneOutletInfo" key="categoriesTable">
 							<string key="name">categoriesTable</string>
@@ -3858,7 +4752,7 @@
 						</object>
 						<object class="IBToOneOutletInfo" key="notesController">
 							<string key="name">notesController</string>
-							<string key="candidateClassName">NSArrayController</string>
+							<string key="candidateClassName">NPManagedObjectsArrayController</string>
 						</object>
 						<object class="IBToOneOutletInfo" key="notesTable">
 							<string key="name">notesTable</string>
@@ -3868,6 +4762,10 @@
 							<string key="name">pageController</string>
 							<string key="candidateClassName">NPPageController</string>
 						</object>
+						<object class="IBToOneOutletInfo" key="searchField">
+							<string key="name">searchField</string>
+							<string key="candidateClassName">NSSearchField</string>
+						</object>
 						<object class="IBToOneOutletInfo" key="splitView">
 							<string key="name">splitView</string>
 							<string key="candidateClassName">NSSplitView</string>
@@ -3876,6 +4774,22 @@
 					<object class="IBClassDescriptionSource" key="sourceIdentifier">
 						<string key="majorKey">IBProjectSource</string>
 						<string key="minorKey">./Classes/NPMainWindowController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPManagedObjectsArrayController</string>
+					<string key="superclassName">NSArrayController</string>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPManagedObjectsArrayController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPNotesArrayController</string>
+					<string key="superclassName">NPManagedObjectsArrayController</string>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPNotesArrayController.h</string>
 					</object>
 				</object>
 				<object class="IBPartialClassDescription">
@@ -3895,6 +4809,22 @@
 					<object class="IBClassDescriptionSource" key="sourceIdentifier">
 						<string key="majorKey">IBProjectSource</string>
 						<string key="minorKey">./Classes/NPPageController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPRegexValidator</string>
+					<string key="superclassName">NSObject</string>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPRegexValidator.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPSearchStringFormatter</string>
+					<string key="superclassName">NSFormatter</string>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPSearchStringFormatter.h</string>
 					</object>
 				</object>
 				<object class="IBPartialClassDescription">
@@ -3925,28 +4855,6 @@
 					<object class="IBClassDescriptionSource" key="sourceIdentifier">
 						<string key="majorKey">IBProjectSource</string>
 						<string key="minorKey">./Classes/NPTableView.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPTextView</string>
-					<string key="superclassName">NSTextView</string>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="nextTabView">NSView</string>
-						<string key="previousTabView">NSView</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="nextTabView">
-							<string key="name">nextTabView</string>
-							<string key="candidateClassName">NSView</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="previousTabView">
-							<string key="name">previousTabView</string>
-							<string key="candidateClassName">NSView</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPTextView.h</string>
 					</object>
 				</object>
 				<object class="IBPartialClassDescription">
@@ -4011,6 +4919,7 @@
 		<int key="IBDocument.defaultPropertyAccessControl">3</int>
 		<dictionary class="NSMutableDictionary" key="IBDocument.LastKnownImageSizes">
 			<string key="NSActionTemplate">{15, 15}</string>
+			<string key="NSAddTemplate">{8, 8}</string>
 			<string key="NSGoLeftTemplate">{9, 9}</string>
 			<string key="NSGoRightTemplate">{9, 9}</string>
 			<string key="NSMenuCheckmark">{11, 11}</string>
@@ -4019,8 +4928,16 @@
 			<string key="NSToolbarShowColors">{32, 32}</string>
 			<string key="NSToolbarShowFonts">{32, 32}</string>
 			<string key="Note">{20, 20}</string>
+			<string key="SplitterHandle">{15, 23}</string>
 			<string key="TB_Sidebar">{32, 32}</string>
 		</dictionary>
 		<bool key="IBDocument.UseAutolayout">YES</bool>
 	</data>
+	<classes>
+		<class name="IBCustomFormatter">
+			<fallbacks>
+				<name>NSFormatter</name>
+			</fallbacks>
+		</class>
+	</classes>
 </archive>
