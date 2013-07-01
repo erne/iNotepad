@@ -8,10 +8,22 @@
 
 #import <Cocoa/Cocoa.h>
 
+@protocol NPTableViewDelegate <NSTableViewDelegate>
+
+@optional
+- (void)deleteSelection;
+//- (void)doubleClickAtRow:(NSInteger)row column:(NSInteger)column;
+
+@end
+
 @interface NPTableView : NSTableView <NSTextFieldDelegate>
 
-
+@property (weak, nonatomic) id<NPTableViewDelegate> delegate;
 @property BOOL disableTabEditing;
+//@property BOOL disableDoubleClickEditing;
+
+// editing status
+//@property BOOL editing;
 
 @property (unsafe_unretained) IBOutlet NSView *nextTabView;
 @property (unsafe_unretained) IBOutlet NSView *previousTabView;

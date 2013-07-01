@@ -18,6 +18,47 @@
 
 @implementation NPDocumentController
 
++ (void)initialize
+{
+    
+	// create a dictionary
+	NSMutableDictionary *defaults = [NSMutableDictionary dictionary];
+	
+	// init launches info
+	[defaults setObject:[NSNumber numberWithInteger:0] forKey:kTimesLaunched];
+	
+	// init show Welcome
+	[defaults setObject:[NSNumber numberWithBool:YES] forKey:kShowWelcomeKey];
+	
+	// init print page header and footer
+	[defaults setObject:[NSNumber numberWithBool:NO] forKey:kNumberPagesWhenPrinting];
+	
+	// init print page top / bottom margins
+	[defaults setObject:[NSNumber numberWithFloat:72.0] forKey:kTopBottomPrintMargins];
+	// init print page left / right margins
+	[defaults setObject:[NSNumber numberWithFloat:72.0] forKey:kLeftRightPrintMargins];
+	
+	// init default note style
+	NSData *defaultFontData = [NSKeyedArchiver archivedDataWithRootObject:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
+	[defaults setObject:defaultFontData forKey:kDefaultFontKey];
+	
+	// store an initial value for ruler units identifier
+	[defaults setObject:@"Inches" forKey:kRulerUnitsKey];
+	
+	// store an initial value for export file type
+	[defaults setObject:(NSString *)kUTTypeRTF forKey:kExportFileTypeKey];
+	
+	// store an initial value for export file encoding
+	[defaults setObject:[NSNumber numberWithUnsignedInt:NSUTF8StringEncoding] forKey:kExportFileEncodingKey];
+	
+	// store an initial value for export add extension checkox
+	[defaults setObject:[NSNumber numberWithBool:YES] forKey:kExportAddExtensionKey];
+	
+	// register the value
+	[[NSUserDefaults standardUserDefaults] registerDefaults:defaults];
+    
+}
+
 //+ (void)restoreWindowWithIdentifier:(NSString *)identifier state:(NSCoder *)state completionHandler:(void (^)(NSWindow *, NSError *))completionHandler
 //{
 //    

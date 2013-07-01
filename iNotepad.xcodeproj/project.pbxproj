@@ -13,6 +13,9 @@
 		1029E02C1731738A00AA8509 /* NPRegexValidator.m in Sources */ = {isa = PBXBuildFile; fileRef = 1029E02B1731738A00AA8509 /* NPRegexValidator.m */; };
 		1029E032173176C400AA8509 /* NPSearchStringFormatter.m in Sources */ = {isa = PBXBuildFile; fileRef = 1029E031173176C400AA8509 /* NPSearchStringFormatter.m */; };
 		10572BF316DA641500DD34CF /* NPCategoriesArraySortDescriptor.m in Sources */ = {isa = PBXBuildFile; fileRef = 10572BF216DA641500DD34CF /* NPCategoriesArraySortDescriptor.m */; };
+		106758361776E54D0009F6F2 /* NPTableManagedObjectsArrayController.m in Sources */ = {isa = PBXBuildFile; fileRef = 106758351776E54D0009F6F2 /* NPTableManagedObjectsArrayController.m */; };
+		106758391777439B0009F6F2 /* NPTextField.m in Sources */ = {isa = PBXBuildFile; fileRef = 106758381777439B0009F6F2 /* NPTextField.m */; };
+		1067583C177770460009F6F2 /* NSAlert+Blocks.m in Sources */ = {isa = PBXBuildFile; fileRef = 1067583B177770460009F6F2 /* NSAlert+Blocks.m */; };
 		1070541D16EDF494005749A8 /* NPMainWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 1070541C16EDF494005749A8 /* NPMainWindowController.m */; };
 		1076E73E1712A2EF000A0E11 /* BSManagedDocument.m in Sources */ = {isa = PBXBuildFile; fileRef = 1076E73D1711EE8F000A0E11 /* BSManagedDocument.m */; };
 		1082AA3E171AEBFF006814AE /* NPWrappedPersistentDocument.m in Sources */ = {isa = PBXBuildFile; fileRef = 1082AA3C171AEBFF006814AE /* NPWrappedPersistentDocument.m */; };
@@ -41,6 +44,7 @@
 		10970DE016D12E1800524012 /* Unlocked.tif in Resources */ = {isa = PBXBuildFile; fileRef = 10970DCA16D12E1800524012 /* Unlocked.tif */; };
 		10970DE116D12E1800524012 /* UpdatesIcon.tif in Resources */ = {isa = PBXBuildFile; fileRef = 10970DCB16D12E1800524012 /* UpdatesIcon.tif */; };
 		109AE020172E73D0002A5B5B /* NSArray+Utilities.m in Sources */ = {isa = PBXBuildFile; fileRef = 109AE01F172E73D0002A5B5B /* NSArray+Utilities.m */; };
+		10A2DED5175BA40D0047091A /* NPMainWindow.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A2DED4175BA40D0047091A /* NPMainWindow.m */; };
 		10A751161709DE15004A00BA /* NSWindow+Additions.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A751151709DE15004A00BA /* NSWindow+Additions.m */; };
 		10A751191709E316004A00BA /* NPNotesArraySortDescriptor.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A751181709E316004A00BA /* NPNotesArraySortDescriptor.m */; };
 		10B3307E16ECB27200C78924 /* NPTableDateFormatter.m in Sources */ = {isa = PBXBuildFile; fileRef = 10B3307D16ECB27200C78924 /* NPTableDateFormatter.m */; };
@@ -75,6 +79,8 @@
 		10CE0A4C1729769700D9637A /* NPSegmentedToolbarItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CE0A4B1729769700D9637A /* NPSegmentedToolbarItem.m */; };
 		10CE0A5217297CAB00D9637A /* NPFadingText.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CE0A5117297CAB00D9637A /* NPFadingText.m */; };
 		10D4893216DA31F300CB5EEA /* NPCategoriesArrayController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D4893116DA31F300CB5EEA /* NPCategoriesArrayController.m */; };
+		10D6018F176F12DB0057DBBA /* NPProgressPanelController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D6018D176F12DB0057DBBA /* NPProgressPanelController.m */; };
+		10D60190176F12DB0057DBBA /* NPProgressPanelController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 10D6018E176F12DB0057DBBA /* NPProgressPanelController.xib */; };
 		10E8F322173114390065D34F /* NPTextView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10E8F321173114390065D34F /* NPTextView.m */; };
 /* End PBXBuildFile section */
 
@@ -91,6 +97,12 @@
 		1029E031173176C400AA8509 /* NPSearchStringFormatter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPSearchStringFormatter.m; sourceTree = "<group>"; };
 		10572BF116DA641500DD34CF /* NPCategoriesArraySortDescriptor.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPCategoriesArraySortDescriptor.h; sourceTree = "<group>"; };
 		10572BF216DA641500DD34CF /* NPCategoriesArraySortDescriptor.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPCategoriesArraySortDescriptor.m; sourceTree = "<group>"; };
+		106758341776E54D0009F6F2 /* NPTableManagedObjectsArrayController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPTableManagedObjectsArrayController.h; sourceTree = "<group>"; };
+		106758351776E54D0009F6F2 /* NPTableManagedObjectsArrayController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPTableManagedObjectsArrayController.m; sourceTree = "<group>"; };
+		106758371777439B0009F6F2 /* NPTextField.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPTextField.h; sourceTree = "<group>"; };
+		106758381777439B0009F6F2 /* NPTextField.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPTextField.m; sourceTree = "<group>"; };
+		1067583A177770460009F6F2 /* NSAlert+Blocks.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSAlert+Blocks.h"; sourceTree = "<group>"; };
+		1067583B177770460009F6F2 /* NSAlert+Blocks.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSAlert+Blocks.m"; sourceTree = "<group>"; };
 		1070541B16EDF494005749A8 /* NPMainWindowController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPMainWindowController.h; sourceTree = "<group>"; };
 		1070541C16EDF494005749A8 /* NPMainWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPMainWindowController.m; sourceTree = "<group>"; };
 		1076E73C1711EE8F000A0E11 /* BSManagedDocument.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BSManagedDocument.h; sourceTree = "<group>"; };
@@ -125,6 +137,8 @@
 		10970DCB16D12E1800524012 /* UpdatesIcon.tif */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = UpdatesIcon.tif; sourceTree = "<group>"; };
 		109AE01E172E73D0002A5B5B /* NSArray+Utilities.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSArray+Utilities.h"; sourceTree = "<group>"; };
 		109AE01F172E73D0002A5B5B /* NSArray+Utilities.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSArray+Utilities.m"; sourceTree = "<group>"; };
+		10A2DED3175BA40D0047091A /* NPMainWindow.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPMainWindow.h; sourceTree = "<group>"; };
+		10A2DED4175BA40D0047091A /* NPMainWindow.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPMainWindow.m; sourceTree = "<group>"; };
 		10A751141709DE15004A00BA /* NSWindow+Additions.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSWindow+Additions.h"; sourceTree = "<group>"; };
 		10A751151709DE15004A00BA /* NSWindow+Additions.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSWindow+Additions.m"; sourceTree = "<group>"; };
 		10A751171709E315004A00BA /* NPNotesArraySortDescriptor.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPNotesArraySortDescriptor.h; sourceTree = "<group>"; };
@@ -189,6 +203,9 @@
 		10CE0A5117297CAB00D9637A /* NPFadingText.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPFadingText.m; sourceTree = "<group>"; };
 		10D4893016DA31F300CB5EEA /* NPCategoriesArrayController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPCategoriesArrayController.h; sourceTree = "<group>"; };
 		10D4893116DA31F300CB5EEA /* NPCategoriesArrayController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPCategoriesArrayController.m; sourceTree = "<group>"; };
+		10D6018C176F12DB0057DBBA /* NPProgressPanelController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPProgressPanelController.h; sourceTree = "<group>"; };
+		10D6018D176F12DB0057DBBA /* NPProgressPanelController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPProgressPanelController.m; sourceTree = "<group>"; };
+		10D6018E176F12DB0057DBBA /* NPProgressPanelController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = NPProgressPanelController.xib; sourceTree = "<group>"; };
 		10E8F320173114390065D34F /* NPTextView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPTextView.h; sourceTree = "<group>"; };
 		10E8F321173114390065D34F /* NPTextView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPTextView.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -319,6 +336,8 @@
 				1029E02B1731738A00AA8509 /* NPRegexValidator.m */,
 				1029E030173176C400AA8509 /* NPSearchStringFormatter.h */,
 				1029E031173176C400AA8509 /* NPSearchStringFormatter.m */,
+				1067583A177770460009F6F2 /* NSAlert+Blocks.h */,
+				1067583B177770460009F6F2 /* NSAlert+Blocks.m */,
 			);
 			name = "Supporting Files";
 			sourceTree = "<group>";
@@ -404,6 +423,8 @@
 			children = (
 				108C11BC1748CA0C00F92591 /* NPManagedObjectsArrayController.h */,
 				108C11BD1748CA0C00F92591 /* NPManagedObjectsArrayController.m */,
+				106758341776E54D0009F6F2 /* NPTableManagedObjectsArrayController.h */,
+				106758351776E54D0009F6F2 /* NPTableManagedObjectsArrayController.m */,
 				10D4893016DA31F300CB5EEA /* NPCategoriesArrayController.h */,
 				10D4893116DA31F300CB5EEA /* NPCategoriesArrayController.m */,
 				102005A4173FAA6B0060D5D2 /* NPNotesArrayController.h */,
@@ -433,8 +454,23 @@
 				10BC74F01729A0C3006CEACB /* NPUnderpageView.m */,
 				10E8F320173114390065D34F /* NPTextView.h */,
 				10E8F321173114390065D34F /* NPTextView.m */,
+				10A2DED3175BA40D0047091A /* NPMainWindow.h */,
+				10A2DED4175BA40D0047091A /* NPMainWindow.m */,
+				106758371777439B0009F6F2 /* NPTextField.h */,
+				106758381777439B0009F6F2 /* NPTextField.m */,
+				10D60191176F13180057DBBA /* Progress Panel */,
 			);
 			name = Interface;
+			sourceTree = "<group>";
+		};
+		10D60191176F13180057DBBA /* Progress Panel */ = {
+			isa = PBXGroup;
+			children = (
+				10D6018C176F12DB0057DBBA /* NPProgressPanelController.h */,
+				10D6018D176F12DB0057DBBA /* NPProgressPanelController.m */,
+				10D6018E176F12DB0057DBBA /* NPProgressPanelController.xib */,
+			);
+			name = "Progress Panel";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -535,6 +571,7 @@
 				10970DDF16D12E1800524012 /* TB_Sidebar.tif in Resources */,
 				10970DE016D12E1800524012 /* Unlocked.tif in Resources */,
 				10970DE116D12E1800524012 /* UpdatesIcon.tif in Resources */,
+				10D60190176F12DB0057DBBA /* NPProgressPanelController.xib in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -585,6 +622,11 @@
 				102005A91740E38E0060D5D2 /* Note.m in Sources */,
 				102005AD1740EB450060D5D2 /* iNotepad.xcdatamodeld in Sources */,
 				108C11BE1748CA0C00F92591 /* NPManagedObjectsArrayController.m in Sources */,
+				10A2DED5175BA40D0047091A /* NPMainWindow.m in Sources */,
+				10D6018F176F12DB0057DBBA /* NPProgressPanelController.m in Sources */,
+				106758361776E54D0009F6F2 /* NPTableManagedObjectsArrayController.m in Sources */,
+				106758391777439B0009F6F2 /* NPTextField.m in Sources */,
+				1067583C177770460009F6F2 /* NSAlert+Blocks.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -697,6 +739,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_ENABLE_OBJC_EXCEPTIONS = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
@@ -765,7 +808,9 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
+				GCC_PREPROCESSOR_DEFINITIONS = "";
 				INFOPLIST_FILE = "iNotepad/iNotepad-Info.plist";
+				OTHER_CFLAGS = "";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				WRAPPER_EXTENSION = app;
 			};

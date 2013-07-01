@@ -14,6 +14,13 @@
 
 @implementation Category (Additions)
 
++ (NSString *)entityName
+{
+    
+    return @"Category";
+    
+}
+
 + (NSArray *)categoriesInPositions:(NSArray *)positions
             inManagedObjectContext:(NSManagedObjectContext *)context
 {
@@ -34,7 +41,7 @@
     return categories;
 }
 
-//// OVERRIDDING ACCESSOR METHOD IN NOTE, DISCOURAGED BUT PLENTY USEFUL
+//// OVERRIDDING ACCESSOR METHOD IN CATEGORY, DISCOURAGED BUT PLENTY USEFUL
 //- (NSSet *)notes
 //{
 //    

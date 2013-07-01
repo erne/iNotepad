@@ -7,7 +7,6 @@
 //
 
 #import "NPPageController.h"
-#import "NPGlobalConstants.h"
 #import "Note+Additions.h"
 
 @interface NPPageController ()

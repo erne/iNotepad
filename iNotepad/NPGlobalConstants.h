@@ -12,12 +12,42 @@
 
 @interface NPGlobalConstants : NSObject
 
+// Search properties
+    typedef NS_ENUM(NSUInteger, searchStyle) {
+	// options used by scope bar (wrap around option actually always active, removed from scope bar user selectable options)
+	searchStyleFoundNotes = 1,  // limit search only to currently selected notes
+	searchStyleWrapAround = 2   // wrap around found notes when navigating results
+};
+
+typedef NS_ENUM(NSUInteger, searchMode) {
+	// options used by search field
+	searchModeEasy = 1,  // easy search
+	searchModeRegex = 2   // regex search
+};
+
 // Notes handling
 extern NSString * const kEmptyNoteName;
+extern NSString * const kRowIndexesDataType;
+extern NSString * const kNotesDataType;
 // Toolbar
 extern NSString * const kHistoryToolIdentifier;
+// Preferences constants
+extern NSString * const kTimesLaunched;
+extern NSString * const kShowWelcomeKey;
+extern NSString * const kNumberPagesWhenPrinting;
+extern NSString * const kTopBottomPrintMargins;
+extern NSString * const kLeftRightPrintMargins;
+extern NSString * const kRulerUnitsKey;
+extern NSString * const kRulerUnitsChangeNotification;
+extern NSString * const kDefaultFontKey;
+extern NSString * const kDefaultFontChangeNotification;
+extern NSString * const kSelectedPaneKey;
+extern NSString * const kExportFileTypeKey;
+extern NSString * const kExportFileEncodingKey;
+extern NSString * const kExportAddExtensionKey;
 
 + (BOOL)regexValid:(NSString *)regexString error:(NSError *__autoreleasing*)error ;
 + (BOOL)indexValid:(NSInteger)index inArray:(NSArray *)array;
++ (BOOL)fileIsInvisibleAtPath:(NSString *)itemPath;
 
 @end

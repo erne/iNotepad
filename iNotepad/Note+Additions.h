@@ -10,21 +10,23 @@
 
 @interface Note (Additions)
 
++ (NSString *)entityName;
+
 // returns a full formed note object already inserted in context
 + (Note *)newNoteInManagedObjectContext:(NSManagedObjectContext *)context
                   withName:(NSString *)name
              forCategories:(NSSet *)categories;
-
-+ (Note *)emptyNewNote;
 
 // preferred utility method to set the name of a note
 - (void)updateNoteName:(NSString *)name;
 // preferred utility method to set the text of a note
 - (void)updateNoteText:(NSString *)text;
 // preferred utility method to set the style of a note
-- (void)updateNoteTextStyle:(NSAttributedString *)textStyle;
+- (void)updateAttributedString:(NSAttributedString *)attributedString;
 // preferred utility method to get the style of a note
-- (NSAttributedString *)textStyle;
+- (NSAttributedString *)attributedString;
+// utility method to get the note data
+- (id)noteTextData;
 // public utility method to get the title derived from text
 - (NSString *)titleForEmptyName;
 

@@ -11,12 +11,21 @@
 @interface Note (Private)
 
 - (NSString *)noteName:(NSString *)inTitle maxLength:(NSInteger)inMax;
+- (NSAttributedString *)textStyle;
 
 @end
 
-const NSString *kEMPTY_NOTE_NAME = @"…";
+//const NSString *kEMPTY_NOTE_NAME = @"";
+NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
 
 @implementation Note (Additions)
+
++ (NSString *)entityName
+{
+    
+    return @"Note";
+    
+}
 
 // returns a full formed note object already inserted in context
 + (Note *)newNoteInManagedObjectContext:(NSManagedObjectContext *)context
@@ -28,13 +37,15 @@ const NSString *kEMPTY_NOTE_NAME = @"…";
         return nil;
     }
     
-    NSString *kEmptyNoteName = NSLocalizedString(@"New note", @"New note");
+//    NSString *kEmptyNoteName = NSLocalizedString(@"New note", @"New note");
     
     Note *newNote = [NSEntityDescription insertNewObjectForEntityForName:@"Note" inManagedObjectContext:context];
     
     // If appropriate, configure the new managed object.
     newNote.noteName = name;
-    newNote.noteTitle = (name ? name : kEmptyNoteName);
+    newNote.noteTitle = (name ? name : emptyNoteName);
+    newNote.noteCreated = [NSDate date];
+    newNote.noteModified = newNote.noteCreated;
     if (categories) {
         [newNote addCategories:categories];
     }
@@ -43,23 +54,7 @@ const NSString *kEMPTY_NOTE_NAME = @"…";
     
 }
 
-+ (Note *)emptyNewNote
-{
-    
-    static Note *emptyNewNote = nil;
-    
-    if (!emptyNewNote) {
-        NSManagedObjectModel *model = [NSManagedObjectModel mergedModelFromBundles:nil];
-        NSEntityDescription *entity = [[model entitiesByName] objectForKey:@"Note"];
-        emptyNewNote = [[Note alloc] initWithEntity:entity insertIntoManagedObjectContext:nil];
-        emptyNewNote.noteTitle = NSLocalizedString(@"New note", @"New note");
-    }
-    
-    return emptyNewNote;
-    
-}
-
-//// OVERRIDDING ACCESSOR METHOD IN CATEGORY, DISCOURAGED BUT PLENTY USEFUL
+//// OVERRIDDING ACCESSOR METHOD IN NOTE, DISCOURAGED BUT PLENTY USEFUL
 - (void)setNoteStyles:(NSData *)noteStyles
 {
     
@@ -70,14 +65,35 @@ const NSString *kEMPTY_NOTE_NAME = @"…";
     
 }
 
-// private method to derive a title from the text
+- (void)setNoteTitle:(NSString *)noteTitle
+{
+
+    noteTitle = [noteTitle stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (noteTitle.length == 0) {
+        // nil the note name if value is empty
+        self.noteName = nil;
+        // compute the title to show based on the note contents
+        noteTitle = [self titleForEmptyName];
+    } else {
+        // set the name for the note
+        self.noteName = noteTitle;
+    }
+
+    [self willChangeValueForKey:@"noteTitle"];
+    [self setPrimitiveNoteTitle:noteTitle];
+    [self didChangeValueForKey:@"noteTitle"];
+
+}
+
+// private methods to derive a title from the text
+
 - (NSString *)noteName:(NSString *)inTitle maxLength:(NSInteger)inMax
 {
 	
-    NSString *kEmptyNoteName = NSLocalizedString(@"New note", @"New note");
+//    NSString *kEmptyNoteName = NSLocalizedString(@"New note", @"New note");
     
     if (inTitle.length == 0) {
-        return kEmptyNoteName;
+        return emptyNoteName;
     }
     
 	// the result var
@@ -110,7 +126,7 @@ const NSString *kEMPTY_NOTE_NAME = @"…";
     
 	if ([noteTitle isEqualToString:@""]) {
 		// use "..." ellipsis for empty notes
-		noteTitle = kEmptyNoteName;
+		noteTitle = emptyNoteName;
 	} else {
 		if ((inMax > 0) && ([noteTitle length] > inMax)) {
 			// we truncate the string with an ellipsis if it's too long 
@@ -128,7 +144,8 @@ const NSString *kEMPTY_NOTE_NAME = @"…";
     
     self.noteName = name;
     
-    [self setPrimitiveValue:(name ? name : [self titleForEmptyName]) forKey:@"noteTitle"];
+    [self setPrimitiveNoteTitle:(name ? name : [self titleForEmptyName])];
+//    [self setPrimitiveValue:(name ? name : [self titleForEmptyName]) forKey:@"noteTitle"];
 //    self.noteTitle = (name ? name : [self titleForEmptyName]);
     
 }
@@ -140,7 +157,9 @@ const NSString *kEMPTY_NOTE_NAME = @"…";
     self.noteText = text;
     
     if (!self.noteName) {
-        self.noteTitle = [self titleForEmptyName];
+        [self willChangeValueForKey:@"noteTitle"];
+        [self setPrimitiveNoteTitle:[self titleForEmptyName]];
+        [self didChangeValueForKey:@"noteTitle"];
     }
     
     self.noteModified = [NSDate date];
@@ -148,29 +167,28 @@ const NSString *kEMPTY_NOTE_NAME = @"…";
 }
 
 // preferred utility method to set the style of a note, it takes a dictionary and archives it into the blob field textStyle
-- (void)updateNoteTextStyle:(NSAttributedString *)textStyle
+- (void)updateAttributedString:(NSAttributedString *)attributedString
 {
     
 	// get the styled RTF data
 	NSData *rtfData;
-	if ([textStyle containsAttachments]) {
+	if ([attributedString containsAttachments]) {
 		// get the styled RTFD data with image
-		rtfData = [textStyle RTFDFromRange:NSMakeRange(0, [textStyle length]) documentAttributes:NULL];
+		rtfData = [attributedString RTFDFromRange:NSMakeRange(0, [attributedString length]) documentAttributes:NULL];
 	} else {
 		// get the styled RTF data
-		rtfData = [textStyle RTFFromRange:NSMakeRange(0, [textStyle length]) documentAttributes:NULL];
+		rtfData = [attributedString RTFFromRange:NSMakeRange(0, [attributedString length]) documentAttributes:NULL];
 	}
     
     self.noteStyles = rtfData;
     
-    [self updateNoteText:textStyle.string];
+    [self updateNoteText:attributedString.string];
     
 }
 
-// preferred utility method to get the stle of a note, it retrieves the data from the blob field textStyle and returns an attributed string
 - (NSAttributedString *)textStyle
 {
-
+    
 	// init var
 	NSAttributedString *attributedString = nil;
     
@@ -181,26 +199,74 @@ const NSString *kEMPTY_NOTE_NAME = @"…";
 		
 		// try to get the RTFD data
 		attributedString = [[NSAttributedString alloc]
-                             initWithRTFD:rtfData
-                             documentAttributes:NULL];
+                            initWithRTFD:rtfData
+                            documentAttributes:NULL];
 		
 		if (!attributedString) {
 			// try to get the plain RTF data
 			attributedString = [[NSAttributedString alloc]
-                                 initWithRTF:rtfData
-                                 documentAttributes:NULL];
+                                initWithRTF:rtfData
+                                documentAttributes:NULL];
 		}
+        
+    }
+    
+    return attributedString;
+    
+}
+
+// preferred utility method to get the style of a note, it retrieves the data from the blob field textStyle and returns an attributed string
+- (NSAttributedString *)attributedString
+{
+
+	// get the styled data
+	NSAttributedString *attributedString = [self textStyle];
+    
+	if (!attributedString) {
 		
-	} else {
-		
-		// just an empty string
-		attributedString = [[NSAttributedString alloc]
-							 initWithString:@""]; 
+        // give the plain text a try
+        NSString *noteString = self.noteText;
+
+        if (!noteString) {
+            // avoid returning a nil object
+            noteString = @"";
+        }
+
+		// just plain string
+		attributedString = [[NSAttributedString alloc] initWithString:noteString]; 
         
 	}
 
     return attributedString;
     
+}
+
+// utility method to get the note data
+- (id)noteTextData
+{
+	
+	// init var
+	NSString *noteString = nil;
+	
+    // init var
+    NSAttributedString *attributedString = [self textStyle];
+    
+    if (attributedString) {
+        // we got a styled text, return it
+        return attributedString;
+    } else {
+        // give the plain text a try
+        noteString = self.noteText;
+    }
+	
+	if (!noteString) {
+		// avoid returning a nil object
+		noteString = @"";
+	}
+	
+	// return a plain string as last resort
+	return noteString;
+	
 }
 
 // public utility method to get the title derived from text

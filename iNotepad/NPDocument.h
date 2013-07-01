@@ -28,6 +28,8 @@
 
 // Data handling
 - (NSArray *)managedObjectsFromIDURIArray:(NSArray *)IDArray;
+- (void)cleanNotesDatabase;
+- (void)deleteNotes:(NSArray *)notesToDelete;
 
 // Windows handling
 - (NSWindow *)mainWindow;

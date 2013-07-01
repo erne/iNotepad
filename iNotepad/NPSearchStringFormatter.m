@@ -7,7 +7,6 @@
 //
 
 #import "NPSearchStringFormatter.h"
-#import "NPGlobalConstants.h"
 
 @implementation NPSearchStringFormatter
 
@@ -38,7 +37,7 @@
             *partialStringPtr = [NSString stringWithString:origString];
             *error = regexError.localizedDescription;
             NSRange newRange = NSMakeRange(origString.length, 0);
-            proposedSelRangePtr = &newRange;
+            *proposedSelRangePtr = newRange;
             return NO;
             
         }

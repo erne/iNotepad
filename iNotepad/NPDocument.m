@@ -688,7 +688,10 @@
         for (id url in IDArray) {
             // check if url contains the allNotesCategory identifier
             if ([url isEqualTo:kAllNotesCategoryIdentifier]) {
-                [objects addObject:[self mainWindowController].categoriesController.allNotesCategory];
+                id allNotesCategory = [self mainWindowController].categoriesController.allNotesCategory;
+                if (allNotesCategory) {
+                    [objects addObject:[self mainWindowController].categoriesController.allNotesCategory];
+                }
             } else {
                 NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:url];
                 if (objectID) {
@@ -704,6 +707,36 @@
     }
 
     return nil;
+    
+}
+
+- (void)cleanNotesDatabase
+{
+    
+    // remove all empty notes
+    NSFetchRequest *fetchRequest = [NSFetchRequest fetchRequestWithEntityName:[Note entityName]];
+    NSPredicate *emptyPredicate = [NSPredicate predicateWithFormat:@"(noteName = nil OR noteName = '' OR noteName MATCHES '^\\s*$') AND (noteText = nil OR noteText = '' OR noteText MATCHES '^\\s*$')"];
+//    NSPredicate *emptyPredicate = [NSPredicate predicateWithFormat:@"noteName = '' AND noteText = ''"];
+    [fetchRequest setPredicate:emptyPredicate];
+    NSError *error = nil;
+    NSArray *emptyNotesArray = [self.managedObjectContext executeFetchRequest:fetchRequest error:&error];
+    if (!error && emptyNotesArray.count > 0) {
+        [self.managedObjectContext.undoManager disableUndoRegistration];
+        for (NSManagedObject *object in emptyNotesArray) {
+            [self.managedObjectContext deleteObject:object];
+        }
+        [self.managedObjectContext.undoManager enableUndoRegistration];
+    }
+    
+}
+
+- (void)deleteNotes:(NSArray *)notesToDelete
+{
+    
+    // delete the passed notes
+    for (NSManagedObject *object in notesToDelete) {
+        [self.managedObjectContext deleteObject:object];
+    }
     
 }
 

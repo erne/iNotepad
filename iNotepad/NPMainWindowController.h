@@ -10,26 +10,27 @@
 @class NPDocument;
 @class NPManagedObjectsArrayController;
 @class NPCategoriesArrayController;
+@class NPNotesArrayController;
 @class Note;
-@class NPTableView;
+//@class NPTableView;
 @class NPPageController;
 @class NPFadingText;
 
-@interface NPMainWindowController : NSWindowController <NSToolbarDelegate, NSSplitViewDelegate, NSTableViewDelegate, NSLayoutManagerDelegate, NSPageControllerDelegate>
+@interface NPMainWindowController : NSWindowController <NSToolbarDelegate, NSSplitViewDelegate, NSTableViewDelegate, NSLayoutManagerDelegate, NSPageControllerDelegate, NSTextFieldDelegate>
 
 
 // IB objects
 @property (strong) IBOutlet NPCategoriesArrayController *categoriesController;
-@property (strong) IBOutlet NPManagedObjectsArrayController *notesController;
-@property (strong) IBOutlet NSDateFormatter *createdDateFormatter;
-@property (strong) IBOutlet NSDateFormatter *modifiedDateFormatter;
+@property (strong) IBOutlet NPNotesArrayController *notesController;
+//@property (strong) IBOutlet NSDateFormatter *createdDateFormatter;
+//@property (strong) IBOutlet NSDateFormatter *modifiedDateFormatter;
 @property (strong) IBOutlet NPPageController *pageController;
 
 // Window items
 @property (weak) IBOutlet NSSplitView *splitView;
 @property (weak) IBOutlet NSSplitView *listsSplitView;
-@property (weak) IBOutlet NPTableView *categoriesTable;
-@property (weak) IBOutlet NPTableView *notesTable;
+//@property (weak) IBOutlet NPTableView *categoriesTable;
+//@property (weak) IBOutlet NPTableView *notesTable;
 @property (unsafe_unretained) IBOutlet NSTextView *noteText;
 @property (weak) IBOutlet NPFadingText *messageView;
 
@@ -42,18 +43,21 @@
 @property (readwrite) BOOL showNoteCreatedColumn;
 @property (readwrite) BOOL showNoteModifiedColumn;
 
-// Search properties
-enum searchStyle {
-	// options used by scope bar (wrap around option actually always active, removed from scope bar user selectable options)
-	searchStyleFoundNotes = 1,  // limit search only to currently selected notes
-	searchStyleWrapAround = 2   // wrap around found notes when navigating results
-};
+// Text style properties
+@property (strong, nonatomic) NSDictionary *defaultStringAttributes;
 
-enum searchMode {
-	// options used by search field
-	searchModeEasy = 1,  // easy search
-	searchModeRegex = 2   // regex search
-};
+//// Search properties
+//enum searchStyle {
+//	// options used by scope bar (wrap around option actually always active, removed from scope bar user selectable options)
+//	searchStyleFoundNotes = 1,  // limit search only to currently selected notes
+//	searchStyleWrapAround = 2   // wrap around found notes when navigating results
+//};
+//
+//enum searchMode {
+//	// options used by search field
+//	searchModeEasy = 1,  // easy search
+//	searchModeRegex = 2   // regex search
+//};
 
 @property (readwrite, nonatomic) NSInteger searchMode;
 @property (readwrite, nonatomic) NSInteger searchStyle;
@@ -81,5 +85,7 @@ enum searchMode {
 - (IBAction)toggleLists:(id)sender;
 - (IBAction)searchNotes:(id)sender;
 - (IBAction)changeSearchMode:(id)sender;
+- (IBAction)addCategory:(id)sender;
+- (IBAction)addNote:(id)sender;
 
 @end

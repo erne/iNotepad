@@ -10,6 +10,8 @@
 
 @implementation NPTableView
 
+@dynamic delegate;
+
 - (id)initWithFrame:(NSRect)frame
 {
     self = [super initWithFrame:frame];
@@ -35,6 +37,15 @@
 //    
 //    self.nextTabView = nil;
 //    self.previousTabView = nil;
+//    
+//}
+//
+//- (void)selectRowIndexes:(NSIndexSet *)indexes byExtendingSelection:(BOOL)extend
+//{
+//    
+//    self.editing = NO;
+//    
+//    [super selectRowIndexes:indexes byExtendingSelection:extend];
 //    
 //}
 
@@ -124,10 +135,23 @@
 - (void)keyDown:(NSEvent *)theEvent
 {
     
-    if (self.disableTabEditing) {
-        NSString *characters = theEvent.characters;
-        if (characters.length > 0) {
-            unichar key = [characters characterAtIndex:0];
+    NSString *characters = theEvent.charactersIgnoringModifiers;
+    
+    if (characters.length > 0) {
+        unichar key = [characters characterAtIndex:0];
+        
+        if (key == NSDeleteCharacter ||
+            key  == NSDeleteCharFunctionKey ||
+            key == NSDeleteCharFunctionKey ||
+            key == NSBackspaceCharacter) {
+            // a delete key
+            if ([self.delegate respondsToSelector:@selector(deleteSelection)]) {
+                [self.delegate deleteSelection];
+                return;
+            }
+            
+        } else if (self.disableTabEditing) {
+            
             if (key == NSTabCharacter) {
                 [self.window makeFirstResponder:self.nextTabView];
                 return;
@@ -135,12 +159,74 @@
                 [self.window makeFirstResponder:self.previousTabView];
                 return;
             }
+
         }
+
+    }
+
+    [super keyDown:theEvent];
+
+}
+
+//- (void)editColumn:(NSInteger)columnIndex row:(NSInteger)rowIndex withEvent:(NSEvent *)theEvent select:(BOOL)flag
+//{
+//    
+//	if (self.disableDoubleClickEditing && [theEvent type] == NSLeftMouseDown && [theEvent clickCount] > 1) {
+//		// we don't want to initiate an edit with double click
+//		if ([self.delegate respondsToSelector:@selector(doubleClickAtRow:column:)]) {
+//			// if our delegate handles the double click, tell him
+//			[self.delegate doubleClickAtRow:rowIndex column:columnIndex];
+//		}
+//		return;
+//	}
+//	
+//	[super editColumn:columnIndex row:rowIndex withEvent:theEvent select:flag];
+//	
+//}
+
+- (void)cancelOperation:(id)sender
+{
+    
+    [super cancelOperation:sender];
+
+//    self.editing = NO;
+    
+    if (self.selectionHighlightStyle != NSTableViewSelectionHighlightStyleSourceList) {
+        return;
     }
     
-    [super keyDown:theEvent];
+    // another bug for view based tableview in source list mode
+    NSTableCellView *tableCellView = [self viewAtColumn:0 row:self.selectedRow makeIfNecessary:YES];
+    NSString *currentValue = [tableCellView.objectValue valueForKey:@"categoryName"];
+    NSString *displayedValue = tableCellView.textField.stringValue;
+    
+    if (currentValue != displayedValue) {
+        tableCellView.textField.stringValue = currentValue;
+    }
+    
     
 }
+
+//- (BOOL)validateProposedFirstResponder:(NSResponder *)responder forEvent:(NSEvent *)event
+//{
+//
+//    BOOL valid = [super validateProposedFirstResponder:responder forEvent:event];
+//    
+//    NSInteger row = [self rowForView:(NSView *)responder];
+//    if (valid && (row != self.selectedRow)) {
+//        NSResponder *firstResponder = self.window.firstResponder;
+//        if ([firstResponder isKindOfClass:[NSTextView class]]) {
+//            id delegate = [(NSTextView *)firstResponder delegate];
+//            if (delegate == responder) {
+//                [self.window makeFirstResponder:self];
+//            }
+//        }
+////        valid = NO;
+//    }
+//    
+//    return valid;
+//    
+//}
 
 //- (NSView *)nextKeyView
 //{
@@ -203,6 +289,15 @@
 //    
 //    NSLog(@"Backtab from: %@", sender);
 //
+//}
+
+#pragma mark - Text Field Delegate
+
+//- (void)textDidBeginEditing:(NSNotification *)notification
+//{
+//    
+//    self.editing = YES;
+//    
 //}
 
 @end

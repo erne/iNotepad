@@ -10,6 +10,8 @@
 
 @interface Category (Additions)
 
++ (NSString *)entityName;
+
 + (NSArray *)categoriesInPositions:(NSArray *)positions
             inManagedObjectContext:(NSManagedObjectContext *)context;
 

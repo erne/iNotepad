@@ -38,4 +38,13 @@
     
 }
 
+- (void)rearrangeObjects
+{
+
+    [super rearrangeObjects];
+
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"objectsRearranged" object:self];
+    
+}
+
 @end

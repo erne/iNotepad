@@ -7,14 +7,17 @@
 //
 
 #import <Cocoa/Cocoa.h>
-#import "NPManagedObjectsArrayController.h"
+#import "NPTableManagedObjectsArrayController.h"
+#import "Category+Additions.h"
 
-@class Category;
-
-@interface NPCategoriesArrayController : NPManagedObjectsArrayController
+@interface NPCategoriesArrayController : NPTableManagedObjectsArrayController
 
 extern NSString * const kAllNotesCategoryIdentifier;
 
 @property (strong, nonatomic) Category *allNotesCategory;
+
+- (BOOL)categorySelected;
+- (NSString *)selectedcategoryNames;
+- (void)updateAllNotesCategory;
 
 @end

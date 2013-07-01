@@ -7,11 +7,11 @@
 //
 
 #import "NPMainWindowController.h"
-#import "NPGlobalConstants.h"
 #import "NSWindow+Additions.h"
 #import "NPDocument.h"
 #import "NPManagedObjectsArrayController.h"
 #import "NPCategoriesArrayController.h"
+#import "NPNotesArrayController.h"
 #import "DocumentPreference+Additions.h"
 #import "NPTableView.h"
 #import "NPCategoriesArraySortDescriptor.h"
@@ -38,19 +38,21 @@
 - (void)loadListsPreferences;
 
 // Interface handling
-- (void)updateDateFormatter:(NSDateFormatter *)dateFormatter forWidth:(double)width;
+//- (void)updateDateFormatter:(NSDateFormatter *)dateFormatter forWidth:(double)width;
 - (void)toggleLists;
 - (void)selectRange:(NSRange)matchedRange hilite:(BOOL)hilite;
-- (void)scrollToRangeAndHilite:(NSString *)rangeString;
-- (void)hiliteRange:(NSString *)rangeString;
+//- (void)scrollToRangeAndHilite:(NSValue *)rangeValue;
+//- (void)hiliteRange:(NSValue *)rangeValue;
 - (void)updateNoteText:(NSManagedObject *)note;
 
 // Data handling
 - (NSArray *)selectedURIsInController:(NPManagedObjectsArrayController *)controller;
 - (BOOL)selectObjects:(NSArray *)objects inController:(NSArrayController *)controller;
+- (void)removeNotes:(NSArray *)notesToRemove delete:(BOOL)delete;
 
 // Notes handling
 - (Note *)noteForRow:(NSInteger)row;
+- (void)addEmptyNote:(BOOL)selectRow editNoteName:(BOOL)editName;
 
 // Search Handling
 - (void)filterNotes:(NSString *)findString keepSelection:(BOOL)keepSelection;
@@ -64,6 +66,9 @@
 - (void)findStringInNotes;
 - (void)updateSearchField:(NSSearchField *)searchField withMenuItem:(NSMenuItem *)menuItem;
 
+// Edit Handling
+- (BOOL)endEditing;
+
 // Message properties
 @property (strong, nonatomic) NSString *messageOnNote;
 @property (readwrite, nonatomic) BOOL shouldDisplayMessageOnNote;
@@ -75,6 +80,11 @@
 @property (readwrite, nonatomic) BOOL collapsePane;
 @property (readwrite, nonatomic) BOOL searchInProgress;
 @property (readwrite, nonatomic) BOOL loadingText;
+
+// Token properties
+//@property (strong, nonatomic) NSMutableArray *notesToIncludeInFilter;
+@property (strong, nonatomic) NSManagedObject *editedObject;
+//@property (strong, nonatomic) NSView *editedView;
 
 @end
 
@@ -89,6 +99,7 @@
         // Closing the main window will close also the document
 		[self setShouldCloseDocument:YES];
         self.shouldCascadeWindows = NO;
+//        self.notesToIncludeInFilter = [[NSMutableArray alloc] initWithCapacity:0];
     }
     
     return self;
@@ -126,11 +137,15 @@
 {
     
     // we're about to die, make sure no table refers to us as delegate - crash when restoring versions
-    self.notesTable.delegate = nil;
-    self.categoriesTable.delegate = nil;
+//    self.notesTable.delegate = nil;
+//    self.categoriesTable.delegate = nil;
     
     // remove as observer
     [self.notesController removeObserver:self forKeyPath:@"selectedObjects"];
+    [self.categoriesController removeObserver:self forKeyPath:@"selectedObjects"];
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+//    [self.notesController removeObserver:self forKeyPath:@"objectsRearranged"];
+//    [self.categoriesController removeObserver:self forKeyPath:@"objectsRearranged"];
     
 }
 
@@ -140,9 +155,10 @@
     
     self.noteText.layoutManager.delegate = self;
     
-    // set up tab behaviour
-    self.categoriesTable.disableTabEditing = YES;
-    self.notesTable.disableTabEditing = YES;
+//    // set up tab behaviour
+//    self.categoriesTable.disableTabEditing = YES;
+//    self.notesTable.disableTabEditing = YES;
+//    self.notesTable.disableDoubleClickEditing = YES;
 //    self.noteText.nextKeyView = self.categoriesTable;
     
 //    NSScrollView *scrollView = (NSScrollView *)self.noteText.superview.superview;
@@ -151,48 +167,123 @@
     // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
     [self loadPreferences];
     
-    // observe the notes controller's filter predicate
+    // observe the notes controller's selection
     [self.notesController addObserver:self
                            forKeyPath:@"selectedObjects"  // @"selectionIndexes"
                               options:0  // NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew broken for array controller
                               context:NULL];
+
+    // observe the category controller's selection
+    [self.categoriesController addObserver:self
+                                forKeyPath:@"selectedObjects"  // @"selectionIndexes"
+                                   options:0  // NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew broken for array controller
+                                   context:NULL];
+
+    // observe the controllers' arranged objects
+//    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(controllerRearrangedObjects:) name:@"objectsRearranged" object:nil];
+
+    //    [self.notesController addObserver:self
+//                           forKeyPath:@"objectsRearranged"  // @"selectionIndexes"
+//                              options:0  // NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew broken for array controller
+//                              context:NULL];
+//    
+//    // observe the category controller's arranged objects
+//    [self.categoriesController addObserver:self
+//                                forKeyPath:@"objectsRearranged"  // @"selectionIndexes"
+//                                   options:0  // NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew broken for array controller
+//                                   context:NULL];
     
+
 }
+
+//- (void)controllerRearrangedObjects:(NSNotification *)notification
+//{
+//    
+//    if (self.editedView) {
+//        
+//        double delayInSeconds = 1.0;
+//        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+//        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+//            [self.window makeFirstResponder:self.editedView];
+//        });
+//        
+////        [self.window performSelector:@selector(makeFirstResponder:) withObject:self.editedView afterDelay:.1];
+//        
+//        self.editedView = nil;
+//        
+//    }
+//    
+//}
 
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
 {
     
-    if (object == self.notesController && [keyPath isEqualToString:@"selectedObjects"]) {
-
-        static Note *lastSelectedNote = nil;
+    if ([keyPath isEqualToString:@"selectedObjects"]) {
         
-//        BOOL noteMessageVisible =self.shouldDisplayMessageOnNote;
-        
-//        [self updateNoteMessage];
-        
-//        Note *oldNote = change[NSKeyValueChangeOldKey];
-//        Note *newNote = change[NSKeyValueChangeNewKey];
-        
-        Note *newNote = (Note *)[self selectedNote];
-        
-        if ([newNote isEqual:lastSelectedNote]) {
-            return;
+        if (object == self.notesController) {
+            
+            static Note *lastSelectedNote = nil;
+            
+            //        BOOL noteMessageVisible =self.shouldDisplayMessageOnNote;
+            
+            //        [self updateNoteMessage];
+            
+            //        Note *oldNote = change[NSKeyValueChangeOldKey];
+            //        Note *newNote = change[NSKeyValueChangeNewKey];
+            
+            Note *newNote = (Note *)[self selectedNote];
+            
+            if ([newNote isEqual:lastSelectedNote]) {
+                return;
+            }
+            
+            lastSelectedNote.selectedRange = self.noteText.selectedRange;
+            
+            lastSelectedNote = newNote;
+            
+            if (!self.swipeNavigating) {
+                
+                double delayInSeconds = 0.25;
+                dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+                dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+                    [self updateNoteText:lastSelectedNote];
+                });
+                
+                //                    [self performSelector:@selector(updateNoteText:) withObject:lastSelectedNote afterDelay:0.25];
+            }
+            
+            //        if (self.shouldDisplayMessageOnNote) {
+            //            // bizarre case when text field is not visible layout manager delegate don't get called
+            //            [self updateNoteText:lastSelectedNote];
+            //        }
+            
+        } else if (object == self.categoriesController) {
+            
+            if (self.searchString.length > 0) {
+                if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
+                    // if not Option key pressed reset the search string
+                    //            [self.searchField setStringValue:@""];
+                    self.searchString = @"";
+                    [self filterNotes:self.searchString keepSelection:YES];
+                }
+                
+            }
         }
-        
-        lastSelectedNote.selectedRange = self.noteText.selectedRange;
-        
-        lastSelectedNote = newNote;
 
-        if (!self.swipeNavigating) {
-            [self performSelector:@selector(updateNoteText:) withObject:lastSelectedNote afterDelay:0.25];
-        }
-
-//        if (self.shouldDisplayMessageOnNote) {
-//            // bizarre case when text field is not visible layout manager delegate don't get called
-//            [self updateNoteText:lastSelectedNote];
-//        }
-        
     }
+    
+//    } else if ([keyPath isEqualToString:@"objectsRearranged"]) {
+//        
+//        if (self.editedView) {
+//            
+//            [self.window makeFirstResponder:self.editedView];
+//            
+//            self.editedView = nil;
+//            
+//        }
+//        
+//    }
+    
     
 }
 
@@ -341,7 +432,7 @@
     //	[prefs setPrefBoolValue:showLastImport forType:@"Sidebar" withName:@"ShowLastImport"];
     
 	// notes list prefs
-    [DocumentPreference setPrefString:[self.notesTable saveColumnsString]
+    [DocumentPreference setPrefString:[self.notesController.tableView saveColumnsString]
                               forType:@"Sidebar"
                              withName:@"NotesColumns"
                inManagedObjectContext:self.managedObjectContext];
@@ -455,7 +546,7 @@
 	}
 
     // the notes list columns settings
-    [self.notesTable setColumns:[DocumentPreference prefStringForType:@"Sidebar"
+    [self.notesController.tableView setColumns:[DocumentPreference prefStringForType:@"Sidebar"
                                                              withName:@"NotesColumns"
                                                          defaultValue:nil
                                                inManagedObjectContext:self.managedObjectContext]];
@@ -533,8 +624,21 @@
 	
     self.notesController.sortDescriptors = array;
 
+    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
+    
+    // default font
+	NSData *defaultFontData = [userDefaults objectForKey:kDefaultFontKey];
+	NSFont *defaultFont = [NSKeyedUnarchiver unarchiveObjectWithData:defaultFontData];
+	self.defaultStringAttributes = @{NSFontAttributeName: defaultFont};
+
     // must give some time to let the window appear and correctly update the notes list, (.25 seems to be enough, why? quien sabe...)
-    [self performSelector:@selector(loadListsPreferences) withObject:nil afterDelay:0.25];
+    double delayInSeconds = 0.25;
+    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+    dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+        [self loadListsPreferences];
+    });
+    
+//    [self performSelector:@selector(loadListsPreferences) withObject:nil afterDelay:0.25];
     
 }
 
@@ -706,20 +810,20 @@
 
 #pragma mark - Interface handling
 
-- (void)updateDateFormatter:(NSDateFormatter *)dateFormatter forWidth:(double)width
-{
-    
-    if (width < 125.0) {
-        dateFormatter.dateStyle = NSDateFormatterShortStyle;
-    } else if (width < 140.0) {
-        dateFormatter.dateStyle = NSDateFormatterMediumStyle;
-    } else if (width < 195.0) {
-        dateFormatter.dateStyle = NSDateFormatterLongStyle;
-    } else {
-        dateFormatter.dateStyle = NSDateFormatterFullStyle;
-    }
-    
-}
+//- (void)updateDateFormatter:(NSDateFormatter *)dateFormatter forWidth:(double)width
+//{
+//    
+//    if (width < 125.0) {
+//        dateFormatter.dateStyle = NSDateFormatterShortStyle;
+//    } else if (width < 140.0) {
+//        dateFormatter.dateStyle = NSDateFormatterMediumStyle;
+//    } else if (width < 195.0) {
+//        dateFormatter.dateStyle = NSDateFormatterLongStyle;
+//    } else {
+//        dateFormatter.dateStyle = NSDateFormatterFullStyle;
+//    }
+//    
+//}
 
 - (void)updateNoteText:(NSManagedObject *)note
 {
@@ -736,7 +840,13 @@
         }
     }
 
-    [self performSelector:@selector(findStringInNotes) withObject:nil afterDelay:0.1];
+    double delayInSeconds = 0.1;
+    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+    dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+        [self findStringInNotes];
+    });
+    
+//    [self performSelector:@selector(findStringInNotes) withObject:nil afterDelay:0.1];
     
 }
 
@@ -843,25 +953,25 @@
 	
 }
 
-- (void)scrollToRangeAndHilite:(NSString *)rangeString
-{
-    
-    NSRange range = NSRangeFromString(rangeString);
-    
-    [self.noteText scrollRangeToVisible:range];
-    
-    [self.noteText showFindIndicatorForRange:range];
-    
-}
-
-- (void)hiliteRange:(NSString *)rangeString
-{
-    
-    NSRange range = NSRangeFromString(rangeString);
-    
-    [self.noteText showFindIndicatorForRange:range];
-    
-}
+//- (void)scrollToRangeAndHilite:(NSValue *)rangeValue
+//{
+//    
+//    NSRange range = [rangeValue rangeValue]; //NSRangeFromString(rangeString);
+//    
+//    [self.noteText scrollRangeToVisible:range];
+//    
+//    [self.noteText showFindIndicatorForRange:range];
+//    
+//}
+//
+//- (void)hiliteRange:(NSValue *)rangeValue
+//{
+//    
+//    NSRange range = [rangeValue rangeValue];
+//    
+//    [self.noteText showFindIndicatorForRange:range];
+//    
+//}
 
 #pragma mark - document events handling
 - (void)documentClosing
@@ -872,6 +982,43 @@
 }
 
 #pragma mark - data handling
+
+// private
+
+- (NSArray *)selectedURIsInController:(NPManagedObjectsArrayController *)controller
+{
+    
+    return [controller selectedObjectsIDURIRepresentations];
+    
+}
+
+- (BOOL)selectObjects:(NSArray *)objects inController:(NSArrayController *)controller
+{
+    
+    NSArray *arrangedObjects = controller.arrangedObjects;
+    BOOL objectsAvailable = [arrangedObjects containsObjects:objects];
+    
+    if (objectsAvailable) {
+        // controller may abort the selection change
+        objectsAvailable = [controller setSelectedObjects:objects];
+    }
+    
+    return objectsAvailable;
+    
+}
+
+- (void)removeNotes:(NSArray *)notesToRemove delete:(BOOL)delete
+{
+    
+    [self.notesController removeObjects:notesToRemove];
+    
+    if (delete) {
+        [self.document deleteNotes:notesToRemove];
+    }
+    
+}
+
+// public
 
 - (NPDocument *)document
 {
@@ -887,86 +1034,57 @@
     
 }
 
-- (NSArray *)selectedURIsInController:(NPManagedObjectsArrayController *)controller
-{
-    
-    return [controller selectedObjectsIDURIRepresentations];
-    
-}
-
-- (BOOL)selectObjects:(NSArray *)objects inController:(NSArrayController *)controller
-{
-
-    NSArray *arrangedObjects = controller.arrangedObjects;
-    BOOL objectsAvailable = [arrangedObjects containsObjects:objects];
-    
-    if (objectsAvailable) {
-        // controller may abort the selection change
-        objectsAvailable = [controller setSelectedObjects:objects];
-    }
-    
-    return objectsAvailable;
-    
-}
-
-#pragma mark - Notes handling
-- (Note *)noteForRow:(NSInteger)row
-{
-    
-    Note *note = nil;
-    
-    if ([NPGlobalConstants indexValid:row inArray:self.notesController.arrangedObjects]) {
-        
-        note = self.notesController.arrangedObjects[row];
-        
-    }
-    
-    return note;
-
-}
-
 #pragma mark - Search handling
 
 - (void)filterNotes:(NSString *)findString keepSelection:(BOOL)keepSelection
 {
     
-    NSPredicate *filterPredicate = nil;
+    // clear the new notes array
+//    [self.notesToIncludeInFilter removeAllObjects];
+    
+    // remove all empty notes
+    [self.document cleanNotesDatabase];
+    
+//    // reset the filter
+//    NSPredicate *filterPredicate = nil;
+//
+//    if (findString.length > 0) {
+//        if (self.searchMode == searchModeEasy) {
+//            filterPredicate = [NSPredicate predicateWithFormat:@"(noteText CONTAINS[cd] %@) OR (self IN %@)", findString, self.notesToIncludeInFilter];
+////            filterPredicate = [NSPredicate predicateWithFormat:@"(noteText CONTAINS[cd] %@) OR (selFlag = TRUE)", findString];
+//        } else {
+//            
+//            NSError *regexError = nil;
+//            if (![NPGlobalConstants regexValid:findString error:&regexError]) {
+//                NSLog(@"Regex Error: %@", regexError.localizedDescription);
+//                NSBeep();
+//                return;
+//            }
+//            
+//            filterPredicate = [NSPredicate predicateWithFormat:@"(noteText MATCHES[cd] %@) OR (self IN %@)", findString, self.notesToIncludeInFilter];
+////            filterPredicate = [NSPredicate predicateWithFormat:@"(noteText MATCHES[cd] %@) OR (selFlag = TRUE)", findString];
+//            
+//        }
+//    }
+//    
+//    // needed to remember current selection (one would think NSArrayController takes care of this, but seems it does not when filtering, only when changing contents - which really seems odd)
+//    NSArray *selectedNotes = self.notesController.selectedObjects;
+//    
+//    // set the new filter
+//    self.notesController.filterPredicate = filterPredicate;
 
-    if (findString.length > 0) {
-        if (self.searchMode == searchModeEasy) {
-            filterPredicate = [NSPredicate predicateWithFormat:@"noteText CONTAINS[cd] %@", findString];
-        } else {
-            
-            NSError *regexError = nil;
-            if (![NPGlobalConstants regexValid:findString error:&regexError]) {
-                NSLog(@"Regex Error: %@", regexError.localizedDescription);
-                NSBeep();
-                return;
-            }
-            
-            filterPredicate = [NSPredicate predicateWithFormat:@"noteText MATCHES[cd] %@", findString];
-            
-        }
-    }
-    
-    // needed to remember current selection (one would think NSArrayController takes care of this, but seems it does not when filtering, only when changing contents - which really seems odd)
-    NSArray *selectedNotes = self.notesController.selectedObjects;
-    
-    self.notesController.filterPredicate = filterPredicate;
+    [self.notesController filterNotes:findString
+                           searchMode:self.searchMode
+                        keepSelection:keepSelection];
     
     if ([self.notesController.arrangedObjects count] > 0) {
         // something found
-
-        if (keepSelection) {
-            // try to keep selection
-            self.notesController.selectedObjects = selectedNotes;
-            [self performSelector:@selector(findStringInNotes) withObject:nil afterDelay:0.1];
-        }
-
-        if (self.notesController.selectionIndex == NSNotFound) {
-            // try to avoid empty selection
-            self.notesController.selectionIndex = 0;
-        }
+        
+        double delayInSeconds = 0.1;
+        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+            [self findStringInNotes];
+        });
         
     } else {
 
@@ -1249,7 +1367,7 @@
         [self findStringInNotes:self.searchString
                         upStart:YES
                  backwardSearch:NO
-               searchFoundNotes:YES
+               searchFoundNotes:NO
                      wrapAround:YES
                           quiet:YES];
         
@@ -1287,6 +1405,14 @@
 //    
 //}
 
+#pragma mark - Edit Handling
+- (BOOL)endEditing
+{
+    
+    return ([self.notesController commitEditing] && [self.categoriesController commitEditing]);
+    
+}
+
 #pragma mark - Categories handling
 
 - (NSArray *)selectedCategoryIDs
@@ -1307,18 +1433,83 @@
 //        objectsAvailable = [self.categoriesController setSelectedObjects:categories];
 //    }
     
-    BOOL objectsAvailable = [self selectObjects:categories inController:self.categoriesController];
     
-    if (objectsAvailable && scrollToSelection) {
-        // caller wants the selection to be visible in table
-        [self.categoriesTable scrollRowToVisible:self.categoriesTable.selectedRow];
-    }
     
-    return objectsAvailable;
+//    BOOL objectsAvailable = [self selectObjects:categories inController:self.categoriesController];
+//    
+//    if (objectsAvailable && scrollToSelection) {
+//        // caller wants the selection to be visible in table
+//        [self.categoriesController.tableView scrollRowToVisible:self.categoriesTable.selectedRow];
+//    }
+    
+    return [self.categoriesController selectObjects:categories scrollingToSelection:scrollToSelection];
     
 }
 
 #pragma mark - Notes handling
+
+// private
+
+- (Note *)noteForRow:(NSInteger)row
+{
+    
+    Note *note = nil;
+    
+    if ([NPGlobalConstants indexValid:row inArray:self.notesController.arrangedObjects]) {
+        
+        note = self.notesController.arrangedObjects[row];
+        
+    }
+    
+    return note;
+    
+}
+
+- (void)addEmptyNote:(BOOL)selectRow editNoteName:(BOOL)editName
+{
+    
+	// make sure we can end any editing in progress
+    if (![self endEditing]) {
+		return;
+	}
+    
+//    NSMutableArray *selectedCategories = [self.categoriesController.selectedObjects mutableCopy];
+//    // make sure to remove virtual all notes category from the array passed to the Note creator
+//    [selectedCategories removeObject:self.categoriesController.allNotesCategory];
+//    // Undo
+//    [self.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Add Note", @"Add Note Undo")];
+//    // create the new note
+//    Note *newNote = [Note newNoteInManagedObjectContext:self.managedObjectContext
+//                                               withName:nil
+//                                          forCategories:[NSSet setWithArray:selectedCategories]];
+//  
+//    if (self.searchString.length > 0) {
+//        // flag it as wanted in selections
+//        //    newNote.selFlag = @(YES);
+//        [self.notesToIncludeInFilter addObject:newNote];
+//    }
+//
+//    // add it to the controller
+//    [self.notesController addObject:newNote];
+//    
+//    // add it also to our virtual all notes category
+//    [self.categoriesController.allNotesCategory addNotesObject:newNote];
+ 
+    [self.notesController newEmptyNote:YES editNoteName:YES];
+    
+//    if (self.searchString.length > 0) {
+//        // flag it as wanted in selections
+//        [self.notesToIncludeInFilter addObject:newNote];
+//    }
+    
+    
+    // Set the default text style
+//    [self.noteText setSelectedRange:NSMakeRange(0, 0)];
+    [self.noteText setTypingAttributes:self.defaultStringAttributes];
+    
+}
+
+// public
 
 - (NSArray *)selectedNoteIDs
 {
@@ -1360,28 +1551,45 @@
 //        objectsAvailable = [self.notesController setSelectedObjects:notes];
 //    }
     
-    BOOL success = [self selectObjects:notes inController:self.notesController];
+//    BOOL success = [self selectObjects:notes inController:self.notesController];
+//
+//    if (!success && self.searchString.length > 0) {
+//        // try to locate the wanted notes removing the search filter
+//        self.searchString = @"";
+//        [self filterNotes:self.searchString keepSelection:NO];
+//        success = [self selectObjects:notes inController:self.notesController];
+//    }
+//
+//    if (!success && self.categoriesController.selectionIndex != 0) {
+//        // try to locate the wanted notes in All Notes virtual category
+//        if ([self.categoriesController setSelectionIndex:0]) {
+//            // controller did allow selection change, try again
+//            success = [self selectObjects:notes inController:self.notesController];
+//        }
+//    }
+//    
+//    if (success && scrollToSelection) {
+//        // caller wants the selection to be visible in table
+//        [self.notesTable scrollRowToVisible:self.notesTable.selectedRow];
+//    }
 
+    BOOL success = [self.notesController selectObjects:notes scrollingToSelection:scrollToSelection];
+    
     if (!success && self.searchString.length > 0) {
         // try to locate the wanted notes removing the search filter
         self.searchString = @"";
         [self filterNotes:self.searchString keepSelection:NO];
-        success = [self selectObjects:notes inController:self.notesController];
+        success = [self.notesController selectObjects:notes scrollingToSelection:scrollToSelection];
     }
-
+    
     if (!success && self.categoriesController.selectionIndex != 0) {
         // try to locate the wanted notes in All Notes virtual category
         if ([self.categoriesController setSelectionIndex:0]) {
             // controller did allow selection change, try again
-            success = [self selectObjects:notes inController:self.notesController];
+            success = [self.notesController selectObjects:notes scrollingToSelection:scrollToSelection];
         }
     }
-    
-    if (success && scrollToSelection) {
-        // caller wants the selection to be visible in table
-        [self.notesTable scrollRowToVisible:self.notesTable.selectedRow];
-    }
-    
+
     return success;
     
 }
@@ -1444,11 +1652,18 @@
 - (BOOL)splitView:(NSSplitView *)splitView canCollapseSubview:(NSView *)subview
 {
 	
-	if (subview == self.splitView.subviews[1]) {
-		// can't collapse the notes list
-		return NO;
-	}
-	
+//	if (subview == self.splitView.subviews[1]) {
+//		// can't collapse the notes list
+//		return NO;
+//	}
+
+	if (splitView == self.listsSplitView) {
+        if (subview == splitView.subviews[1]) {
+            // can't collapse the notes list
+            return NO;
+        }
+    }
+    
 	return YES;
     
 }
@@ -1458,7 +1673,13 @@
     
     self.collapsePane = ![self.splitView isSubviewCollapsed:self.splitView.subviews[0]];
     
-    [self performSelector:@selector(toggleLists) withObject:nil afterDelay:0];
+    double delayInSeconds = 0;
+    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+    dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+        [self toggleLists];
+    });
+    
+//    [self performSelector:@selector(toggleLists) withObject:nil afterDelay:0];
     
     return NO;
     
@@ -1494,92 +1715,236 @@
 
 #pragma mark - Table delegate
 
-- (void)tableViewSelectionDidChange:(NSNotification *)notification
-{
-    
-    NSTableView *senderTable = [notification object];
-    
-    [senderTable scrollRowToVisible:senderTable.selectedRow];
-    
-    if (senderTable == self.categoriesTable) {
-        NSLog(@"Selected category: %@", [self.categoriesController.selection valueForKey:@"categoryName"]);
-
-        if (self.searchString.length > 0) {
-            if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
-                // if not Option key pressed reset the search string
-                //            [self.searchField setStringValue:@""];
-                self.searchString = @"";
-                [self filterNotes:self.searchString keepSelection:YES];
-            }
-
-        }
-
-    }
-    
-    if (senderTable == self.notesTable) {
-        NSLog(@"Selected note: %@", [self.notesController.selection valueForKey:@"noteTitle"]);
-
-//        [self updateNoteMessage];
-
-//        self.rangeToSelect = NSNotFoundRange;
-//        self.loadingText = YES;
-        
-//        if (self.preferencesInited && self.searchString) {
+//- (void)tableViewSelectionDidChange:(NSNotification *)notification
+//{
+//    
+//    NSTableView *senderTable = [notification object];
+//    
+//    [senderTable scrollRowToVisible:senderTable.selectedRow];
+//    
+//    if (senderTable == self.categoriesTable) {
+//        NSLog(@"Selected category: %@", [self.categoriesController.selection valueForKey:@"categoryName"]);
 //
-//            [self findStringInNotes:self.searchString
-//                            upStart:YES
-//                     backwardSearch:NO
-//                   searchFoundNotes:YES
-//                         wrapAround:YES
-//                              quiet:YES];
+//        if (self.searchString.length > 0) {
+//            if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
+//                // if not Option key pressed reset the search string
+//                //            [self.searchField setStringValue:@""];
+//                self.searchString = @"";
+//                [self filterNotes:self.searchString keepSelection:YES];
+//            }
 //
 //        }
-        
-    }
-    
-}
+//
+//    }
+//    
+//    if (senderTable == self.notesTable) {
+//        NSLog(@"Selected note: %@", [self.notesController.selection valueForKey:@"noteTitle"]);
+//
+////        [self updateNoteMessage];
+//
+////        self.rangeToSelect = NSNotFoundRange;
+////        self.loadingText = YES;
+//        
+////        if (self.preferencesInited && self.searchString) {
+////
+////            [self findStringInNotes:self.searchString
+////                            upStart:YES
+////                     backwardSearch:NO
+////                   searchFoundNotes:YES
+////                         wrapAround:YES
+////                              quiet:YES];
+////
+////        }
+//        
+//    }
+//    
+//}
 
-- (void)tableViewColumnDidResize:(NSNotification *)aNotification
-{
-    
-    NSTableView *theTable = aNotification.object;
-    NSTableColumn *theColumn = aNotification.userInfo[@"NSTableColumn"];
-    NSNumber *oldWidth = aNotification.userInfo[@"NSOldWidth"];
-    NSNumber *newWidth = @(theColumn.width);
-    
-    NSLog(@"Tableview %@ resized column %@. Old size was %@, new size is %@", theTable, theColumn, oldWidth, newWidth);
-    
-    if ([oldWidth isEqualToNumber:newWidth]) {
-        return;
-    }
-    
-    if (theTable == self.notesTable) {
-        if ([theColumn.identifier isEqual: @"noteCreated"]) {
-            [self updateDateFormatter:self.createdDateFormatter forWidth:newWidth.doubleValue];
-        }
-        if ([theColumn.identifier isEqual: @"noteModified"]) {
-            [self updateDateFormatter:self.modifiedDateFormatter forWidth:newWidth.doubleValue];
-        }
-        [self.notesTable reloadDataForRowIndexes:[NSIndexSet indexSetWithIndexesInRange:[self.notesTable rowsInRect:self.notesTable.superview.bounds]] columnIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)]];
-    }
-    
-}
-
-- (void)tableView:(NSTableView *)tableView didAddRowView:(NSTableRowView *)rowView forRow:(NSInteger)row
-{
-    
-    if (tableView == self.notesTable) {
-        NSInteger index = [tableView columnWithIdentifier:@"noteCreated"];
-        NSTableCellView *createdCell = [rowView viewAtColumn:index];
-        createdCell.textField.formatter = self.createdDateFormatter;
-        index = [tableView columnWithIdentifier:@"noteModified"];
-        createdCell = [rowView viewAtColumn:index];
-        createdCell.textField.formatter = self.modifiedDateFormatter;
-    }
-    
-}
+//- (void)tableViewColumnDidResize:(NSNotification *)aNotification
+//{
+//    
+//    NSTableView *theTable = aNotification.object;
+//    NSTableColumn *theColumn = aNotification.userInfo[@"NSTableColumn"];
+//    NSNumber *oldWidth = aNotification.userInfo[@"NSOldWidth"];
+//    NSNumber *newWidth = @(theColumn.width);
+//    
+//    NSLog(@"Tableview %@ resized column %@. Old size was %@, new size is %@", theTable, theColumn, oldWidth, newWidth);
+//    
+//    if ([oldWidth isEqualToNumber:newWidth]) {
+//        return;
+//    }
+//    
+//    if (theTable == self.notesTable) {
+//        if ([theColumn.identifier isEqual: @"noteCreated"]) {
+//            [self updateDateFormatter:self.createdDateFormatter forWidth:newWidth.doubleValue];
+//        }
+//        if ([theColumn.identifier isEqual: @"noteModified"]) {
+//            [self updateDateFormatter:self.modifiedDateFormatter forWidth:newWidth.doubleValue];
+//        }
+//        [self.notesTable reloadDataForRowIndexes:[NSIndexSet indexSetWithIndexesInRange:[self.notesTable rowsInRect:self.notesTable.superview.bounds]] columnIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)]];
+//    }
+//    
+//}
+//
+//- (void)tableView:(NSTableView *)tableView didAddRowView:(NSTableRowView *)rowView forRow:(NSInteger)row
+//{
+//    
+//    if (tableView == self.notesTable) {
+//        NSInteger index = [tableView columnWithIdentifier:@"noteCreated"];
+//        NSTableCellView *createdCell = [rowView viewAtColumn:index];
+//        createdCell.textField.formatter = self.createdDateFormatter;
+//        index = [tableView columnWithIdentifier:@"noteModified"];
+//        createdCell = [rowView viewAtColumn:index];
+//        createdCell.textField.formatter = self.modifiedDateFormatter;
+//    }
+//    
+//}
 
 #pragma mark - Text View delegate
+
+#pragma mark - Text Field delegate
+
+
+//- (BOOL)control:(NSControl *)control textShouldEndEditing:(NSText *)fieldEditor
+//{
+//    
+//    NSLog(@"control should end %@", control);
+//
+//    // weird this gets called twice, set a counter flag
+//    static BOOL alreadyCalled = NO;
+//    
+//    if (!alreadyCalled) {
+//        alreadyCalled = YES;
+//    } else {
+//        alreadyCalled = NO;
+//
+//        // strange bug, exiting editing the tableview via keyboard moves focus away form the tableview
+////        fieldEditor.nextKeyView = control.superview.superview;
+//        
+//        NSView *aView = [control superview];
+//        while (aView && ![aView isKindOfClass:[NSTableView class]]) {
+//            aView = [aView superview];
+//        }
+//        // make sure it stays focused
+//        fieldEditor.nextKeyView = aView;
+////        [self.window performSelector:@selector(makeFirstResponder:) withObject:aView afterDelay:0.1];
+//        
+//    }
+//    
+//    
+////    if ([aView isEqual:self.notesTable]) {
+////        NSLog(@"Editing row: %ld", (long)[self.notesTable rowForView:control]);
+////        NSInteger row = [self.notesTable rowForView:control];
+////        // sanity check
+////        if ([NPGlobalConstants indexValid:row inArray:self.notesController.arrangedObjects]) {
+////            // set the edited object var
+////            self.editedObject = self.notesController.arrangedObjects[row];
+////        }
+////    }
+////
+////    if (self.editedObject) {
+////        // we got an object being edited
+////        if ([self.editedObject isKindOfClass:[Note class]]) {
+////            // cast a note
+////            Note *note = (Note *)self.editedObject;
+////            // get the new value
+////            NSString *newName = fieldEditor.string;
+////            // trim it
+////            newName = [newName stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+////            if (newName.length == 0) {
+////                // nil the note name if value is empty
+////                note.noteName = nil;
+////                // compute the title to show based on the note contents
+////                note.noteTitle = [note titleForEmptyName];
+////            } else {
+////                // set the name for the note
+////                note.noteName = newName;
+////            }
+////            
+////        }
+////        // reset the edited object var
+////        self.editedObject = nil;
+////    }
+//
+//    return YES;
+//    
+//}
+
+//// PLAIN BROKEN FOR VIEW BASED TABLEVIEWS
+//- (void)controlTextDidBeginEditing:(NSNotification *)aNotification
+//{
+// 
+//    NSLog(@"editor begun %@", aNotification.userInfo);
+//
+//    id object = aNotification.object;
+//    NSView *aView = [object superview];
+//    while (aView && ![aView isKindOfClass:[NSTableView class]]) {
+//        aView = [aView superview];
+//    }
+//    
+//    self.editedView = aView;
+//    
+////    if ([aView isEqual:self.notesTable]) {
+////        NSLog(@"Editing row: %ld", (long)[self.notesTable rowForView:object]);
+////        NSInteger row = [self.notesTable rowForView:object];
+////        // sanity check
+////        if ([NPGlobalConstants indexValid:row inArray:self.notesController.arrangedObjects]) {
+////            // set the edited object var
+////            self.editedObject = self.notesController.arrangedObjects[row];
+////        }
+////    }
+//
+//}
+
+//- (void)controlTextDidEndEditing:(NSNotification *)aNotification
+//{
+//    
+//    NSLog(@"editor ended %@", aNotification.userInfo);
+//    
+//    if (self.editedObject) {
+//        // we got an object being edited
+//        if ([self.editedObject isKindOfClass:[Note class]]) {
+//            // cast a note
+//            Note *note = (Note *)self.editedObject;
+//            // get the new value
+//            NSString *newName = [aNotification.userInfo[@"NSFieldEditor"] string];
+//            // trim it
+//            newName = [newName stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+//            if (newName.length == 0) {
+//                // nil the note name if value is empty
+//                note.noteName = nil;
+//                // compute the title to show based on the note contents
+//                note.noteTitle = [note titleForEmptyName];
+//            } else {
+//                // set the name for the note
+//                note.noteName = newName;
+//            }
+//            
+//        }
+//        // reset the edited object var
+//        self.editedObject = nil;
+//    }
+//    
+////    id object = aNotification.object;
+////    NSView *aView = [object superview];
+////    while (aView && ![aView isKindOfClass:[NSTableView class]]) {
+////        aView = [aView superview];
+////    }
+////    
+////    if ([aView isEqual:self.notesTable]) {
+////        NSInteger row = [self.notesTable rowForView:object];
+////        Note *note = self.notesController.arrangedObjects[row];
+////        NSLog(@"Edited note: %@ at row: %ld", note, (long)[self.notesTable rowForView:object]);
+////        NSString *newName = [[aNotification.userInfo[@"NSFieldEditor"] string] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+////        if (newName.length == 0) {
+////            note.noteName = nil;
+////            note.noteTitle = [note titleForEmptyName];
+////        } else {
+////            note.noteName = newName;
+////        }
+////    }
+//    
+//}
 
 #pragma mark layoutManagerDelegate
 
@@ -1684,9 +2049,15 @@
         // there's some UI job to do, reset the flag
         self.swipeTransitionConfirmed = NO;
         // want the selection to be visible in table, but only after transition is complete avoiding to block the animation
-        [self.notesTable scrollRowToVisible:self.notesTable.selectedRow];
+        [self.notesController.tableView scrollRowToVisible:self.notesController.tableView.selectedRow];
         // perform text selection and hilite when needed
-        [self performSelector:@selector(updateNoteText:) withObject:[self selectedNote] afterDelay:0.25];
+        double delayInSeconds = 0.25;
+        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+            [self updateNoteText:[self selectedNote]];
+        });
+        
+//        [self performSelector:@selector(updateNoteText:) withObject:[self selectedNote] afterDelay:0.25];
 //        [self updateNoteText:[self selectedNote]];
     }
     
@@ -1768,6 +2139,15 @@
 		
 	}
 
+}
+
+- (IBAction)addCategory:(id)sender {
+}
+
+- (IBAction)addNote:(id)sender {
+    
+    [self addEmptyNote:YES editNoteName:YES];
+    
 }
 
 

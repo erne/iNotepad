@@ -1,0 +1,207 @@
+//
+//  NPProgressPanelController.m
+//  iNotepad
+//
+//  Created by Ernesto Giannotta on 17-06-13.
+//  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
+//
+
+#import "NPProgressPanelController.h"
+
+@interface NPProgressPanelController ()
+
+- (void)runTaskOnTarget:(id)target
+			   selector:(SEL)selector
+		 userDictionary:(NSDictionary *)dictionary;
+
+@end
+
+@implementation NPProgressPanelController
+
+- (void)dealloc
+{
+    
+    self.queue = nil;
+    
+}
+
+- (void)setWindowTitle:(NSString *)title
+{
+	
+	[[self window] setTitle:title];
+	
+}
+
+- (void)setMessage:(NSString *)messageString
+{
+    
+	[self.messageField setStringValue:messageString];
+	[self.messageField displayIfNeeded];
+	
+}
+
+- (NSString *)message
+{
+	
+	return [self.messageField stringValue];
+	
+}
+
+- (void)setDetails:(NSString *)detailsString
+{
+	
+	[self.detailsField setStringValue:detailsString];
+	[self.detailsField displayIfNeeded];
+	
+}
+
+- (NSString *)details
+{
+	
+	return [self.detailsField stringValue];
+	
+}
+
+- (void)incrementProgressBar:(double)delta
+{
+	
+	[self.progressBar incrementBy:delta];
+	
+}
+
+- (void)setProgressBarValue:(double)value
+{
+	
+	if (value < 0) {
+		// a negative value will set bar to indeterminate
+		if (![self.progressBar isIndeterminate]) {
+			[self.progressBar setIndeterminate:YES];
+			[self.progressBar setUsesThreadedAnimation:YES];
+			[self.progressBar startAnimation:self];
+		}
+		return;
+	}
+	
+	if ([self.progressBar isIndeterminate]) {
+		[self.progressBar setIndeterminate:NO];
+	}
+	
+	[self.progressBar setDoubleValue:value];
+	[self.progressBar displayIfNeeded];
+	
+}
+
+- (double)progressBarValue
+{
+	
+	return [self.progressBar doubleValue];
+	
+}
+
+- (void)runWithWindow:(NSWindow *)parentWindow
+			   target:(id)target
+			 selector:(SEL)selector
+	   userDictionary:(NSDictionary *)dictionary
+{
+	
+	if (parentWindow) {
+		// we got a parent window, so we must run in a sheet thread
+		[NSApp beginSheet:[self window]
+		   modalForWindow:parentWindow
+			modalDelegate:self
+		   didEndSelector:@selector(sheetDidEnd:returnCode:contextInfo:)
+			  contextInfo:NULL];
+		
+		// call the threaded method
+		[self runTaskOnTarget:target selector:selector userDictionary:dictionary];
+		
+	} else {
+        
+		// we will run as modal
+		NSModalSession session = [NSApp beginModalSessionForWindow:[self window]];
+		BOOL running = NO;
+		while (!self.stopped) {
+			if ([NSApp runModalSession:session] == NSRunContinuesResponse) {
+				// continue until not stopped or finished
+				if (!running) {
+					running = YES;
+					[self runTaskOnTarget:target selector:selector userDictionary:dictionary];
+				}
+			} else {
+				self.stopped = YES;
+			}
+		}
+		
+		[[self window] orderOut:self];
+		[NSApp endModalSession:session];
+		
+	}
+	
+}
+
+- (void)runTaskOnTarget:(id)target
+			   selector:(SEL)selector
+		 userDictionary:(NSDictionary *)dictionary
+{
+	
+	[self.progressBar startAnimation:self];
+	
+	if (target) {
+		if (selector) {
+			NSMutableDictionary *userDictionary;
+			if (dictionary) {
+				// if we have a dictionary parameter use it and add a reference to self
+				userDictionary = [NSMutableDictionary dictionaryWithDictionary:dictionary];
+				[userDictionary setObject:self forKey:@"progressPanel"];
+			} else {
+				// just create a dictionary with a reference to self
+				userDictionary = [NSMutableDictionary dictionaryWithObject:self forKey:@"progressPanel"];
+			}
+            
+			// create an operation
+			NSInvocationOperation *op = [[NSInvocationOperation alloc] initWithTarget:target
+                                                                              selector:selector
+                                                                                object:[NSDictionary dictionaryWithDictionary:userDictionary]];
+			
+			if (!self.queue) {
+				// create a queue that will handle thread for us
+				self.queue = [[NSOperationQueue alloc] init];
+			}
+			// add our operation to the queue, so it will be executed
+			[self.queue addOperation:op];
+			
+		}
+	}								
+	    
+}
+
+- (void)endProgress
+{
+	
+	// we're done
+	if ([[self window] isVisible]) {
+		if ([[self window] isSheet]) {
+			[NSApp endSheet:[self window]];
+		} else {
+			[NSApp stopModal];
+		}
+	}
+	
+}
+
+- (void)sheetDidEnd:(NSWindow *)sheet returnCode:(NSInteger)returnCode contextInfo:(void *)contextInfo
+{
+	
+	[sheet orderOut:self];
+	
+}
+
+- (IBAction)stop:(id)sender
+{
+    
+    self.stopped = YES;
+    
+}
+
+
+@end

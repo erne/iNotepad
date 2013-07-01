@@ -37,5 +37,6 @@
 
 // erne additions
 - (void)setPrimitiveNoteStyles:(NSData *)styleData;
+- (void)setPrimitiveNoteTitle:(NSString *)noteTitle;
 
 @end
