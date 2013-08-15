@@ -17,6 +17,8 @@
 
 @implementation NPPageController
 
+@dynamic delegate;
+
 - (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
 {
     self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
@@ -142,16 +144,45 @@
 //		NSString *itemTitle = [historyItem objectForKey:@"itemName"];
 
         // got note objects in array
-        Note *note = (Note *)self.arrangedObjects[index];
-        NSString *itemTitle = note.noteTitle;
-		if (!itemTitle) {
-			itemTitle = kEmptyNoteName;
-		}
+//        Note *note = (Note *)self.arrangedObjects[index];
+//        NSString *itemTitle = note.noteTitle;
+//		if (!itemTitle) {
+//			itemTitle = kEmptyNoteName;
+//		}
+//        if (!note.managedObjectContext || [note.managedObjectContext.deletedObjects containsObject:note]) {
+//            itemTitle = [itemTitle stringByAppendingString:NSLocalizedString(@" (deleted)", @"deleted note token")];
+//            [item setTag:-3];
+//        } else if ([note.trashFlag isEqualToNumber:[NSNumber numberWithBool:YES]]) {
+//            [item setTag:-3];
+//        } else {
+//            [item setTag:index];
+//        }
+
+        // get the object 
+        id objectItem = self.arrangedObjects[index];
+        // init configuration vars
+        BOOL itemAVailable = YES;
+        NSString *itemTitle = [objectItem description];
+        // ask the delegate
+        if ([self.delegate respondsToSelector:@selector(itemAvailable:)]) {
+            itemAVailable = [self.delegate itemAvailable:objectItem];
+        }
+        if ([self.delegate respondsToSelector:@selector(itemTitle:)]) {
+            itemTitle = [self.delegate itemTitle:objectItem];
+        }
+       
+        if (itemAVailable) {
+            item.tag = index;
+        } else {
+            item.tag = -3;
+        }
+        
 		[item setTitle:itemTitle];
-		[item setTag:index];
+        
 		[item setState:(index == self.selectedIndex ? NSOnState : NSOffState)];
 		[item setTarget:self];
-		[item setAction:@selector(navigate:)];
+        [item setAction:@selector(navigate:)];
+        
 	} else if (index == [self.arrangedObjects count] + 1) {
 		// action item
 		[item setTitle:NSLocalizedString(@"Clear History", @"Clear History Item")];
@@ -200,10 +231,16 @@
     
 	// enable back and forward appropriately
 	if ([item action] == @selector(navigate:)) {
-		if ([item tag] < 0) {
-			return ([item tag] == -2 ? [self canSelectPrevious] : [self canSelectNext]);
-		} else {
-			return YES;
+
+        if (item.tag == -2) {
+            return [self canSelectPrevious];
+            
+        } else if (item.tag == -1) {
+            return [self canSelectNext];
+            
+        } else if (item.tag >= 0) {
+            return YES;
+            
 		}
         
 	}
@@ -213,7 +250,7 @@
 		return [self.arrangedObjects count] > 1;
 	}
     
-	return YES;
+	return NO;
 	
 }
 

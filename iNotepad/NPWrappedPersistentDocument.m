@@ -250,7 +250,7 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
 - (void)setBundleBitForDirectoryAtURL:(NSURL *)url;
 {
 #if (defined MAC_OS_X_VERSION_10_8) && MAC_OS_X_VERSION_MIN_REQUIRED >= MAC_OS_X_VERSION_10_8   // have to check as NSURLIsPackageKey only became writable in 10.8
-    NSError *error;
+    NSError * __autoreleasing error;
     if (![url setResourceValue:@YES forKey:NSURLIsPackageKey error:&error])
     {
         NSLog(@"Error marking document as a package: %@", error);
@@ -421,7 +421,7 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
 
         NSPersistentStoreCoordinator *coordinator = [[self managedObjectContext] persistentStoreCoordinator];
         
-        NSError *error = nil;
+        NSError * __autoreleasing error = nil;
         NSURL *originalURL = self.fileURL;
         NSPersistentStore *originalStore = nil;
         if (originalURL) {

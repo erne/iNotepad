@@ -33,7 +33,7 @@ Boolean GetMetadataForFile(void *thisInterface, CFMutableDictionaryRef attribute
 
     Boolean ok = FALSE;
     @autoreleasepool {
-        NSError *error = nil;
+        NSError * __autoreleasing error = nil;
         
         if ([(__bridge NSString *)contentTypeUTI isEqualToString:@"YOUR_STORE_FILE_UTI"]) {
             // import from store file metadata

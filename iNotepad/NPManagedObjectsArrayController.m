@@ -29,8 +29,9 @@
     
     NSArray *selectedObjects = self.selectedObjects;
     NSMutableArray *IDURIs = [NSMutableArray arrayWithCapacity:selectedObjects.count];
-    for (NSManagedObject *obj in selectedObjects) {
-        [IDURIs addObject:obj.objectID.URIRepresentation];
+    for (id obj in selectedObjects) {
+        [IDURIs addObject:[obj identifier]];
+//        [IDURIs addObject:obj.objectID.URIRepresentation];
     }
     
     // make sure to return an immutable array
@@ -38,13 +39,13 @@
     
 }
 
-- (void)rearrangeObjects
-{
-
-    [super rearrangeObjects];
-
-    [[NSNotificationCenter defaultCenter] postNotificationName:@"objectsRearranged" object:self];
-    
-}
+//- (void)rearrangeObjects
+//{
+//
+//    [super rearrangeObjects];
+//
+////    [[NSNotificationCenter defaultCenter] postNotificationName:@"objectsRearranged" object:self];
+//    
+//}
 
 @end

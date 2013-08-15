@@ -8,8 +8,20 @@
 
 #import <Cocoa/Cocoa.h>
 
-@interface NPMainWindow : NSWindow
+@protocol NPMainWindowDelegate <NSWindowDelegate>
 
+@optional
+- (void)optionKeyChanged:(BOOL)pressed;
+
+@end
+
+@interface NPMainWindow : NSWindow {
+    
+    BOOL _optionKeyPressed;
+    
+}
+
+@property (weak) id<NPMainWindowDelegate> delegate;
 @property (weak, nonatomic) NSTableView *editingTableView;
 
 @end

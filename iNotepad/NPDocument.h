@@ -9,30 +9,37 @@
 #import <Cocoa/Cocoa.h>
 #import "NPWrappedPersistentDocument.h"
 
-@class NPTableView;
+@class Note;
 
-//@interface NPDocument : BSManagedDocument <NSTableViewDelegate, NSTextFieldDelegate>
-@interface NPDocument : NPWrappedPersistentDocument <NSTextFieldDelegate>
+@interface NPDocument : NPWrappedPersistentDocument
 
-//@property (strong) IBOutlet NSArrayController *categoriesController;
-//@property (strong) IBOutlet NSArrayController *notesController;
-//@property (strong) IBOutlet NSDateFormatter *createdDateFormatter;
-//@property (strong) IBOutlet NSDateFormatter *modifiedDateFormatter;
+// export handling
+@property (strong, nonatomic) NSString *formatForExport;
+@property NSStringEncoding encodingForExport;
 
-//@property (weak) IBOutlet NSSplitView *splitView;
-//@property (weak) IBOutlet NSTableView *categoriesTable;
-//@property (weak) IBOutlet NPTableView *notesTable;
-//@property (unsafe_unretained) IBOutlet NSTextView *noteText;
+- (void)exportNotes:(NSArray *)notesToExport
+              toURL:(NSURL *)noteURL
+ exportedFilesNames:(NSMutableArray *)exportedFilesNames;
+- (void)exportNotesWithDictionary:(NSDictionary *)exportDictionary;
 
-//@property BOOL appTerminating;
+// import handling
+- (void)importNotesAtURLs:(NSArray *)URLs
+           intoCategories:(NSArray *)categories
+        completionHandler:(void (^)(NSArray *importedNotes))completionHandler;
 
 // Data handling
 - (NSArray *)managedObjectsFromIDURIArray:(NSArray *)IDArray;
 - (void)cleanNotesDatabase;
 - (void)deleteNotes:(NSArray *)notesToDelete;
 
+// Notes handling
+- (Note *)selectedNote;
+- (void)showNoteInMainWindow:(Note *)note;
+
 // Windows handling
 - (NSWindow *)mainWindow;
 - (NSWindow *)keyWindow;
+- (void)openNoteWindowsForNotes:(NSArray *)notes;
+- (void)closeAllNoteWindows;
 
 @end

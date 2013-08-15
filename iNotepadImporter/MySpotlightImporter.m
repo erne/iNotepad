@@ -113,7 +113,7 @@ static NSDate				*cachedModelModificationDate =nil;
     if (_persistentStoreCoordinator)
         return _persistentStoreCoordinator;
 
-    NSError *error = nil;
+    NSError * __autoreleasing error = nil;
         
     _persistentStoreCoordinator = [[NSPersistentStoreCoordinator alloc] initWithManagedObjectModel:[self managedObjectModel]];
     if (![_persistentStoreCoordinator addPersistentStoreWithType:YOUR_STORE_TYPE configuration:nil URL:self.storeURL options:nil error:&error]) {

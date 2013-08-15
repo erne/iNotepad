@@ -8,6 +8,6 @@
 
 #import <Cocoa/Cocoa.h>
 
-@interface NPDocumentController : NSDocumentController <NSApplicationDelegate>
+@interface NPDocumentController : NSDocumentController <NSApplicationDelegate, NSMenuDelegate>
 
 @end

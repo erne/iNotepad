@@ -26,4 +26,20 @@
 
 }
 
+- (BOOL)containsAnyObjectInArray:(NSArray *)objects
+{
+    
+    BOOL objectAvailable = NO;
+    
+    for (id object in objects) {
+        if ([self containsObject:object]) {
+            objectAvailable = YES;
+            break;
+        }
+    }
+    
+    return objectAvailable;
+    
+}
+
 @end

@@ -18,6 +18,13 @@
 
 @implementation NPProgressPanelController
 
+- (NSString *)windowNibName
+{
+    
+    return @"NPProgressPanelController";
+    
+}
+
 - (void)dealloc
 {
     

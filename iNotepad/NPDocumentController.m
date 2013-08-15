@@ -7,6 +7,7 @@
 //
 
 #import "NPDocumentController.h"
+#import "NPNoteDataProvider.h"
 
 //@interface NSKeyedUnarchiver (PlistExplorer)
 //
@@ -59,37 +60,100 @@
     
 }
 
-//+ (void)restoreWindowWithIdentifier:(NSString *)identifier state:(NSCoder *)state completionHandler:(void (^)(NSWindow *, NSError *))completionHandler
-//{
-//    
-//    NSArray *splitPaneWidths = [state decodeObjectForKey:@"splitPaneWidths"];
-//    NSInteger count = splitPaneWidths.count - 1;
-//    
-//    NSLog(@"Window panes: %@", splitPaneWidths);
-//    
-//    [super restoreWindowWithIdentifier:identifier state:state completionHandler:^(NSWindow *window, NSError *error) {
-//        
-//        if ([identifier isEqualToString:@"NPMainWindow"]) {
-//            
-//            NSSplitView *splitView = [[[window contentView] subviews] objectAtIndex:0];
-//            
-//            NSAssert([splitView isKindOfClass:[NSSplitView class]], @"Not the expected NSSplitview object");
-//            
-//            float width = 0.0;
-//            for (NSInteger i = 0; i < count; i++) {
-//                
-//                NSNumber *widthNumber = splitPaneWidths[i];
-//                width = width + widthNumber.floatValue;
-//                [splitView setPosition:width ofDividerAtIndex:i];
-//                
-//            }
-//            
-//            completionHandler(window, error);
-//
-//        }
-//         
-//    } ];
-//        
-//}
+#pragma mark menu delegate methods
+
+- (void)menuNeedsUpdate:(NSMenu *)menu
+{
+	
+	// we're the delegate only of the Windows Menu, so no need to check what the passed menu is
+	
+	// store all menu items referring to windows in a dictionary and remove them
+    NSArray *itemArray = menu.itemArray;
+    
+	NSMutableDictionary *menuItemsDictionary = [NSMutableDictionary dictionaryWithCapacity:1];
+	
+	SEL selector = @selector(makeKeyAndOrderFront:);
+	for (NSMenuItem *item in itemArray) {
+		if ([item tag] == -1) {
+			// remove the custom separators
+			[menu removeItem:item];
+		} else if (item.action == selector) {
+            NSWindow *targetWindow = item.target;
+            menuItemsDictionary[@(targetWindow.windowNumber)] = item;
+			[menu removeItem:item];
+		}
+	}
+	
+	// get an array of main window controllers
+	NSArray *openDocuments = [self documents];
+	NSMutableArray *controllersArray = [NSMutableArray arrayWithCapacity:openDocuments.count];
+	for (NSDocument *document in openDocuments) {
+        // we assume here Main Window controllers are always at index 0
+		[controllersArray addObject:document.windowControllers[0]];
+	}
+	
+	// build a descriptor to sort controllers
+	NSSortDescriptor *controllersSortDescriptor = [[NSSortDescriptor alloc] initWithKey:@"window.title"
+																			  ascending:YES
+																			   selector:@selector(localizedStandardCompare:)];
+	
+	// sort the array
+	NSArray *sortedControllersArray = [controllersArray sortedArrayUsingDescriptors:@[controllersSortDescriptor]];
+	
+	// start build the menu
+	NSUInteger i, mainControllersCount = sortedControllersArray.count;
+	for (i = 0; i < mainControllersCount; i++) {
+		
+		NSMenuItem *item = nil;
+		if (i > 0) {
+			// add a separator
+			item = [NSMenuItem separatorItem];
+			item.tag = -1;  // kMySeparatorTag
+			[menu addItem:item];
+		}
+		
+		// get main window
+		NSWindowController *controller = sortedControllersArray[i];
+		NSWindow *window = controller.window;
+		// get the corresponding item, it already has all necessary settings
+        item = menuItemsDictionary[@(window.windowNumber)];
+		if (![item onStateImage] && [window isDocumentEdited]) {
+			// we just add an edited dot if needed and no other mark is set
+			[item setOnStateImage:[NSImage imageNamed:@"editedImage"]];
+			[item setState:NSOnState];
+		}
+		// add to menu
+		[menu addItem:item];
+        
+		// get subwindows
+		NSDocument *document = [controller document];
+		NSArray *windowControllers = [document windowControllers];
+		// first controller is main, so strip it out
+		NSRange range = NSMakeRange(1, windowControllers.count - 1);
+		windowControllers = [windowControllers subarrayWithRange:range];
+		// sort them
+		windowControllers = [windowControllers sortedArrayUsingDescriptors:@[controllersSortDescriptor]];
+		// add to menu
+		NSUInteger j, subControllersCount = windowControllers.count;
+		for (j = 0; j < subControllersCount; j++) {
+			controller = windowControllers[j];
+			window = [controller window];
+			// get the corresponding item, it already has all necessary settings
+			item = menuItemsDictionary[@(window.windowNumber)];
+			// add an indentation level
+			[item setIndentationLevel:1];
+			if (![item onStateImage] && [(id<NPNoteDataProvider>)controller noteDirty]) {
+				// add an edited dot if needed and no other mark is set
+				[item setOnStateImage:[NSImage imageNamed:@"editedImage"]];
+				[item setState:NSOnState];
+			}
+			// add to menu
+			[menu addItem:item];
+            
+		}
+		
+	}
+	
+}
 
 @end

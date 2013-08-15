@@ -11,5 +11,6 @@
 @interface NSArray (Utilities)
 
 - (BOOL)containsObjects:(NSArray *)objects;
+- (BOOL)containsAnyObjectInArray:(NSArray *)objects;
 
 @end

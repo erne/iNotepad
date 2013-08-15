@@ -7,16 +7,20 @@
 //
 
 #import <Cocoa/Cocoa.h>
+#import "NPTextView.h"
+#import "NPPageController.h"
+#import "NPMainWindow.h"
+#import "NPTableManagedObjectsArrayController.h"
+#import "NPNoteDataProvider.h"
+
 @class NPDocument;
 @class NPManagedObjectsArrayController;
 @class NPCategoriesArrayController;
 @class NPNotesArrayController;
 @class Note;
-//@class NPTableView;
-@class NPPageController;
 @class NPFadingText;
 
-@interface NPMainWindowController : NSWindowController <NSToolbarDelegate, NSSplitViewDelegate, NSTableViewDelegate, NSLayoutManagerDelegate, NSPageControllerDelegate, NSTextFieldDelegate>
+@interface NPMainWindowController : NSWindowController <NPMainWindowDelegate, NPTextViewDelegate, NSToolbarDelegate, NSSplitViewDelegate, NPTableManagedObjectsArrayControllerDelegate, NSLayoutManagerDelegate, NPPageControllerDelegate, NSTextFieldDelegate, NPNoteDataProvider>
 
 
 // IB objects
@@ -78,8 +82,11 @@
 
 // Notes handling
 - (NSArray *)selectedNoteIDs;
-- (NSManagedObject *)selectedNote;
+- (Note *)selectedNote;
 - (BOOL)selectNotes:(NSArray *)notes scrollingToSelection:(BOOL)scrollToSelection;
+
+// Windows handling
+- (void)openNoteWindowsForNotes:(NSArray *)notes;
 
 // Actions
 - (IBAction)toggleLists:(id)sender;

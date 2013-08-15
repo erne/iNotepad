@@ -54,7 +54,7 @@
 	}
 	
 	// Perform default comparison
-	NSComparisonResult result = [super compareObject:categoryPos1 toObject:categoryPos2];
+	NSComparisonResult result = [super compareObject:object1 toObject:object2];
     
 //    if (result == NSOrderedSame) {
 //        result = [super compareObject:categoryItem1.categoryName toObject:categoryItem2.categoryName];

@@ -30,10 +30,24 @@
 - (void)awakeFromNib
 {
     
-    [super awakeFromNib];
-    
-    // set up tab behaviour
-    self.tableView.disableTabEditing = YES;
+    @synchronized(self) {
+        
+        if (!_awaken) {
+            
+            [super awakeFromNib];
+
+            _awaken = YES;
+            
+            // set up tab behaviour
+            self.tableView.disableTabEditing = YES;
+            
+        } else {
+            
+            [super awakeFromNib];
+
+        }
+        
+    }
     
 }
 
@@ -63,7 +77,7 @@
 - (BOOL)selectObjects:(NSArray *)objects scrollingToSelection:(BOOL)scrollToSelection
 {
 
-    BOOL objectsAvailable = [self.arrangedObjects containsObjects:objects];
+    BOOL objectsAvailable = [self containsObjects:objects];
     
     if (objectsAvailable) {
         // controller may abort the selection change
@@ -76,6 +90,13 @@
     }
 
     return objectsAvailable;
+    
+}
+
+- (BOOL)containsObjects:(NSArray *)objects
+{
+    
+    return [self.arrangedObjects containsObjects:objects];
     
 }
 

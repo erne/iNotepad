@@ -17,5 +17,6 @@
 
 - (NSImage *)categoryIcon;
 - (BOOL)editable;
+- (id)identifier;
 
 @end

@@ -42,7 +42,7 @@ inManagedObjectContext:(NSManagedObjectContext *)context;
     NSPredicate *prefPredicate = [NSPredicate predicateWithFormat:@"prefType = %@ AND prefName =  %@", prefType, prefName];
     [prefRequest setPredicate:prefPredicate];
     
-    NSError *error = nil;
+    NSError * __autoreleasing error = nil;
     NSArray *prefArray = [context executeFetchRequest:prefRequest error:&error];
     if (!prefArray) {
         NSLog(@"Error on fetching prefType %@ with name %@:%@", prefType, prefName, error);
@@ -74,8 +74,14 @@ inManagedObjectContext:(NSManagedObjectContext *)context
                                                               withName:prefName
                                                 inManagedObjectContext:context];
     
+    [context processPendingChanges];
+    [context.undoManager disableUndoRegistration];
+    
     // now set the value
     [docPref setValue:value forKey:key];
+    
+    [context processPendingChanges];
+    [context.undoManager enableUndoRegistration];
     
 }
 

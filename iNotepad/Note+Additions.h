@@ -17,6 +17,9 @@
                   withName:(NSString *)name
              forCategories:(NSSet *)categories;
 
+// returns a full formed note object already inserted in context marked as trashable
++ (Note *)newEmptyNoteInManagedObjectContext:(NSManagedObjectContext *)context;
+
 // preferred utility method to set the name of a note
 - (void)updateNoteName:(NSString *)name;
 // preferred utility method to set the text of a note
@@ -29,5 +32,9 @@
 - (id)noteTextData;
 // public utility method to get the title derived from text
 - (NSString *)titleForEmptyName;
+// public utility method to check for emptiness
+- (BOOL)noteEmpty;
+
+- (id)identifier;
 
 @end

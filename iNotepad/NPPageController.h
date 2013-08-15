@@ -8,7 +8,17 @@
 
 #import <Cocoa/Cocoa.h>
 
+@protocol NPPageControllerDelegate <NSPageControllerDelegate>
+
+@optional
+- (BOOL)itemAvailable:(id)item;
+- (NSString *)itemTitle:(id)item;
+
+@end
+
 @interface NPPageController : NSPageController <NSMenuDelegate, NSUserInterfaceValidations>
+
+@property (assign) id<NPPageControllerDelegate> delegate;
 
 // public methods
 - (id)selectedItem;

@@ -32,7 +32,7 @@
     NSPredicate *prefPredicate = [NSPredicate predicateWithFormat:@"position in %@", positions];
     [prefRequest setPredicate:prefPredicate];
     
-    NSError *error = nil;
+    NSError * __autoreleasing error = nil;
     categories = [context executeFetchRequest:prefRequest error:&error];
     if (!categories) {
         NSLog(@"Error on fetching categories in positions %@. Error: %@", positions, error);
@@ -42,14 +42,25 @@
 }
 
 //// OVERRIDDING ACCESSOR METHOD IN CATEGORY, DISCOURAGED BUT PLENTY USEFUL
+- (void)setCategoryName:(NSString *)categoryName
+{
+        
+    [self.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Change Category Name", @"Undo Change Category Name")];
+    
+    [self willChangeValueForKey:@"categoryName"];
+    [self setPrimitiveCategoryName:categoryName];
+    [self didChangeValueForKey:@"categoryName"];
+    
+}
+
 //- (NSSet *)notes
 //{
 //    
 //    [self willAccessValueForKey:@"notes"];
 //    NSSet *notes = [self primitiveValueForKey:@"notes"];
-//    if (notes.count == 0) {
-//        notes = [NSSet setWithObject:[Note emptyNewNote]];
-//    }    
+////    if (notes.count == 0) {
+////        notes = [NSSet setWithObject:[Note emptyNewNote]];
+////    }    
 //    [self didAccessValueForKey:@"notes"];
 //    return notes;
 //    
@@ -84,6 +95,13 @@
     }
     
     return YES;
+    
+}
+
+- (id)identifier
+{
+
+    return self.objectID.URIRepresentation;
     
 }
 

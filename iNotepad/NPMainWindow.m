@@ -10,6 +10,8 @@
 
 @implementation NPMainWindow
 
+@dynamic delegate;
+
 //- (void)selectNextKeyView:(id)sender
 //{
 //    
@@ -28,6 +30,28 @@
 //    
 //    
 //}
+
+- (void)flagsChanged:(NSEvent *)theEvent
+{
+	
+	// monitor the option key stuatus
+	
+	NSUInteger flags = [theEvent modifierFlags];
+	
+	if (!_optionKeyPressed && (flags & NSAlternateKeyMask)) {
+		_optionKeyPressed = YES;
+		if ([[self delegate] respondsToSelector:@selector(optionKeyChanged:)]) {
+			[[self delegate] optionKeyChanged:YES];
+		}
+	} else if (_optionKeyPressed && !(flags & NSAlternateKeyMask)) {
+		_optionKeyPressed = NO;
+		if ([[self delegate] respondsToSelector:@selector(optionKeyChanged:)]) {
+			[[self delegate] optionKeyChanged:NO];
+		}
+		
+	}
+	
+}
 
 - (BOOL)makeFirstResponder:(NSResponder *)aResponder
 {

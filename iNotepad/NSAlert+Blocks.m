@@ -1,3 +1,4 @@
+
 #import "NSAlert+Blocks.h"
 
 static DismissBlock _dismissBlock;
@@ -6,14 +7,14 @@ static BOOL _hasCancelButton;
 
 @implementation NSAlert (Blocks)
 
-+ (NSAlert*) showSheetModalForWindow:(NSWindow*) window
-									  message:(NSString*) message
-							informativeText:(NSString*) text
-								  alertStyle:(NSAlertStyle) style
-						 cancelButtonTitle:(NSString*) cancelButtonTitle
-						 otherButtonTitles:(NSArray*) otherButtons
-									onDismiss:(DismissBlock) dismissed
-									 onCancel:(CancelBlock) cancelled {
++ (void)showSheetModalForWindow:(NSWindow*) window
+                        message:(NSString*) message
+                informativeText:(NSString*) text
+                     alertStyle:(NSAlertStyle) style
+              cancelButtonTitle:(NSString*) cancelButtonTitle
+              otherButtonTitles:(NSArray*) otherButtons
+                      onDismiss:(DismissBlock) dismissed
+                       onCancel:(CancelBlock) cancelled {
 	
 	_cancelBlock  = [cancelled copy];
 	_dismissBlock  = [dismissed copy];
@@ -39,7 +40,7 @@ static BOOL _hasCancelButton;
 	
 	[alert beginSheetModalForWindow:window modalDelegate:self didEndSelector:@selector(alertDidEnd:returnCode:contextInfo:) contextInfo:nil];
 	
-	return alert;
+//	return alert;
 }
 
 + (void)alertDidEnd:(NSAlert *)alert returnCode:(NSInteger)returnCode contextInfo:(void *)contextInfo {

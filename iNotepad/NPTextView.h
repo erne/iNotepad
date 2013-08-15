@@ -8,10 +8,19 @@
 
 #import <Cocoa/Cocoa.h>
 
+// expand delegate protocol
+@protocol NPTextViewDelegate <NSTextViewDelegate>
+
+- (NSString *)currentNoteName;
+
+@optional
+- (BOOL)becomeFirstResponder:(NSResponder *)responder;
+- (BOOL)resignFirstResponder:(NSResponder *)responder;
+
+@end
+
 @interface NPTextView : NSTextView
 
-
-//@property (weak) IBOutlet NSView *nextTabView;
-//@property (weak) IBOutlet NSView *previousTabView;
+@property (weak) id<NPTextViewDelegate> delegate;
 
 @end

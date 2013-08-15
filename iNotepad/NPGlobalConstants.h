@@ -29,6 +29,8 @@ typedef NS_ENUM(NSUInteger, searchMode) {
 extern NSString * const kEmptyNoteName;
 extern NSString * const kRowIndexesDataType;
 extern NSString * const kNotesDataType;
+// Categories handling
+extern NSString * const kAllNotesCategoryIdentifier;
 // Toolbar
 extern NSString * const kHistoryToolIdentifier;
 // Preferences constants
