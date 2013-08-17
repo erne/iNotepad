@@ -9,6 +9,7 @@
 #import <Foundation/Foundation.h>
 
 #define NSNotFoundRange ((NSRange){.location = (NSUInteger)NSNotFound, .length = 0UL})
+typedef void (^AnimationCompletionBlock)();
 
 @interface NPGlobalConstants : NSObject
 

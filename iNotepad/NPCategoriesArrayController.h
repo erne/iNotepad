@@ -19,6 +19,7 @@
 
 @property (strong, nonatomic) NPAllNotesCategoryProxy *allNotesCategory;
 @property (strong, nonatomic) NSArray *notesToCheckIfContained;
+@property (readwrite) NSInteger searchScope;
 
 //- (void)newCategoryWithDictionaryData:(NSDictionary *)inCategoryDictionary;
 - (void)newCategoryEditingName:(BOOL)editName;

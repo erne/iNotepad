@@ -17,8 +17,10 @@
 @class NPManagedObjectsArrayController;
 @class NPCategoriesArrayController;
 @class NPNotesArrayController;
+@class NPSearchScopeBarController;
 @class Note;
 @class NPFadingText;
+@class NPFlashingView;
 
 @interface NPMainWindowController : NSWindowController <NPMainWindowDelegate, NPTextViewDelegate, NSToolbarDelegate, NSSplitViewDelegate, NPTableManagedObjectsArrayControllerDelegate, NSLayoutManagerDelegate, NPPageControllerDelegate, NSTextFieldDelegate, NPNoteDataProvider>
 
@@ -29,6 +31,7 @@
 //@property (strong) IBOutlet NSDateFormatter *createdDateFormatter;
 //@property (strong) IBOutlet NSDateFormatter *modifiedDateFormatter;
 @property (strong) IBOutlet NPPageController *pageController;
+@property (strong) IBOutlet NPSearchScopeBarController *searchScopeBarController;
 
 // Window items
 @property (weak) IBOutlet NSSplitView *splitView;
@@ -37,6 +40,7 @@
 //@property (weak) IBOutlet NPTableView *notesTable;
 @property (unsafe_unretained) IBOutlet NSTextView *noteText;
 @property (weak) IBOutlet NPFadingText *messageView;
+@property (weak) IBOutlet NPFlashingView *turnaroundView;
 
 // Toolbar items
 @property (weak) IBOutlet NSSearchField *searchField;
@@ -91,6 +95,8 @@
 // Actions
 - (IBAction)toggleLists:(id)sender;
 - (IBAction)searchNotes:(id)sender;
+- (IBAction)continueSearch:(id)sender;
+//- (IBAction)setSearchScope:(id)sender;
 - (IBAction)changeSearchMode:(id)sender;
 - (IBAction)addCategory:(id)sender;
 - (IBAction)addNote:(id)sender;

@@ -80,6 +80,7 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
 //        self.formatForExport = [[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey];
 //        self.encodingForExport = [[NSUserDefaults standardUserDefaults] integerForKey:kExportFileEncodingKey];
         self.notesToIncludeInFilter = [[NSMutableArray alloc] initWithCapacity:0];
+        self.filterPredicate = [NSPredicate predicateWithFormat:@"trashFlag = NO OR (self IN %@)", self.notesToIncludeInFilter];
     }
     
     return self;
@@ -102,41 +103,37 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
 
 - (void)awakeFromNib
 {
-    
-    @synchronized(self) {
         
-        if (!_awaken) {
-                        
-            [super awakeFromNib];
-            
-            // init drag operation mask
-            [self.tableView setDraggingSourceOperationMask:NSDragOperationEvery forLocal:NO];
-            // register to notice row indexes drags, needed for option drag duplication + notes drag + files drag
-            [self.tableView registerForDraggedTypes:@[kRowIndexesDataType, NSFilenamesPboardType]];
-            //	// register to notice row indexes drags, needed for option drag duplication
-            //	[self.tableView registerForDraggedTypes:[NSArray arrayWithObject:kRowIndexesDataType]];
-            //	// register for files drag
-            //	[self.tableView registerForDraggedTypes:[NSArray arrayWithObject:NSFilenamesPboardType]];
-            // leave vertical motion to multiple selection
-            [self.tableView setVerticalMotionCanBeginDrag:NO];
-            
-            // observe the Categories controller
-            [self.categoriesController addObserver:self
-                                        forKeyPath:@"selectionIndexes"
-                                           options:0
-                                           context:KVO_CONTEXT_SELECTION_INDEX];
-
-            // observe the context for changes in selected categoies
-//            [[NSNotificationCenter defaultCenter] addObserver:self
-//                                                     selector:@selector(contextChanged:)
-//                                                         name:NSManagedObjectContextObjectsDidChangeNotification
-//                                                       object:self.managedObjectContext];
-
-        } else {
-            
-            [super awakeFromNib];
-
-        }
+    if (!_awaken) {
+        
+        [super awakeFromNib];
+        
+        // init drag operation mask
+        [self.tableView setDraggingSourceOperationMask:NSDragOperationEvery forLocal:NO];
+        // register to notice row indexes drags, needed for option drag duplication + notes drag + files drag
+        [self.tableView registerForDraggedTypes:@[kRowIndexesDataType, NSFilenamesPboardType]];
+        //	// register to notice row indexes drags, needed for option drag duplication
+        //	[self.tableView registerForDraggedTypes:[NSArray arrayWithObject:kRowIndexesDataType]];
+        //	// register for files drag
+        //	[self.tableView registerForDraggedTypes:[NSArray arrayWithObject:NSFilenamesPboardType]];
+        // leave vertical motion to multiple selection
+        [self.tableView setVerticalMotionCanBeginDrag:NO];
+        
+        // observe the Categories controller
+        [self.categoriesController addObserver:self
+                                    forKeyPath:@"selectionIndexes"
+                                       options:0
+                                       context:KVO_CONTEXT_SELECTION_INDEX];
+        
+        // observe the context for changes in selected categoies
+        //            [[NSNotificationCenter defaultCenter] addObserver:self
+        //                                                     selector:@selector(contextChanged:)
+        //                                                         name:NSManagedObjectContextObjectsDidChangeNotification
+        //                                                       object:self.managedObjectContext];
+        
+    } else {
+        
+        [super awakeFromNib];
         
     }
     
@@ -160,11 +157,9 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
                                    forKeyPath:@"selectionIndexes"
                                       context:KVO_CONTEXT_SELECTION_INDEX];
     
-//    self.categoriesController = nil;
-    self.createdDateFormatter = nil;
-    self.modifiedDateFormatter = nil;
-//    self.formatForExport = nil;
-
+    // nil the pageController (unsafe_unretained)
+    self.pageController = nil;
+    
 }
 
 //- (void)contextChanged:(NSNotification *)notification

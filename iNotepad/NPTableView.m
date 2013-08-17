@@ -32,14 +32,14 @@
     return self;
 }
 
-//- (void)dealloc
-//{
-//    
-//    self.nextTabView = nil;
-//    self.previousTabView = nil;
-//    
-//}
-//
+- (void)dealloc
+{
+    
+    self.nextTabView = nil;
+    self.previousTabView = nil;
+    
+}
+
 //- (void)selectRowIndexes:(NSIndexSet *)indexes byExtendingSelection:(BOOL)extend
 //{
 //    

@@ -54,8 +54,9 @@
 - (void)dealloc
 {
     
-    [self.noteText.textStorage removeLayoutManager:self.noteText.layoutManager];
-    
+    // nil the textView (unsafe_unretained)
+    self.noteText = nil;
+
 }
 
 - (void)windowDidLoad

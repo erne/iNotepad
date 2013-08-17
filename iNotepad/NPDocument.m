@@ -257,17 +257,32 @@ NSString * const kOpenDocumentTextType = @"org.oasis-open.opendocument.text";
 	NSArray *orderedWindows = [NSApp orderedWindows];
 	
 	NSArray *windowControllers = [self windowControllers];
-	NSMutableArray *windowsArray = [NSMutableArray arrayWithCapacity:[windowControllers count] - 1];
-	NSUInteger i, count = [windowControllers count];
-	for (i = 1; i < count; i++) {
-		NPNoteWindowController *windowController = [windowControllers objectAtIndex:i];
-        
+    NSUInteger count = windowControllers.count;
+    if (count == 0) {
+        // really weird, bail out
+        return;
+    }
+    
+    windowControllers = [windowControllers subarrayWithRange:NSMakeRange(1, count - 1)];
+    count = windowControllers.count;
+	NSMutableArray *windowsArray = [NSMutableArray arrayWithCapacity:count];
+    for (NPNoteWindowController *windowController in windowControllers) {
         [windowsArray addObject:@{@"noteID" : windowController.noteItem.objectID.URIRepresentation,
          @"windowFrame" : [windowController.window stringWithSavedFrame],
          @"windowOrder" : @([orderedWindows indexOfObject:windowController.window]),
          @"windowMinimized" : @([windowController.window isMiniaturized])}];
-        
-	}
+    }
+    
+//	NSUInteger i, count = [windowControllers count];
+//	for (i = 1; i < count; i++) {
+//		NPNoteWindowController *windowController = [windowControllers objectAtIndex:i];
+//        
+//        [windowsArray addObject:@{@"noteID" : windowController.noteItem.objectID.URIRepresentation,
+//         @"windowFrame" : [windowController.window stringWithSavedFrame],
+//         @"windowOrder" : @([orderedWindows indexOfObject:windowController.window]),
+//         @"windowMinimized" : @([windowController.window isMiniaturized])}];
+//        
+//	}
 	
 	NSData *windowsArrayData = [NSKeyedArchiver archivedDataWithRootObject:windowsArray];
     [DocumentPreference setPrefBlob:windowsArrayData

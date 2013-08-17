@@ -28,7 +28,9 @@
 - (void)updateAttributedString:(NSAttributedString *)attributedString;
 // preferred utility method to get the style of a note
 - (NSAttributedString *)attributedString;
-// utility method to get the note data
+// utility method to get raw attribured string
+- (NSAttributedString *)textStyle;
+// utility method to get the raw note data
 - (id)noteTextData;
 // public utility method to get the title derived from text
 - (NSString *)titleForEmptyName;

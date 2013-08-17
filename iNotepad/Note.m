@@ -41,7 +41,7 @@
     [self willChangeValueForKey:@"noteStyles"];
     [self setPrimitiveNoteStyles:noteStyles];
     
-    [self updateNoteText:[self attributedString].string];
+    [self updateNoteText:[self textStyle].string];
     
     [self didChangeValueForKey:@"noteStyles"];
     [self.managedObjectContext.undoManager endUndoGrouping];

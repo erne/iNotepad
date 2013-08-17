@@ -13,6 +13,11 @@
 - (BOOL)containsObjects:(NSArray *)objects
 {
 
+    // objects must not be empty
+    if (objects.count == 0) {
+        return NO;
+    }
+    
     BOOL objectsAvailable = YES;
     
     for (id object in objects) {

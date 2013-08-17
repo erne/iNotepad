@@ -16,6 +16,13 @@
 
 @interface NPCategoriesArrayController ()
 
+//pragma mark events handling
+- (void)notesToCheckChanged;
+- (void)selectionChanged;
+- (void)notesChanged;
+- (void)searchScopeChanged;
+- (void)triggerSelectionObserving;
+
 // categories handling
 - (BOOL)isCategoryAtIndex:(NSInteger)index;
 - (Category *)newCategory;
@@ -46,6 +53,7 @@
 static void* const KVO_CONTEXT_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_SELECTION_CHANGED";
 static void* const KVO_CONTEXT_NOTES_CHANGED = (void *)@"KVO_CONTEXT_NOTES_CHANGED";
 static void* const KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED = (void *)@"KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED";
+static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEARCH_SCOPE_CHANGED";
 
 @implementation NPCategoriesArrayController
 
@@ -64,7 +72,12 @@ static void* const KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED = (void *)@"KVO_CONTE
                forKeyPath:@"notesToCheckIfContained"
                   options:NSKeyValueObservingOptionNew
                   context:KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED];
-    }
+        // observe search scope changes
+        [self addObserver:self
+               forKeyPath:@"searchScope"
+                  options:NSKeyValueObservingOptionNew
+                  context:KVO_CONTEXT_SEARCH_SCOPE_CHANGED];
+   }
     
     return self;
     
@@ -83,6 +96,9 @@ static void* const KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED = (void *)@"KVO_CONTE
     
     [self removeObserver:self
               forKeyPath:@"notesToCheckIfContained"];
+
+    [self removeObserver:self
+              forKeyPath:@"searchScope"];
 
 }
 
@@ -125,55 +141,26 @@ static void* const KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED = (void *)@"KVO_CONTE
     
     if (context == KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED) {
         
-        [self.tableView enumerateAvailableRowViewsUsingBlock:^(NSTableRowView *rowView, NSInteger row) {
-            if (row > 0) {
-                NPCategoriesTableRowView *myRowView = (NPCategoriesTableRowView *)rowView;
-                BOOL hilite = NO;
-                
-                if (self.notesToCheckIfContained) {
-                    if (![self.selectionIndexes containsIndex:row]) {
-                        Category *category = self.arrangedObjects[row];
-                        hilite = [category.notes.allObjects containsObjects:self.notesToCheckIfContained];
-                    }
-                }
-                
-                if (myRowView.hilite != hilite) {
-                    myRowView.hilite = hilite;
-                }
-            }
-        }];
+        [self notesToCheckChanged];
         
     }
  
     if (context == KVO_CONTEXT_SELECTION_CHANGED) {
         
-        if ([self.observedCategories isEqualToArray:self.selectedObjects]) {
-            // Nothing to do here, move one
-            return;
-        }
-        
-        // remove observation on previous selection
-        [self.observedCategories removeObserver:self
-                           fromObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
-                                     forKeyPath:@"notes"
-                                        context:KVO_CONTEXT_NOTES_CHANGED];
-        
-        // add observation on current selection
-        self.observedCategories = self.selectedObjects;
-        [self.observedCategories addObserver:self
-                          toObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
-                                  forKeyPath:@"notes"
-                                     options:NSKeyValueObservingOptionNew
-                                     context:KVO_CONTEXT_NOTES_CHANGED];
+        [self selectionChanged];
         
     }
 
     if (context == KVO_CONTEXT_NOTES_CHANGED) {
   
-        // force category selection change to update our content
-        [self willChangeValueForKey:@"selection"];
-        [self didChangeValueForKey:@"selection"];
+        [self notesChanged];
 
+    }
+
+    if (context == KVO_CONTEXT_SEARCH_SCOPE_CHANGED) {
+        
+        [self searchScopeChanged];
+        
     }
 
 }
@@ -288,6 +275,90 @@ static void* const KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED = (void *)@"KVO_CONTE
     
     [self setSelectedObjects:selectedObjects];
     
+}
+
+// binding tweak
+- (id)selection
+{
+    
+    if (self.searchScope == 1 || [self.selectedObjects containsObject:self.allNotesCategory]) {
+        return self.allNotesCategory;
+    }
+    
+    return [super selection];
+    
+}
+
+#pragma mark events handling
+
+- (void)notesToCheckChanged
+{
+    
+    [self.tableView enumerateAvailableRowViewsUsingBlock:^(NSTableRowView *rowView, NSInteger row) {
+        if (row > 0) {
+            NPCategoriesTableRowView *myRowView = (NPCategoriesTableRowView *)rowView;
+            BOOL hilite = NO;
+            
+            if (self.notesToCheckIfContained) {
+                if (![self.selectionIndexes containsIndex:row]) {
+                    Category *category = self.arrangedObjects[row];
+                    hilite = [category.notes.allObjects containsObjects:self.notesToCheckIfContained];
+                }
+            }
+            
+            if (myRowView.hilite != hilite) {
+                myRowView.hilite = hilite;
+            }
+        }
+    }];
+
+}
+
+- (void)selectionChanged
+{
+    
+    if ([self.observedCategories isEqualToArray:self.selectedObjects]) {
+        // Nothing to do here, move one
+        return;
+    }
+    
+    // remove observation on previous selection
+    [self.observedCategories removeObserver:self
+                       fromObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
+                                 forKeyPath:@"notes"
+                                    context:KVO_CONTEXT_NOTES_CHANGED];
+    
+    // add observation on current selection
+    self.observedCategories = self.selectedObjects;
+    [self.observedCategories addObserver:self
+                      toObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
+                              forKeyPath:@"notes"
+                                 options:NSKeyValueObservingOptionNew
+                                 context:KVO_CONTEXT_NOTES_CHANGED];
+
+}
+
+- (void)notesChanged
+{
+
+    [self triggerSelectionObserving];
+
+}
+
+- (void)searchScopeChanged
+{
+    
+    [self triggerSelectionObserving];
+        
+}
+
+- (void)triggerSelectionObserving
+{
+    
+    // force category selection change to update our content
+    [self willChangeValueForKey:@"selection"];
+    [self didChangeValueForKey:@"selection"];
+  
 }
 
 #pragma mark data handling
@@ -862,5 +933,18 @@ static void* const KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED = (void *)@"KVO_CONTE
 //    
 //}
 
+// !!BROKEN MECHANISM FOR CONTROLLERS!!
+//+ (NSSet *)keyPathsForValuesAffectingValueForKey:(NSString *)key
+//{
+//    
+//    NSSet *keyPaths = [super keyPathsForValuesAffectingValueForKey:key];
+//    
+//    if ([key isEqualToString:@"selection"]) {
+//        keyPaths = [keyPaths setByAddingObject:@"searchScope"];
+//    }
+//    
+//    return keyPaths;
+//    
+//}
 
 @end

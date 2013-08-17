@@ -72,6 +72,9 @@ static void* const KVO_CONTEXT_LEFT_RIGHT_MARGIN_CHANGED = (void *)@"KVO_CONTEXT
                forKeyPath:kLeftRightPrintMargins
                   context:KVO_CONTEXT_LEFT_RIGHT_MARGIN_CHANGED];
     
+    // nil the printView (unsafe_unretained)
+    self.printView = nil;
+    
 }
 
 - (void)observeValueForKeyPath:(NSString *)keyPath

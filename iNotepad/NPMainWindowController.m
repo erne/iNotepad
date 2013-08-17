@@ -11,11 +11,13 @@
 #import "NPDocument.h"
 #import "NPCategoriesArrayController.h"
 #import "NPNotesArrayController.h"
+#import "NPSearchScopeBarController.h"
 #import "DocumentPreference+Additions.h"
 #import "NPTableView.h"
 #import "NPCategoriesArraySortDescriptor.h"
 #import "NPNotesArraySortDescriptor.h"
 #import "NPFadingText.h"
+#import "NPFlashingView.h"
 #import "Note+Additions.h"
 #import "Category+Additions.h"
 
@@ -35,8 +37,12 @@
 - (void)loadSplitterFramesPreferences;
 - (void)loadListsPreferences;
 
+// events handling
+- (void)noteSelectionChanged;
+- (void)categorySelectionChanged;
+
 // Text handling
-- (void)setupNoteText;
+//- (void)setupNoteText;
 
 // Interface handling
 //- (void)updateDateFormatter:(NSDateFormatter *)dateFormatter forWidth:(double)width;
@@ -45,6 +51,10 @@
 //- (void)scrollToRangeAndHilite:(NSValue *)rangeValue;
 //- (void)hiliteRange:(NSValue *)rangeValue;
 - (void)updateNoteText:(NSManagedObject *)note;
+- (void)updateSelectionInNote:(Note *)note;
+- (void)updateSearchField:(NSSearchField *)searchField withMenuItem:(NSMenuItem *)menuItem;
+- (void)updateSearchScopeBarForCategories:(NSArray *)categories;
+- (void)handleScopeBarWithRange:(NSRange)matchedRange;
 
 // Data handling
 - (NSArray *)selectedURIsInController:(NPManagedObjectsArrayController *)controller;
@@ -66,9 +76,9 @@
 		 searchFoundNotes:(BOOL)searchFoundNotes	// if NO, it will search only inside the current note
 			   wrapAround:(BOOL)wrapAround			// if YES, it will keep on searching from the beginning when end of search range is reached
 					quiet:(BOOL)quiet;				// if YES, it will not beep when no match is found
-- (NSRange)findStringInString:(NSString *)findString sourceString:(NSString *)sourceString range:(NSRange)rangeToMatch backwardSearch:(BOOL)backwardSearch;
-- (void)findStringInNote:(Note *)note;
-- (void)updateSearchField:(NSSearchField *)searchField withMenuItem:(NSMenuItem *)menuItem;
+- (NSRange)findString:(NSString *)findString inString:(NSString *)sourceString range:(NSRange)rangeToMatch backwardSearch:(BOOL)backwardSearch;
+- (void)searchScopeChanged;
+- (void)resetSearch;
 
 // Edit Handling
 - (BOOL)endEditing;
@@ -81,6 +91,9 @@
 @property (strong, nonatomic) NSString *messageOnNote;
 @property (readwrite, nonatomic) BOOL shouldDisplayMessageOnNote;
 
+// search properties
+@property (readwrite, nonatomic) NSRange storedMatchedRange;
+
 // Status properties
 @property (readwrite, nonatomic) BOOL preferencesInited;
 @property (readwrite, nonatomic) BOOL swipeNavigating;
@@ -90,6 +103,7 @@
 @property (readwrite, nonatomic) BOOL searchInProgress;
 @property (readwrite, nonatomic) BOOL loadingText;
 @property (readwrite, nonatomic) BOOL noteTextWasFirstResponderWhileNavigating;
+@property (readwrite, nonatomic) BOOL animating;
 
 // Token properties
 //@property (strong, nonatomic) NSMutableArray *notesToIncludeInFilter;
@@ -100,6 +114,9 @@
 @end
 
 const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the text could become blurry.
+static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_NOTES_SELECTION_CHANGED";
+static void* const KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED";
+static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEARCH_SCOPE_CHANGED";
 
 @implementation NPMainWindowController
 
@@ -112,7 +129,9 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
         // Closing the main window will close also the document
 		[self setShouldCloseDocument:YES];
         self.shouldCascadeWindows = NO;
-//        self.notesToIncludeInFilter = [[NSMutableArray alloc] initWithCapacity:0];
+        
+        // init to a not found range
+        self.storedMatchedRange = NSNotFoundRange;
     }
     
     return self;
@@ -154,16 +173,26 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 //    self.categoriesTable.delegate = nil;
     
     // remove as observer
-    [self.notesController removeObserver:self forKeyPath:@"selectionIndexes"];
-    [self.categoriesController removeObserver:self forKeyPath:@"selectionIndexes"];
+    [self.notesController removeObserver:self
+                              forKeyPath:@"selectionIndexes"
+                                 context:KVO_CONTEXT_NOTES_SELECTION_CHANGED];
+    [self.categoriesController removeObserver:self
+                                   forKeyPath:@"selectionIndexes"
+                                      context:KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED];
+    [self removeObserver:self
+              forKeyPath:@"searchScope"
+                 context:KVO_CONTEXT_SEARCH_SCOPE_CHANGED];
+    
     [[NSNotificationCenter defaultCenter] removeObserver:self];
-//    [self.notesController removeObserver:self forKeyPath:@"objectsRearranged"];
-//    [self.categoriesController removeObserver:self forKeyPath:@"objectsRearranged"];
+
+    // nil the textView (unsafe_unretained)
+    self.noteText = nil;
     
 }
 
 - (void)windowDidLoad
 {
+    
     [super windowDidLoad];
   
     //create our text system
@@ -189,14 +218,20 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
     [self.notesController addObserver:self
                            forKeyPath:@"selectionIndexes"  //@"selectedObjects"  //
                               options:0  // NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew broken for array controller
-                              context:NULL];
+                              context:KVO_CONTEXT_NOTES_SELECTION_CHANGED];
 
     // observe the category controller's selection
     [self.categoriesController addObserver:self
                                 forKeyPath:@"selectionIndexes"  //@"selectedObjects"  //
                                    options:0  // NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew broken for array controller
-                                   context:NULL];
+                                   context:KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED];
 
+    // observe the searchScope property
+    [self addObserver:self
+           forKeyPath:@"searchScope"
+              options:0
+              context:KVO_CONTEXT_SEARCH_SCOPE_CHANGED];
+    
 }
 
 //- (void)controllerRearrangedObjects:(NSNotification *)notification
@@ -221,61 +256,78 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
 {
     
-    if ([keyPath isEqualToString:@"selectionIndexes"]) {
+    if (context == KVO_CONTEXT_NOTES_SELECTION_CHANGED) {
         
-        if (object == self.notesController) {
-                        
-            //        BOOL noteMessageVisible =self.shouldDisplayMessageOnNote;
-            
-            //        [self updateNoteMessage];
-            
-            //        Note *oldNote = change[NSKeyValueChangeOldKey];
-            //        Note *newNote = change[NSKeyValueChangeNewKey];
-            
-//            Note *newNote = (Note *)[self selectedNote];
+        [self noteSelectionChanged];
+        
+    } else if (context == KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED) {
+        
+        [self categorySelectionChanged];
+        
+    } else if (context == KVO_CONTEXT_SEARCH_SCOPE_CHANGED) {
+        
+        [self searchScopeChanged];
+    
+    }
+
+//    if ([keyPath isEqualToString:@"selectionIndexes"]) {
+//        
+//        if (object == self.notesController) {
+//                        
+//            //        BOOL noteMessageVisible =self.shouldDisplayMessageOnNote;
 //            
-//            if ([newNote isEqual:self.lastSelectedNote]) {
-//                return;
+//            //        [self updateNoteMessage];
+//            
+//            //        Note *oldNote = change[NSKeyValueChangeOldKey];
+//            //        Note *newNote = change[NSKeyValueChangeNewKey];
+//            
+////            Note *newNote = (Note *)[self selectedNote];
+////            
+////            if ([newNote isEqual:self.lastSelectedNote]) {
+////                return;
+////            }
+////            
+////            [self.managedObjectContext processPendingChanges];
+////            [self.managedObjectContext.undoManager disableUndoRegistration];
+////            self.lastSelectedNote.selectedRange = self.noteText.selectedRange;
+////            [self.managedObjectContext processPendingChanges];
+////            [self.managedObjectContext.undoManager enableUndoRegistration];
+////            
+////            self.lastSelectedNote = newNote;
+//            
+//            if (!self.swipeNavigating) {
+//                
+//                double delayInSeconds = .0;
+//                dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+//                dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+//                    [self updateNoteText:[self selectedNote]];
+//                });
+//                
+//                //                    [self performSelector:@selector(updateNoteText:) withObject:lastSelectedNote afterDelay:0.25];
 //            }
 //            
-//            [self.managedObjectContext processPendingChanges];
-//            [self.managedObjectContext.undoManager disableUndoRegistration];
-//            self.lastSelectedNote.selectedRange = self.noteText.selectedRange;
-//            [self.managedObjectContext processPendingChanges];
-//            [self.managedObjectContext.undoManager enableUndoRegistration];
+//            //        if (self.shouldDisplayMessageOnNote) {
+//            //            // bizarre case when text field is not visible layout manager delegate don't get called
+//            //            [self updateNoteText:lastSelectedNote];
+//            //        }
 //            
-//            self.lastSelectedNote = newNote;
-            
-            if (!self.swipeNavigating) {
-                
-                double delayInSeconds = .0;
-                dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-                dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-                    [self updateNoteText:[self selectedNote]];
-                });
-                
-                //                    [self performSelector:@selector(updateNoteText:) withObject:lastSelectedNote afterDelay:0.25];
-            }
-            
-            //        if (self.shouldDisplayMessageOnNote) {
-            //            // bizarre case when text field is not visible layout manager delegate don't get called
-            //            [self updateNoteText:lastSelectedNote];
-            //        }
-            
-        } else if (object == self.categoriesController) {
-                        
-            if (self.searchString.length > 0) {
-                if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
-                    // if not Option key pressed reset the search string
-                    //            [self.searchField setStringValue:@""];
-                    self.searchString = @"";
-                    // this call will clean database
-                    [self filterNotes:self.searchString keepSelection:YES];
-                }
-            }
-        }
-
-    }
+//        } else if (object == self.categoriesController) {
+//                        
+//            if (self.searchString.length > 0) {
+//                if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
+//                    // if not Option key pressed reset the search string
+//                    //            [self.searchField setStringValue:@""];
+//                    self.searchString = @"";
+//                    // this call will clean database
+//                    [self filterNotes:self.searchString keepSelection:YES];
+//                }
+//            }
+//            
+//            [self updateSearchScopeBarForCategories:self.categoriesController.selectedObjects];
+//            
+//        }
+//
+//    }
     
 //    } else if ([keyPath isEqualToString:@"objectsRearranged"]) {
 //        
@@ -777,10 +829,11 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
     // update our search field interface
     NSMenuItem *menuItem = [[self.searchField.cell searchMenuTemplate] itemWithTag:self.searchMode];
     [self updateSearchField:self.searchField withMenuItem:menuItem];
-//    if (self.searchString) {
-        //        [self.searchField setStringValue:self.searchString];
-    [self filterNotes:self.searchString keepSelection:NO];
-//    }
+    if (self.searchString.length > 0) {
+//        [self.searchScopeBarController.view hideAnimating:NO];
+//    } else {
+        [self filterNotes:self.searchString keepSelection:NO];
+    }
     
     // Current notes ids
     data = [DocumentPreference prefBlobForType:@"Notes"
@@ -801,6 +854,9 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
         
     }
     //    self.loadingText = YES;
+    
+    // make sure to start with no selection
+    self.notesController.selectedObjects = nil;
     
     // flag needed to start recording history items
     self.preferencesInited = YES;
@@ -823,79 +879,129 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 
 }
 
-#pragma mark - Text handling
-
-- (void)setupNoteText
+#pragma mark -  events handling
+- (void)noteSelectionChanged
 {
-		
-	// build a custom text system to handle the same text storage in different windows
-	// the text storage is the owner of the system
-	self.noteTextStorage = [[NSTextStorage alloc] initWithString:@""];
-	// init the layout manager
-	self.noteLayoutManager = [[NSLayoutManager alloc] init];
-	// we're the delegate of the layout manager, will be useful to get status messages
-//	[self.noteLayoutManager setDelegate:self];
-	// add our layout to the text storage
-	[self.noteTextStorage addLayoutManager:self.noteLayoutManager];
-	// init and set up the text container
-	NSTextContainer *textContainer = [[NSTextContainer alloc] initWithContainerSize:NSMakeSize(LARGE_NUMBER_FOR_TEXT, LARGE_NUMBER_FOR_TEXT)];
-	[textContainer setWidthTracksTextView:YES];
-	[textContainer setHeightTracksTextView:NO];
-	// add container to layout
-	[self.noteLayoutManager addTextContainer:textContainer];
-    // get elements from IB text view
-    NSView *view = self.noteText.superview;
-    while (![view isKindOfClass:[NSScrollView class]]) {
-        view = view.superview;
+    
+    if (!self.preferencesInited) {
+        return;
     }
-    NSScrollView *noteScrollView = (NSScrollView *)view;
     
-	// init and set up the text view with the text container
-	NPTextView *noteText = [[NPTextView alloc] initWithFrame:[noteScrollView frame] textContainer:textContainer];
+    if (!self.swipeNavigating) {
+        
+//        double delayInSeconds = .0;
+//        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+//        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+            [self updateNoteText:[self selectedNote]];
+//        });
+        
+        //                    [self performSelector:@selector(updateNoteText:) withObject:lastSelectedNote afterDelay:0.25];
+    }
+
+}
+
+- (void)categorySelectionChanged
+{
     
-    // use the bindings set in IB
-    for (NSString *binding in self.noteText.exposedBindings) {
-        NSDictionary *infoForBinding = [self.noteText infoForBinding:binding];
-        if (infoForBinding) {
-            [noteText bind:binding
-                  toObject:infoForBinding[NSObservedObjectKey]
-               withKeyPath:infoForBinding[NSObservedKeyPathKey]
-                   options:infoForBinding[NSOptionsKey]];
+    if (self.searchString.length > 0) {
+        if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
+            
+            // if not Option key pressed reset the search string
+            [self resetSearch];
+            
+            // this call will clean database
+            [self filterNotes:self.searchString keepSelection:YES];
+            
         }
     }
     
-	[noteText setMaxSize:NSMakeSize(LARGE_NUMBER_FOR_TEXT, LARGE_NUMBER_FOR_TEXT)];
-    [noteText setSelectable:self.noteText.isSelectable];
-    [noteText setEditable:self.noteText.isEditable];
-    [noteText setRichText:self.noteText.isRichText];
-    [noteText setImportsGraphics:self.noteText.importsGraphics];
-    [noteText setUsesFontPanel:self.noteText.usesFontPanel];
-    [noteText setUsesRuler:self.noteText.usesRuler];
-    [noteText setAllowsUndo:self.noteText.allowsUndo];
-	[noteText setUsesFindPanel:self.noteText.usesFindPanel];
-	[noteText setHorizontallyResizable:self.noteText.isHorizontallyResizable];
-	[noteText setVerticallyResizable:self.noteText.isVerticallyResizable];
-	[noteText setAutoresizingMask:self.noteText.autoresizingMask];
-	[noteText setDelegate:self];
-	
-	// give a margin of 5 pixels to the note text field
-	[noteText setTextContainerInset:NSMakeSize(5, 8)];
-    
-//	// bind the visibility of the view to a property
-//	[noteText bind:NSHiddenBinding
-//		  toObject:self
-//	   withKeyPath:@"noteTextHidden"
-//		   options:[NSDictionary dictionaryWithObject:[NSNumber numberWithBool:YES]
-//											   forKey:NSRaisesForNotApplicableKeysBindingOption]];
-	
-	// got this scrollview from the nib, let's replace its content with our newly created text system
-	[noteScrollView setDocumentView:noteText];
-    self.noteText = noteText;
-    
-    // try enable Zoom
-    noteScrollView.allowsMagnification = YES;
-		
+    [self updateSearchScopeBarForCategories:self.categoriesController.selectedObjects];
+
 }
+
+- (void)searchScopeChanged
+{
+    
+    // trigger controller selection update only if needed
+    if (self.categoriesController.searchScope != self.searchScope) {
+        self.categoriesController.searchScope = self.searchScope;
+    }
+    
+}
+
+#pragma mark - Text handling
+
+//- (void)setupNoteText
+//{
+//
+//	// build a custom text system to handle the same text storage in different windows
+//	// the text storage is the owner of the system
+//	self.noteTextStorage = [[NSTextStorage alloc] initWithString:@""];
+//	// init the layout manager
+//	self.noteLayoutManager = [[NSLayoutManager alloc] init];
+//	// we're the delegate of the layout manager, will be useful to get status messages
+////	[self.noteLayoutManager setDelegate:self];
+//	// add our layout to the text storage
+//	[self.noteTextStorage addLayoutManager:self.noteLayoutManager];
+//	// init and set up the text container
+//	NSTextContainer *textContainer = [[NSTextContainer alloc] initWithContainerSize:NSMakeSize(LARGE_NUMBER_FOR_TEXT, LARGE_NUMBER_FOR_TEXT)];
+//	[textContainer setWidthTracksTextView:YES];
+//	[textContainer setHeightTracksTextView:NO];
+//	// add container to layout
+//	[self.noteLayoutManager addTextContainer:textContainer];
+//    // get elements from IB text view
+//    NSView *view = self.noteText.superview;
+//    while (![view isKindOfClass:[NSScrollView class]]) {
+//        view = view.superview;
+//    }
+//    NSScrollView *noteScrollView = (NSScrollView *)view;
+//    
+//	// init and set up the text view with the text container
+//	NPTextView *noteText = [[NPTextView alloc] initWithFrame:[noteScrollView frame] textContainer:textContainer];
+//    
+//    // use the bindings set in IB
+//    for (NSString *binding in self.noteText.exposedBindings) {
+//        NSDictionary *infoForBinding = [self.noteText infoForBinding:binding];
+//        if (infoForBinding) {
+//            [noteText bind:binding
+//                  toObject:infoForBinding[NSObservedObjectKey]
+//               withKeyPath:infoForBinding[NSObservedKeyPathKey]
+//                   options:infoForBinding[NSOptionsKey]];
+//        }
+//    }
+//    
+//	[noteText setMaxSize:NSMakeSize(LARGE_NUMBER_FOR_TEXT, LARGE_NUMBER_FOR_TEXT)];
+//    [noteText setSelectable:self.noteText.isSelectable];
+//    [noteText setEditable:self.noteText.isEditable];
+//    [noteText setRichText:self.noteText.isRichText];
+//    [noteText setImportsGraphics:self.noteText.importsGraphics];
+//    [noteText setUsesFontPanel:self.noteText.usesFontPanel];
+//    [noteText setUsesRuler:self.noteText.usesRuler];
+//    [noteText setAllowsUndo:self.noteText.allowsUndo];
+//	[noteText setUsesFindPanel:self.noteText.usesFindPanel];
+//	[noteText setHorizontallyResizable:self.noteText.isHorizontallyResizable];
+//	[noteText setVerticallyResizable:self.noteText.isVerticallyResizable];
+//	[noteText setAutoresizingMask:self.noteText.autoresizingMask];
+//	[noteText setDelegate:self];
+//	
+//	// give a margin of 5 pixels to the note text field
+//	[noteText setTextContainerInset:NSMakeSize(5, 8)];
+//    
+////	// bind the visibility of the view to a property
+////	[noteText bind:NSHiddenBinding
+////		  toObject:self
+////	   withKeyPath:@"noteTextHidden"
+////		   options:[NSDictionary dictionaryWithObject:[NSNumber numberWithBool:YES]
+////											   forKey:NSRaisesForNotApplicableKeysBindingOption]];
+//	
+//	// got this scrollview from the nib, let's replace its content with our newly created text system
+//	[noteScrollView setDocumentView:noteText];
+//    self.noteText = noteText;
+//    
+//    // try enable Zoom
+//    noteScrollView.allowsMagnification = YES;
+//		
+//}
 
 #pragma mark - Interface handling
 
@@ -945,11 +1051,62 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
     double delayInSeconds = 0.1;
     dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
     dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-        [self findStringInNote:(Note *)note];
+        [self updateSelectionInNote:(Note *)note];
     });
+
+}
+
+- (void)updateSelectionInNote:(Note *)note
+{
     
-//    [self performSelector:@selector(findStringInNotes) withObject:nil afterDelay:0.1];
+    // make sure the wanted note is selected
+    if (note != [self selectedNote]) {
+        return;
+    }
     
+    // get stored range, this is set in findStringInNotes
+    NSRange matchedRange = self.storedMatchedRange;
+    // reset stored range
+    self.storedMatchedRange = NSNotFoundRange;
+    
+    if (self.searchString.length > 0) {
+        
+        if (NSEqualRanges(matchedRange, NSNotFoundRange)) {
+            // not a valid range, let's look for a proper one
+            
+            // the string to search - get it from database
+            NSString *sourceString = note.noteText;
+            NSUInteger textLength = [sourceString length];
+            matchedRange = [self findString:self.searchString
+                                   inString:sourceString
+                                      range:NSMakeRange(0, textLength)
+                             backwardSearch:NO];
+
+        }
+        
+    } else {
+        
+//        // hide scope bar if visible
+//        [self handleScopeBarWithRange:NSNotFoundRange];
+        
+        matchedRange = note.selectedRange;
+        
+//        if (!NSEqualRanges(matchedRange, NSNotFoundRange)) {
+//            NSInteger textLength = self.noteText.string.length;
+//            if (textLength >= matchedRange.location + matchedRange.length) {
+//                // valid range
+//                // double check
+//                if (note == [self selectedNote]) {
+//                    [self selectRange:note.selectedRange hilite:NO];
+//                }
+//            }
+//        }
+        
+    }
+    
+    // this will also take care to select and hilite appropriately the passed range
+    [self handleScopeBarWithRange:matchedRange];
+
 }
 
 - (void)updateNoteMessage
@@ -1075,9 +1232,99 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 //    
 //}
 
+- (void)updateSearchField:(NSSearchField *)searchField withMenuItem:(NSMenuItem *)menuItem
+{
+    
+    // update the check marks on menu
+    [[menuItem.menu itemWithTag:(self.searchMode == searchModeEasy ? searchModeRegex : searchModeEasy)] setState:NSOffState];
+    [menuItem setState:NSOnState];
+    
+    [self.searchField.cell setPlaceholderString:[menuItem title]];
+    
+}
+
+- (void)updateSearchScopeBarForCategories:(NSArray *)categories
+{
+	
+    [self.searchScopeBarController updateSearchScopeBarForCategories:categories];
+    
+}
+
+- (void)handleScopeBarWithRange:(NSRange)matchedRange
+{
+    
+    if (self.searchString.length > 0) {
+        // We are searching for a string
+        if ([self.searchScopeBarController scopeBarHidden] && !self.animating) {
+            // set the animating flag
+            self.animating = YES;
+            
+            // pass the range as context to the animation, so we can hilite the match after it is performed
+            [self.searchScopeBarController toggleWithCompletionHandler:^{
+                
+                double delayInSeconds = 0.1;
+                dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+                dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+
+                    [self selectRange:matchedRange hilite:YES];
+                    self.animating = NO;
+
+                });
+
+//                [self selectRange:matchedRange hilite:YES];
+                
+                // rather complex mechanism to allow for searchScope persistence within same note searches
+                // make sure here the controller is in sync with our property
+//                if (self.categoriesController.searchScope != self.searchScope) {
+//                    self.categoriesController.searchScope = self.searchScope;
+//                }
+                
+//                self.animating = NO;
+                
+            }];
+        } else {
+            [self selectRange:matchedRange hilite:YES];
+        }
+        
+    } else if (![self.searchScopeBarController scopeBarHidden] && !self.animating) {
+        // need to hide the scope bar
+        
+        // rather complex mechanism to allow for searchScope persistence within same note searches
+        // make sure here the controller scope is set to default one since we're hiding the search bar
+//        if (self.categoriesController.searchScope != 0) {
+//            self.categoriesController.searchScope = 0;
+//        }
+        
+        // set the animating flag
+        self.animating = YES;
+        // pass the range as context to the animation, so we can hilite the match after it is performed
+        [self.searchScopeBarController toggleWithCompletionHandler:^{
+            [self selectRange:matchedRange hilite:NO];
+            self.animating = NO;
+        }];
+        
+    } else {
+        
+        // still need to select the passed range, do it with some delay
+        double delayInSeconds = 0.1;
+        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+            [self selectRange:matchedRange hilite:NO];
+        });
+
+    }
+
+}
+
 #pragma mark - document events handling
 - (void)documentClosing
 {
+    
+    // take care to reset searchScope appropriately
+    if ([self.searchScopeBarController scopeBarHidden]) {
+        // set underlying variable to avoid KVO trigger
+        _searchScope = 0;
+    }
     
     [self savePreferences];
     
@@ -1140,6 +1387,13 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 
 #pragma mark - Search handling
 
+- (void)resetSearch{
+    
+    self.searchString = @"";
+    self.searchScope = 0;
+    
+}
+
 - (void)filterNotes:(NSString *)findString keepSelection:(BOOL)keepSelection
 {
     
@@ -1176,19 +1430,34 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 //    
 //    // set the new filter
 //    self.notesController.filterPredicate = filterPredicate;
+    
+    // rather complex mechanism to allow for searchScope persistence within same note searches
+    if (findString.length > 0) {
+        // some string to search, make sure the controller's searchScope is in sync with our property
+        if (self.categoriesController.searchScope != self.searchScope) {
+            self.categoriesController.searchScope = self.searchScope;
+        }
+    } else {
+        // no string to search, make sure here the controller scope is set to default
+        if (self.categoriesController.searchScope != 0) {
+            self.categoriesController.searchScope = 0;
+        }
+    }
 
     [self.notesController filterNotes:findString
                            searchMode:self.searchMode
                         keepSelection:keepSelection];
     
     if ([self.notesController.arrangedObjects count] > 0) {
-        // something found
+        // something found, do nothing seems right
         
-        double delayInSeconds = 0.1;
-        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-            [self findStringInNote:[self selectedNote]];
-        });
+//        double delayInSeconds = 0.1;
+//        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+//        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+//            // trigger selection change
+////            [self noteSelectionChanged];
+////            [self findStringInNote:[self selectedNote]];
+//        });
         
     } else {
 
@@ -1199,13 +1468,19 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
         
 }
 
-- (NSRange)findStringInString:(NSString *)findString sourceString:(NSString *)sourceString range:(NSRange)rangeToMatch backwardSearch:(BOOL)backwardSearch
+- (NSRange)findString:(NSString *)findString inString:(NSString *)sourceString range:(NSRange)rangeToMatch backwardSearch:(BOOL)backwardSearch
 {
     
 	// this method searches for next occurrence of a string into another string range, moving backward if desired
 	
 	// let's start with an invalid range
 	NSRange matchedRange = NSNotFoundRange;
+    
+    if (!sourceString || !findString) {
+        // invalid strings
+        return matchedRange;
+        
+    }
     
 	if (self.searchMode == 1) {
 		// simple search
@@ -1215,26 +1490,35 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 		
 		if ([wordsArray count] > 0) {
 			
-			NSRange testRange;
-			for (NSString *word in wordsArray) {
-				
-				// search for each of the words in the array
-				testRange = [sourceString rangeOfString:word
-												options:(NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch | (backwardSearch ? NSBackwardsSearch : 0))
-												  range:rangeToMatch];
-				
-				if (!NSEqualRanges(testRange, NSNotFoundRange)) {
-					// if we have a valid range
-					if (NSEqualRanges(matchedRange, NSNotFoundRange)) {
-						// if we have no valid range in store
-						matchedRange = testRange;
-					} else if (backwardSearch ? testRange.location > matchedRange.location : testRange.location < matchedRange.location) {
-						// if test range is more appropriate store it
-						matchedRange = testRange;
-					}
-				}
+			NSRange testRange = NSNotFoundRange;
+            
+            @try {
+                for (NSString *word in wordsArray) {
+                    
+                    // search for each of the words in the array
+                    testRange = [sourceString rangeOfString:word
+                                                    options:(NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch | (backwardSearch ? NSBackwardsSearch : 0))
+                                                      range:rangeToMatch];
+                    
+                    if (!NSEqualRanges(testRange, NSNotFoundRange)) {
+                        // if we have a valid range
+                        if (NSEqualRanges(matchedRange, NSNotFoundRange)) {
+                            // if we have no valid range in store
+                            matchedRange = testRange;
+                        } else if (backwardSearch ? testRange.location > matchedRange.location : testRange.location < matchedRange.location) {
+                            // if test range is more appropriate store it
+                            matchedRange = testRange;
+                        }
+                    }
+                    
+                }
+
+            }
+            @catch (NSException *exception) {
                 
-			}
+                NSLog(@"Range Error in Find String %@", exception);
+                
+            }
             
 		}
 		
@@ -1332,8 +1616,8 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 			
 		} else {
 			
-			matchedRange = [self findStringInString:findString
-									   sourceString:sourceString
+			matchedRange = [self findString:findString
+									   inString:sourceString
 											  range:NSMakeRange(loc, len)
 									 backwardSearch:backwardSearch];
 			
@@ -1372,18 +1656,18 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 						// the string to search - get it from database
 						sourceString = [self noteForRow:index].noteText;
 						textLength = [sourceString length];
-						matchedRange = [self findStringInString:findString
-												   sourceString:sourceString
+						matchedRange = [self findString:findString
+												   inString:sourceString
 														  range:NSMakeRange(0, textLength)
 												 backwardSearch:backwardSearch];
 						
 						if (!NSEqualRanges(matchedRange, NSNotFoundRange)) {
 							//  well, some match found - let's select that row
 							self.notesController.selectionIndex = index;
-//							if (turnAround) {
-//								[turnaroundView setFlipped:(backwardSearch ? YES : NO)];
-//								[turnaroundView flashWithContext:nil];
-//							}
+							if (turnAround) {
+								[self.turnaroundView setFlipped:(backwardSearch ? YES : NO)];
+								[self.turnaroundView flashWithCompletionHandler:nil];
+							}
 							break;
 						}
 						
@@ -1399,14 +1683,14 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 						sourceString = [self.noteText string];
 						textLength = [sourceString length];
 						
-						matchedRange = [self findStringInString:findString
-												   sourceString:sourceString
+						matchedRange = [self findString:findString
+												   inString:sourceString
 														  range:NSMakeRange(0, textLength)
 												 backwardSearch:backwardSearch];
 						
 						if (!NSEqualRanges(matchedRange, NSNotFoundRange)) {
-//							[turnaroundView setFlipped:(backwardSearch ? YES : NO)];
-//							[turnaroundView flashWithContext:nil];
+							[self.turnaroundView setFlipped:(backwardSearch ? YES : NO)];
+							[self.turnaroundView flashWithContext:nil];
 						}
 						
 					}
@@ -1439,62 +1723,17 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 		
 	}
 	
-	// update the scope bar interface
-//	[self handleScopeBar:matchedRange];
-    [self selectRange:matchedRange hilite:YES];
+    if (currentNoteIndex == self.notesController.selectionIndex) {
+        // note not changed, update the scope bar interface
+        [self handleScopeBarWithRange:matchedRange];
+    } else {
+        self.storedMatchedRange = matchedRange;
+    }
+//    [self selectRange:matchedRange hilite:YES];
 	
 	// free the flag to trigger searches
 	self.searchInProgress = NO;
 	
-}
-
-- (void)updateSearchField:(NSSearchField *)searchField withMenuItem:(NSMenuItem *)menuItem
-{
-    
-    // update the check marks on menu
-    [[menuItem.menu itemWithTag:(self.searchMode == searchModeEasy ? searchModeRegex : searchModeEasy)] setState:NSOffState];
-    [menuItem setState:NSOnState];
-
-    //    // update formatter
-//    [self.searchField.formatter setValue:(self.searchMode == searchModeEasy ? @(NO) : @(YES)) forKey:@"regexSearch"];
-    // update placeholder
-    
-    [self.searchField.cell setPlaceholderString:[menuItem title]];
-    
-}
-
-- (void)findStringInNote:(Note *)note
-{
-    
-    // make sure the wanted note is selected
-    if (note != [self selectedNote]) {
-        return;
-    }
-    
-    if (self.searchString.length > 0) {
-        
-        [self findStringInNotes:self.searchString
-                        upStart:YES
-                 backwardSearch:NO
-               searchFoundNotes:NO
-                     wrapAround:YES
-                          quiet:YES];
-        
-    } else {
-        
-        if (!NSEqualRanges(note.selectedRange, NSNotFoundRange)) {
-            NSInteger textLength = self.noteText.string.length;
-            if (textLength >= note.selectedRange.location + note.selectedRange.length) {
-                // valid range
-                // double check
-                if (note == [self selectedNote]) {
-                    [self selectRange:note.selectedRange hilite:NO];
-                }
-            }
-        }
-        
-    }
-
 }
 
 //- (void)setSearchMode:(NSInteger)searchMode
@@ -1656,44 +1895,6 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 
 - (BOOL)selectNotes:(NSArray *)notes scrollingToSelection:(BOOL)scrollToSelection
 {
-    
-//    NSArray *arrangedObjects = self.notesController.arrangedObjects;
-//    BOOL objectsAvailable = [arrangedObjects containsObjects:notes];
-//    
-//    if (!objectsAvailable && self.categoriesController.selectionIndex != 0) {
-//        // try to locate the wanted notes in All Notes virtual category
-//        if ([self.categoriesController setSelectionIndex:0]) {
-//            arrangedObjects = self.notesController.arrangedObjects;
-//            objectsAvailable = [arrangedObjects containsObjects:notes];
-//        }        
-//    }
-//    
-//    if (objectsAvailable) {
-//        // controller may abort the selection change
-//        objectsAvailable = [self.notesController setSelectedObjects:notes];
-//    }
-    
-//    BOOL success = [self selectObjects:notes inController:self.notesController];
-//
-//    if (!success && self.searchString.length > 0) {
-//        // try to locate the wanted notes removing the search filter
-//        self.searchString = @"";
-//        [self filterNotes:self.searchString keepSelection:NO];
-//        success = [self selectObjects:notes inController:self.notesController];
-//    }
-//
-//    if (!success && self.categoriesController.selectionIndex != 0) {
-//        // try to locate the wanted notes in All Notes virtual category
-//        if ([self.categoriesController setSelectionIndex:0]) {
-//            // controller did allow selection change, try again
-//            success = [self selectObjects:notes inController:self.notesController];
-//        }
-//    }
-//    
-//    if (success && scrollToSelection) {
-//        // caller wants the selection to be visible in table
-//        [self.notesTable scrollRowToVisible:self.notesTable.selectedRow];
-//    }
 
     BOOL success = [self.notesController selectObjects:notes scrollingToSelection:scrollToSelection];
     
@@ -2511,8 +2712,31 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 //	}
 	
 	[self filterNotes:self.searchString keepSelection:YES];
+    
+//    if (self.searchString.length == 0) {
+//        // hide scope bar if visible
+//        [self handleScopeBarWithRange:NSNotFoundRange];
+//    }
 
 }
+
+- (IBAction)continueSearch:(id)sender
+{
+    
+    // init bools from searchstyle options
+	BOOL searchFoundNotes = (self.searchStyle & searchStyleFoundNotes);
+	BOOL wrapAround = (self.searchStyle & searchStyleWrapAround);
+	[self findStringInNotes:self.searchString
+					upStart:NO
+			 backwardSearch:([(NSSegmentedControl *)sender selectedSegment] == 0 ? YES : NO)
+		   searchFoundNotes:searchFoundNotes
+				 wrapAround:wrapAround
+					  quiet:NO];
+
+}
+
+//- (IBAction)setSearchScope:(id)sender {
+//}
 
 - (IBAction)changeSearchMode:(id)sender {
 
