@@ -92,6 +92,9 @@
 		10CE0A46172924FD00D9637A /* NPGlobalConstants.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CE0A45172924FD00D9637A /* NPGlobalConstants.m */; };
 		10CE0A4C1729769700D9637A /* NPSegmentedToolbarItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CE0A4B1729769700D9637A /* NPSegmentedToolbarItem.m */; };
 		10CE0A5217297CAB00D9637A /* NPFadingText.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CE0A5117297CAB00D9637A /* NPFadingText.m */; };
+		10D2B87F17C1279F0084AF97 /* NPNotesListBottomValueTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D2B87E17C1279F0084AF97 /* NPNotesListBottomValueTransformer.m */; };
+		10D2B88217C132B00084AF97 /* NPBottomBarController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D2B88117C132B00084AF97 /* NPBottomBarController.m */; };
+		10D2B88517C15F6D0084AF97 /* NPZeroToOneBasedIndexValueTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D2B88417C15F6D0084AF97 /* NPZeroToOneBasedIndexValueTransformer.m */; };
 		10D4736D17B7D2DA00C828DE /* NPPrintPanelAccessoryViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D4736B17B7D2DA00C828DE /* NPPrintPanelAccessoryViewController.m */; };
 		10D4736E17B7D2DA00C828DE /* NPPrintPanelAccessoryView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 10D4736C17B7D2DA00C828DE /* NPPrintPanelAccessoryView.xib */; };
 		10D4893216DA31F300CB5EEA /* NPCategoriesArrayController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D4893116DA31F300CB5EEA /* NPCategoriesArrayController.m */; };
@@ -242,6 +245,12 @@
 		10CE0A4B1729769700D9637A /* NPSegmentedToolbarItem.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPSegmentedToolbarItem.m; sourceTree = "<group>"; };
 		10CE0A5017297CAB00D9637A /* NPFadingText.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPFadingText.h; sourceTree = "<group>"; };
 		10CE0A5117297CAB00D9637A /* NPFadingText.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPFadingText.m; sourceTree = "<group>"; };
+		10D2B87D17C1279F0084AF97 /* NPNotesListBottomValueTransformer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPNotesListBottomValueTransformer.h; sourceTree = "<group>"; };
+		10D2B87E17C1279F0084AF97 /* NPNotesListBottomValueTransformer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPNotesListBottomValueTransformer.m; sourceTree = "<group>"; };
+		10D2B88017C132B00084AF97 /* NPBottomBarController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPBottomBarController.h; sourceTree = "<group>"; };
+		10D2B88117C132B00084AF97 /* NPBottomBarController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPBottomBarController.m; sourceTree = "<group>"; };
+		10D2B88317C15F6D0084AF97 /* NPZeroToOneBasedIndexValueTransformer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPZeroToOneBasedIndexValueTransformer.h; sourceTree = "<group>"; };
+		10D2B88417C15F6D0084AF97 /* NPZeroToOneBasedIndexValueTransformer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPZeroToOneBasedIndexValueTransformer.m; sourceTree = "<group>"; };
 		10D4736917B7CE7400C828DE /* NPNoteDataProvider.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NPNoteDataProvider.h; sourceTree = "<group>"; };
 		10D4736A17B7D2DA00C828DE /* NPPrintPanelAccessoryViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPPrintPanelAccessoryViewController.h; sourceTree = "<group>"; };
 		10D4736B17B7D2DA00C828DE /* NPPrintPanelAccessoryViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPPrintPanelAccessoryViewController.m; sourceTree = "<group>"; };
@@ -484,6 +493,8 @@
 				1070541C16EDF494005749A8 /* NPMainWindowController.m */,
 				10A6639617BCE84D0084F2AF /* NPSearchScopeBarController.h */,
 				10A6639717BCE84D0084F2AF /* NPSearchScopeBarController.m */,
+				10D2B88017C132B00084AF97 /* NPBottomBarController.h */,
+				10D2B88117C132B00084AF97 /* NPBottomBarController.m */,
 				10CAAF1D16C7FDED00C505FD /* NPDocument.h */,
 				10CAAF1E16C7FDED00C505FD /* NPDocument.m */,
 				10D4736917B7CE7400C828DE /* NPNoteDataProvider.h */,
@@ -527,6 +538,10 @@
 				10CE0A5117297CAB00D9637A /* NPFadingText.m */,
 				100F7BEE17BE99BC001D7649 /* NPFlashingView.h */,
 				100F7BEF17BE99BC001D7649 /* NPFlashingView.m */,
+				10D2B87D17C1279F0084AF97 /* NPNotesListBottomValueTransformer.h */,
+				10D2B87E17C1279F0084AF97 /* NPNotesListBottomValueTransformer.m */,
+				10D2B88317C15F6D0084AF97 /* NPZeroToOneBasedIndexValueTransformer.h */,
+				10D2B88417C15F6D0084AF97 /* NPZeroToOneBasedIndexValueTransformer.m */,
 				10BC74EF1729A0C3006CEACB /* NPUnderpageView.h */,
 				10BC74F01729A0C3006CEACB /* NPUnderpageView.m */,
 				10E8F320173114390065D34F /* NPTextView.h */,
@@ -731,6 +746,9 @@
 				10A6639517BCC5D40084F2AF /* NPScopeBar.m in Sources */,
 				10A6639817BCE84D0084F2AF /* NPSearchScopeBarController.m in Sources */,
 				100F7BF017BE99BC001D7649 /* NPFlashingView.m in Sources */,
+				10D2B87F17C1279F0084AF97 /* NPNotesListBottomValueTransformer.m in Sources */,
+				10D2B88217C132B00084AF97 /* NPBottomBarController.m in Sources */,
+				10D2B88517C15F6D0084AF97 /* NPZeroToOneBasedIndexValueTransformer.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

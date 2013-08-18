@@ -12,6 +12,7 @@
 #import "NPCategoriesArrayController.h"
 #import "NPNotesArrayController.h"
 #import "NPSearchScopeBarController.h"
+#import "NPBottomBarController.h"
 #import "DocumentPreference+Additions.h"
 #import "NPTableView.h"
 #import "NPCategoriesArraySortDescriptor.h"
@@ -98,7 +99,7 @@
 @property (readwrite, nonatomic) BOOL preferencesInited;
 @property (readwrite, nonatomic) BOOL swipeNavigating;
 @property (readwrite, nonatomic) BOOL swipeTransitionConfirmed;
-@property (readwrite, nonatomic) BOOL collapsePane;
+@property (readwrite, nonatomic) BOOL listsCollapsed;
 @property (readwrite, nonatomic) float dividerPosition;
 @property (readwrite, nonatomic) BOOL searchInProgress;
 @property (readwrite, nonatomic) BOOL loadingText;
@@ -195,6 +196,8 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
     
     [super windowDidLoad];
   
+    [self.window setMovableByWindowBackground:YES];
+    
     //create our text system
 	// give a margin of 5 pixels to the note text field
 	[self.noteText setTextContainerInset:NSMakeSize(5, 8)];
@@ -459,8 +462,11 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
                inManagedObjectContext:self.managedObjectContext];
 
 	// the collapsed status
-    //	[prefs setPrefBoolValue:[noteSplitter listsHidden] forType:@"Sidebar" withName:@"ListHidden"];
-	
+    [DocumentPreference setPrefBoolean:self.listsCollapsed
+                               forType:@"Sidebar"
+                              withName:@"ListsCollapsed"
+                inManagedObjectContext:self.managedObjectContext];
+    
 	// the Main frames
     //	rectString = NSStringFromRect([[listsView superview] frame]);
     //	[prefs setPrefStringValue:rectString forType:@"Sidebar" withName:@"ListsFrame"];
@@ -712,6 +718,11 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
 - (void)loadSplitterFramesPreferences
 {
     
+    BOOL listsCollapsed = [DocumentPreference prefBooleanForType:@"Sidebar"
+                                                        withName:@"ListsCollapsed"
+                                                    defaultValue:NO
+                                          inManagedObjectContext:self.managedObjectContext];
+    
     NSString *rectString = [DocumentPreference prefStringForType:@"Splitter"
                                                         withName:@"CategoriesFrame"
                                                     defaultValue:nil
@@ -740,6 +751,10 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
     float listsWidth = rect.size.width;
     if (listsWidth > 112 + 150) {
         [self.splitView setPosition:listsWidth ofDividerAtIndex:0];
+    }
+    
+    if (listsCollapsed) {
+        [self toggleLists];
     }
     
     //    float notesWidth = rect.size.width;
@@ -1260,7 +1275,7 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
             self.animating = YES;
             
             // pass the range as context to the animation, so we can hilite the match after it is performed
-            [self.searchScopeBarController toggleWithCompletionHandler:^{
+            [self.searchScopeBarController.view toggleWithCompletionHandler:^{
                 
                 double delayInSeconds = 0.1;
                 dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
@@ -1298,7 +1313,7 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
         // set the animating flag
         self.animating = YES;
         // pass the range as context to the animation, so we can hilite the match after it is performed
-        [self.searchScopeBarController toggleWithCompletionHandler:^{
+        [self.searchScopeBarController.view toggleWithCompletionHandler:^{
             [self selectRange:matchedRange hilite:NO];
             self.animating = NO;
         }];
@@ -2101,8 +2116,6 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
 - (BOOL)splitView:(NSSplitView *)splitView shouldCollapseSubview:(NSView *)subview forDoubleClickOnDividerAtIndex:(NSInteger)dividerIndex
 {
     
-    self.collapsePane = ![self.splitView isSubviewCollapsed:self.splitView.subviews[0]];
-    
     double delayInSeconds = 0;
     dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
     dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
@@ -2115,10 +2128,28 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
     
 }
 
+- (void)splitViewDidResizeSubviews:(NSNotification *)aNotification
+{
+	
+    BOOL listsCollapsed = [self.splitView isSubviewCollapsed:self.splitView.subviews[0]];
+    
+    if (self.listsCollapsed != listsCollapsed) {
+        self.listsCollapsed = listsCollapsed;
+        [self.bottomBarController.view toggle:self];
+    }
+        
+//    // this simple call will enable dragging by bottom bar
+//    [self.window setMovableByWindowBackground:self.listsCollapsed];
+    
+	
+}
+
 - (void)toggleLists
 {
+    
+    BOOL collapsePane = ![self.splitView isSubviewCollapsed:self.splitView.subviews[0]];
         
-    if (self.collapsePane) {
+    if (collapsePane) {
         self.dividerPosition = NSMaxX(self.listsSplitView.frame);
         [self.splitView setPosition:0 ofDividerAtIndex:0];
         //		[self collapseLists];
@@ -2675,8 +2706,6 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
 - (IBAction)toggleLists:(id)sender
 {
     
-    self.collapsePane = ![self.splitView isSubviewCollapsed:self.splitView.subviews[0]];
-
     [self toggleLists];
     
 }

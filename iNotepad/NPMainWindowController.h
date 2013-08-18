@@ -18,6 +18,7 @@
 @class NPCategoriesArrayController;
 @class NPNotesArrayController;
 @class NPSearchScopeBarController;
+@class NPBottomBarController;
 @class Note;
 @class NPFadingText;
 @class NPFlashingView;
@@ -32,10 +33,12 @@
 //@property (strong) IBOutlet NSDateFormatter *modifiedDateFormatter;
 @property (strong) IBOutlet NPPageController *pageController;
 @property (strong) IBOutlet NPSearchScopeBarController *searchScopeBarController;
+@property (strong) IBOutlet NPBottomBarController *bottomBarController;
 
 // Window items
 @property (weak) IBOutlet NSSplitView *splitView;
 @property (weak) IBOutlet NSSplitView *listsSplitView;
+@property (weak) IBOutlet NSLayoutConstraint *listsSplitViewConstraint;
 //@property (weak) IBOutlet NPTableView *categoriesTable;
 //@property (weak) IBOutlet NPTableView *notesTable;
 @property (unsafe_unretained) IBOutlet NSTextView *noteText;

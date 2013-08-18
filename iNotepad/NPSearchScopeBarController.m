@@ -30,13 +30,6 @@
     return self;
 }
 
-- (void)toggleWithCompletionHandler:(AnimationCompletionBlock)completionHandler
-{
-    
-    [self.view toggleWithCompletionHandler:completionHandler];
-    
-}
-
 - (void)updateSearchScopeBarForCategories:(NSArray *)categories
 {
     
@@ -99,7 +92,7 @@
     
 }
 
-#pragma mark - NPSearchScope delegate
+#pragma mark - NPScopebarDelegate delegate
 
 
 - (void)viewDidLoad

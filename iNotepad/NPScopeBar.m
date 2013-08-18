@@ -12,6 +12,9 @@
 
 // utility methods
 - (NSLayoutConstraint *)superviewConstraintForView:(NSView *)view withAttribute:(NSLayoutAttribute)attribute;
+- (BOOL)applyConstraintForAttribute:(NSLayoutAttribute)attribute
+                             hiding:(BOOL)hide
+                          animating:(BOOL)animate;
 - (void)shrinkView;
 - (void)expandView;
 - (NSUInteger)visibleSubviewsWidth;
@@ -54,12 +57,12 @@
     [super awakeFromNib];
     
 	self.subviewsMinimumWidth = [self visibleSubviewsWidth];  //init minimum width
-	
-   [self hideAnimating:NO];
     
     if ([self.delegate respondsToSelector:@selector(viewDidLoad)]) {
         [self.delegate viewDidLoad];
     }
+	
+   [self hideAnimating:NO];
 	
 }
 
@@ -133,7 +136,7 @@
             if (constraint.firstAttribute == attribute) {
                 return constraint;
             }
-        } else if (constraint.secondItem == self) {
+        } else if (constraint.secondItem == view) {
             if (constraint.secondAttribute == attribute) {
                 return constraint;
             }
@@ -141,6 +144,82 @@
     }
     
     return nil;
+    
+}
+
+- (BOOL)applyConstraintForAttribute:(NSLayoutAttribute)attribute
+                             hiding:(BOOL)hide
+                          animating:(BOOL)animate
+{
+    
+    // ScopeBar constraints
+    NSLayoutConstraint *scopeBarConstraint;
+    
+    if ([self.delegate respondsToSelector:@selector(scopeBarConstraint)]) {
+        scopeBarConstraint = self.delegate.scopeBarConstraint;
+    } else {
+        // try to find it ourselves
+        scopeBarConstraint = [self superviewConstraintForView:self
+                                                withAttribute:attribute];
+    }
+    
+    if (scopeBarConstraint) {
+        
+        // attached view constraints
+        NSLayoutConstraint *attachedViewConstraint;
+        
+        if ([self.delegate respondsToSelector:@selector(attachedViewConstraint)]) {
+            attachedViewConstraint = self.delegate.attachedViewConstraint;
+        } else {
+            // try to find it ourselves
+            if (self.attachedView) {
+                attachedViewConstraint = [self superviewConstraintForView:self.attachedView
+                                                            withAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)];
+            }
+        }
+        
+        if (attachedViewConstraint) {
+            // we're all set, lets go
+            
+            CGFloat offset = self.bounds.size.height;
+            if (hide) {
+                offset = -offset;
+            }
+            
+            if (animate) {
+                [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
+                    
+                    if (!hide) {
+                        [self setHidden:NO];
+                    }
+                    [scopeBarConstraint.animator setConstant:scopeBarConstraint.constant + offset];
+                    [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant + offset];
+                    
+                } completionHandler:^{
+                    
+                    if (hide) {
+                        [self setHidden:YES];
+                    }
+                    [self animationDidEnd:nil];
+                    
+                }];
+            } else {
+                
+                [self setHidden:hide];
+                [scopeBarConstraint setConstant:scopeBarConstraint.constant + offset];
+                [attachedViewConstraint setConstant:attachedViewConstraint.constant + offset];
+                
+            }
+            
+            // we're done!
+            return YES;
+            
+        }
+        
+    }
+    
+    // attempt failed
+    return NO;
     
 }
 
@@ -258,64 +337,80 @@
 		return;
 	}
     
-    // ScopeBar constraints
-    NSLayoutConstraint *scopeBarConstraint;
-
-    if ([self.delegate respondsToSelector:@selector(scopeBarConstraint)]) {
-        scopeBarConstraint = self.delegate.scopeBarConstraint;
-    } else {
-        // try to find it ourselves
-        scopeBarConstraint = [self superviewConstraintForView:self
-                                                   withAttribute:NSLayoutAttributeTop];
-    }
-
-    // attached view constraints
-    NSLayoutConstraint *attachedViewConstraint;
-    
-    if ([self.delegate respondsToSelector:@selector(attachedViewConstraint)]) {
-        attachedViewConstraint = self.delegate.attachedViewConstraint;
-    } else {
-        // try to find it ourselves
-        if (self.attachedView) {
-            attachedViewConstraint = [self superviewConstraintForView:self.attachedView
-                                                       withAttribute:NSLayoutAttributeTop];
-        }
-    }
-    
-    if (scopeBarConstraint) {
-        CGFloat offset = self.bounds.size.height;
-        if (self.hideSlidingToBottom) {
-            offset = - offset;
-        }
-        if (animate) {
-            [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
-                [self setHidden:NO];
-                [scopeBarConstraint.animator setConstant:scopeBarConstraint.constant + offset];
-                [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant + offset];
-            } completionHandler:^{
-
-                [self animationDidEnd:nil];
-                
-            }];
-        } else {
-            
-            [self setHidden:NO];
-            [scopeBarConstraint setConstant:scopeBarConstraint.constant + offset];
-            [attachedViewConstraint setConstant:attachedViewConstraint.constant + offset];
-            
-        }
+    if ([self applyConstraintForAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)
+                                   hiding:NO
+                                animating:animate]) {
         
-        // we're done!
+        // we're done
         return;
         
     }
+    
+//    // ScopeBar constraints
+//    NSLayoutConstraint *scopeBarConstraint;
+//
+//    if ([self.delegate respondsToSelector:@selector(scopeBarConstraint)]) {
+//        scopeBarConstraint = self.delegate.scopeBarConstraint;
+//    } else {
+//        // try to find it ourselves
+//        scopeBarConstraint = [self superviewConstraintForView:self
+//                                                   withAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)];
+//    }
+//    
+//    if (scopeBarConstraint) {
+//                
+//        // attached view constraints
+//        NSLayoutConstraint *attachedViewConstraint;
+//        
+//        if ([self.delegate respondsToSelector:@selector(attachedViewConstraint)]) {
+//            attachedViewConstraint = self.delegate.attachedViewConstraint;
+//        } else {
+//            // try to find it ourselves
+//            if (self.attachedView) {
+//                attachedViewConstraint = [self superviewConstraintForView:self.attachedView
+//                                                            withAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)];
+//            }
+//        }
+//
+//        if (attachedViewConstraint) {
+//            CGFloat offset = self.bounds.size.height;
+//            //        if (self.hideSlidingToBottom) {
+//            //            offset = - offset;
+//            //        }
+//            if (animate) {
+//                [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
+//                    
+//                    [self setHidden:NO];
+//                    [scopeBarConstraint.animator setConstant:scopeBarConstraint.constant + offset];
+//                    [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant + offset];
+//                    
+//                } completionHandler:^{
+//                    
+//                    [self animationDidEnd:nil];
+//                    
+//                }];
+//            } else {
+//                
+//                [self setHidden:NO];
+//                [scopeBarConstraint setConstant:scopeBarConstraint.constant + offset];
+//                [attachedViewConstraint setConstant:attachedViewConstraint.constant + offset];
+//                
+//            }
+//            
+//            // we're done!
+//            return;
+//
+//        }
+//        
+//        
+//    }
 	
     // resort to old frame method
 
     self.shouldHide = NO;
     
 	NSRect myFrame = self.frame;
-	if (self.hideSlidingToBottom && !self.isFlipped) {
+	if (self.hideSlidingToBottom) {
 		myFrame.origin.y = myFrame.origin.y + myFrame.size.height;
 	} else {
 		myFrame.origin.y = myFrame.origin.y - myFrame.size.height;
@@ -417,66 +512,80 @@
 		return;
 	}
     
-    // ScopeBar constraints
-    NSLayoutConstraint *scopeBarConstraint;
-    
-    if ([self.delegate respondsToSelector:@selector(scopeBarConstraint)]) {
-        scopeBarConstraint = self.delegate.scopeBarConstraint;
-    } else {
-        // try to find it ourselves
-        scopeBarConstraint = [self superviewConstraintForView:self
-                                                   withAttribute:NSLayoutAttributeTop];
-    }
-    
-    // attached view constraints
-    NSLayoutConstraint *attachedViewConstraint;
-
-    if ([self.delegate respondsToSelector:@selector(attachedViewConstraint)]) {
-        attachedViewConstraint = self.delegate.attachedViewConstraint;
-    } else {
-        // try to find it ourselves
-        if (self.attachedView) {
-            attachedViewConstraint = [self superviewConstraintForView:self.attachedView
-                                                       withAttribute:NSLayoutAttributeTop];
-        }
-    }
-    
-    if (scopeBarConstraint) {
-        CGFloat offset = self.bounds.size.height;
-        if (self.hideSlidingToBottom) {
-            offset = - offset;
-        }
-        if (animate) {
-            [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
-                
-                [scopeBarConstraint.animator setConstant:scopeBarConstraint.constant - offset];
-                [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant - offset];
-                
-            } completionHandler:^{
-                
-                [self setHidden:YES];
-                [self animationDidEnd:nil];
-                
-            }];
-        } else {
-            
-            [scopeBarConstraint setConstant:scopeBarConstraint.constant - offset];
-            [attachedViewConstraint setConstant:attachedViewConstraint.constant - offset];
-            [self setHidden:YES];
-            
-        }
+    if ([self applyConstraintForAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)
+                                   hiding:YES
+                                animating:animate]) {
         
-        // we're done!
+        // we're done
         return;
         
     }
+    
+//    // ScopeBar constraints
+//    NSLayoutConstraint *scopeBarConstraint;
+//    
+//    if ([self.delegate respondsToSelector:@selector(scopeBarConstraint)]) {
+//        scopeBarConstraint = self.delegate.scopeBarConstraint;
+//    } else {
+//        // try to find it ourselves
+//        scopeBarConstraint = [self superviewConstraintForView:self
+//                                                withAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)];
+//    }
+//    
+//    if (scopeBarConstraint) {
+//        
+//        // attached view constraints
+//        NSLayoutConstraint *attachedViewConstraint;
+//        
+//        if ([self.delegate respondsToSelector:@selector(attachedViewConstraint)]) {
+//            attachedViewConstraint = self.delegate.attachedViewConstraint;
+//        } else {
+//            // try to find it ourselves
+//            if (self.attachedView) {
+//                attachedViewConstraint = [self superviewConstraintForView:self.attachedView
+//                                                            withAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)];
+//            }
+//        }
+//
+//        if (attachedViewConstraint) {
+//            
+//            CGFloat offset = self.bounds.size.height;
+//            //        if (self.hideSlidingToBottom) {
+//            //            offset = - offset;
+//            //        }
+//            if (animate) {
+//                [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
+//                    
+//                    [scopeBarConstraint.animator setConstant:scopeBarConstraint.constant - offset];
+//                    [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant - offset];
+//                    
+//                } completionHandler:^{
+//                    
+//                    [self setHidden:YES];
+//                    [self animationDidEnd:nil];
+//                    
+//                }];
+//            } else {
+//                
+//                [scopeBarConstraint setConstant:scopeBarConstraint.constant - offset];
+//                [attachedViewConstraint setConstant:attachedViewConstraint.constant - offset];
+//                [self setHidden:YES];
+//                
+//            }
+//            
+//            // we're done!
+//            return;
+//
+//        }
+//        
+//    }
     
     // resort to old frame method
 	
     self.shouldHide = YES;
 
 	NSRect myFrame = self.frame;
-	if (self.hideSlidingToBottom && !self.isFlipped) {
+	if (self.hideSlidingToBottom) {
 		myFrame.origin.y = myFrame.origin.y - myFrame.size.height;
 	} else {
 		myFrame.origin.y = myFrame.origin.y + myFrame.size.height;

@@ -11,7 +11,7 @@
 
 @class NPCategoriesArrayController;
 
-@interface NPSearchScopeBarController : NSViewController
+@interface NPSearchScopeBarController : NSViewController <NPScopebarDelegate>
 
 // override view prop
 @property (weak) IBOutlet NPScopeBar *view;
@@ -20,11 +20,10 @@
 @property (weak) IBOutlet NSMatrix *scopeMatrix;
 @property (weak) IBOutlet NPCategoriesArrayController *categoriesController;
 
-- (void)toggleWithCompletionHandler:(AnimationCompletionBlock)completionHandler;
 - (void)updateSearchScopeBarForCategories:(NSArray *)categories;
 - (BOOL)scopeBarHidden;
 
-// NPSearchScope delegate
+// NPScopeBar delegate
 @property (weak) IBOutlet NSLayoutConstraint *scopeBarConstraint;
 @property (weak) IBOutlet NSLayoutConstraint *attachedViewConstraint;
 
