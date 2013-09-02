@@ -561,7 +561,6 @@
 													<int key="NSvFlags">268</int>
 													<string key="NSFrame">{{32, -1}, {82, 27}}</string>
 													<reference key="NSSuperview" ref="392652553"/>
-													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="211078476"/>
 													<string key="NSReuseIdentifierKey">_NS:22</string>
 													<bool key="NSEnabled">YES</bool>
@@ -591,7 +590,6 @@
 													<int key="NSvFlags">268</int>
 													<string key="NSFrame">{{-1, -1}, {34, 27}}</string>
 													<reference key="NSSuperview" ref="392652553"/>
-													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="977757398"/>
 													<string key="NSReuseIdentifierKey">_NS:22</string>
 													<bool key="NSEnabled">YES</bool>
@@ -629,7 +627,6 @@
 																	<array class="NSMutableArray" key="NSSubviews"/>
 																	<string key="NSFrameSize">{115, 455}</string>
 																	<reference key="NSSuperview" ref="682714489"/>
-																	<reference key="NSWindow"/>
 																	<reference key="NSNextKeyView" ref="1004134078"/>
 																	<string key="NSReuseIdentifierKey">_NS:13</string>
 																	<bool key="NSEnabled">YES</bool>
@@ -640,7 +637,6 @@
 																		<int key="NSvFlags">256</int>
 																		<string key="NSFrameSize">{115, 17}</string>
 																		<reference key="NSSuperview" ref="718870848"/>
-																		<reference key="NSWindow"/>
 																		<reference key="NSNextKeyView" ref="682714489"/>
 																		<string key="NSReuseIdentifierKey">_NS:16</string>
 																		<reference key="NSTableView" ref="957520302"/>
@@ -740,7 +736,6 @@
 															</array>
 															<string key="NSFrame">{{0, 17}, {115, 455}}</string>
 															<reference key="NSSuperview" ref="639713353"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="957520302"/>
 															<string key="NSReuseIdentifierKey">_NS:11</string>
 															<reference key="NSDocView" ref="957520302"/>
@@ -752,7 +747,6 @@
 															<int key="NSvFlags">-2147483392</int>
 															<string key="NSFrame">{{224, 17}, {15, 102}}</string>
 															<reference key="NSSuperview" ref="639713353"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="390748781"/>
 															<string key="NSReuseIdentifierKey">_NS:58</string>
 															<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
@@ -766,7 +760,6 @@
 															<int key="NSvFlags">-2147483392</int>
 															<string key="NSFrame">{{0, 473}, {107, 15}}</string>
 															<reference key="NSSuperview" ref="639713353"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="424420775"/>
 															<string key="NSReuseIdentifierKey">_NS:60</string>
 															<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
@@ -783,7 +776,6 @@
 															</array>
 															<string key="NSFrameSize">{115, 17}</string>
 															<reference key="NSSuperview" ref="639713353"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="9625894"/>
 															<string key="NSReuseIdentifierKey">_NS:15</string>
 															<reference key="NSDocView" ref="9625894"/>
@@ -793,7 +785,6 @@
 													</array>
 													<string key="NSFrame">{{-1, 25}, {115, 472}}</string>
 													<reference key="NSSuperview" ref="392652553"/>
-													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="718870848"/>
 													<string key="NSReuseIdentifierKey">_NS:9</string>
 													<int key="NSsFlags">133680</int>
@@ -809,7 +800,6 @@
 											</array>
 											<string key="NSFrameSize">{112, 496}</string>
 											<reference key="NSSuperview" ref="62283736"/>
-											<reference key="NSWindow"/>
 											<reference key="NSNextKeyView" ref="639713353"/>
 											<string key="NSReuseIdentifierKey">_NS:11</string>
 											<string key="NSAntiCompressionPriority">{750, 750}</string>
@@ -824,7 +814,6 @@
 													<int key="NSvFlags">268</int>
 													<string key="NSFrame">{{32, -1}, {119, 27}}</string>
 													<reference key="NSSuperview" ref="211078476"/>
-													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="232563314"/>
 													<string key="NSReuseIdentifierKey">_NS:22</string>
 													<bool key="NSEnabled">YES</bool>
@@ -851,7 +840,6 @@
 													<int key="NSvFlags">268</int>
 													<string key="NSFrame">{{-1, -1}, {34, 27}}</string>
 													<reference key="NSSuperview" ref="211078476"/>
-													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="654753221"/>
 													<string key="NSReuseIdentifierKey">_NS:22</string>
 													<bool key="NSEnabled">YES</bool>
@@ -886,7 +874,6 @@
 																	<array class="NSMutableArray" key="NSSubviews"/>
 																	<string key="NSFrameSize">{445, 454}</string>
 																	<reference key="NSSuperview" ref="897526210"/>
-																	<reference key="NSWindow"/>
 																	<reference key="NSNextKeyView" ref="771376000"/>
 																	<string key="NSReuseIdentifierKey">_NS:13</string>
 																	<bool key="NSEnabled">YES</bool>
@@ -897,7 +884,6 @@
 																		<int key="NSvFlags">256</int>
 																		<string key="NSFrameSize">{445, 17}</string>
 																		<reference key="NSSuperview" ref="602514729"/>
-																		<reference key="NSWindow"/>
 																		<reference key="NSNextKeyView" ref="897526210"/>
 																		<string key="NSReuseIdentifierKey">_NS:16</string>
 																		<reference key="NSTableView" ref="424971520"/>
@@ -1031,7 +1017,6 @@
 															</array>
 															<string key="NSFrame">{{0, 17}, {152, 454}}</string>
 															<reference key="NSSuperview" ref="832541028"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="424971520"/>
 															<string key="NSReuseIdentifierKey">_NS:11</string>
 															<reference key="NSDocView" ref="424971520"/>
@@ -1043,7 +1028,6 @@
 															<int key="NSvFlags">-2147483392</int>
 															<string key="NSFrame">{{-100, -100}, {15, 102}}</string>
 															<reference key="NSSuperview" ref="832541028"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="602514729"/>
 															<string key="NSReuseIdentifierKey">_NS:58</string>
 															<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
@@ -1056,7 +1040,6 @@
 															<int key="NSvFlags">256</int>
 															<string key="NSFrame">{{0, 455}, {152, 16}}</string>
 															<reference key="NSSuperview" ref="832541028"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="303015907"/>
 															<string key="NSReuseIdentifierKey">_NS:60</string>
 															<bool key="NSEnabled">YES</bool>
@@ -1074,7 +1057,6 @@
 															</array>
 															<string key="NSFrameSize">{152, 17}</string>
 															<reference key="NSSuperview" ref="832541028"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="300728183"/>
 															<string key="NSReuseIdentifierKey">_NS:15</string>
 															<reference key="NSDocView" ref="300728183"/>
@@ -1084,7 +1066,6 @@
 													</array>
 													<string key="NSFrame">{{-1, 26}, {152, 471}}</string>
 													<reference key="NSSuperview" ref="211078476"/>
-													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="262738889"/>
 													<string key="NSReuseIdentifierKey">_NS:9</string>
 													<int key="NSsFlags">133808</int>
@@ -1100,7 +1081,6 @@
 											</array>
 											<string key="NSFrame">{{113, 0}, {150, 496}}</string>
 											<reference key="NSSuperview" ref="62283736"/>
-											<reference key="NSWindow"/>
 											<reference key="NSNextKeyView" ref="832541028"/>
 											<string key="NSReuseIdentifierKey">_NS:13</string>
 											<string key="NSAntiCompressionPriority">{750, 750}</string>
@@ -1109,7 +1089,6 @@
 									</array>
 									<string key="NSFrameSize">{263, 496}</string>
 									<reference key="NSSuperview" ref="863816036"/>
-									<reference key="NSWindow"/>
 									<reference key="NSNextKeyView" ref="392652553"/>
 									<string key="NSReuseIdentifierKey">_NS:9</string>
 									<string key="NSHuggingPriority">{250, 250}</string>
@@ -1149,7 +1128,6 @@
 																	<int key="NSvFlags">293</int>
 																	<string key="NSFrame">{{20, 1}, {24, 22}}</string>
 																	<reference key="NSSuperview" ref="656803093"/>
-																	<reference key="NSWindow"/>
 																	<reference key="NSNextKeyView" ref="602953663"/>
 																	<bool key="NSEnabled">YES</bool>
 																	<object class="NSButtonCell" key="NSCell" id="26439809">
@@ -1177,7 +1155,6 @@
 																	<int key="NSvFlags">37</int>
 																	<string key="NSFrame">{{42, 6}, {106, 14}}</string>
 																	<reference key="NSSuperview" ref="656803093"/>
-																	<reference key="NSWindow"/>
 																	<reference key="NSNextKeyView" ref="5928255"/>
 																	<bool key="NSEnabled">YES</bool>
 																	<object class="NSTextFieldCell" key="NSCell" id="190072103">
@@ -1205,7 +1182,6 @@
 																	<int key="NSvFlags">293</int>
 																	<string key="NSFrame">{{146, 1}, {24, 22}}</string>
 																	<reference key="NSSuperview" ref="656803093"/>
-																	<reference key="NSWindow"/>
 																	<reference key="NSNextKeyView"/>
 																	<bool key="NSEnabled">YES</bool>
 																	<object class="NSButtonCell" key="NSCell" id="754296356">
@@ -1227,7 +1203,6 @@
 															</array>
 															<string key="NSFrame">{{147, 0}, {190, 24}}</string>
 															<reference key="NSSuperview" ref="756378305"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="521307131"/>
 															<string key="NSReuseIdentifierKey">_NS:9</string>
 															<string key="NSClassName">NSView</string>
@@ -1235,7 +1210,6 @@
 													</array>
 													<string key="NSFrame">{{-1, 0}, {485, 24}}</string>
 													<reference key="NSSuperview" ref="172961619"/>
-													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="656803093"/>
 													<string key="NSReuseIdentifierKey">_NS:9</string>
 													<string key="NSClassName">NPScopeBar</string>
@@ -1245,7 +1219,6 @@
 													<int key="NSvFlags">-2147483636</int>
 													<string key="NSFrame">{{17, 262}, {453, 59}}</string>
 													<reference key="NSSuperview" ref="172961619"/>
-													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="192822910"/>
 													<string key="NSReuseIdentifierKey">_NS:9</string>
 													<bool key="NSEnabled">YES</bool>
@@ -1281,7 +1254,6 @@
 													</set>
 													<string key="NSFrame">{{177, 184}, {128, 128}}</string>
 													<reference key="NSSuperview" ref="172961619"/>
-													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="756378305"/>
 													<bool key="NSEnabled">YES</bool>
 													<object class="NSImageCell" key="NSCell" id="215811320">
@@ -1310,28 +1282,8 @@
 																<object class="NSTextView" id="821734083">
 																	<reference key="NSNextResponder" ref="126865796"/>
 																	<int key="NSvFlags">2322</int>
-																	<set class="NSMutableSet" key="NSDragTypes">
-																		<string>Apple HTML pasteboard type</string>
-																		<string>Apple PDF pasteboard type</string>
-																		<string>Apple PICT pasteboard type</string>
-																		<string>Apple PNG pasteboard type</string>
-																		<string>Apple URL pasteboard type</string>
-																		<string>CorePasteboardFlavorType 0x6D6F6F76</string>
-																		<string>NSColor pasteboard type</string>
-																		<string>NSFilenamesPboardType</string>
-																		<string>NSStringPboardType</string>
-																		<string>NeXT Encapsulated PostScript v1.2 pasteboard type</string>
-																		<string>NeXT RTFD pasteboard type</string>
-																		<string>NeXT Rich Text Format v1.0 pasteboard type</string>
-																		<string>NeXT TIFF v4.0 pasteboard type</string>
-																		<string>NeXT font pasteboard type</string>
-																		<string>NeXT ruler pasteboard type</string>
-																		<string>WebURLsWithTitlesPboardType</string>
-																		<string>public.url</string>
-																	</set>
 																	<string key="NSFrameSize">{484, 443}</string>
 																	<reference key="NSSuperview" ref="126865796"/>
-																	<reference key="NSWindow"/>
 																	<reference key="NSNextKeyView" ref="271724200"/>
 																	<string key="NSReuseIdentifierKey">_NS:13</string>
 																	<object class="NSTextContainer" key="NSTextContainer" id="731625471">
@@ -1391,7 +1343,6 @@
 															</array>
 															<string key="NSFrame">{{1, 1}, {484, 443}}</string>
 															<reference key="NSSuperview" ref="125062349"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="821734083"/>
 															<string key="NSReuseIdentifierKey">_NS:11</string>
 															<reference key="NSDocView" ref="821734083"/>
@@ -1422,7 +1373,6 @@
 															<int key="NSvFlags">256</int>
 															<string key="NSFrame">{{469, 1}, {16, 443}}</string>
 															<reference key="NSSuperview" ref="125062349"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="217485978"/>
 															<string key="NSReuseIdentifierKey">_NS:83</string>
 															<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
@@ -1435,7 +1385,6 @@
 															<int key="NSvFlags">-2147483392</int>
 															<string key="NSFrame">{{-100, -100}, {87, 18}}</string>
 															<reference key="NSSuperview" ref="125062349"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="126865796"/>
 															<string key="NSReuseIdentifierKey">_NS:33</string>
 															<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
@@ -1448,7 +1397,6 @@
 													</array>
 													<string key="NSFrame">{{-1, 24}, {486, 445}}</string>
 													<reference key="NSSuperview" ref="172961619"/>
-													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="412034780"/>
 													<string key="NSReuseIdentifierKey">_NS:9</string>
 													<int key="NSsFlags">133138</int>
@@ -1468,7 +1416,6 @@
 															<int key="NSvFlags">265</int>
 															<string key="NSFrame">{{424, 4}, {53, 20}}</string>
 															<reference key="NSSuperview" ref="217485978"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="10849027"/>
 															<bool key="NSEnabled">YES</bool>
 															<object class="NSSegmentedCell" key="NSCell" id="826243315">
@@ -1507,7 +1454,6 @@
 															<int key="NSvFlags">268</int>
 															<string key="NSFrame">{{78, 4}, {262, 20}}</string>
 															<reference key="NSSuperview" ref="217485978"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="250679470"/>
 															<bool key="NSEnabled">YES</bool>
 															<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
@@ -1613,7 +1559,6 @@ AAMAAAABAAEAAAFTAAMAAAAEAAAFwgAAAAAACAAIAAgACAABAAEAAQABA</bytes>
 															<int key="NSvFlags">268</int>
 															<string key="NSFrame">{{4, 4}, {69, 20}}</string>
 															<reference key="NSSuperview" ref="217485978"/>
-															<reference key="NSWindow"/>
 															<reference key="NSNextKeyView" ref="709489339"/>
 															<string key="NSAntiCompressionPriority">{360, 750}</string>
 															<bool key="NSEnabled">YES</bool>
@@ -1635,14 +1580,12 @@ AAMAAAABAAEAAAFTAAMAAAAEAAAFwgAAAAAACAAIAAgACAABAAEAAQABA</bytes>
 													</array>
 													<string key="NSFrame">{{0, 468}, {484, 28}}</string>
 													<reference key="NSSuperview" ref="172961619"/>
-													<reference key="NSWindow"/>
 													<reference key="NSNextKeyView" ref="898404099"/>
 													<string key="NSClassName">NPScopeBar</string>
 												</object>
 											</array>
 											<string key="NSFrameSize">{487, 496}</string>
 											<reference key="NSSuperview" ref="232563314"/>
-											<reference key="NSWindow"/>
 											<reference key="NSNextKeyView" ref="125062349"/>
 											<string key="NSReuseIdentifierKey">_NS:9</string>
 											<string key="NSClassName">NPUnderpageView</string>
@@ -1650,7 +1593,6 @@ AAMAAAABAAEAAAFTAAMAAAAEAAAFwgAAAAAACAAIAAgACAABAAEAAQABA</bytes>
 									</array>
 									<string key="NSFrame">{{264, 0}, {484, 496}}</string>
 									<reference key="NSSuperview" ref="863816036"/>
-									<reference key="NSWindow"/>
 									<reference key="NSNextKeyView" ref="172961619"/>
 									<string key="NSReuseIdentifierKey">_NS:9</string>
 									<string key="NSHuggingPriority">{250, 250}</string>
@@ -1660,7 +1602,6 @@ AAMAAAABAAEAAAFTAAMAAAAEAAAFwgAAAAAACAAIAAgACAABAAEAAQABA</bytes>
 							</array>
 							<string key="NSFrameSize">{748, 496}</string>
 							<reference key="NSSuperview" ref="152658647"/>
-							<reference key="NSWindow"/>
 							<reference key="NSNextKeyView" ref="62283736"/>
 							<string key="NSReuseIdentifierKey">_NS:9</string>
 							<string key="NSHuggingPriority">{250, 250}</string>
@@ -1684,7 +1625,6 @@ AAMAAAABAAEAAAFTAAMAAAAEAAAFwgAAAAAACAAIAAgACAABAAEAAQABA</bytes>
 					</array>
 					<string key="NSFrameSize">{748, 496}</string>
 					<reference key="NSSuperview"/>
-					<reference key="NSWindow"/>
 					<reference key="NSNextKeyView" ref="863816036"/>
 					<string key="NSReuseIdentifierKey">_NS:20</string>
 				</object>
@@ -2675,14 +2615,14 @@ AAMAAAABAAEAAAFTAAMAAAAEAAAFwgAAAAAACAAIAAgACAABAAEAAQABA</bytes>
 							<string key="NSLabel">data: selection.noteStyles</string>
 							<string key="NSBinding">data</string>
 							<string key="NSKeyPath">selection.noteStyles</string>
-							<dictionary key="NSOptions">
-								<boolean value="NO" key="NSAllowsEditingMultipleValuesSelection"/>
-								<boolean value="YES" key="NSContinuouslyUpdatesValue"/>
-							</dictionary>
+							<object class="NSDictionary" key="NSOptions">
+								<string key="NS.key.0">NSAllowsEditingMultipleValuesSelection</string>
+								<boolean value="NO" key="NS.object.0"/>
+							</object>
 							<int key="NSNibBindingConnectorVersion">2</int>
 						</object>
 					</object>
-					<int key="connectionID">103000</int>
+					<int key="connectionID">103561</int>
 				</object>
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
@@ -6442,471 +6382,9 @@ AAMAAAABAAEAAAFTAAMAAAAEAAAFwgAAAAAACAAIAAgACAABAAEAAQABA</bytes>
 			<nil key="activeLocalization"/>
 			<dictionary class="NSMutableDictionary" key="localizations"/>
 			<nil key="sourceID"/>
-			<int key="maxID">103548</int>
+			<int key="maxID">103561</int>
 		</object>
-		<object class="IBClassDescriber" key="IBDocument.Classes">
-			<array class="NSMutableArray" key="referencedPartialClassDescriptions">
-				<object class="IBPartialClassDescription">
-					<string key="className">NPBottomBarController</string>
-					<string key="superclassName">NSViewController</string>
-					<object class="NSMutableDictionary" key="outlets">
-						<string key="NS.key.0">view</string>
-						<string key="NS.object.0">NPScopeBar</string>
-					</object>
-					<object class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<string key="NS.key.0">view</string>
-						<object class="IBToOneOutletInfo" key="NS.object.0">
-							<string key="name">view</string>
-							<string key="candidateClassName">NPScopeBar</string>
-						</object>
-					</object>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPBottomBarController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPCategoriesArrayController</string>
-					<string key="superclassName">NPTableManagedObjectsArrayController</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPCategoriesArrayController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPCategoriesTableRowView</string>
-					<string key="superclassName">NSTableRowView</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPCategoriesTableRowView.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPFadingText</string>
-					<string key="superclassName">NSTextField</string>
-					<object class="NSMutableDictionary" key="outlets">
-						<string key="NS.key.0">fadingTextDelegate</string>
-						<string key="NS.object.0">id</string>
-					</object>
-					<object class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<string key="NS.key.0">fadingTextDelegate</string>
-						<object class="IBToOneOutletInfo" key="NS.object.0">
-							<string key="name">fadingTextDelegate</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</object>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPFadingText.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPFlashingView</string>
-					<string key="superclassName">NSImageView</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPFlashingView.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPMainWindow</string>
-					<string key="superclassName">NSWindow</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPMainWindow.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPMainWindowController</string>
-					<string key="superclassName">NSWindowController</string>
-					<dictionary class="NSMutableDictionary" key="actions">
-						<string key="addCategory:">id</string>
-						<string key="addNote:">id</string>
-						<string key="changeSearchMode:">id</string>
-						<string key="continueSearch:">id</string>
-						<string key="searchNotes:">id</string>
-						<string key="toggleLists:">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="actionInfosByName">
-						<object class="IBActionInfo" key="addCategory:">
-							<string key="name">addCategory:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="addNote:">
-							<string key="name">addNote:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="changeSearchMode:">
-							<string key="name">changeSearchMode:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="continueSearch:">
-							<string key="name">continueSearch:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="searchNotes:">
-							<string key="name">searchNotes:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="toggleLists:">
-							<string key="name">toggleLists:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="bottomBarController">NPBottomBarController</string>
-						<string key="categoriesController">NPCategoriesArrayController</string>
-						<string key="listsSplitView">NSSplitView</string>
-						<string key="listsSplitViewConstraint">NSLayoutConstraint</string>
-						<string key="messageView">NPFadingText</string>
-						<string key="noteText">NSTextView</string>
-						<string key="notesController">NPNotesArrayController</string>
-						<string key="pageController">NPPageController</string>
-						<string key="searchField">NSSearchField</string>
-						<string key="searchScopeBarController">NPSearchScopeBarController</string>
-						<string key="splitView">NSSplitView</string>
-						<string key="turnaroundView">NPFlashingView</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="bottomBarController">
-							<string key="name">bottomBarController</string>
-							<string key="candidateClassName">NPBottomBarController</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="categoriesController">
-							<string key="name">categoriesController</string>
-							<string key="candidateClassName">NPCategoriesArrayController</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="listsSplitView">
-							<string key="name">listsSplitView</string>
-							<string key="candidateClassName">NSSplitView</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="listsSplitViewConstraint">
-							<string key="name">listsSplitViewConstraint</string>
-							<string key="candidateClassName">NSLayoutConstraint</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="messageView">
-							<string key="name">messageView</string>
-							<string key="candidateClassName">NPFadingText</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="noteText">
-							<string key="name">noteText</string>
-							<string key="candidateClassName">NSTextView</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="notesController">
-							<string key="name">notesController</string>
-							<string key="candidateClassName">NPNotesArrayController</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="pageController">
-							<string key="name">pageController</string>
-							<string key="candidateClassName">NPPageController</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="searchField">
-							<string key="name">searchField</string>
-							<string key="candidateClassName">NSSearchField</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="searchScopeBarController">
-							<string key="name">searchScopeBarController</string>
-							<string key="candidateClassName">NPSearchScopeBarController</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="splitView">
-							<string key="name">splitView</string>
-							<string key="candidateClassName">NSSplitView</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="turnaroundView">
-							<string key="name">turnaroundView</string>
-							<string key="candidateClassName">NPFlashingView</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPMainWindowController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPManagedObjectsArrayController</string>
-					<string key="superclassName">NSArrayController</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPManagedObjectsArrayController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPNotesArrayController</string>
-					<string key="superclassName">NPTableManagedObjectsArrayController</string>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="categoriesController">NPCategoriesArrayController</string>
-						<string key="createdDateFormatter">NSDateFormatter</string>
-						<string key="modifiedDateFormatter">NSDateFormatter</string>
-						<string key="pageController">NSPageController</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="categoriesController">
-							<string key="name">categoriesController</string>
-							<string key="candidateClassName">NPCategoriesArrayController</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="createdDateFormatter">
-							<string key="name">createdDateFormatter</string>
-							<string key="candidateClassName">NSDateFormatter</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="modifiedDateFormatter">
-							<string key="name">modifiedDateFormatter</string>
-							<string key="candidateClassName">NSDateFormatter</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="pageController">
-							<string key="name">pageController</string>
-							<string key="candidateClassName">NSPageController</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPNotesArrayController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPPageController</string>
-					<string key="superclassName">NSPageController</string>
-					<object class="NSMutableDictionary" key="actions">
-						<string key="NS.key.0">navigate:</string>
-						<string key="NS.object.0">id</string>
-					</object>
-					<object class="NSMutableDictionary" key="actionInfosByName">
-						<string key="NS.key.0">navigate:</string>
-						<object class="IBActionInfo" key="NS.object.0">
-							<string key="name">navigate:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</object>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPPageController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPRegexValidator</string>
-					<string key="superclassName">NSObject</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPRegexValidator.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPScopeBar</string>
-					<string key="superclassName">NSView</string>
-					<object class="NSMutableDictionary" key="actions">
-						<string key="NS.key.0">toggle:</string>
-						<string key="NS.object.0">id</string>
-					</object>
-					<object class="NSMutableDictionary" key="actionInfosByName">
-						<string key="NS.key.0">toggle:</string>
-						<object class="IBActionInfo" key="NS.object.0">
-							<string key="name">toggle:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</object>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="attachedView">NSView</string>
-						<string key="delegate">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="attachedView">
-							<string key="name">attachedView</string>
-							<string key="candidateClassName">NSView</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="delegate">
-							<string key="name">delegate</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPScopeBar.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPSearchScopeBarController</string>
-					<string key="superclassName">NSViewController</string>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="attachedViewConstraint">NSLayoutConstraint</string>
-						<string key="categoriesController">NPCategoriesArrayController</string>
-						<string key="scopeBarConstraint">NSLayoutConstraint</string>
-						<string key="scopeMatrix">NSMatrix</string>
-						<string key="searchLabel">NSTextField</string>
-						<string key="view">NPScopeBar</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="attachedViewConstraint">
-							<string key="name">attachedViewConstraint</string>
-							<string key="candidateClassName">NSLayoutConstraint</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="categoriesController">
-							<string key="name">categoriesController</string>
-							<string key="candidateClassName">NPCategoriesArrayController</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="scopeBarConstraint">
-							<string key="name">scopeBarConstraint</string>
-							<string key="candidateClassName">NSLayoutConstraint</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="scopeMatrix">
-							<string key="name">scopeMatrix</string>
-							<string key="candidateClassName">NSMatrix</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="searchLabel">
-							<string key="name">searchLabel</string>
-							<string key="candidateClassName">NSTextField</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="view">
-							<string key="name">view</string>
-							<string key="candidateClassName">NPScopeBar</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPSearchScopeBarController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPSearchStringFormatter</string>
-					<string key="superclassName">NSFormatter</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPSearchStringFormatter.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPSegmentedToolbarItem</string>
-					<string key="superclassName">NSToolbarItem</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPSegmentedToolbarItem.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPTableManagedObjectsArrayController</string>
-					<string key="superclassName">NPManagedObjectsArrayController</string>
-					<object class="NSMutableDictionary" key="actions">
-						<string key="NS.key.0">deleteSelection:</string>
-						<string key="NS.object.0">id</string>
-					</object>
-					<object class="NSMutableDictionary" key="actionInfosByName">
-						<string key="NS.key.0">deleteSelection:</string>
-						<object class="IBActionInfo" key="NS.object.0">
-							<string key="name">deleteSelection:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</object>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="delegate">id</string>
-						<string key="tableView">NPTableView</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="delegate">
-							<string key="name">delegate</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="tableView">
-							<string key="name">tableView</string>
-							<string key="candidateClassName">NPTableView</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPTableManagedObjectsArrayController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPTableView</string>
-					<string key="superclassName">NSTableView</string>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="nextTabView">NSView</string>
-						<string key="previousTabView">NSView</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="nextTabView">
-							<string key="name">nextTabView</string>
-							<string key="candidateClassName">NSView</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="previousTabView">
-							<string key="name">previousTabView</string>
-							<string key="candidateClassName">NSView</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPTableView.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPTextView</string>
-					<string key="superclassName">NSTextView</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPTextView.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPUnderpageView</string>
-					<string key="superclassName">NSView</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPUnderpageView.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NSLayoutConstraint</string>
-					<string key="superclassName">NSObject</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NSLayoutConstraint.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NSPageController</string>
-					<string key="superclassName">NSViewController</string>
-					<dictionary class="NSMutableDictionary" key="actions">
-						<string key="navigateBack:">id</string>
-						<string key="navigateForward:">id</string>
-						<string key="takeSelectedIndexFrom:">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="actionInfosByName">
-						<object class="IBActionInfo" key="navigateBack:">
-							<string key="name">navigateBack:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="navigateForward:">
-							<string key="name">navigateForward:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="takeSelectedIndexFrom:">
-							<string key="name">takeSelectedIndexFrom:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<object class="NSMutableDictionary" key="outlets">
-						<string key="NS.key.0">delegate</string>
-						<string key="NS.object.0">id</string>
-					</object>
-					<object class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<string key="NS.key.0">delegate</string>
-						<object class="IBToOneOutletInfo" key="NS.object.0">
-							<string key="name">delegate</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</object>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NSPageController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NSTableRowView</string>
-					<string key="superclassName">NSView</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NSTableRowView.h</string>
-					</object>
-				</object>
-			</array>
-		</object>
+		<object class="IBClassDescriber" key="IBDocument.Classes"/>
 		<int key="IBDocument.localizationMode">0</int>
 		<string key="IBDocument.TargetRuntimeIdentifier">IBCocoaFramework</string>
 		<bool key="IBDocument.PluginDeclaredDependenciesTrackSystemTargetVersion">YES</bool>

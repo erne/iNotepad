@@ -118,25 +118,37 @@
 
 }
 
+//- (BOOL)commitEditing
+//{
+//    
+//    NPMainWindow *window = (NPMainWindow *)self.tableView.window;
+//    if (window.editingTableView == self.tableView) {
+//        return [window makeFirstResponder:self.tableView];
+//    }
+//    
+//    return [super commitEditing];
+//    
+//}
+
 #pragma mark - Text Field delegate
 
 - (void)controlTextDidBeginEditing:(NSNotification *)aNotification
 {
+    
+    // We're the delegate of a view based tableview's text field cell
+    // when edit begins we store our tablebiew into a custom window variable
+    // then when the window's makeFirstResponder is called with that window as argument
+    // it checks if it has a tableview stored in the editingTableView variable
+    // and set it as firstResponder.
+    // This is due to core data removing the focus from binded tableview values after updating
     
     NSLog(@"editor begun %@", aNotification.userInfo);
     
     NPMainWindow *window = (NPMainWindow *)self.tableView.window;
     window.editingTableView = self.tableView;
     
-//    self.editing = YES;
-//    
-//    id object = aNotification.object;
-////    NSView *aView = [object superview];
-////    while (aView && ![aView isKindOfClass:[NSTextField class]]) {
-////        aView = [aView superview];
-////    }
-//    
-//    self.editedField = (NSTextField *)object;
+    // try tell it to the document
+//    [[window.windowController document] objectDidBeginEditing:self];
     
 }
 

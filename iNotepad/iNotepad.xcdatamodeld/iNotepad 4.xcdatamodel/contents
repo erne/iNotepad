@@ -45,8 +45,8 @@
     <fetchRequest name="FetchAllCategories" entity="Category" includePropertyValues="YES" includesPendingChanges="YES"/>
     <fetchRequest name="FetchAllNotes" entity="Note" includePropertyValues="YES" includesPendingChanges="YES"/>
     <elements>
-        <element name="Category" positionX="367" positionY="81" width="128" height="90"/>
-        <element name="DocumentPreference" positionX="-11" positionY="-9" width="128" height="150"/>
-        <element name="Note" positionX="-198" positionY="63" width="128" height="255"/>
+        <element name="Category" positionX="-54" positionY="-117" width="128" height="90"/>
+        <element name="DocumentPreference" positionX="-317" positionY="-117" width="128" height="150"/>
+        <element name="Note" positionX="115" positionY="-117" width="128" height="255"/>
     </elements>
 </model>

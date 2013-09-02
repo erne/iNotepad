@@ -11,15 +11,16 @@
 //#import "NPCategoryProxy.h"
 //#import "NPAllNotesCategoryProxy.h"
 #import "NPCategoriesTableRowView.h"
+#import "FetchedNotesCategory.h"
 
-#import "NPCategoryObserver.h"
+//#import "NPCategoryObserver.h"
 
 @interface NPCategoriesArrayController ()
 
 //pragma mark events handling
 - (void)notesToCheckChanged;
-- (void)selectionChanged;
-- (void)notesChanged;
+//- (void)selectionChanged;
+//- (void)notesChanged;
 - (void)searchScopeChanged;
 - (void)triggerSelectionObserving;
 
@@ -39,19 +40,20 @@
 - (void)exportNotesInCategories:(NSArray *)categoriesToExport
                           toURL:(NSURL *)categoryURL
            exportedFoldersNames:(NSMutableArray *)exportedFoldersNames;
-- (NSString *)exportNotesInCategory:(id<CategoryProxy>)category
+- (NSString *)exportNotesInCategory:(Category *)category
                               toURL:(NSURL *)categoryURL;
 - (void)exportNotes:(NSArray *)notesToExport
               toURL:(NSURL *)noteURL
  exportedFilesNames:(NSMutableArray *)exportedFilesNames;
 
 // notes change observing
-@property NSArray *observedCategories;
+- (void)contextChanged:(NSNotification *)notification;
+//@property NSArray *observedCategories;
 
 @end
 
-static void* const KVO_CONTEXT_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_SELECTION_CHANGED";
-static void* const KVO_CONTEXT_NOTES_CHANGED = (void *)@"KVO_CONTEXT_NOTES_CHANGED";
+//static void* const KVO_CONTEXT_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_SELECTION_CHANGED";
+//static void* const KVO_CONTEXT_NOTES_CHANGED = (void *)@"KVO_CONTEXT_NOTES_CHANGED";
 static void* const KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED = (void *)@"KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED";
 static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEARCH_SCOPE_CHANGED";
 
@@ -62,21 +64,30 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
     
     self = [super initWithCoder:aDecoder];
     if (self) {
-        // observe selection
-        [self addObserver:self
-               forKeyPath:@"selection"
-                  options:0
-                  context:KVO_CONTEXT_SELECTION_CHANGED];
+//        // observe selection
+//        [self addObserver:self
+//               forKeyPath:@"selection"
+//                  options:0
+//                  context:KVO_CONTEXT_SELECTION_CHANGED];
+
         // observe notes to check
         [self addObserver:self
                forKeyPath:@"notesToCheckIfContained"
                   options:NSKeyValueObservingOptionNew
                   context:KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED];
+        
         // observe search scope changes
         [self addObserver:self
                forKeyPath:@"searchScope"
                   options:NSKeyValueObservingOptionNew
                   context:KVO_CONTEXT_SEARCH_SCOPE_CHANGED];
+        
+        // observe context
+        [[NSNotificationCenter defaultCenter] addObserver:self
+                                                 selector:@selector(contextChanged:)
+                                                     name:NSManagedObjectContextObjectsDidChangeNotification
+                                                   object:self.managedObjectContext];
+
    }
     
     return self;
@@ -86,19 +97,25 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
 - (void)dealloc
 {
     
-    [self.observedCategories removeObserver:self
-                       fromObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
-                                 forKeyPath:@"notes"
-                                    context:KVO_CONTEXT_NOTES_CHANGED];
-    
-    [self removeObserver:self
-              forKeyPath:@"selection"];
+//    [self.observedCategories removeObserver:self
+//                       fromObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
+//                                 forKeyPath:@"notes"
+//                                    context:KVO_CONTEXT_NOTES_CHANGED];
+//    
+//    [self removeObserver:self
+//              forKeyPath:@"selection"];
     
     [self removeObserver:self
               forKeyPath:@"notesToCheckIfContained"];
 
     [self removeObserver:self
               forKeyPath:@"searchScope"];
+    
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+    
+    // remove reference to context, may be alrady dealloced when reaching here thus breaking observation removing mechanism!!!
+//                                                    name:NSManagedObjectContextObjectsDidChangeNotification
+//                                                  object:self.managedObjectContext];
 
 }
 
@@ -145,17 +162,17 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
         
     }
  
-    if (context == KVO_CONTEXT_SELECTION_CHANGED) {
-        
-        [self selectionChanged];
-        
-    }
+//    if (context == KVO_CONTEXT_SELECTION_CHANGED) {
+//        
+//        [self selectionChanged];
+//        
+//    }
 
-    if (context == KVO_CONTEXT_NOTES_CHANGED) {
-  
-        [self notesChanged];
-
-    }
+//    if (context == KVO_CONTEXT_NOTES_CHANGED) {
+//  
+//        [self notesChanged];
+//
+//    }
 
     if (context == KVO_CONTEXT_SEARCH_SCOPE_CHANGED) {
         
@@ -163,6 +180,17 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
         
     }
 
+}
+
+- (void)contextChanged:(NSNotification *)notification
+{
+    
+    NSLog(@"Categories Controller - Context changed: %@", notification);
+    
+    for (Category *category in self.selectedObjects) {
+        [category contextChanged:notification];
+    }
+    
 }
 
 //- (void)updateAllNotesCategory{
@@ -193,47 +221,74 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
 - (void)prepareContent
 {
     
-    NSManagedObjectModel *model = [NSManagedObjectModel mergedModelFromBundles:nil];
-    NSFetchRequest *fetchAllCategories = [model fetchRequestTemplateForName:@"FetchAllCategories"];
-    NSError * __autoreleasing error;
-    NSArray *allCategoriesArray = [self.managedObjectContext executeFetchRequest:fetchAllCategories error:&error];
-    if (!allCategoriesArray) {
-        NSLog(@"Error fetching all categories: %@", error.localizedDescription);
-    }
-    
-//    NSEntityDescription *entity = [[model entitiesByName] objectForKey:[Category entityName]];
-//    self.allNotesCategory = [[Category alloc] initWithEntity:entity insertIntoManagedObjectContext:nil];
-//    self.allNotesCategory.categoryName = NSLocalizedString(@"All Notes", @"All Notes");
-//    self.allNotesCategory.position = @(-1);
-    
-    self.allNotesCategory = [[NPAllNotesCategoryProxy alloc]
-                             initWithDictionary:@{@"identifier" : kAllNotesCategoryIdentifier,
-                             @"categoryName" : NSLocalizedString(@"All Notes", @"All Notes"),
-                             @"position" : @(-1)}
-                             inManagedObjectContext:self.managedObjectContext];
-    
-//    NSFetchRequest *fetchAllNotes = [model fetchRequestTemplateForName:@"FetchAllNotes"];
-//    NSArray *allNotesArray = [self.managedObjectContext executeFetchRequest:fetchAllNotes error:&error];
-//    if (allNotesArray && allNotesArray.count > 0) {
-//        [self.allNotesCategory addNotes:[NSSet setWithArray:allNotesArray]];
-//    } else {
-//        NSLog(@"Error fetching all notes: %@", error.localizedDescription);
-//    }
-    
-//    NSMutableArray *contentArray = [NSMutableArray arrayWithCapacity:allCategoriesArray.count + 1];
-//    [contentArray addObject:[[NPCategoryProxy alloc] initWithCategory:self.allNotesCategory]];
-//    for (id object in allCategoriesArray) {
-//        [contentArray addObject:[[NPCategoryProxy alloc] initWithCategory:object]];
+//    NSManagedObjectModel *model = [NSManagedObjectModel mergedModelFromBundles:nil];
+//    NSFetchRequest *fetchAllCategories = [model fetchRequestTemplateForName:@"FetchAllCategories"];
+//    NSError * __autoreleasing error;
+//    NSArray *allCategoriesArray = [self.managedObjectContext executeFetchRequest:fetchAllCategories error:&error];
+//    if (!allCategoriesArray) {
+//        NSLog(@"Error fetching all categories: %@", error.localizedDescription);
 //    }
 //    
+//    self.allNotesCategory = [[NPAllNotesCategoryProxy alloc]
+//                             initWithDictionary:@{@"identifier" : kAllNotesCategoryIdentifier,
+//                             @"categoryName" : NSLocalizedString(@"All Notes", @"All Notes"),
+//                             @"position" : @(-1)}
+//                             inManagedObjectContext:self.managedObjectContext];
+//        
+//    NSMutableArray *contentArray = [allCategoriesArray mutableCopy];
+////    [contentArray addObject:[[NPCategoryProxy alloc] initWithCategory:self.allNotesCategory]];
+//    [contentArray addObject:self.allNotesCategory];
+//    
 //    [self setContent:contentArray];
+
+    NSFetchRequest *fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"FetchedNotesCategory"];
+    [fetchRequest setPredicate:[NSPredicate predicateWithFormat:@"categoryID = %@", kAllNotesCategoryIdentifier]];
     
-    NSMutableArray *contentArray = [allCategoriesArray mutableCopy];
-//    [contentArray addObject:[[NPCategoryProxy alloc] initWithCategory:self.allNotesCategory]];
-    [contentArray addObject:self.allNotesCategory];
+    NSError *error;
+    NSArray *fetchResult = [self.managedObjectContext executeFetchRequest:fetchRequest error:&error];
     
-    [self setContent:contentArray];
+    if (fetchResult.count == 0) {
+        FetchedNotesCategory *allNotesCategory = [NSEntityDescription insertNewObjectForEntityForName:@"FetchedNotesCategory"
+                                                                             inManagedObjectContext:self.managedObjectContext];
+        allNotesCategory.categoryID = kAllNotesCategoryIdentifier;
+        
+        // this will be overridden by Calculated Category subclass
+        allNotesCategory.categoryName = NSLocalizedString(@"All Notes", @"All Notes");
+        
+        self.allNotesCategory = allNotesCategory;
+        
+    } else {
+        
+        self.allNotesCategory = fetchResult[0];
+        
+    }
     
+    fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"FetchedNotesCategory"];
+    [fetchRequest setPredicate:[NSPredicate predicateWithFormat:@"categoryID = %@", kRecentNotesCategoryIdentifier]];
+    
+    fetchResult = [self.managedObjectContext executeFetchRequest:fetchRequest error:&error];
+    
+    if (fetchResult.count == 0) {
+        FetchedNotesCategory *recentNotesCategory = [NSEntityDescription insertNewObjectForEntityForName:@"FetchedNotesCategory"
+                                                                                  inManagedObjectContext:self.managedObjectContext];
+        recentNotesCategory.categoryID = kRecentNotesCategoryIdentifier;
+        recentNotesCategory.categoryName = NSLocalizedString(@"Recent Notes", @"Recent Notes");
+        
+        recentNotesCategory.predicate = [NSPredicate predicateWithFormat:@"noteModified >= $dateBeforeNow"];
+        
+    } else {
+        
+        self.recentNotesCategory = fetchResult[0];
+        
+    }
+    
+    fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"Category"];
+    [fetchRequest setIncludesSubentities:YES];
+    
+    fetchResult = [self.managedObjectContext executeFetchRequest:fetchRequest error:&error];
+    
+    [self setContent:[fetchResult mutableCopy]];
+
     NPCategoriesArraySortDescriptor *categoriesArraySortDescriptor = [NPCategoriesArraySortDescriptor sortDescriptorWithKey:@"position" ascending:YES];
     NSSortDescriptor *categoriesArraySortDescriptor2 = [NSSortDescriptor sortDescriptorWithKey:@"categoryName" ascending:YES selector:@selector(localizedCaseInsensitiveCompare:)];
     [self setSortDescriptors:@[categoriesArraySortDescriptor, categoriesArraySortDescriptor2]];
@@ -314,36 +369,36 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
 
 }
 
-- (void)selectionChanged
-{
-    
-    if ([self.observedCategories isEqualToArray:self.selectedObjects]) {
-        // Nothing to do here, move one
-        return;
-    }
-    
-    // remove observation on previous selection
-    [self.observedCategories removeObserver:self
-                       fromObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
-                                 forKeyPath:@"notes"
-                                    context:KVO_CONTEXT_NOTES_CHANGED];
-    
-    // add observation on current selection
-    self.observedCategories = self.selectedObjects;
-    [self.observedCategories addObserver:self
-                      toObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
-                              forKeyPath:@"notes"
-                                 options:NSKeyValueObservingOptionNew
-                                 context:KVO_CONTEXT_NOTES_CHANGED];
+//- (void)selectionChanged
+//{
+//    
+//    if ([self.observedCategories isEqualToArray:self.selectedObjects]) {
+//        // Nothing to do here, move one
+//        return;
+//    }
+//    
+//    // remove observation on previous selection
+//    [self.observedCategories removeObserver:self
+//                       fromObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
+//                                 forKeyPath:@"notes"
+//                                    context:KVO_CONTEXT_NOTES_CHANGED];
+//    
+//    // add observation on current selection
+//    self.observedCategories = self.selectedObjects;
+//    [self.observedCategories addObserver:self
+//                      toObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
+//                              forKeyPath:@"notes"
+//                                 options:NSKeyValueObservingOptionNew
+//                                 context:KVO_CONTEXT_NOTES_CHANGED];
+//
+//}
 
-}
-
-- (void)notesChanged
-{
-
-    [self triggerSelectionObserving];
-
-}
+//- (void)notesChanged
+//{
+//
+//    [self triggerSelectionObserving];
+//
+//}
 
 - (void)searchScopeChanged
 {
@@ -356,8 +411,11 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
 {
     
     // force category selection change to update our content
-    [self willChangeValueForKey:@"selection"];
-    [self didChangeValueForKey:@"selection"];
+    for (Category *category in self.selectedObjects) {
+        [self.managedObjectContext refreshObject:category mergeChanges:YES];
+    }
+//    [self willChangeValueForKey:@"selection"];
+//    [self didChangeValueForKey:@"selection"];
   
 }
 
@@ -531,7 +589,7 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
     
 //    NSMutableArray *exportedFilesNames = [NSMutableArray arrayWithCapacity:categoriesToExport.count];
     
-    for (id<CategoryProxy> category in categoriesToExport) {
+    for (Category *category in categoriesToExport) {
 
         NSString *categoryFolderName = [self exportNotesInCategory:category toURL:categoryURL];
         
@@ -543,7 +601,7 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
     
 }
 
-- (NSString *)exportNotesInCategory:(id<CategoryProxy>)category
+- (NSString *)exportNotesInCategory:(Category *)category
                               toURL:(NSURL *)categoryURL
 {
 
@@ -895,7 +953,11 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
 - (BOOL)categorySelected
 {
     
-    return ![self.selectedObjects containsObject:self.allNotesCategory];
+    NSPredicate *predicate = [NSPredicate predicateWithFormat:@"ANY fixedCategory == YES"];
+    
+    return ![predicate evaluateWithObject:self.selectedObjects];
+    
+//    return ![self.selectedObjects containsObject:self.allNotesCategory];
     
 }
 
@@ -904,7 +966,7 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
     
     NSMutableArray *categoryNames = [NSMutableArray arrayWithCapacity:self.selectedObjects.count];
     
-    for (id<CategoryProxy> category in self.selectedObjects) {
+    for (Category *category in self.selectedObjects) {
         if (category != self.allNotesCategory) {
             [categoryNames addObject:category.categoryName];
         }

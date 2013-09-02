@@ -50,7 +50,7 @@
 		// set the title to current category name and select it
         NSString *cellTitle;
         if (categories.count == 1) {
-            id<CategoryProxy> category = categories[0];
+            Category *category = categories[0];
             cellTitle = category.categoryName;
         } else {
             cellTitle = NSLocalizedString(@"Selected Categories", @"Selected Categories");

@@ -11,7 +11,7 @@
 
 @class Note;
 
-@interface NPCategoryProxy : NSObject <CategoryProxy>
+@interface NPCategoryProxy : NSObject //<CategoryProxy>
 
 @property (nonatomic, retain) NSString * categoryName;
 @property (nonatomic, retain) NSNumber * position;

@@ -15,8 +15,12 @@
 + (NSArray *)categoriesInPositions:(NSArray *)positions
             inManagedObjectContext:(NSManagedObjectContext *)context;
 
+- (void)contextChanged:(NSNotification *)notification;
+
 - (NSImage *)categoryIcon;
+- (BOOL)fixedCategory;
 - (BOOL)editable;
-- (id)identifier;
+- (NSString *)identifier;
+- (NSArray *)fixedCategoryIdentifiers;
 
 @end

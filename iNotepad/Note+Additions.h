@@ -21,7 +21,7 @@
 + (Note *)newEmptyNoteInManagedObjectContext:(NSManagedObjectContext *)context;
 
 // preferred utility method to set the name of a note
-- (void)updateNoteName:(NSString *)name;
+//- (void)updateNoteName:(NSString *)name;
 // preferred utility method to set the text of a note
 - (void)updateNoteText:(NSString *)text;
 // preferred utility method to set the style of a note

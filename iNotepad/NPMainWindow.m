@@ -58,10 +58,17 @@
     
     if ([aResponder isEqualTo:self]) {
         if (self.editingTableView) {
-            return [super makeFirstResponder:self.editingTableView];
+//            // try tell it to the document
+//            [[self.windowController document] objectDidEndEditing:self.editingTableView];
+
+            aResponder = self.editingTableView;
+            self.editingTableView = nil;
+//            return [super makeFirstResponder:self.editingTableView];
         }
-    } else {
+    } else if (self.editingTableView) {
+        
         self.editingTableView = nil;
+        
     }
     
     return [super makeFirstResponder:aResponder];

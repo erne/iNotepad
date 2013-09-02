@@ -8,6 +8,7 @@
 
 #import <Cocoa/Cocoa.h>
 #import "NPWrappedPersistentDocument.h"
+#import "NPNoteDataProvider.h"
 
 @class Note;
 
@@ -41,5 +42,10 @@
 - (NSWindow *)keyWindow;
 - (void)openNoteWindowsForNotes:(NSArray *)notes;
 - (void)closeAllNoteWindows;
+
+- (id<NPNoteDataProvider>)noteDataProviderMatchingProvider:(id<NPNoteDataProvider>)callerProvider;
+
+// Text handling
+//- (NSTextStorage *)noteTextStorageForProvider:(id<NPNoteDataProvider>)provider;
 
 @end

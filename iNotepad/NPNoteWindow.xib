@@ -46,10 +46,10 @@
 			<object class="NSWindowTemplate" id="236300564">
 				<int key="NSWindowStyleMask">15</int>
 				<int key="NSWindowBacking">2</int>
-				<string key="NSWindowRect">{{67, 370}, {680, 760}}</string>
+				<string key="NSWindowRect">{{67, 370}, {637, 745}}</string>
 				<int key="NSWTFlags">544735232</int>
 				<string key="NSWindowTitle">Window</string>
-				<string key="NSWindowClass">NSWindow</string>
+				<string key="NSWindowClass">NPNoteWindow</string>
 				<object class="NSToolbar" key="NSViewClass" id="283536874">
 					<object class="NSMutableString" key="NSToolbarIdentifier">
 						<characters key="NS.bytes">E6466927-9A6A-46EC-ADE3-8D29D5F55981</characters>
@@ -417,7 +417,7 @@
 										<object class="NSTextView" id="742259830">
 											<reference key="NSNextResponder" ref="425185472"/>
 											<int key="NSvFlags">2322</int>
-											<string key="NSFrameSize">{680, 760}</string>
+											<string key="NSFrameSize">{637, 745}</string>
 											<reference key="NSSuperview" ref="425185472"/>
 											<reference key="NSNextKeyView" ref="515890417"/>
 											<object class="NSTextContainer" key="NSTextContainer" id="210794070">
@@ -435,7 +435,7 @@
 													<nil key="NSDelegate"/>
 												</object>
 												<reference key="NSTextView" ref="742259830"/>
-												<double key="NSWidth">680</double>
+												<double key="NSWidth">637</double>
 												<int key="NSTCFlags">1</int>
 											</object>
 											<object class="NSTextViewSharedData" key="NSSharedData">
@@ -487,7 +487,7 @@
 											<nil key="NSDelegate"/>
 										</object>
 									</array>
-									<string key="NSFrame">{{1, 1}, {680, 760}}</string>
+									<string key="NSFrame">{{1, 1}, {637, 745}}</string>
 									<reference key="NSSuperview" ref="359832179"/>
 									<reference key="NSNextKeyView" ref="742259830"/>
 									<reference key="NSDocView" ref="742259830"/>
@@ -521,7 +521,7 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 								<object class="NSScroller" id="515890417">
 									<reference key="NSNextResponder" ref="359832179"/>
 									<int key="NSvFlags">256</int>
-									<string key="NSFrame">{{665, 1}, {16, 760}}</string>
+									<string key="NSFrame">{{622, 1}, {16, 745}}</string>
 									<reference key="NSSuperview" ref="359832179"/>
 									<reference key="NSNextKeyView"/>
 									<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
@@ -544,7 +544,7 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 									<double key="NSPercent">0.94565218687057495</double>
 								</object>
 							</array>
-							<string key="NSFrame">{{-1, -1}, {682, 762}}</string>
+							<string key="NSFrame">{{-1, -1}, {639, 747}}</string>
 							<reference key="NSSuperview" ref="418476365"/>
 							<reference key="NSNextKeyView" ref="193220950"/>
 							<int key="NSsFlags">133138</int>
@@ -556,7 +556,7 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 							<double key="NSMagnification">1</double>
 						</object>
 					</array>
-					<string key="NSFrameSize">{680, 760}</string>
+					<string key="NSFrameSize">{637, 745}</string>
 					<reference key="NSSuperview"/>
 					<reference key="NSNextKeyView" ref="359832179"/>
 				</object>
@@ -615,6 +615,14 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 				</object>
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
+						<string key="label">noteText</string>
+						<reference key="source" ref="236300564"/>
+						<reference key="destination" ref="742259830"/>
+					</object>
+					<int key="connectionID">82</int>
+				</object>
+				<object class="IBConnectionRecord">
+					<object class="IBOutletConnection" key="connection">
 						<string key="label">delegate</string>
 						<reference key="source" ref="742259830"/>
 						<reference key="destination" ref="1001"/>
@@ -632,14 +640,10 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 							<string key="NSLabel">data: noteItem.noteStyles</string>
 							<string key="NSBinding">data</string>
 							<string key="NSKeyPath">noteItem.noteStyles</string>
-							<object class="NSDictionary" key="NSOptions">
-								<string key="NS.key.0">NSContinuouslyUpdatesValue</string>
-								<boolean value="YES" key="NS.object.0"/>
-							</object>
 							<int key="NSNibBindingConnectorVersion">2</int>
 						</object>
 					</object>
-					<int key="connectionID">46</int>
+					<int key="connectionID">47</int>
 				</object>
 			</array>
 			<object class="IBMutableOrderedSet" key="objectRecords">
@@ -700,7 +704,6 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 						<int key="objectID">7</int>
 						<reference key="object" ref="418476365"/>
 						<array class="NSMutableArray" key="children">
-							<reference ref="359832179"/>
 							<object class="IBNSLayoutConstraint" id="435703408">
 								<reference key="firstItem" ref="418476365"/>
 								<int key="firstAttribute">6</int>
@@ -765,6 +768,7 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 								<float key="scoringTypeFloat">29</float>
 								<int key="contentType">3</int>
 							</object>
+							<reference ref="359832179"/>
 						</array>
 						<reference key="parent" ref="236300564"/>
 					</object>
@@ -931,7 +935,7 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 				<string key="5.IBWindowTemplateEditedContentRect">{{609, 45}, {680, 760}}</string>
 				<boolean value="NO" key="5.NSWindowTemplate.visibleAtLaunch"/>
 				<string key="6.IBPluginDependency">com.apple.InterfaceBuilder.CocoaPlugin</string>
-				<array key="7.IBNSViewMetadataConstraints">
+				<array class="NSMutableArray" key="7.IBNSViewMetadataConstraints">
 					<reference ref="870875199"/>
 					<reference ref="277808035"/>
 					<reference ref="654997111"/>
@@ -947,7 +951,7 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 			<nil key="activeLocalization"/>
 			<dictionary class="NSMutableDictionary" key="localizations"/>
 			<nil key="sourceID"/>
-			<int key="maxID">46</int>
+			<int key="maxID">82</int>
 		</object>
 		<object class="IBClassDescriber" key="IBDocument.Classes"/>
 		<int key="IBDocument.localizationMode">0</int>

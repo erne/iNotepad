@@ -9,15 +9,16 @@
 #import <Cocoa/Cocoa.h>
 #import "NPTableManagedObjectsArrayController.h"
 #import "Category+Additions.h"
-#import "NPAllNotesCategoryProxy.h"
+//#import "NPAllNotesCategoryProxy.h"
 
-@class NPAllNotesCategoryProxy;
+//@class NPAllNotesCategoryProxy;
+@class FetchedNotesCategory;
 
 @interface NPCategoriesArrayController : NPTableManagedObjectsArrayController
 
-//extern NSString * const kAllNotesCategoryIdentifier;
-
-@property (strong, nonatomic) NPAllNotesCategoryProxy *allNotesCategory;
+//@property (strong, nonatomic) NPAllNotesCategoryProxy *allNotesCategory;
+@property (strong, nonatomic) FetchedNotesCategory *allNotesCategory;
+@property (strong, nonatomic) FetchedNotesCategory *recentNotesCategory;
 @property (strong, nonatomic) NSArray *notesToCheckIfContained;
 @property (readwrite) NSInteger searchScope;
 

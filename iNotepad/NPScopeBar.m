@@ -244,14 +244,14 @@
     
 	// try to fit all items inside the bar
 	NSUInteger barWidth = [self frame].size.width;
-	NSUInteger lastX = 0;
+//	NSUInteger lastX = 0;
 	for (NSView *view in [self subviews]) {
 		if ((barWidth < self.subviewsMinimumWidth) && [self.disposableItems containsObject:view]) {
 			// we are short of space so get rid of disposable items
 			if (![view isHidden]) {
 				// we can hide this view
 				NSRect frame = [view frame];
-				lastX = frame.origin.x;
+//				lastX = frame.origin.x;
 				self.subviewsMinimumWidth = self.subviewsMinimumWidth - (frame.size.width + ITEMS_PADDING);
 				[view setHidden:YES];
 				self.hiddenCount++;
@@ -274,7 +274,7 @@
 {
 	
 	// we got room to spare
-	NSUInteger lastX = 0;
+//	NSUInteger lastX = 0;
 	NSUInteger count = self.disposableItems.count;
 	for (NSInteger i = count; i > 0; i--) {
 		NSView *disposableView = self.disposableItems[i - 1];
@@ -285,7 +285,7 @@
 				for (NSView *view in [self subviews]) {
 					if (view == disposableView) {
 						NSRect frame = view.frame;
-						lastX = frame.origin.x + frame.size.width + ITEMS_PADDING;
+//						lastX = frame.origin.x + frame.size.width + ITEMS_PADDING;
 						self.subviewsMinimumWidth = self.subviewsMinimumWidth + frame.size.width + ITEMS_PADDING;
 						[view setHidden:NO];
 						self.hiddenCount--;

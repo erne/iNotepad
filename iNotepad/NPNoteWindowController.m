@@ -12,10 +12,18 @@
 
 @interface NPNoteWindowController ()
 
+// events handling
+- (void)noteSelected:(Note *)note;
+
 - (void)showMainWindow:(id)sender;
 - (void)deleteNote;
 
+@property (strong, nonatomic) NSDictionary *bindingInfo;
+@property (strong, nonatomic) NSTextStorage *noteTextStorage;
+
 @end
+
+static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_NOTES_SELECTION_CHANGED";
 
 @implementation NPNoteWindowController
 
@@ -54,9 +62,29 @@
 - (void)dealloc
 {
     
+//    [self.document removeObserver:self
+//                       forKeyPath:@"selectedNote"
+//                          context:KVO_CONTEXT_NOTES_SELECTION_CHANGED];
+//    
     // nil the textView (unsafe_unretained)
     self.noteText = nil;
 
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath
+                      ofObject:(id)object
+                        change:(NSDictionary *)change
+                       context:(void *)context
+{
+    
+    if (context == KVO_CONTEXT_NOTES_SELECTION_CHANGED) {
+        
+        NSLog(@"New selection: %@", change[NSKeyValueChangeNewKey]);
+        
+        [self noteSelected:(Note *)change[NSKeyValueChangeNewKey]];
+        
+    }
+    
 }
 
 - (void)windowDidLoad
@@ -66,16 +94,38 @@
     
     // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
     
+    self.noteTextStorage = self.noteText.textStorage;
+    self.bindingInfo = [self.noteText infoForBinding:@"data"];
+    
+    // be sure to be in sync with main
+    [self noteSelected:[[self document] selectedNote]];
+    
+    // observe for further selections
+    [self.document addObserver:self
+                    forKeyPath:@"selectedNote"
+                       options:NSKeyValueObservingOptionNew
+                       context:KVO_CONTEXT_NOTES_SELECTION_CHANGED];
+
 	// get our document controller
 //	NPDocument *document = [self document];
 //	
+//    // let's utilize the same text storage
+//    id<NPNoteDataProvider> provider = [document noteDataProviderMatchingProvider:self];
+//
+//    if (provider) {
+//        [[self.noteText layoutManager] replaceTextStorage:provider.noteText.textStorage];
+//    }
+    
 //	if (self.noteItem == [document selectedNote]) {
-//		// our note is currently being edited in main window
+		// our note is currently being edited in main window
 //		// let's utilize the same text storage
+//        id<NPNoteDataProvider> provider = [document noteDataProviderMatchingProvider:self];
+        
 //		[[self.noteText layoutManager] replaceTextStorage:[document noteTextStorage]];
-//		// get the current dirty status of the note
-//		//[self setNoteDirty:[document noteDirty]];
-//        
+		// get the current dirty status of the note
+		//[self setNoteDirty:[document noteDirty]];
+//    }
+    
 //	} else {
 //        
 //		// get the note data
@@ -145,6 +195,25 @@
 	
 }
 
+- (void)objectDidBeginEditing:(id)editor
+{
+    
+    NSLog(@"Window start editing");
+    self.noteDirty = YES;
+    [self.document objectDidBeginEditing:self];
+    
+}
+
+- (void)objectDidEndEditing:(id)editor
+{
+    
+    NSLog(@"Window end editing");
+    self.noteDirty = NO;
+    [self.document objectDidEndEditing:self];
+//    self.selectedRange = self.noteText.selectedRange;
+    
+}
+
 #pragma mark Methods
 
 - (NPDocument *)document
@@ -172,7 +241,117 @@
 	
 }
 
-#pragma mark Note Data Provider Protocol
+#pragma mark - Events handling
+
+- (void)noteSelected:(Note *)note
+{
+    
+    // handle text storage to sync with main window
+    if (self.noteItem == note) {
+
+        // editing the same note in main, let's sync it
+        NPDocument *document = [self document];
+        
+        // get provider for appropriate storage
+        id<NPNoteDataProvider> provider = [document noteDataProviderMatchingProvider:self];
+        
+        if (self.noteText.textStorage != provider.noteText.textStorage) {
+            // we're not currently synced, let's do it
+            
+            // save the current text selection
+            NSRange selectedRange = self.noteText.selectedRange;
+            
+            // unbind current storage
+            [self.noteText unbind:@"data"];
+            
+            // zero the text selection to avoid mismatch with new storage (likely temporarily holding different text)
+            [self.noteText setSelectedRange:NSMakeRange(0, 0)];
+            // split text storage from layout manager
+            [self.noteTextStorage removeLayoutManager:self.noteText.layoutManager];
+            // stick the main window text storage into our layout manager
+            [[self.noteText layoutManager] replaceTextStorage:provider.noteText.textStorage];
+            // wait a moment so the text contents will be set
+            double delayInSeconds = .1;
+            dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+            dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+                // restore previous text selection
+                @try {
+                    [self.noteText setSelectedRange:selectedRange];
+                }
+                @catch (NSException *exception) {
+                    NSLog(@"error setting selection: %@", exception.reason);
+                }
+            });
+            
+            // adopt same binding as provider
+            NSDictionary *bindingInfo = [provider.noteText infoForBinding:@"data"];
+
+            [self.noteText bind:@"data"
+                       toObject:bindingInfo[NSObservedObjectKey]
+                    withKeyPath:bindingInfo[NSObservedKeyPathKey]
+                        options:bindingInfo[NSOptionsKey]];
+            
+            
+        }
+     
+    } else {
+                
+        // editing a different note in main
+        if (self.noteText.textStorage != self.noteTextStorage) {
+            // we were synced, let's split
+            
+            // save the current text selection, this could be have been set to bottom by data bindings mechanism if note has been edited on main
+            NSRange selectedRange = self.noteText.selectedRange;
+            // unbind current storage
+            [self.noteText unbind:@"data"];
+        
+            // zero the text selection to avoid mismatch with new storage (likely temporarily holding different text)
+            [self.noteText setSelectedRange:NSMakeRange(0, 0)];
+            // split text storage from layout manager
+           [self.noteText.textStorage removeLayoutManager:self.noteText.layoutManager];
+            // make sure our text storage is up to date
+            [self.noteTextStorage setAttributedString:self.noteItem.attributedString];
+            // stick our own text storage into our layout manager
+            [[self.noteText layoutManager] replaceTextStorage:self.noteTextStorage];
+            // restore previous text selection
+            @try {
+                [self.noteText setSelectedRange:selectedRange];
+            }
+            @catch (NSException *exception) {
+                NSLog(@"error setting selection: %@", exception.reason);
+            }
+
+//            double delayInSeconds = .1;
+//            dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+//            dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+//                @try {
+//                    [self.noteText setSelectedRange:selectedRange];
+//                }
+//                @catch (NSException *exception) {
+//                    NSLog(@"error detting selection: %@", exception.reason);
+//                }
+//            });
+            
+            // restore our local binding
+            [self.noteText bind:@"data"
+                       toObject:self.bindingInfo[NSObservedObjectKey]
+                    withKeyPath:self.bindingInfo[NSObservedKeyPathKey]
+                        options:self.bindingInfo[NSOptionsKey]];
+
+//            double delayInSeconds = .1;
+//            dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+//            dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+//                [self.noteText setSelectedRange:self.selectedRange];
+//            });
+            
+        }
+        
+        
+    }
+    
+}
+
+#pragma mark - Note Data Provider Protocol
 
 - (NSView *)printView
 {
@@ -209,13 +388,20 @@
 
 #pragma mark Text View delegate
 
-- (void)textDidChange:(NSNotification *)aNotification
-{
-	
-	// set the dirty flag
-    self.noteDirty = YES;
-	
-}
+//- (NSRange)textView:(NSTextView *)textView willChangeSelectionFromCharacterRange:(NSRange)oldSelectedCharRange toCharacterRange:(NSRange)newSelectedCharRange
+//{
+//    
+//    return newSelectedCharRange;
+//    
+//}
+
+//- (void)textDidChange:(NSNotification *)aNotification
+//{
+//	
+//	// set the dirty flag
+//    self.noteDirty = YES;
+//	
+//}
 
 // NPTextViewDelegate method
 - (NSString *)currentNoteName
@@ -225,8 +411,32 @@
     
 }
 
+//- (BOOL)resignFirstResponder:(NSResponder *)responder
+//{
+//    
+//    self.selectedRange = self.noteText.selectedRange;
+//    
+//    return YES;
+//    
+//}
+
 #pragma mark - Window delegate
 
+- (void)windowDidResignKey:(NSNotification *)notification
+{
+  
+    if (self.noteDirty) {
+        [self objectDidEndEditing:self];
+    }
+    
+//    [self.noteText.textStorage endEditing];
+    
+    [self.window makeFirstResponder:nil];
+    [self.window makeFirstResponder:self.noteText];
+    
+//    [self.document saveDocument:self];
+    
+}
 
 - (BOOL)window:(NSWindow *)window shouldDragDocumentWithEvent:(NSEvent *)event from:(NSPoint)dragImageLocation withPasteboard:(NSPasteboard *)pasteboard
 {
@@ -325,6 +535,12 @@
 		[[[self document] undoManager] removeAllActionsWithTarget:self.noteText.textStorage];
         
 	}
+    
+    [document removeObserver:self
+                  forKeyPath:@"selectedNote"
+                     context:KVO_CONTEXT_NOTES_SELECTION_CHANGED];
+    
+
 	
 }
 

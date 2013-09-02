@@ -9,7 +9,6 @@
 #import "NPDocument.h"
 #import "NPMainWindowController.h"
 #import "NPNoteWindowController.h"
-#import "NPNoteDataProvider.h"
 #import "NPProgressPanelController.h"
 #import "Note+Additions.h"
 #import "NPCategoriesArrayController.h"
@@ -71,6 +70,7 @@
 - (NSWindowController *)keyWindowController;
 - (NPNoteWindowController *)noteWindowControllerForNote:(Note *)note;
 - (NPNoteWindowController *)openNoteWindow:(Note *)note;
+- (NSArray *)providersForNote:(Note *)note;
 
 // Interface handling
 //- (void)updateDateFormatter:(NSDateFormatter *)dateFormatter forWidth:(double)width;
@@ -170,7 +170,7 @@ NSString * const kOpenDocumentTextType = @"org.oasis-open.opendocument.text";
 
 - (void)canCloseDocumentWithDelegate:(id)delegate shouldCloseSelector:(SEL)shouldCloseSelector contextInfo:(void *)contextInfo
 {
-    
+
     [self cleanup];
     
     [super canCloseDocumentWithDelegate:delegate
@@ -178,6 +178,16 @@ NSString * const kOpenDocumentTextType = @"org.oasis-open.opendocument.text";
                             contextInfo:contextInfo];
     
 }
+
+//- (void)shouldCloseWindowController:(NSWindowController *)windowController delegate:(id)delegate shouldCloseSelector:(SEL)shouldCloseSelector contextInfo:(void *)contextInfo
+//{
+//    
+//    [super shouldCloseWindowController:windowController
+//                              delegate:delegate
+//                   shouldCloseSelector:shouldCloseSelector
+//                           contextInfo:contextInfo];
+//    
+//}
 
 //- (NSString *)windowNibName
 //{
@@ -340,6 +350,10 @@ NSString * const kOpenDocumentTextType = @"org.oasis-open.opendocument.text";
 //{
 //    
 //    // make sure we have noticed the changes
+//    NSLog(@"Should be noticing changes");
+//    
+//    return;
+//    
 //    if (self.isDocumentEdited) {
 //        // force coredata bindings to update
 //        id firstResponder = self.mainWindow.firstResponder;
@@ -1077,21 +1091,21 @@ NSString * const kOpenDocumentTextType = @"org.oasis-open.opendocument.text";
         NSPersistentStoreCoordinator *coordinator = self.managedObjectContext.persistentStoreCoordinator;
         NSMutableArray *objects = [NSMutableArray arrayWithCapacity:IDArray.count];
         for (id URI in IDArray) {
-            // check if url contains the allNotesCategory identifier
-            if ([URI isEqualTo:kAllNotesCategoryIdentifier]) {
-                id allNotesCategory = [self mainWindowController].categoriesController.allNotesCategory;
-                if (allNotesCategory) {
-                    [objects addObject:[self mainWindowController].categoriesController.allNotesCategory];
+//            // check if url contains the allNotesCategory identifier
+//            if ([URI isEqualTo:kAllNotesCategoryIdentifier]) {
+//                id allNotesCategory = [self mainWindowController].categoriesController.allNotesCategory;
+//                if (allNotesCategory) {
+//                    [objects addObject:[self mainWindowController].categoriesController.allNotesCategory];
+//                }
+//            } else {
+            NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:URI];
+            if (objectID) {
+                NSManagedObject *object = [self.managedObjectContext objectWithID:objectID];
+                if (object) {
+                    [objects addObject:object];
                 }
-            } else {
-                NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:URI];
-                if (objectID) {
-                    NSManagedObject *object = [self.managedObjectContext objectWithID:objectID];
-                    if (object) {
-                        [objects addObject:object];
-                    }
-                }                
             }
+//            }
         }
         // make sure to return immutable array
         return [NSArray arrayWithArray:objects];
@@ -1222,6 +1236,15 @@ NSString * const kOpenDocumentTextType = @"org.oasis-open.opendocument.text";
 	
 }
 
+- (NSArray *)providersForNote:(Note *)note
+{
+    
+    NSPredicate *predicate = [NSPredicate predicateWithFormat:@"noteItem == %@", note];
+    
+    return [self.windowControllers filteredArrayUsingPredicate:predicate];
+    
+}
+
 - (NPNoteWindowController *)openNoteWindow:(Note *)note
 {
     
@@ -1272,6 +1295,34 @@ NSString * const kOpenDocumentTextType = @"org.oasis-open.opendocument.text";
 	}
 	
 }
+
+- (id<NPNoteDataProvider>)noteDataProviderMatchingProvider:(id<NPNoteDataProvider>)callerProvider
+{
+    
+    NSArray *providers = [self providersForNote:callerProvider.noteItem];
+    
+    for (id<NPNoteDataProvider> provider in providers) {
+        if (provider != callerProvider) {
+            return provider;
+        }
+    }
+    
+    return nil;
+    
+}
+
+#pragma mark - Text handling
+
+//- (NSTextStorage *)noteTextStorageForProvider:(id<NPNoteDataProvider>)provider
+//{
+//    
+//    if ([provider isKindOfClass:[NPMainWindowController class]]) {
+//        return self.mainWindowController.noteText.textStorage;
+//    } else {
+//        return [[[self noteWindowControllerForNote:[provider noteItem]] noteText] textStorage];
+//    }
+//    
+//}
 
 #pragma mark - Print stuff
 

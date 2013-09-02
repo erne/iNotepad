@@ -31,7 +31,10 @@ extern NSString * const kEmptyNoteName;
 extern NSString * const kRowIndexesDataType;
 extern NSString * const kNotesDataType;
 // Categories handling
+extern NSString * const kCategoryIdentifier;
 extern NSString * const kAllNotesCategoryIdentifier;
+extern NSString * const kRecentNotesCategoryIdentifier;
+extern NSString * const kSmartCategoryIdentifier;
 // Toolbar
 extern NSString * const kHistoryToolIdentifier;
 // Preferences constants

@@ -39,7 +39,7 @@
     [self.managedObjectContext.undoManager beginUndoGrouping];
     [self.managedObjectContext.undoManager setActionName:[NSString stringWithFormat:NSLocalizedString(@"Changes in Note “%@”", @"Undo Changes in Note"), self.noteTitle]];
     [self willChangeValueForKey:@"noteStyles"];
-    [self setPrimitiveNoteStyles:noteStyles];
+    [self setPrimitiveValue:noteStyles forKey:@"noteStyles"];
     
     [self updateNoteText:[self textStyle].string];
     
@@ -65,7 +65,7 @@
     [self.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Change Note Title", @"Undo Change Note Title")];
     
     [self willChangeValueForKey:@"noteTitle"];
-    [self setPrimitiveNoteTitle:noteTitle];
+    [self setPrimitiveValue:noteTitle forKey:@"noteTitle"];
     [self didChangeValueForKey:@"noteTitle"];
     
 }

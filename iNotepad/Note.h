@@ -40,7 +40,7 @@
 - (void)removeCategories:(NSSet *)values;
 
 // erne additions
-- (void)setPrimitiveNoteStyles:(NSData *)styleData;
-- (void)setPrimitiveNoteTitle:(NSString *)noteTitle;
+//- (void)setPrimitiveNoteStyles:(NSData *)styleData;
+//- (void)setPrimitiveNoteTitle:(NSString *)noteTitle;
 
 @end

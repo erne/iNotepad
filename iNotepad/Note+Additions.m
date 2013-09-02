@@ -213,16 +213,30 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
 }
 
 // preferred utility method to set the name of a note, it updates the noteTitle property used to deal with empty names
-- (void)updateNoteName:(NSString *)name
-{
-    
-    self.noteName = name;
-    
-    [self setPrimitiveNoteTitle:(name ? name : [self titleForEmptyName])];
-//    [self setPrimitiveValue:(name ? name : [self titleForEmptyName]) forKey:@"noteTitle"];
-//    self.noteTitle = (name ? name : [self titleForEmptyName]);
-    
-}
+//- (void)updateNoteName:(NSString *)name
+//{
+//    
+//    self.noteName = name;
+//
+//    NSString *noteTitle = name;
+//    if (!noteTitle) {
+//        
+//        noteTitle = [self titleForEmptyName];
+//        
+//    }
+//    
+//    if (![self.noteTitle isEqualToString:noteTitle]) {
+//        
+//        self.noteTitle = noteTitle;
+//        
+//    }
+//
+//
+////    [self setPrimitiveNoteTitle:(name ? name : [self titleForEmptyName])];
+////    [self setPrimitiveValue:(name ? name : [self titleForEmptyName]) forKey:@"noteTitle"];
+////    self.noteTitle = (name ? name : [self titleForEmptyName]);
+//    
+//}
 
 // preferred utility method to set the text of a note, it updates the noteTitle property used to deal with empty names
 - (void)updateNoteText:(NSString *)text
@@ -233,9 +247,33 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
     if (!self.noteName) {
         NSString *noteTitle = [self titleForEmptyName];
         if (![self.noteTitle isEqualToString:noteTitle]) {
+ 
+            [self.managedObjectContext processPendingChanges];
+            [self.managedObjectContext.undoManager disableUndoRegistration];
+            
             [self willChangeValueForKey:@"noteTitle"];
-            [self setPrimitiveNoteTitle:noteTitle];
+            [self setPrimitiveValue:noteTitle forKey:@"noteTitle"];
             [self didChangeValueForKey:@"noteTitle"];
+            
+            [self.managedObjectContext processPendingChanges];
+            [self.managedObjectContext.undoManager enableUndoRegistration];
+
+//            // we're calling this function from Note text setter, delay this operation to make it noticed by the controllers
+//            double delayInSeconds = .1;
+//            dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+//            dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+//                
+//                [self.managedObjectContext processPendingChanges];
+//                [self.managedObjectContext.undoManager disableUndoRegistration];
+//                
+//                [self willChangeValueForKey:@"noteTitle"];
+//                [self setPrimitiveValue:noteTitle forKey:@"noteTitle"];
+//                [self didChangeValueForKey:@"noteTitle"];
+//                
+//                [self.managedObjectContext processPendingChanges];
+//                [self.managedObjectContext.undoManager enableUndoRegistration];
+//                
+//            });
 
         }
     }

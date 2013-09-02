@@ -192,8 +192,16 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
 //    
 //}
 
+
+//- (void)rearrangeObjects
+//{
+//    [super rearrangeObjects];
+//}
+
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
 {
+    
+    BOOL callSuper = YES;
     
     if ([@[@"noteTitle", @"noteText"] containsObject:keyPath]) {
         
@@ -201,10 +209,17 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
             if ([self.delegate tableArrayControllerCanAbortEditing:self]) {
                 //  call super observer, this one required since changes to note text can trigger noteTitle observation that will abort any editing to update the list sort
                 [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+
+            } else {
+                
+                callSuper = NO;
+                
             }
         }
 
-    } else {
+    }
+    
+    if (callSuper) {
         
         // be sure to call super observer
         [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
@@ -290,12 +305,41 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
 
 }
 
-//- (void)objectDidEndEditing:(id)editor
-//{
-//    
-//    NSLog(@"editing with editor %@", editor);
-//    
-//}
+- (void)objectDidBeginEditing:(id)editor
+{
+    
+    [super objectDidBeginEditing:editor];
+    NSLog(@"Notes editing with editor %@", editor);
+    
+    if (self.selectedObjects.count == 1) {
+        [self.notesToIncludeInFilter addObject:self.selectedObjects[0]];
+    }
+    
+    NSView *view = [editor object];
+    NSWindow *window = view.window;
+    NSWindowController *windowController = window.windowController;
+    NSDocument *document = windowController.document;
+    [document objectDidBeginEditing:self];
+
+}
+
+- (void)objectDidEndEditing:(id)editor
+{
+    
+    [super objectDidEndEditing:editor];
+    NSLog(@"Notes end editing with editor %@", editor);
+    
+    if (self.selectedObjects.count == 1) {
+        [self.notesToIncludeInFilter removeLastObject];
+    }
+
+    NSView *view = [editor object];
+    NSWindow *window = view.window;
+    NSWindowController *windowController = window.windowController;
+    NSDocument *document = windowController.document;
+    [document objectDidEndEditing:self];
+    
+}
 
 //- (BOOL)setSelectionIndexes:(NSIndexSet *)indexes
 //{

@@ -17,7 +17,10 @@ NSString * const kEmptyNoteName = @"…";
 NSString * const kRowIndexesDataType = @"com.apimac.inotepad.rowindexes";
 NSString * const kNotesDataType = @"com.apimac.inotepad.notes";
 // Categories handling
+NSString * const kCategoryIdentifier = @"Category";
 NSString * const kAllNotesCategoryIdentifier = @"AllNotesCategory";
+NSString * const kRecentNotesCategoryIdentifier = @"RecentNotesCategory";
+NSString * const kSmartCategoryIdentifier = @"SmartCategory";
 // Toolbar
 NSString * const kHistoryToolIdentifier = @"com.apimac.inotepad.navigationtool";
 

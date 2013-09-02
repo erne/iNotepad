@@ -85,8 +85,8 @@
 - (BOOL)endEditing;
 
 // Text properties
-@property (strong, nonatomic) NSTextStorage *noteTextStorage;
-@property (strong, nonatomic) NSLayoutManager *noteLayoutManager;
+//@property (strong, nonatomic) NSTextStorage *noteTextStorage;
+//@property (strong, nonatomic) NSLayoutManager *noteLayoutManager;
 
 // Message properties
 @property (strong, nonatomic) NSString *messageOnNote;
@@ -108,8 +108,8 @@
 
 // Token properties
 //@property (strong, nonatomic) NSMutableArray *notesToIncludeInFilter;
-@property (strong, nonatomic) NSManagedObject *editedObject;
-@property (strong, nonatomic) Note *noteBeingEdited;
+//@property (strong, nonatomic) NSManagedObject *editedObject;
+//@property (strong, nonatomic) Note *noteBeingEdited;
 //@property (strong, nonatomic) NSView *editedView;
 
 @end
@@ -184,8 +184,6 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
               forKeyPath:@"searchScope"
                  context:KVO_CONTEXT_SEARCH_SCOPE_CHANGED];
     
-    [[NSNotificationCenter defaultCenter] removeObserver:self];
-
     // nil the textView (unsafe_unretained)
     self.noteText = nil;
     
@@ -201,6 +199,9 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
     //create our text system
 	// give a margin of 5 pixels to the note text field
 	[self.noteText setTextContainerInset:NSMakeSize(5, 8)];
+    
+//    self.noteTextStorage = self.noteText.textStorage;
+    
 //    [self setupNoteText];
     
 //    self.noteText.layoutManager.delegate = self;
@@ -236,6 +237,24 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
               context:KVO_CONTEXT_SEARCH_SCOPE_CHANGED];
     
 }
+
+//- (void)objectDidBeginEditing:(id)editor
+//{
+//    
+////    [super objectDidBeginEditing:editor];
+//    [self.document objectDidBeginEditing:self];
+//    NSLog(@"editing with editor %@", editor);
+//    
+//}
+//
+//- (void)objectDidEndEditing:(id)editor
+//{
+//    
+////    [super objectDidEndEditing:editor];
+//    [self.document objectDidEndEditing:self];
+//    NSLog(@"end editing with editor %@", editor);
+//    
+//}
 
 //- (void)controllerRearrangedObjects:(NSNotification *)notification
 //{
@@ -902,6 +921,8 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
         return;
     }
     
+    [self.document willChangeValueForKey:@"selectedNote"];
+    
     if (!self.swipeNavigating) {
         
 //        double delayInSeconds = .0;
@@ -912,6 +933,8 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
         
         //                    [self performSelector:@selector(updateNoteText:) withObject:lastSelectedNote afterDelay:0.25];
     }
+
+    [self.document didChangeValueForKey:@"selectedNote"];
 
 }
 
@@ -994,6 +1017,7 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
 //    [noteText setUsesRuler:self.noteText.usesRuler];
 //    [noteText setAllowsUndo:self.noteText.allowsUndo];
 //	[noteText setUsesFindPanel:self.noteText.usesFindPanel];
+//	[noteText setUsesFindBar:self.noteText.usesFindBar];
 //	[noteText setHorizontallyResizable:self.noteText.isHorizontallyResizable];
 //	[noteText setVerticallyResizable:self.noteText.isVerticallyResizable];
 //	[noteText setAutoresizingMask:self.noteText.autoresizingMask];
@@ -1048,7 +1072,7 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
             } else if (self.pageController.arrangedObjects[self.pageController.selectedIndex] != note) {
                 navigate = YES;
             } else {
-                NSLog(@"Note %@ already in History", note);
+                NSLog(@"Note '%@' already in History", [(Note *)note noteTitle]);
             }
             
             if (navigate) {
@@ -1061,12 +1085,42 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
 //                NSLog(@"Note %@ already in History", note);
 //            }
         }
+        
+        // try to get a subwindows that holds the note we're about to edit
+//        id<NPNoteDataProvider> provider = [self.document noteDataProviderMatchingProvider:self];
+        
+//        NSLayoutManager *layoutManager = self.noteText.layoutManager;
+//        NSTextStorage *textStorage = self.noteText.textStorage;
+//        NSTextContainer *textContainer = self.noteText.textContainer;
+//        
+//        if (provider) {
+//            [textStorage removeLayoutManager:layoutManager];
+//            [layoutManager replaceTextStorage:provider.noteText.textStorage];
+//            [layoutManager addTextContainer:textContainer];
+////            [[self.noteText layoutManager] replaceTextStorage:provider.noteText.textStorage];
+//        } else {
+//            // put selection cursor at top, this also prevents a range error when trying to assign attributes to newly created note
+//            [textStorage removeLayoutManager:layoutManager];
+//            NSTextStorage *newTextStorage = [[NSTextStorage alloc] initWithString:@""];
+//            [layoutManager replaceTextStorage:newTextStorage];
+////            [layoutManager addTextContainer:textContainer];
+////            self.noteTextStorage = [[NSTextStorage alloc] initWithString:@""];
+//            [self.noteText setSelectedRange:NSMakeRange(0, 0)];
+////            [[self.noteText layoutManager] replaceTextStorage:[NSTextStorage new]];
+//        }
+
+//        NoteWindowController *noteWindowController = [self noteWindowControllerForNoteID:currentNoteID
+        
     }
     
     double delayInSeconds = 0.1;
     dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
     dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+        
+//        [self.document willChangeValueForKey:@"selectedNote"];
         [self updateSelectionInNote:(Note *)note];
+//        [self.document didChangeValueForKey:@"selectedNote"];     
+        
     });
 
 }
@@ -1997,6 +2051,13 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
     
 }
 
+- (Note *)noteItem
+{
+    
+    return [self selectedNote];
+    
+}
+                                                      
 #pragma mark - Windows handling
 
 - (void)openNoteWindowsForNotes:(NSArray *)notes
@@ -2215,16 +2276,16 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
     
 }
 
-- (BOOL)tableArrayControllerCanAbortEditing:(NPTableManagedObjectsArrayController *)controller
-{
-    
-    if ([self.noteText isFirstResponder]) {
-        return NO;
-    }
-    
-    return YES;
-    
-}
+//- (BOOL)tableArrayControllerCanAbortEditing:(NPTableManagedObjectsArrayController *)controller
+//{
+//    
+//    if ([self.noteText isFirstResponder]) {
+//        return NO;
+//    }
+//    
+//    return YES;
+//    
+//}
 
 //- (void)tableViewSelectionDidChange:(NSNotification *)notification
 //{
@@ -2313,24 +2374,24 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
 
 #pragma mark - Text View delegate
 
-- (NSRange)textView:(NSTextView *)aTextView willChangeSelectionFromCharacterRange:(NSRange)oldSelectedCharRange toCharacterRange:(NSRange)newSelectedCharRange
-{
-
-    if (!self.swipeNavigating &&
-        aTextView == self.noteText &&
-        aTextView.isFirstResponder) {
-                
-        [self.managedObjectContext processPendingChanges];
-        [self.managedObjectContext.undoManager disableUndoRegistration];
-        [self selectedNote].selectedRange = newSelectedCharRange;
-        [self.managedObjectContext processPendingChanges];
-        [self.managedObjectContext.undoManager enableUndoRegistration];
-        
-    }
-
-    return newSelectedCharRange;
-    
-}
+//- (NSRange)textView:(NSTextView *)aTextView willChangeSelectionFromCharacterRange:(NSRange)oldSelectedCharRange toCharacterRange:(NSRange)newSelectedCharRange
+//{
+//
+//    if (!self.swipeNavigating &&
+//        aTextView == self.noteText &&
+//        aTextView.isFirstResponder) {
+//                
+//        [self.managedObjectContext processPendingChanges];
+//        [self.managedObjectContext.undoManager disableUndoRegistration];
+//        [self selectedNote].selectedRange = newSelectedCharRange;
+//        [self.managedObjectContext processPendingChanges];
+//        [self.managedObjectContext.undoManager enableUndoRegistration];
+//        
+//    }
+//
+//    return newSelectedCharRange;
+//    
+//}
 
 // NPTextViewDelegate protocol
 
@@ -2348,6 +2409,25 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
     
 }
 
+- (BOOL)resignFirstResponder:(NSResponder *)responder
+{
+    
+    NSRange newSelectedCharRange = self.noteText.selectedRange;
+    
+    if (!NSEqualRanges(newSelectedCharRange, [self selectedNote].selectedRange)) {
+        
+        [self.managedObjectContext processPendingChanges];
+        [self.managedObjectContext.undoManager disableUndoRegistration];
+        [self selectedNote].selectedRange = newSelectedCharRange;
+        [self.managedObjectContext processPendingChanges];
+        [self.managedObjectContext.undoManager enableUndoRegistration];
+
+    }
+    
+    return YES;
+
+}
+
 //- (BOOL)textShouldBeginEditing:(NSText *)textObject
 //{
 //    
@@ -2357,33 +2437,33 @@ static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEAR
 //    return YES;
 //}
 
-- (void)textDidBeginEditing:(NSNotification *)aNotification
-{
-    
-    self.noteBeingEdited = (Note *)[self selectedNote];
-    [self.notesController.notesToIncludeInFilter addObject:self.noteBeingEdited];
-    
-}
-
-- (void)textDidEndEditing:(NSNotification *)aNotification
-{
-    
-    NSLog(@"ended editing");
-    
-    [self.notesController.notesToIncludeInFilter removeObject:self.noteBeingEdited];
-    self.noteBeingEdited = nil;
-    
-//    if (aNotification.object == self.noteText) {
-//        
-//        [self.managedObjectContext processPendingChanges];
-//        [self.managedObjectContext.undoManager disableUndoRegistration];
-//        self.lastEditedNote.selectedRange = self.noteText.selectedRange;
-//        [self.managedObjectContext processPendingChanges];
-//        [self.managedObjectContext.undoManager enableUndoRegistration];
-//        
-//    }
-    
-}
+//- (void)textDidBeginEditing:(NSNotification *)aNotification
+//{
+//    
+//    self.noteBeingEdited = [self selectedNote];
+//    [self.notesController.notesToIncludeInFilter addObject:self.noteBeingEdited];
+//    
+//}
+//
+//- (void)textDidEndEditing:(NSNotification *)aNotification
+//{
+//    
+//    NSLog(@"ended editing");
+//    
+//    [self.notesController.notesToIncludeInFilter removeObject:self.noteBeingEdited];
+//    self.noteBeingEdited = nil;
+//    
+////    if (aNotification.object == self.noteText) {
+////        
+////        [self.managedObjectContext processPendingChanges];
+////        [self.managedObjectContext.undoManager disableUndoRegistration];
+////        self.lastEditedNote.selectedRange = self.noteText.selectedRange;
+////        [self.managedObjectContext processPendingChanges];
+////        [self.managedObjectContext.undoManager enableUndoRegistration];
+////        
+////    }
+//    
+//}
 
 //- (NSUndoManager *)undoManagerForTextView:(NSTextView *)aTextView
 //{

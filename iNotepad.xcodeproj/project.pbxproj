@@ -55,6 +55,10 @@
 		10A6639817BCE84D0084F2AF /* NPSearchScopeBarController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A6639717BCE84D0084F2AF /* NPSearchScopeBarController.m */; };
 		10A751161709DE15004A00BA /* NSWindow+Additions.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A751151709DE15004A00BA /* NSWindow+Additions.m */; };
 		10A751191709E316004A00BA /* NPNotesArraySortDescriptor.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A751181709E316004A00BA /* NPNotesArraySortDescriptor.m */; };
+		10B76BC117D3B51900CAABB1 /* NPNoteWindow.m in Sources */ = {isa = PBXBuildFile; fileRef = 10B76BC017D3B51900CAABB1 /* NPNoteWindow.m */; };
+		10BAAFBD17C9EC9800C84E6C /* Model4to5.xcmappingmodel in Sources */ = {isa = PBXBuildFile; fileRef = 10BAAFBC17C9EC9800C84E6C /* Model4to5.xcmappingmodel */; };
+		10BAAFC317CA415D00C84E6C /* CalculatedCategory.m in Sources */ = {isa = PBXBuildFile; fileRef = 10BAAFC217CA415D00C84E6C /* CalculatedCategory.m */; };
+		10BAAFC617CA418A00C84E6C /* FetchedNotesCategory.m in Sources */ = {isa = PBXBuildFile; fileRef = 10BAAFC517CA418A00C84E6C /* FetchedNotesCategory.m */; };
 		10BC74F11729A0C3006CEACB /* NPUnderpageView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10BC74F01729A0C3006CEACB /* NPUnderpageView.m */; };
 		10BE7DF51792EA31001D36F7 /* iNotepad.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 10BE7DF21792EA31001D36F7 /* iNotepad.xcdatamodeld */; };
 		10C12348178172B10020A23E /* NPCategoryProxy.m in Sources */ = {isa = PBXBuildFile; fileRef = 10C12347178172B10020A23E /* NPCategoryProxy.m */; };
@@ -177,6 +181,15 @@
 		10A751151709DE15004A00BA /* NSWindow+Additions.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSWindow+Additions.m"; sourceTree = "<group>"; };
 		10A751171709E315004A00BA /* NPNotesArraySortDescriptor.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPNotesArraySortDescriptor.h; sourceTree = "<group>"; };
 		10A751181709E316004A00BA /* NPNotesArraySortDescriptor.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPNotesArraySortDescriptor.m; sourceTree = "<group>"; };
+		10B76BBF17D3B51900CAABB1 /* NPNoteWindow.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPNoteWindow.h; sourceTree = "<group>"; };
+		10B76BC017D3B51900CAABB1 /* NPNoteWindow.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPNoteWindow.m; sourceTree = "<group>"; };
+		10B76BC217D4900E00CAABB1 /* iNotepad 6.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iNotepad 6.xcdatamodel"; sourceTree = "<group>"; };
+		10BAAFBB17C9EC2900C84E6C /* iNotepad 5.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "iNotepad 5.xcdatamodel"; sourceTree = "<group>"; };
+		10BAAFBC17C9EC9800C84E6C /* Model4to5.xcmappingmodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcmappingmodel; name = Model4to5.xcmappingmodel; path = ../Model4to5.xcmappingmodel; sourceTree = "<group>"; };
+		10BAAFC117CA415D00C84E6C /* CalculatedCategory.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CalculatedCategory.h; sourceTree = "<group>"; };
+		10BAAFC217CA415D00C84E6C /* CalculatedCategory.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CalculatedCategory.m; sourceTree = "<group>"; };
+		10BAAFC417CA418A00C84E6C /* FetchedNotesCategory.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FetchedNotesCategory.h; sourceTree = "<group>"; };
+		10BAAFC517CA418A00C84E6C /* FetchedNotesCategory.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FetchedNotesCategory.m; sourceTree = "<group>"; };
 		10BC74EF1729A0C3006CEACB /* NPUnderpageView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPUnderpageView.h; sourceTree = "<group>"; };
 		10BC74F01729A0C3006CEACB /* NPUnderpageView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPUnderpageView.m; sourceTree = "<group>"; };
 		10BE7DF31792EA31001D36F7 /* iNotepad 2.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "iNotepad 2.xcdatamodel"; sourceTree = "<group>"; };
@@ -320,12 +333,25 @@
 			path = Images;
 			sourceTree = SOURCE_ROOT;
 		};
+		10BAAFCA17CA693F00C84E6C /* Obsolete */ = {
+			isa = PBXGroup;
+			children = (
+				10C12346178172B10020A23E /* NPCategoryProxy.h */,
+				10C12347178172B10020A23E /* NPCategoryProxy.m */,
+				10C12349178182420020A23E /* NPAllNotesCategoryProxy.h */,
+				10C1234A178182420020A23E /* NPAllNotesCategoryProxy.m */,
+			);
+			name = Obsolete;
+			sourceTree = "<group>";
+		};
 		10C9811517B8CE1A00B27008 /* Note Window */ = {
 			isa = PBXGroup;
 			children = (
 				10C9811017B8CE1500B27008 /* NPNoteWindowController.h */,
 				10C9811117B8CE1500B27008 /* NPNoteWindowController.m */,
 				10C9811217B8CE1500B27008 /* NPNoteWindow.xib */,
+				10B76BBF17D3B51900CAABB1 /* NPNoteWindow.h */,
+				10B76BC017D3B51900CAABB1 /* NPNoteWindow.m */,
 			);
 			name = "Note Window";
 			sourceTree = "<group>";
@@ -457,19 +483,21 @@
 		10CAAF5B16C805B700C505FD /* Core Data */ = {
 			isa = PBXGroup;
 			children = (
+				10BAAFCA17CA693F00C84E6C /* Obsolete */,
+				10BAAFBC17C9EC9800C84E6C /* Model4to5.xcmappingmodel */,
 				10BE7DF21792EA31001D36F7 /* iNotepad.xcdatamodeld */,
-				10869FAE179BDF05001B78E3 /* Note.h */,
-				10869FAF179BDF05001B78E3 /* Note.m */,
-				10CAAF5F16C805CF00C505FD /* Note+Additions.h */,
-				10CAAF6016C805CF00C505FD /* Note+Additions.m */,
+				10BAAFC417CA418A00C84E6C /* FetchedNotesCategory.h */,
+				10BAAFC517CA418A00C84E6C /* FetchedNotesCategory.m */,
+				10BAAFC117CA415D00C84E6C /* CalculatedCategory.h */,
+				10BAAFC217CA415D00C84E6C /* CalculatedCategory.m */,
 				10CAAF6116C805CF00C505FD /* Category.h */,
 				10CAAF6216C805CF00C505FD /* Category.m */,
 				10CAAF6316C805CF00C505FD /* Category+Additions.h */,
 				10CAAF6416C805CF00C505FD /* Category+Additions.m */,
-				10C12346178172B10020A23E /* NPCategoryProxy.h */,
-				10C12347178172B10020A23E /* NPCategoryProxy.m */,
-				10C12349178182420020A23E /* NPAllNotesCategoryProxy.h */,
-				10C1234A178182420020A23E /* NPAllNotesCategoryProxy.m */,
+				10869FAE179BDF05001B78E3 /* Note.h */,
+				10869FAF179BDF05001B78E3 /* Note.m */,
+				10CAAF5F16C805CF00C505FD /* Note+Additions.h */,
+				10CAAF6016C805CF00C505FD /* Note+Additions.m */,
 				10CAAF6516C805CF00C505FD /* DocumentPreference.h */,
 				10CAAF6616C805CF00C505FD /* DocumentPreference.m */,
 				10CAAF6716C805CF00C505FD /* DocumentPreference+Additions.h */,
@@ -749,6 +777,10 @@
 				10D2B87F17C1279F0084AF97 /* NPNotesListBottomValueTransformer.m in Sources */,
 				10D2B88217C132B00084AF97 /* NPBottomBarController.m in Sources */,
 				10D2B88517C15F6D0084AF97 /* NPZeroToOneBasedIndexValueTransformer.m in Sources */,
+				10BAAFBD17C9EC9800C84E6C /* Model4to5.xcmappingmodel in Sources */,
+				10BAAFC317CA415D00C84E6C /* CalculatedCategory.m in Sources */,
+				10BAAFC617CA418A00C84E6C /* FetchedNotesCategory.m in Sources */,
+				10B76BC117D3B51900CAABB1 /* NPNoteWindow.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -976,12 +1008,14 @@
 		10BE7DF21792EA31001D36F7 /* iNotepad.xcdatamodeld */ = {
 			isa = XCVersionGroup;
 			children = (
+				10B76BC217D4900E00CAABB1 /* iNotepad 6.xcdatamodel */,
+				10BAAFBB17C9EC2900C84E6C /* iNotepad 5.xcdatamodel */,
 				10869FB1179BE445001B78E3 /* iNotepad 4.xcdatamodel */,
 				10BE7DF31792EA31001D36F7 /* iNotepad 2.xcdatamodel */,
 				10BE7DF61792EA59001D36F7 /* iNotepad 3.xcdatamodel */,
 				10BE7DF41792EA31001D36F7 /* iNotepad.xcdatamodel */,
 			);
-			currentVersion = 10869FB1179BE445001B78E3 /* iNotepad 4.xcdatamodel */;
+			currentVersion = 10BAAFBB17C9EC2900C84E6C /* iNotepad 5.xcdatamodel */;
 			path = iNotepad.xcdatamodeld;
 			sourceTree = "<group>";
 			versionGroupType = wrapper.xcdatamodel;

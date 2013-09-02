@@ -13,7 +13,7 @@
 @class NPDocument;
 @class Note;
 
-@interface NPNoteWindowController : NSWindowController <NPNoteDataProvider, NPTextViewDelegate>
+@interface NPNoteWindowController : NSWindowController <NSWindowDelegate, NPNoteDataProvider, NPTextViewDelegate>
 
 // the designated initializer
 - (id)initWithNote:(Note *)note;

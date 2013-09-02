@@ -16,5 +16,15 @@
 @dynamic position;
 @dynamic notes;
 
+- (void)setCategoryName:(NSString *)categoryName
+{
+    
+    
+    [self willChangeValueForKey:@"categoryName"];
+    [self.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Change Category Name", @"Undo Change Category Name")];
+    [self setPrimitiveValue:categoryName forKey:@"categoryName"];
+    [self didChangeValueForKey:@"categoryName"];
+    
+}
 
 @end
