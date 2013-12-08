@@ -7,7 +7,7 @@
 //
 
 #import "NPNotesArrayController.h"
-#import "Note+Additions.h"
+#import "NPNote+Additions.h"
 #import "NPCategoriesArrayController.h"
 #import "NPProgressPanelController.h"
 
@@ -17,14 +17,19 @@
 //- (void)contextChanged:(NSNotification *)notification;
 - (void)updateDateFormatter:(NSDateFormatter *)dateFormatter
                    forWidth:(double)width;
+- (void)checkLastColumn;
+
+@property (readwrite, nonatomic) CGFloat lastNameColumnWidth;
 
 // notes handling
 //- (void)removeNotesFromAllNotesCategory:(NSArray *)notes;
 //- (void)addNotesToAllNotesCategory:(NSArray *)notes;
-- (Note *)newNoteWithName:(NSString *)noteName;
+- (NPNote *)newNoteWithName:(NSString *)noteName;
 - (void)undoNewNoteWithName:(NSString *)noteName;
-- (Note *)noteWithNote:(Note *)note;
+- (NPNote *)noteWithNote:(NPNote *)note;
+- (void)attemptNotesDeletion:(NSArray *)notes askForCategoryRemoval:(BOOL)askForCategoryRemoval;
 - (void)deleteNotes:(NSArray *)notes;
+- (void)removeNotes:(NSArray *)notes;
 - (void)removeNotes:(NSArray *)notes
      fromCategories:(NSArray *)categories;
 //- (void)addNotes:(NSArray *)notesToAdd withProgressPanel:(ProgressPanelController *)progressPanel;
@@ -60,7 +65,18 @@
 
 @end
 
+// useful constants
 static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION_INDEX";
+
+NSString * const noteNameColumnIdentifier = @"noteName";
+NSString * const noteCreatedColumnIdentifier = @"noteCreated";
+NSString * const noteModifiedColumnIdentifier = @"noteModified";
+
+const NSInteger kNotesListContextMenuDuplicateTag = 201;
+const NSInteger kNotesListContextMenuOpenSeparateWindowTag = 203;
+const NSInteger kNotesListContextMenuDeleteTag = 204;
+const NSInteger kNotesListContextMenuRemoveTag = 206;
+const NSInteger kNotesListContextMenuExportTag = 208;
 
 @implementation NPNotesArrayController
 
@@ -118,6 +134,10 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
         //	[self.tableView registerForDraggedTypes:[NSArray arrayWithObject:NSFilenamesPboardType]];
         // leave vertical motion to multiple selection
         [self.tableView setVerticalMotionCanBeginDrag:NO];
+        // init var with value from nib
+        self.lastNameColumnWidth = [[self.tableView tableColumnWithIdentifier:noteNameColumnIdentifier] width];
+        // be sure to fit last column width
+        [self checkLastColumn];
         
         // observe the Categories controller
         [self.categoriesController addObserver:self
@@ -201,56 +221,6 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
 {
     
-    BOOL callSuper = YES;
-    
-    if ([@[@"noteTitle", @"noteText"] containsObject:keyPath]) {
-        
-        if ([self.delegate respondsToSelector:@selector(tableArrayControllerCanAbortEditing:)]) {
-            if ([self.delegate tableArrayControllerCanAbortEditing:self]) {
-                //  call super observer, this one required since changes to note text can trigger noteTitle observation that will abort any editing to update the list sort
-                [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
-
-            } else {
-                
-                callSuper = NO;
-                
-            }
-        }
-
-    }
-    
-    if (callSuper) {
-        
-        // be sure to call super observer
-        [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
-        
-    }
-    
-    // we are registered as noteName observer via bindings, take advantage of it to update the trashFlag
-    if ([keyPath isEqualToString:@"noteTitle"]) {
-        
-        Note *note = (Note *)object;
-        // check if note is empty
-        BOOL noteEmpty = [note noteEmpty];
-        if (note.trashFlag.boolValue != noteEmpty) {
-            // set the trashFlag
-            note.trashFlag = @(noteEmpty);
-        }
-        if (noteEmpty) {
-//            if (!self.emptyNote) {
-                // set it as our empty note
-            self.emptyNote = note;
-//            }
-        } else {
-            if (note == self.emptyNote) {
-                // our empty note is no longer valid
-                self.emptyNote = nil;
-//                // keep track of it for undos
-//                self.lastAddedNote = note;
-            }
-        }
-    }
-    
     if (context == KVO_CONTEXT_SELECTION_INDEX) {
         NSIndexSet *categoryIndexes = self.categoriesController.selectionIndexes;
         if (![self.categorySelectionIndexes isEqualToIndexSet:categoryIndexes]) {
@@ -260,8 +230,73 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
             // remove Add Note undo
             [self.managedObjectContext.undoManager removeAllActionsWithTarget:self];
         }
+    } else {
+
+        BOOL callSuper = YES;
+
+        if ([@[@"noteTitle", @"noteText"] containsObject:keyPath]) {
+            
+            if ([self.delegate respondsToSelector:@selector(tableArrayControllerCanAbortEditing:)]) {
+                if (![self.delegate tableArrayControllerCanAbortEditing:self]) {
+                    
+                    callSuper = NO;
+                    
+                }
+            }
+            
+        }
+        
+        if (callSuper) {
+            
+            // be sure to call super observer
+            [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+            
+        }
+        
+        // we are registered as noteName observer via bindings, take advantage of it to update the trashFlag
+        if ([keyPath isEqualToString:@"noteTitle"]) {
+            
+            NPNote *note = (NPNote *)object;
+            if ([note faultingState] != 0) {
+                // we're transitioning state, leave it alone
+                return;
+            }
+            
+            // check if note is empty
+            BOOL noteEmpty = [note noteEmpty];
+            if (note.trashFlag.boolValue != noteEmpty) {
+                // set the trashFlag
+                note.trashFlag = @(noteEmpty);
+            }
+            if (noteEmpty) {
+                //            [self.notesToIncludeInFilter addObject:note];
+                if (!self.emptyNote) {
+                    // set it as our empty note with the default style
+                    [note setDefaultStyle];
+                    self.emptyNote = note;
+                }
+            } else {
+                if (note == self.emptyNote) {
+                    // our empty note is no longer valid
+                    self.emptyNote = nil;
+                    //                // keep track of it for undos
+                    //                self.lastAddedNote = note;
+                }
+            }
+            
+            if ([self.selectedObjects containsObject:note]) {
+                if ([self.delegate respondsToSelector:@selector(tableArrayController: objectDataChanged:)]) {
+                    [self.delegate tableArrayController:self
+                                      objectDataChanged:note];
+                }
+            }
+            
+        }
+
     }
 
+    
+    
 //    if (object == self.categoriesController) {
 //        if ([keyPath isEqualToString:@"selectionIndexes"]) {
 //            NSIndexSet *categoryIndexes = self.categoriesController.selectionIndexes;
@@ -312,6 +347,7 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
     NSLog(@"Notes editing with editor %@", editor);
     
     if (self.selectedObjects.count == 1) {
+        // make sure the edited note remains in list
         [self.notesToIncludeInFilter addObject:self.selectedObjects[0]];
     }
     
@@ -329,15 +365,48 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
     [super objectDidEndEditing:editor];
     NSLog(@"Notes end editing with editor %@", editor);
     
-    if (self.selectedObjects.count == 1) {
-        [self.notesToIncludeInFilter removeLastObject];
-    }
+//    if (self.selectedObjects.count == 1) {
+//        [self.notesToIncludeInFilter removeLastObject];
+//    }
 
     NSView *view = [editor object];
     NSWindow *window = view.window;
     NSWindowController *windowController = window.windowController;
     NSDocument *document = windowController.document;
     [document objectDidEndEditing:self];
+    
+}
+
+- (BOOL)canRemove
+{
+    
+    BOOL yesWeCan = [super canRemove];
+    
+    if (yesWeCan) {
+        yesWeCan = [self.categoriesController categorySelected];
+    }
+    
+    return yesWeCan;
+    
+}
+
+- (IBAction)remove:(id)sender
+{
+    
+    // remove selected notes from selected category
+    
+    // Undo
+    NSString *actionName;
+    if (self.selectedObjects.count == 1) {
+        actionName = NSLocalizedString(@"Remove note from Category", @"Remove note from Category Undo");
+    } else {
+        actionName = NSLocalizedString(@"Remove notes from Category", @"Remove notes from Category Undo");
+    }
+    [self.managedObjectContext.undoManager setActionName:actionName];
+    
+    // just tell super
+    [super remove:sender];
+
     
 }
 
@@ -366,9 +435,175 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
     
 }
 
+#pragma mark utility column methods
+// private
+
+- (void)checkLastColumn
+{
+    
+	// make sure the last column is correctly sized
+	
+	BOOL useScroller = NO;
+	
+	if ([self noteCreatedColumnVisible] || [self noteModifiedColumnVisible]) {
+		// if we have more than 1 column use horizontal scroller
+		useScroller = YES;
+	}
+	
+    //	// 1st parent is a clip view, 2nd is the ScrollView
+    //	NSView *aView = [myTable superview];
+    //	while (aView && ![aView isKindOfClass:[NSScrollView class]]) {
+    //		aView = [aView superview];
+    //	}
+    //
+    //	if (!aView) {
+    //		// something wrong, parent scrollview not found
+    //		return;
+    //	}
+    //
+    //	// ok, we got a Scrollview. Let's play with it
+    //	NSScrollView *myTableScrollView = (NSScrollView *)aView;
+    
+	NSScrollView *tableScrollView = [self tableScrollView];
+    
+	if (!tableScrollView) {
+		// something wrong, parent scrollview not found
+		return;
+	}
+	
+	if ([tableScrollView hasHorizontalScroller] && useScroller) {
+		// we are already set, so return
+		return;
+	}
+	
+	[tableScrollView setHasHorizontalScroller:useScroller];
+	NSTableColumn *nameColumn = [self.tableView tableColumnWithIdentifier:noteNameColumnIdentifier];
+	if (useScroller) {
+		[self.tableView setColumnAutoresizingStyle:NSTableViewNoColumnAutoresizing];
+		// retrieve last width of 1st column and use it
+		[nameColumn setWidth:self.lastNameColumnWidth];
+	} else {
+		// remember last width of 1st column
+		self.lastNameColumnWidth = [nameColumn width];
+		// fit the column into the available size
+		[nameColumn setWidth:[tableScrollView contentSize].width - 3.6];  // 3.6 is an arbitrary value that seems to fit well (maybe takes into account tableView's margins)
+		[self.tableView setColumnAutoresizingStyle:NSTableViewLastColumnOnlyAutoresizingStyle];
+	}
+	
+}
+
+// public
+- (void)toggleNoteCreatedColumn
+{
+    
+	[super toggleVisibilityColumnWithIdentifier:noteCreatedColumnIdentifier];
+	[self checkLastColumn];
+    if ([self noteCreatedColumnVisible]) {
+        // reload data to trigger row creation where formatting is set
+        [self.tableView reloadData];
+    }
+	
+}
+
+- (BOOL)noteCreatedColumnVisible
+{
+	
+	return [super isVisibleColumnWithIdentifier:noteCreatedColumnIdentifier];
+	
+}
+
+- (void)setNoteCreatedColumnVisible:(BOOL)value
+{
+    
+	[super setVisibleColumn:value withIdentifier:noteCreatedColumnIdentifier];
+	[self checkLastColumn];//	NSTableColumn *noteCreatedColumn = [myTable tableColumnWithIdentifier:@"noteCreated"];
+    if (value) {
+        // reload data to trigger row creation where formatting is set
+        [self.tableView reloadData];
+    }
+	
+}
+
+- (void)toggleNoteModifiedColumn
+{
+    
+	[super toggleVisibilityColumnWithIdentifier:noteModifiedColumnIdentifier];
+	[self checkLastColumn];
+    if ([self noteModifiedColumnVisible]) {
+        // reload data to trigger row creation where formatting is set
+        [self.tableView reloadData];
+    }
+	
+}
+
+- (BOOL)noteModifiedColumnVisible
+{
+	
+	return [super isVisibleColumnWithIdentifier:noteModifiedColumnIdentifier];
+	
+}
+
+- (void)setNoteModifiedColumnVisible:(BOOL)value
+{
+	
+	[super setVisibleColumn:value withIdentifier:noteModifiedColumnIdentifier];
+	[self checkLastColumn];
+    if (value) {
+        // reload data to trigger row creation where formatting is set
+        [self.tableView reloadData];
+    }
+	
+}
+
+- (void)setSortColumn:(NSString *)columnIdentifier toKey:(NSString *)key
+{
+    
+	NSTableColumn *column = [self.tableView tableColumnWithIdentifier:columnIdentifier];
+	
+	if (column) {
+		
+		NSSortDescriptor *descriptor = nil;
+		NSMutableArray *sortArray = [[NSMutableArray alloc] initWithArray:[self sortDescriptors] copyItems:YES];
+		for (descriptor in sortArray) {
+			// iterate all descriptors
+			if ([[descriptor key] isEqualToString:key]) {
+				// remove the descriptor from the array if it uses the same key we need to set
+				// we'll just move it to the top of the array
+				[sortArray removeObject:descriptor];
+				break;
+			}
+		}
+		
+		if (!descriptor) {
+			// we don't have yet the descriptor we need, so try to get one from prototype
+			descriptor = [column sortDescriptorPrototype];
+			if (descriptor) {
+				// use prototype settings to init our custom sort
+				descriptor = [[NSSortDescriptor alloc] initWithKey:[descriptor key]
+                                                         ascending:[descriptor ascending]
+                                                          selector:[descriptor selector]];
+			} else {
+				// no prototype found, so use the key passed as argument to init our sorter
+				descriptor = [[NSSortDescriptor alloc] initWithKey:key
+                                                         ascending:NSOrderedAscending
+                                                          selector:@selector(localizedCaseInsensitiveCompare:)];
+			}
+			
+		}
+		
+		// put the sorter on top of the array
+		[sortArray insertObject:descriptor atIndex:0];
+		
+		// set our sorters array
+		[self setSortDescriptors:sortArray];
+        
+	}
+	
+}
+
 #pragma mark - notes handling
 // private
-- (Note *)newNoteWithName:(NSString *)noteName
+- (NPNote *)newNoteWithName:(NSString *)noteName
 {
     
 //    // undo
@@ -397,7 +632,7 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
 
     if (!self.emptyNote) {
         // set up a new empty note
-        self.emptyNote = [Note newEmptyNoteInManagedObjectContext:self.managedObjectContext];
+        self.emptyNote = [NPNote newEmptyNoteInManagedObjectContext:self.managedObjectContext];
     }
     
     // make sure to link it to currently selected categories
@@ -449,7 +684,7 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
     
 }
 
-- (Note *)noteWithNote:(Note *)note;
+- (NPNote *)noteWithNote:(NPNote *)note;
 {
     
 	// this method returns a dictionary with note item's custom name and data
@@ -459,9 +694,9 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
 		return nil;
 	}
     
-    Note *newNote = [Note newNoteInManagedObjectContext:self.managedObjectContext
-                                               withName:note.noteName
-                                          forCategories:[NSSet setWithArray:self.categoriesController.selectedObjects]];
+    NPNote *newNote = [NPNote newNoteInManagedObjectContext:self.managedObjectContext
+                                                   withName:note.noteName
+                                              forCategories:[NSSet setWithArray:self.categoriesController.selectedObjects]];
     
     // make sure to add it also to our virtual all notes category
     //    [self.categoriesController.allNotesCategory addNotesObject:newNote];
@@ -532,7 +767,7 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
     [undoManager disableUndoRegistration];
     
     // create a note
-    Note *newNote = [self newNoteWithName:nil];
+    NPNote *newNote = [self newNoteWithName:nil];
     
     // add it to the controller, will be selected as set in IB
     [self addObject:newNote];
@@ -690,13 +925,168 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
 //    
 //}
 
+- (void)deleteArrangedObjects
+{
+    
+    NSArray *foundObjects = [NSArray arrayWithArray:self.arrangedObjects];
+    [self attemptNotesDeletion:foundObjects askForCategoryRemoval:NO];
+    
+}
+
+- (void)attemptNotesDeletion:(NSArray *)notes askForCategoryRemoval:(BOOL)askForCategoryRemoval
+{
+
+    if (![self canDelete]) {
+        
+        NSBeep();
+        if ([self.categoriesController.selection valueForKeyPath:@"categoryName"] == NSMultipleValuesMarker) {
+            [NSAlert showSheetModalForWindow:self.tableView.window
+                                     message:NSLocalizedString(@"Can't remove notes when more than one category is selected", @"Can't remove notes when more than one category is selected")
+                             informativeText:NSLocalizedString(@"Select only one category and try again", @"Select only one category and try again")
+                                  alertStyle:NSInformationalAlertStyle
+                           cancelButtonTitle:nil
+                           otherButtonTitles:@[NSLocalizedString(@"Ok", @"Ok")]
+                      suppressionButtonTitle:nil
+                                   onDismiss:nil
+             //                                   onDismiss:^(NSInteger buttonIndex) {
+             //                                       NSLog(@"button pressed %li", (long)buttonIndex);
+             //                                   }
+                                    onCancel:nil];
+        }
+        return;
+        
+    }
+    
+    // warning delete all only if selection count is different from all objects count
+    NSUInteger notesToDeleteCount = notes.count;
+    NSUInteger allObjectsCount = [self.arrangedObjects count];
+    NSUInteger selectedCount = [self.selectedObjects count];
+    BOOL deleteAll = ((notesToDeleteCount == allObjectsCount) && (allObjectsCount != selectedCount));
+
+    if ([self.categoriesController categorySelected] && askForCategoryRemoval) {
+        
+		// if a category is selected user have to decide if remove notes from category or delete them from the database
+        NSString *selectedCategories = [NSString stringWithFormat:@"%@: %@",
+                                        (self.categoriesController.selectedObjects.count == 1 ? NSLocalizedString(@"Selected category is", @"Selected category is") :
+                                         NSLocalizedString(@"Selected categories are", @"Selected categories are")),
+                                        [self.categoriesController selectedCategoryNames]];
+        
+        NSString *message;
+        if (deleteAll) {
+            message = NSLocalizedString(@"Do you want to delete ALL the found notes or remove them from the selected category?", @"Remove found from Category Message");
+        } else if (notes.count == 1) {
+            NPNote *note = notes[0];
+            message = [NSString stringWithFormat:NSLocalizedString(@"Do you want to delete the note “%@” or remove it from the selected category?", @"Remove Note from Category Message"), note.noteTitle];
+        } else {
+            message = NSLocalizedString(@"Do you want to delete the selected notes or remove them from the selected category?", @"Remove Selected from Category Message");
+        }
+        
+        [NSAlert showSheetModalForWindow:self.tableView.window
+                                 message:message
+                         informativeText:selectedCategories
+                              alertStyle:NSWarningAlertStyle
+                       cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
+                       otherButtonTitles:@[NSLocalizedString(@"Remove from Category", @"Remove Notes from Category"), NSLocalizedString(@"Delete", @"Delete Notes")]
+                  suppressionButtonTitle:nil
+                               onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
+                                   NSLog(@"button pressed %li", (long)buttonIndex);
+                                   
+                                   if (buttonIndex == 0) {
+                                       
+                                       // remove selected notes from selected categories
+                                       
+                                       [self removeNotes:notes];
+                                       
+//                                       // Undo
+//                                       NSString *actionName;
+//                                       if (self.selectedObjects.count == 1) {
+//                                           actionName = NSLocalizedString(@"Remove note from Category", @"Remove note from Category Undo");
+//                                       } else {
+//                                           actionName = NSLocalizedString(@"Remove notes from Category", @"Remove notes from Category Undo");
+//                                       }
+//                                       [self.managedObjectContext.undoManager setActionName:actionName];
+//                                       
+//                                       // just tell super
+//                                       [super removeObjects:notes];
+                                       
+                                       
+                                   } else {
+                                       
+                                       // delete notes from the store
+                                       [self deleteNotes:notes];
+                                       
+                                   }
+                                   
+                               }
+                                onCancel:^{
+                                    NSLog(@"cancelled");
+                                    // do nothing
+                                    
+                                }];
+        
+    } else { //if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
+ 
+        // check for option key pressed
+        NSUInteger flags = [[NSApp currentEvent] modifierFlags] & NSDeviceIndependentModifierFlagsMask;
+        BOOL optionPressed = (flags == NSAlternateKeyMask);
+        
+       // warning delete all only if selection count is different from all objects count
+//        NSUInteger notesToDeleteCount = notes.count;
+//        NSUInteger allObjectsCount = [self.arrangedObjects count];
+//        NSUInteger selectedCount = [self.selectedObjects count];
+//        BOOL deleteAll = ((notesToDeleteCount == allObjectsCount) && (allObjectsCount != selectedCount));
+
+        if (deleteAll || !optionPressed) {
+            
+            NSString *message;
+            if (deleteAll) {
+                message = NSLocalizedString(@"Do you want to delete ALL the found notes?", @"Delete Found Notes Message");
+            } else if (notes.count == 1) {
+                NPNote *note = notes[0];
+                message = [NSString stringWithFormat:NSLocalizedString(@"Do you want to delete the note “%@”?", @"Delete Note Message"), note.noteTitle];
+            } else {
+                message = NSLocalizedString(@"Do you want to delete the selected notes?", @"Delete Selected Notes Message");
+            }
+            
+            // no category is selected and no option key pressed, so user have to decide if really wants to delete them from the database
+            [NSAlert showSheetModalForWindow:self.tableView.window
+                                     message:message
+                             informativeText:nil
+                                  alertStyle:NSWarningAlertStyle
+                           cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
+                           otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete Notes")]
+                      suppressionButtonTitle:nil
+                                   onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
+                                       NSLog(@"button pressed %li", (long)buttonIndex);
+                                       
+                                       // delete notes from the store
+                                       [self deleteNotes:notes];
+                                       
+                                   }
+                                    onCancel:^{
+                                        NSLog(@"cancelled");
+                                        // do nothing
+                                        
+                                    }];
+
+        } else {
+            
+            // no category is selected and option key pressed, so delete notes without asking
+            [self deleteNotes:notes];
+            
+        }
+        
+    }
+    
+}
+
 - (void)deleteNotes:(NSArray *)notes
 {
     
 //    [self.managedObjectContext.undoManager beginUndoGrouping];
 
     NSString *actionName;
-    if (self.selectedObjects.count == 1) {
+    if (notes.count == 1) {
         actionName = NSLocalizedString(@"Delete Note", @"Delete Note Undo");
     } else {
         actionName = NSLocalizedString(@"Delete Notes", @"Delete Notes Undo");
@@ -714,14 +1104,35 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
 //    }
     
     if ([self.delegate respondsToSelector:@selector(deleteNotes:)]) {
+        
         // leave it to the delegate
         [self.delegate deleteNotes:notes];
     } else {
         // talk to the MOC ourselves
+        NSManagedObjectContext *context = self.managedObjectContext;
         for (NSManagedObject *object in notes) {
-            [self.managedObjectContext deleteObject:object];
+            [context deleteObject:object];
         }
     }
+
+    // give time to interface update
+//    double delayInSeconds = 0.2;
+//    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+//    dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+//        if ([self.delegate respondsToSelector:@selector(deleteNotes:)]) {
+//            
+//            // leave it to the delegate
+//            [self.delegate deleteNotes:notes];
+//        } else {
+//            // talk to the MOC ourselves
+//            [self.managedObjectContext performBlockAndWait:^{
+//                for (NSManagedObject *object in notes) {
+//                    [self.managedObjectContext deleteObject:object];
+//                }
+//            }];
+//        }
+//        
+//    });
     
 //    NSError *error;
 //    if (![self.managedObjectContext save:&error]) {
@@ -734,6 +1145,25 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
 
 
 //    [self.managedObjectContext.undoManager endUndoGrouping];
+
+}
+
+- (void)removeNotes:(NSArray *)notes
+{
+
+    // remove notes from selected categories
+    
+    // Undo
+    NSString *actionName;
+    if (notes.count == 1) {
+        actionName = NSLocalizedString(@"Remove note from Category", @"Remove note from Category Undo");
+    } else {
+        actionName = NSLocalizedString(@"Remove notes from Category", @"Remove notes from Category Undo");
+    }
+    [self.managedObjectContext.undoManager setActionName:actionName];
+    
+    // just tell super
+    [self removeObjects:notes];
 
 }
 
@@ -751,7 +1181,7 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
     }
     [self.managedObjectContext.undoManager setActionName:actionName];
 
-    for (Category *category in categories) {
+    for (NPCategory *category in categories) {
         [category removeNotes:[NSSet setWithArray:notes]];
     }
 
@@ -787,7 +1217,7 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
     if (findString.length > 0) {
         if (searchMode == searchModeEasy) {
         
-            filterPredicate = [NSPredicate predicateWithFormat:@"(noteText CONTAINS[cd] %@) OR (self IN %@)", findString, self.notesToIncludeInFilter];
+            filterPredicate = [NSPredicate predicateWithFormat:@"(trashFlag = NO  AND noteText CONTAINS[cd] %@) OR (self IN %@)", findString, self.notesToIncludeInFilter];
 
         } else {
             
@@ -798,7 +1228,7 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
                 return;
             }
             
-            filterPredicate = [NSPredicate predicateWithFormat:@"(noteText MATCHES[cd] %@) OR (self IN %@)", findString, self.notesToIncludeInFilter];
+            filterPredicate = [NSPredicate predicateWithFormat:@"(trashFlag = NO  AND noteText MATCHES[cd] %@) OR (self IN %@)", findString, self.notesToIncludeInFilter];
             
         }
     }
@@ -834,6 +1264,16 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
     
 }
 
+//- (void)refresh
+//{
+//
+//    NSLog(@"Linked notes: %@", [self.categoriesController.selection valueForKey:@"notes"]);
+////    NSPredicate *predicate = self.filterPredicate;
+////    self.filterPredicate = nil;
+////    self.filterPredicate = predicate;
+//    
+//}
+
 #pragma mark - import handling
 
 - (void)importNotesAtURLs:(NSArray *)URLs
@@ -843,11 +1283,12 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
         [self.delegate tableArrayController:self
                         importNotesAtURLs:URLs
                              intoCategories:[self selectedCategories]
-                          completionHandler:^(NSArray *importedNotes) {
+                          completionHandler:NULL];
+//         ^(NSArray *importedNotes) {
 //                              if (importedNotes && importedNotes.count > 0) {
 //                                  [self addObjects:importedNotes];
 //                              }
-                          }];
+//                          }];
     }
     
 //	NSFileManager *fileManager = [[NSFileManager alloc] init];
@@ -1445,6 +1886,77 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
 //	self.encodingForExport = [[NSUserDefaults standardUserDefaults] integerForKey:kExportFileEncodingKey];
 //	
 //}
+#pragma mark - Actions
+
+- (IBAction)deleteSelection:(id)sender
+{
+    
+    // ask for category removal if not called from menu
+    [self attemptNotesDeletion:self.selectedObjects askForCategoryRemoval:![sender isKindOfClass:[NSMenuItem class]]];
+
+}
+
+- (IBAction)renameNote:(id)sender
+{
+	
+	//[self endEditing];
+	if (![self endEditing]) {
+		return;
+	}
+    
+	NSInteger clickedRow = [self clickedRow];
+	
+	// make sure we select only the wanted row
+	if ([NPGlobalConstants indexValid:clickedRow inArray:self.arrangedObjects] && self.selectionIndex != clickedRow) {
+		// if contextual menu called a row not yet selected, select it here
+		[self selectRow:clickedRow];
+	} else if (self.selectionIndexes.count != 1) {
+		// if more than 1 note selected, select only 1 here
+		[self selectRow:self.selectionIndex];
+	}
+	// edit the note name
+	[self editRow:self.selectionIndex];
+	
+}
+
+- (IBAction)deleteClicked:(id)sender
+{
+    
+    NSInteger clickedRow = [self clickedRow];
+    
+    NSArray *notes = self.arrangedObjects;
+    if ([NPGlobalConstants indexValid:clickedRow inArray:notes]) {
+        [self attemptNotesDeletion:[notes objectsAtIndexes:[NSIndexSet indexSetWithIndex:clickedRow]]
+             askForCategoryRemoval:NO];
+    }
+
+}
+
+- (IBAction)UnlinkSelectedNotes:(id)sender
+{
+    
+    [self remove:self];
+    
+}
+
+- (IBAction)unlinkClickedNote:(id)sender
+{
+    
+    NSInteger clickedRow = [self clickedRow];
+    
+    NSArray *notes = self.arrangedObjects;
+    if ([NPGlobalConstants indexValid:clickedRow inArray:notes]) {
+        [self removeObject:self.arrangedObjects[clickedRow]];
+    }
+    
+}
+
+- (IBAction)unlinkAllNotes:(id)sender
+{
+    
+    [self removeNotes:self.arrangedObjects];
+    
+}
 
 #pragma mark - Table View Datasource
 
@@ -1478,11 +1990,49 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
         }
     } else {
         // must be files, accept the drop on a whole table level
-        [aTableView setDropRow:-1 dropOperation:NSTableViewDropOn];
-        return NSDragOperationCopy;
+        
+        // check for files using Filenames pasteboard type, using URL pasteboard type will get only 1 item
+        NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSFilenamesPboardType];
+        
+        // get them into a set
+        NSSet *filePathsSet = [NSSet setWithArray:filePaths];
+        filePathsSet = [filePathsSet objectsPassingTest:^BOOL(id obj, BOOL *stop) {
+            
+            // check for aliases
+            NSNumber __autoreleasing *value = nil;
+            
+            if ([[NSURL fileURLWithPath:obj] getResourceValue:&value
+                                                       forKey:NSURLIsAliasFileKey
+                                                        error:NULL]) {
+                if (value.boolValue) {
+                    // it's an alias, needs to be resolved but sandbox doesn't like it
+                    // so ignore this item
+                    return NO;
+                }
+                
+            } else {
+                // some error occurred
+                return NO;
+                
+            }
+            
+            return  YES;
+            
+        }];
+        
+        // get the filtered set back into the array
+        filePaths = filePathsSet.allObjects;
+        
+        if (filePaths.count > 0) {
+            [aTableView setDropRow:-1 dropOperation:NSTableViewDropOn];
+            [info setNumberOfValidItemsForDrop:filePaths.count];
+            return NSDragOperationCopy;
+        }
         
     }
 
+    return NSDragOperationNone;
+    
 //	NSData *data = [[info draggingPasteboard] dataForType:kRowIndexesDataType];
 //	if (data) {
 //		
@@ -1527,10 +2077,10 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
             
             // create an array of notes holding the note's name and data
             NSMutableArray *notesArray = [NSMutableArray arrayWithCapacity:[draggedNotes count]];
-            for (Note *note in draggedNotes) {
+            for (NPNote *note in draggedNotes) {
                 
                 // make a copy of the item
-                Note *noteToAdd = [self noteWithNote:note];
+                NPNote *noteToAdd = [self noteWithNote:note];
                 if (noteToAdd) {
                     // add it to the array
                     [notesArray addObject:noteToAdd];
@@ -1637,6 +2187,20 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
     [self.tableView reloadDataForRowIndexes:[NSIndexSet indexSetWithIndexesInRange:[self.tableView rowsInRect:self.tableView.superview.bounds]]
                               columnIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)]];
     
+    if ([self.delegate respondsToSelector:@selector(tableViewColumnDidResize:)]) {
+        [self.delegate tableViewColumnDidResize:aNotification];
+    }
+
+    
+}
+
+- (void)tableViewColumnDidMove:(NSNotification *)notification
+{
+    
+    if ([self.delegate respondsToSelector:@selector(tableViewColumnDidMove:)]) {
+        [self.delegate tableViewColumnDidMove:notification];
+    }
+    
 }
 
 - (void)tableView:(NSTableView *)tableView didAddRowView:(NSTableRowView *)rowView forRow:(NSInteger)row
@@ -1654,102 +2218,182 @@ static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION
 }
 
 // NPTableview delegate methods
-- (void)deleteSelection
-{
-    
-    if (![self canRemove]) {
+//- (void)deleteSelection
+//{
+//    
+//    [self attemptNotesDeletion:self.selectedObjects askForCategoryRemoval:YES];
+//    
+////    return;
+////    
+////    if (![self canRemove]) {
+////
+////        NSBeep();
+////        if ([self.categoriesController.selection valueForKeyPath:@"categoryName"] == NSMultipleValuesMarker) {
+////            [NSAlert showSheetModalForWindow:self.tableView.window
+////                                     message:NSLocalizedString(@"Can't remove notes when more than one category is selected", @"Can't remove notes when more than one category is selected")
+////                             informativeText:NSLocalizedString(@"Select only one category and try again", @"Select only one category and try again")
+////                                  alertStyle:NSInformationalAlertStyle
+////                           cancelButtonTitle:nil
+////                           otherButtonTitles:@[NSLocalizedString(@"Ok", @"Ok")]
+////                      suppressionButtonTitle:nil
+////                                   onDismiss:nil
+//////                                   onDismiss:^(NSInteger buttonIndex) {
+//////                                       NSLog(@"button pressed %li", (long)buttonIndex);
+//////                                   }
+////                                    onCancel:nil];
+////        }
+////        return;
+////        
+////    }
+////    
+////    if ([self.categoriesController categorySelected]) {
+////
+////		// if a category is selected user have to decide if remove notes from category or delete them from the database
+////        NSString *selectedCategories = [NSString stringWithFormat:@"%@: %@",
+////                                        (self.categoriesController.selectedObjects.count == 1 ? NSLocalizedString(@"Selected category is", @"Selected category is") :
+////                                         NSLocalizedString(@"Selected categories are", @"Selected categories are")),
+////                                        [self.categoriesController selectedCategoryNames]];
+////        
+////        [NSAlert showSheetModalForWindow:self.tableView.window
+////                                 message:NSLocalizedString(@"Do you want to delete the selected notes or remove them from the selected categories?", @"Remove Selected from Category Message")
+////                         informativeText:selectedCategories
+////                              alertStyle:NSWarningAlertStyle
+////                       cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
+////                       otherButtonTitles:@[NSLocalizedString(@"Remove from Category", @"Remove Notes from Category"), NSLocalizedString(@"Delete", @"Delete Notes")]
+////                  suppressionButtonTitle:nil
+////                               onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
+////                                   NSLog(@"button pressed %li", (long)buttonIndex);
+////                                   
+////                                   if (buttonIndex == 0) {
+//// 
+////                                       // remove selected notes from selected categories
+////                                       
+////                                       // Undo
+////                                       NSString *actionName;
+////                                       if (self.selectedObjects.count == 1) {
+////                                           actionName = NSLocalizedString(@"Remove note from Category", @"Remove note from Category Undo");
+////                                       } else {
+////                                           actionName = NSLocalizedString(@"Remove notes from Category", @"Remove notes from Category Undo");
+////                                       }
+////                                       [self.managedObjectContext.undoManager setActionName:actionName];
+////                                       
+////                                       // just tell super
+////                                       [super deleteSelection];
+////                                       
+////
+////                                   } else {
+////                                       
+////                                       // delete notes from the store
+////                                       [self deleteNotes:self.selectedObjects];
+////
+////                                  }
+////                                   
+////                               }
+////                                onCancel:^{
+////                                    NSLog(@"cancelled");
+////                                    // do nothing
+////                                    
+////                                }];
+////        
+////    } else if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
+////
+////        // no category is selected and no option key pressed, so user have to decide if really wants to delete them from the database
+////        [NSAlert showSheetModalForWindow:self.tableView.window
+////                                 message:NSLocalizedString(@"Do you want to delete the selected notes?", @"Delete Selected Notes Message")
+////                         informativeText:nil
+////                              alertStyle:NSWarningAlertStyle
+////                       cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
+////                       otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete Notes")]
+////                  suppressionButtonTitle:nil
+////                               onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
+////                                   NSLog(@"button pressed %li", (long)buttonIndex);
+////                                   
+////                                   // delete notes from the store
+////                                   [self deleteNotes:self.selectedObjects];
+////                                   
+////                               }
+////                                onCancel:^{
+////                                    NSLog(@"cancelled");
+////                                    // do nothing
+////                                    
+////                                }];
+////
+////	} else {
+////		
+////		// no category is selected and option key pressed, so delete notes without asking
+////        [self deleteNotes:self.selectedObjects];
+////		
+////	}
+//    
+//}
 
-        NSBeep();
-        if ([self.categoriesController.selection valueForKeyPath:@"categoryName"] == NSMultipleValuesMarker) {
-            [NSAlert showSheetModalForWindow:self.tableView.window
-                                     message:NSLocalizedString(@"Can't remove notes when more than one category is selected", @"Can't remove notes when more than one category is selected")
-                             informativeText:NSLocalizedString(@"Select only one category and try again", @"Select only one category and try again")
-                                  alertStyle:NSInformationalAlertStyle
-                           cancelButtonTitle:nil
-                           otherButtonTitles:@[NSLocalizedString(@"Ok", @"Ok")]
-                                   onDismiss:nil
-//                                   onDismiss:^(NSInteger buttonIndex) {
-//                                       NSLog(@"button pressed %li", (long)buttonIndex);
-//                                   }
-                                    onCancel:nil];
-        }
-        return;
-        
-    }
-    
-    if ([self.categoriesController categorySelected]) {
-
-		// if a category is selected user have to decide if remove notes from category or delete them from the database
-        NSString *selectedCategories = [NSString stringWithFormat:NSLocalizedString(@"Selected categories are: %@", @"Selected categories are"), [self.categoriesController selectedcategoryNames]];
-        [NSAlert showSheetModalForWindow:self.tableView.window
-                                 message:NSLocalizedString(@"Do you want to delete the selected notes or remove them from the selected categories?", @"Remove Selected from Category Message")
-                         informativeText:selectedCategories
-                              alertStyle:NSWarningAlertStyle
-                       cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
-                       otherButtonTitles:@[NSLocalizedString(@"Remove from Category", @"Remove Notes from Category"), NSLocalizedString(@"Delete", @"Delete Notes")]
-                               onDismiss:^(NSInteger buttonIndex) {
-                                   NSLog(@"button pressed %li", (long)buttonIndex);
-                                   
-                                   if (buttonIndex == 0) {
- 
-                                       // remove selected notes from selected categories
-                                       
-                                       // Undo
-                                       NSString *actionName;
-                                       if (self.selectedObjects.count == 1) {
-                                           actionName = NSLocalizedString(@"Remove note from Category", @"Remove note from Category Undo");
-                                       } else {
-                                           actionName = NSLocalizedString(@"Remove notes from Category", @"Remove notes from Category Undo");
-                                       }
-                                       [self.managedObjectContext.undoManager setActionName:actionName];
-                                       
-                                       // just tell super
-                                       [super deleteSelection];
-                                       
-
-                                   } else {
-                                       
-                                       // delete notes from the store
-                                       [self deleteNotes:self.selectedObjects];
-
-                                  }
-                                   
-                               }
-                                onCancel:^{
-                                    NSLog(@"cancelled");
-                                    // do nothing
-                                    
-                                }];
-        
-    } else if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
-
-        // no category is selected and no option key pressed, so user have to decide if really wants to delete them from the database
-        [NSAlert showSheetModalForWindow:self.tableView.window
-                                 message:NSLocalizedString(@"Do you want to delete the selected notes?", @"Delete Selected Notes Message")
-                         informativeText:nil
-                              alertStyle:NSWarningAlertStyle
-                       cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
-                       otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete Notes")]
-                               onDismiss:^(NSInteger buttonIndex) {
-                                   NSLog(@"button pressed %li", (long)buttonIndex);
-                                   
-                                   // delete notes from the store
-                                   [self deleteNotes:self.selectedObjects];
-                                   
-                               }
-                                onCancel:^{
-                                    NSLog(@"cancelled");
-                                    // do nothing
-                                    
-                                }];
-
-	} else {
+#pragma mark Menu Delegate
+// we're the delegate of our contextual menu
+- (void)menuNeedsUpdate:(NSMenu *)menu {
+	
+	NSInteger clickedRow = [self clickedRow];
+	
+	if (clickedRow == -1) {
+		// disable most items
+		NSArray *items = [menu itemArray];
+		for (NSMenuItem *item in items) {
+			if ([item tag] > 200) {
+				[item setEnabled:NO];
+			}
+		}
 		
-		// no category is selected and option key pressed, so delete notes without asking
-        [self deleteNotes:self.selectedObjects];
+		return;
 		
 	}
-    
+	
+	NSIndexSet *selectedRows = [self selectionIndexes];
+	NSMenuItem *item = nil;  //[menu itemWithTag:kNotesListContextMenuDeleteTag];
+	
+	if ([selectedRows containsIndex:clickedRow]) {
+		item = [menu itemWithTag:kNotesListContextMenuDuplicateTag];
+		[item setTitle:NSLocalizedString(@"Duplicate Selected Notes", @"Duplicate Selected Notes")];
+		[item setAction:@selector(duplicateSelectedNotes:)];
+		
+		item = [menu itemWithTag:kNotesListContextMenuOpenSeparateWindowTag];
+		[item setTitle:NSLocalizedString(@"Open Selected Notes in Separate Window", @"Open Selected Notes in Separate Window")];
+		[item setAction:@selector(openSelectedNotesInSeparateWindow:)];
+		
+		item = [menu itemWithTag:kNotesListContextMenuDeleteTag];
+		[item setTitle:NSLocalizedString(@"Delete Selected Notes…", @"Delete Selected Notes")];
+		[item setAction:@selector(deleteSelectedNotes:)];
+		
+		item = [menu itemWithTag:kNotesListContextMenuRemoveTag];
+		[item setTitle:NSLocalizedString(@"Remove Selected Notes From Category", @"Remove Selected Notes")];
+		[item setAction:@selector(unlinkSelectedNotes:)];
+		//		[item setEnabled:[self isCategorySelected]];
+		
+		item = [menu itemWithTag:kNotesListContextMenuExportTag];
+		[item setTitle:NSLocalizedString(@"Export Selected Notes…", @"Export Selected Notes")];
+		[item setAction:@selector(exportSelectedNotes:)];
+		
+	} else {
+		item = [menu itemWithTag:kNotesListContextMenuDuplicateTag];
+		[item setTitle:NSLocalizedString(@"Duplicate Note", @"Duplicate Note")];
+		[item setAction:@selector(duplicateClickedNote:)];
+		
+		item = [menu itemWithTag:kNotesListContextMenuOpenSeparateWindowTag];
+		[item setTitle:NSLocalizedString(@"Open Note in Separate Window", @"Open Note in Separate Window")];
+		[item setAction:@selector(openClickedNoteInSeparateWindow:)];
+		
+		item = [menu itemWithTag:kNotesListContextMenuDeleteTag];
+		[item setTitle:NSLocalizedString(@"Delete Note…", @"Delete Note")];
+		[item setAction:@selector(deleteClickedNote:)];
+		
+		item = [menu itemWithTag:kNotesListContextMenuRemoveTag];
+		[item setTitle:NSLocalizedString(@"Remove Note From Category", @"Remove Note")];
+		[item setAction:@selector(unlinkClickedNote:)];
+		//		[item setEnabled:[self isCategorySelected]];
+		
+		item = [menu itemWithTag:kNotesListContextMenuExportTag];
+		[item setTitle:NSLocalizedString(@"Export Note…", @"Export Note")];
+		[item setAction:@selector(exportClickedNote:)];
+	}
+	
 }
 
 

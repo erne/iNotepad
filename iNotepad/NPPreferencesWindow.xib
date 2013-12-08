@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="4510" systemVersion="12F45" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+    <dependencies>
+        <deployment defaultVersion="1080" identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="4510"/>
+    </dependencies>
+    <objects>
+        <customObject id="-2" userLabel="File's Owner" customClass="NPPreferencesWindowController">
+            <connections>
+                <outlet property="contentBox" destination="tYU-rs-gyl" id="bJx-c1-p9W"/>
+                <outlet property="defaultFontColorWell" destination="BeG-iB-bHX" id="8Ki-K1-uTi"/>
+                <outlet property="defaultFontText" destination="nD1-f5-hde" id="OYJ-eV-fWk"/>
+                <outlet property="formatsPopup" destination="Kdg-bq-KTX" id="SmZ-Kj-6pG"/>
+                <outlet property="generalPane" destination="dRq-cn-acP" id="KPe-lR-4vz"/>
+                <outlet property="unitsPopup" destination="vc3-LI-C5G" id="SXt-09-J8H"/>
+                <outlet property="window" destination="SpZ-Ss-u9V" id="ojE-X8-WyE"/>
+            </connections>
+        </customObject>
+        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
+        <customObject id="-3" userLabel="Application"/>
+        <window title="Preferences" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" hidesOnDeactivate="YES" oneShot="NO" showsToolbarButton="NO" visibleAtLaunch="NO" frameAutosaveName="PreferencesWindow" animationBehavior="default" id="SpZ-Ss-u9V" customClass="NSPanel">
+            <windowStyleMask key="styleMask" titled="YES" closable="YES" utility="YES"/>
+            <windowCollectionBehavior key="collectionBehavior" fullScreenAuxiliary="YES"/>
+            <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
+            <rect key="contentRect" x="245" y="718" width="540" height="295"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1178"/>
+            <view key="contentView" autoresizesSubviews="NO" id="tYU-rs-gyl" customClass="NSBox">
+                <rect key="frame" x="0.0" y="0.0" width="540" height="295"/>
+                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+            </view>
+            <toolbar key="toolbar" implicitIdentifier="49BAF8DE-0200-4DFA-81D0-D911149DD7BF" explicitIdentifier="PreferencesToolbar" autosavesConfiguration="NO" allowsUserCustomization="NO" displayMode="iconAndLabel" sizeMode="regular" id="Iru-Hf-w9b">
+                <allowedToolbarItems>
+                    <toolbarItem implicitItemIdentifier="FB9D5B0E-7096-42D7-A32A-CEA2BDFF4813" explicitItemIdentifier="GeneralPane" label="General" paletteLabel="General" toolTip="Set general preferences" image="NSPreferencesGeneral" selectable="YES" id="ljQ-Wf-dij">
+                        <connections>
+                            <action selector="panelSelected:" target="-2" id="h67-Ob-QeX"/>
+                        </connections>
+                    </toolbarItem>
+                </allowedToolbarItems>
+                <defaultToolbarItems>
+                    <toolbarItem reference="ljQ-Wf-dij"/>
+                </defaultToolbarItems>
+            </toolbar>
+            <connections>
+                <outlet property="delegate" destination="-2" id="Z9I-ah-bjA"/>
+            </connections>
+        </window>
+        <customView id="dRq-cn-acP" userLabel="General Pane">
+            <rect key="frame" x="0.0" y="0.0" width="540" height="295"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+            <subviews>
+                <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="xZQ-e1-fK1">
+                    <rect key="frame" x="64" y="193" width="78" height="17"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Ruler Units:" id="xFp-ys-61W">
+                        <font key="font" metaFont="system"/>
+                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+                <popUpButton toolTip="Set the measurement unit for the ruler" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="vc3-LI-C5G">
+                    <rect key="frame" x="76" y="161" width="177" height="26"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <popUpButtonCell key="cell" type="push" title="Inches" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="rhc-AB-NKN" id="TBG-5E-vfr">
+                        <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="menu"/>
+                        <menu key="menu" title="OtherViews" id="JbH-fy-a4M">
+                            <items>
+                                <menuItem title="Inches" state="on" id="rhc-AB-NKN"/>
+                                <menuItem title="Item 2" id="Dbm-04-zER"/>
+                                <menuItem title="Item 3" id="6C7-Ng-D5c"/>
+                            </items>
+                        </menu>
+                    </popUpButtonCell>
+                    <connections>
+                        <action selector="unitsPopupAction:" target="-2" id="jo1-mE-ksu"/>
+                        <binding destination="PnK-N7-1Da" name="content" keyPath="arrangedObjects" id="MfL-AA-OMx"/>
+                        <binding destination="PnK-N7-1Da" name="contentObjects" keyPath="arrangedObjects.object" previousBinding="MfL-AA-OMx" id="Fo6-km-XF1"/>
+                        <binding destination="PnK-N7-1Da" name="contentValues" keyPath="arrangedObjects.title" previousBinding="Fo6-km-XF1" id="dng-20-743"/>
+                        <binding destination="bER-L5-ELi" name="selectedObject" keyPath="values.RulerUnits" previousBinding="dng-20-743" id="e7i-Qf-TRK"/>
+                    </connections>
+                </popUpButton>
+                <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="fP1-DE-nDr">
+                    <rect key="frame" x="52" y="258" width="90" height="17"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Default Font:" id="gsG-Fj-awc">
+                        <font key="font" metaFont="system"/>
+                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+                <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="QaB-b9-bcP">
+                    <rect key="frame" x="30" y="73" width="112" height="17"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Export Encoding:" id="hXl-OD-MFJ">
+                        <font key="font" metaFont="system"/>
+                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+                <popUpButton toolTip="Set the default encoding for exported notes" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EdC-c7-1TX">
+                    <rect key="frame" x="76" y="28" width="311" height="26"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <popUpButtonCell key="cell" type="push" title="Automatic" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="hI4-dm-sJp" id="5lg-jg-7la" customClass="EncodingsPopUpButtonCell">
+                        <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="menu"/>
+                        <menu key="menu" title="OtherViews" id="jTp-ko-mMF">
+                            <items>
+                                <menuItem title="Automatic" state="on" id="hI4-dm-sJp"/>
+                            </items>
+                        </menu>
+                    </popUpButtonCell>
+                </popUpButton>
+                <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Nim-FO-qh7">
+                    <rect key="frame" x="30" y="128" width="112" height="17"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Export Format:" id="yq3-hx-zbf">
+                        <font key="font" metaFont="system"/>
+                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+                <popUpButton toolTip="Set the default format for exported notes" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Kdg-bq-KTX">
+                    <rect key="frame" x="76" y="96" width="311" height="26"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <popUpButtonCell key="cell" type="push" title="Automatic" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="5Cv-OA-bdI" id="m8M-y1-Njz">
+                        <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="menu"/>
+                        <menu key="menu" title="OtherViews" id="caY-OG-po5">
+                            <items>
+                                <menuItem title="Automatic" state="on" id="5Cv-OA-bdI"/>
+                            </items>
+                        </menu>
+                    </popUpButtonCell>
+                    <connections>
+                        <binding destination="7Gg-xQ-ksu" name="content" keyPath="arrangedObjects" id="1US-bf-qRT"/>
+                        <binding destination="7Gg-xQ-ksu" name="contentObjects" keyPath="arrangedObjects.object" previousBinding="1US-bf-qRT" id="gTo-KF-oe5"/>
+                        <binding destination="7Gg-xQ-ksu" name="contentValues" keyPath="arrangedObjects.title" previousBinding="gTo-KF-oe5" id="TR2-O4-gey"/>
+                        <binding destination="bER-L5-ELi" name="selectedObject" keyPath="values.ExportFileType" previousBinding="TR2-O4-gey" id="19P-Ub-fl1"/>
+                    </connections>
+                </popUpButton>
+                <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="4ad-BY-RdR">
+                    <rect key="frame" x="30" y="60" width="248" height="14"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="(used only for plain text format)" id="Kwx-wT-T5E">
+                        <font key="font" metaFont="smallSystem"/>
+                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+                <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="nD1-f5-hde">
+                    <rect key="frame" x="75" y="213" width="370" height="40"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" alignment="center" title="Default Font:" allowsEditingTextAttributes="YES" id="Mt1-eA-r2g">
+                        <font key="font" metaFont="system"/>
+                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+                <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BeG-iB-bHX">
+                    <rect key="frame" x="479" y="222" width="23" height="23"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                    <connections>
+                        <action selector="fontColorAction:" target="-2" id="6Nb-rN-hQL"/>
+                        <binding destination="bER-L5-ELi" name="value" keyPath="values.DefaultFontColor" id="J99-To-05o">
+                            <dictionary key="options">
+                                <string key="NSValueTransformerName">NSKeyedUnarchiveFromData</string>
+                            </dictionary>
+                        </binding>
+                    </connections>
+                </colorWell>
+                <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AIk-h2-a86">
+                    <rect key="frame" x="448" y="222" width="23" height="23"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <buttonCell key="cell" type="smallSquare" bezelStyle="smallSquare" image="NSFontPanel" imagePosition="overlaps" alignment="center" state="on" imageScaling="proportionallyDown" inset="2" id="Zh6-c1-wcR">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <action selector="fontsPanelAction:" target="-2" id="ENG-W4-yHn"/>
+                    </connections>
+                </button>
+            </subviews>
+        </customView>
+        <userDefaultsController representsSharedInstance="YES" id="bER-L5-ELi"/>
+        <arrayController id="7Gg-xQ-ksu" userLabel="Formats Array Controller">
+            <connections>
+                <binding destination="-2" name="contentArray" keyPath="formatsArray" id="ZKF-4s-R0t"/>
+            </connections>
+        </arrayController>
+        <arrayController id="PnK-N7-1Da" userLabel="Units Array Controller">
+            <connections>
+                <binding destination="-2" name="contentArray" keyPath="unitsArray" id="AZf-6N-UjT"/>
+            </connections>
+        </arrayController>
+    </objects>
+    <resources>
+        <image name="NSFontPanel" width="32" height="32"/>
+        <image name="NSPreferencesGeneral" width="32" height="32"/>
+    </resources>
+</document>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.apimac.iNotepad.Help</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>iNotepad</string>
+	<key>CFBundlePackageType</key>
+	<string>BNDL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1</string>
+	<key>CFBundleSignature</key>
+	<string>hbwr</string>
+	<key>CFBundleVersion</key>
+	<string>1.0</string>
+	<key>HPDBookAccessPath</key>
+	<string>iNotepadHelp.html</string>
+	<key>HPDBookIconPath</key>
+	<string>shrd/iNotepadIcon.png</string>
+	<key>HPDBookIndexPath</key>
+	<string>iNotepad.helpindex</string>
+	<key>HPDBookKBProduct</key>
+	<string>iNotepad</string>
+	<key>HPDBookKBURL</key>
+	<string>http://www.apimac.com/support/</string>
+	<key>HPDBookTitle</key>
+	<string>iNotepad Help</string>
+	<key>HPDBookType</key>
+	<string>3</string>
+	<key>HPDBookTopicListCSSPath</key>
+	<string>sty/topiclist.css</string>
+	<key>HPDBookTopicListTemplatePath</key>
+	<string>sty/topiclist.xquery</string>
+</dict>
+</plist>

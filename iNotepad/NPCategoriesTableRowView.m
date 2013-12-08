@@ -37,6 +37,9 @@
     
     if ([keyPath isEqualToString:@"hilite"]) {
         self.needsDisplay = YES;
+    } else {
+        // we didn't handle it so maybe super will do
+        [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
     }
     
 }

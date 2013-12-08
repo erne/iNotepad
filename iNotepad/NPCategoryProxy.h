@@ -7,7 +7,7 @@
 //
 
 #import <Foundation/Foundation.h>
-#import "Category+Additions.h"
+#import "NPCategory+Additions.h"
 
 @class Note;
 

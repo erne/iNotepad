@@ -8,12 +8,14 @@
 
 #import "NPNoteWindowController.h"
 #import "NPDocument.h"
-#import "Note+Additions.h"
+#import "NPNote+Additions.h"
+#import "NPImageViewController.h"
 
 @interface NPNoteWindowController ()
 
 // events handling
-- (void)noteSelected:(Note *)note;
+- (void)noteSelected:(NPNote *)note;
+- (void)handleRulerUnitsChange:(NSNotification *)aNotification;
 
 - (void)showMainWindow:(id)sender;
 - (void)deleteNote;
@@ -45,7 +47,7 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
 //}
 
 // the designated initializer
-- (id)initWithNote:(Note *)note
+- (id)initWithNote:(NPNote *)note
 {
     
     if (note) {
@@ -61,11 +63,7 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
 
 - (void)dealloc
 {
-    
-//    [self.document removeObserver:self
-//                       forKeyPath:@"selectedNote"
-//                          context:KVO_CONTEXT_NOTES_SELECTION_CHANGED];
-//    
+
     // nil the textView (unsafe_unretained)
     self.noteText = nil;
 
@@ -81,7 +79,7 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
         
         NSLog(@"New selection: %@", change[NSKeyValueChangeNewKey]);
         
-        [self noteSelected:(Note *)change[NSKeyValueChangeNewKey]];
+        [self noteSelected:(NPNote *)change[NSKeyValueChangeNewKey]];
         
     }
     
@@ -105,6 +103,12 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
                     forKeyPath:@"selectedNote"
                        options:NSKeyValueObservingOptionNew
                        context:KVO_CONTEXT_NOTES_SELECTION_CHANGED];
+    
+	// Observe the ruler preferences change
+    [[NSNotificationCenter defaultCenter] addObserver:self
+											 selector:@selector(handleRulerUnitsChange:)
+												 name:kRulerUnitsChangeNotification
+											   object:nil];
 
 	// get our document controller
 //	NPDocument *document = [self document];
@@ -231,7 +235,12 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
 	
 	// when user closes our window by clicking the close widget holding the option key
 	// we want to close only the subwindows related to the current notepad DB document
-	if ([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask) {
+
+    // check for option key pressed
+    NSUInteger flags = [[NSApp currentEvent] modifierFlags] & NSDeviceIndependentModifierFlagsMask;
+    BOOL optionPressed = (flags == NSAlternateKeyMask);
+
+	if (optionPressed) {
 		[[self document] closeAllNoteWindows];
 		return;
 	}
@@ -243,7 +252,7 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
 
 #pragma mark - Events handling
 
-- (void)noteSelected:(Note *)note
+- (void)noteSelected:(NPNote *)note
 {
     
     // handle text storage to sync with main window
@@ -351,7 +360,22 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
     
 }
 
+- (void)handleRulerUnitsChange:(NSNotification *)aNotification
+{
+	
+	// the prefs window will notify us for ruler units change
+	[[[self.noteText enclosingScrollView] horizontalRulerView] setMeasurementUnits:[[aNotification userInfo] objectForKey:kRulerUnitsKey]];
+	
+}
+
 #pragma mark - Note Data Provider Protocol
+
+- (NSArray *)selectedNotes
+{
+    
+    return @[self.noteItem];
+    
+}
 
 - (NSView *)printView
 {
@@ -388,6 +412,30 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
 
 #pragma mark Text View delegate
 
+- (void)textView:(NSTextView *)aTextView doubleClickedOnCell:(id < NSTextAttachmentCell >)cell inRect:(NSRect)cellFrame atIndex:(NSUInteger)charIndex
+{
+    
+    NSLog(@"attachment: %@", cell.attachment);
+    
+    if ([cell isKindOfClass:[NSTextAttachmentCell class]]) {
+        NSImage *image = [(NSTextAttachmentCell *)cell image];
+        if (image) {
+            // the cell has an image
+            
+            [self.document.undoManager removeAllActionsWithTarget:aTextView.textStorage];
+            
+            [self.noteText editImage:image
+                             forCell:(NSTextAttachmentCell *)cell
+                              inRect:cellFrame
+                             atIndex:charIndex];
+            
+            return;
+            
+        }
+    }
+    
+}
+
 //- (NSRange)textView:(NSTextView *)textView willChangeSelectionFromCharacterRange:(NSRange)oldSelectedCharRange toCharacterRange:(NSRange)newSelectedCharRange
 //{
 //    
@@ -398,8 +446,10 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
 //- (void)textDidChange:(NSNotification *)aNotification
 //{
 //	
-//	// set the dirty flag
-//    self.noteDirty = YES;
+////	// set the dirty flag
+////    self.noteDirty = YES;
+//    [self.document updateNoteInfoForNotes:self.selectedNotes
+//                             withProvider:self];
 //	
 //}
 
@@ -420,7 +470,39 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
 //    
 //}
 
+#pragma mark - Font Manager protocol
+
+- (NSDictionary *)convertAttributes:(NSDictionary *)attributes
+{
+    
+	// used by the changeAttributes method of NSTextView
+	return self.document.defaultStringAttributes;
+	
+}
+
 #pragma mark - Window delegate
+
+- (void)windowDidBecomeMain:(NSNotification *)notification
+{
+    
+    [self.document noteDataProviderDidBecomeMain:self];
+    
+}
+
+- (void)windowDidResignMain:(NSNotification *)notification
+{
+    
+    [self.document noteDataProviderDidResignMain:self];
+    
+}
+
+//- (void)windowDidBecomeKey:(NSNotification *)notification
+//{
+//    
+//    [self.document updateNoteInfoForNotes:self.selectedNotes
+//                             withProvider:self];
+//    
+//}
 
 - (void)windowDidResignKey:(NSNotification *)notification
 {
@@ -481,7 +563,7 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
 													 action:@selector(showNoteInMainWindow:)
 											  keyEquivalent:@""];
 	[newItem setTarget:self];
-	[newItem setImage:[NSImage imageNamed:@"Note.tiff"]];
+	[newItem setImage:[NSImage imageNamed:@"Note"]];
 	[newItem setIndentationLevel:1];
 	[newItem setState:(([self.document selectedNote] == self.noteItem) ? NSOnState : NSOffState)];
 	[menu insertItem:newItem atIndex:1];
@@ -536,12 +618,27 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
         
 	}
     
+    
+    // remove observation
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+
     [document removeObserver:self
                   forKeyPath:@"selectedNote"
                      context:KVO_CONTEXT_NOTES_SELECTION_CHANGED];
     
 
 	
+}
+
+- (NSUndoManager *)windowWillReturnUndoManager:(NSWindow *)window
+{
+    
+    if (self.noteText.imageViewController.popoverVisible) {
+        return self.noteText.imageViewController.undoManager;
+    }
+    
+    return self.undoManager;
+    
 }
 
 #pragma mark Utility methods
@@ -575,8 +672,9 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
                               alertStyle:NSWarningAlertStyle
                        cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
                        otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete Notes")]
-                               onDismiss:^(NSInteger buttonIndex) {
-                                   NSLog(@"button pressed %li", (long)buttonIndex);
+                  suppressionButtonTitle:nil
+                               onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
+                                  NSLog(@"button pressed %li", (long)buttonIndex);
                                    
                                    // delete notes from the store
                                    [self deleteNote];
@@ -600,7 +698,7 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
 - (IBAction)showNoteInMainWindow:(id)sender {
 	
 	// ask our custom document controller to select our note
-	[[self document] showNoteInMainWindow:self.noteItem];
+	[[self document] showNoteInMainWindowList:self.noteItem];
 	
 	// shift click prevents to bring main to front
 	if (([[NSApp currentEvent] modifierFlags] & NSShiftKeyMask) == NO) {
@@ -611,6 +709,33 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
 	if ([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask) {
 		[self close];
 	}
+	
+}
+
+- (IBAction)exportCurrentNote:(id)sender
+{
+    
+	// our custom document controller will do the export
+	NPDocument *document = [self document];
+	[document exportNotes:[NSArray arrayWithObject:[self noteItem]]];
+	
+}
+
+- (IBAction)setDefaultStyle:(id)sender {
+    
+	// invoke the changeAttributes method of NSTextView which in turn will invoke our convertAttributes method
+	[self.noteText changeAttributes:self];
+    
+}
+
+- (IBAction)resizeText:(id)sender {
+    
+	// use the standard tag for resizing text
+	// to simulate this create a dummy control, set its tag appropriately and pass it as sender to the shared font manager
+	NPTagMessenger *resizeMessenger = [[NPTagMessenger alloc] init];
+	NSInteger clickedSegment = [sender selectedSegment];
+	resizeMessenger.tag = [[sender cell] tagForSegment:clickedSegment];
+	[[NSFontManager sharedFontManager] modifyFont:resizeMessenger];
 	
 }
 @end

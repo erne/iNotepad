@@ -10,9 +10,9 @@
 #import "NPTableManagedObjectsArrayController.h"
 
 @class NPCategoriesArrayController;
-@class Note;
+@class NPNote;
 
-@interface NPNotesArrayController : NPTableManagedObjectsArrayController
+@interface NPNotesArrayController : NPTableManagedObjectsArrayController <NSMenuDelegate>
 
 @property (weak) IBOutlet NPCategoriesArrayController *categoriesController;
 @property (strong) IBOutlet NSDateFormatter *createdDateFormatter;
@@ -21,8 +21,15 @@
 
 //@property (strong, nonatomic) NSString *formatForExport;
 //@property NSStringEncoding encodingForExport;
+- (void)toggleNoteCreatedColumn;
+- (BOOL)noteCreatedColumnVisible;
+- (void)setNoteCreatedColumnVisible:(BOOL)value;
+- (void)toggleNoteModifiedColumn;
+- (BOOL)noteModifiedColumnVisible;
+- (void)setNoteModifiedColumnVisible:(BOOL)value;
+- (void)setSortColumn:(NSString *)columnIdentifier toKey:(NSString *)key;
 
-@property (strong, nonatomic) Note *emptyNote;
+@property (strong, nonatomic) NPNote *emptyNote;
 //@property (strong, nonatomic) Note *lastAddedNote;
 
 // notes handling
@@ -35,10 +42,18 @@
 @property (strong, nonatomic) NSMutableArray *notesToIncludeInFilter;
 - (void)filterNotes:(NSString *)findString searchMode:(searchMode)searchMode keepSelection:(BOOL)keepSelection;
 
+//- (void)refresh;
+
 // export handling
 //- (void)exportNotes:(NSArray *)notesToExport
 //              toURL:(NSURL *)noteURL
 // exportedFilesNames:(NSMutableArray *)exportedFilesNames;
 //- (void)exportNotesWithDictionary:(NSDictionary *)exportDictionary;
+
+// actions
+- (IBAction)renameNote:(id)sender;
+- (IBAction)UnlinkSelectedNotes:(id)sender;
+- (IBAction)unlinkClickedNote:(id)sender;
+- (IBAction)unlinkAllNotes:(id)sender;
 
 @end

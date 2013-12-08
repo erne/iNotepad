@@ -10,6 +10,20 @@
 
 @implementation NPManagedObjectsArrayController
 
+- (BOOL)indexValid:(NSInteger)rowIndex
+{
+	
+	return [NPGlobalConstants indexValid:rowIndex inArray:[self arrangedObjects]];
+	
+}
+
+- (BOOL)canDelete
+{
+    
+    return [super canRemove];
+    
+}
+
 - (NSArray *)selectedObjectsIDs
 {
     
@@ -36,6 +50,13 @@
     
     // make sure to return an immutable array
     return [NSArray arrayWithArray:IDURIs];    
+    
+}
+
+- (void)deleteArrangedObjects
+{
+
+    [self removeObjects:self.arrangedObjects];
     
 }
 

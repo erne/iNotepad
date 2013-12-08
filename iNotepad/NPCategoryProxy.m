@@ -7,7 +7,7 @@
 //
 
 #import "NPCategoryProxy.h"
-#import "Category+Additions.h"
+#import "NPCategory+Additions.h"
 
 #define CATEGORY_ICON [NSImage imageNamed:@"categoryIcon"]
 #define CATEGORY_ALL_ICON [NSImage imageNamed:@"categoryAll"]
@@ -16,7 +16,7 @@
 
 @property (nonatomic, strong) id categoryProxy;
 
-- (Category *)category;
+- (NPCategory *)category;
 
 @end
 
@@ -37,11 +37,11 @@
     
 }
 
-- (Category *)category
+- (NPCategory *)category
 {
     
-    if ([self.categoryProxy isKindOfClass:[Category class]]) {
-        return (Category *)self.categoryProxy;
+    if ([self.categoryProxy isKindOfClass:[NPCategory class]]) {
+        return (NPCategory *)self.categoryProxy;
     }
     
     return nil;
@@ -120,7 +120,7 @@
 }
 
 // core data accessors
-- (void)addNotesObject:(Note *)value
+- (void)addNotesObject:(NPNote *)value
 {
     
     if ([self.categoryProxy respondsToSelector:@selector(addNotesObject:)]) {
@@ -128,7 +128,7 @@
     }
 
 }
-- (void)removeNotesObject:(Note *)value
+- (void)removeNotesObject:(NPNote *)value
 {
     
     if ([self.categoryProxy respondsToSelector:@selector(removeNotesObject:)]) {

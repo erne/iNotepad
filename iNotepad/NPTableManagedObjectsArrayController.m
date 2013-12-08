@@ -74,6 +74,46 @@
 //
 //}
 
+- (BOOL)isTableEditing
+{
+    
+	return [self indexValid:[self.tableView editedRow]];
+	
+}
+
+- (BOOL) endEditing
+{
+	
+    //	return [self commitEditing];
+	if ([self isTableEditing]) {
+		return [[self.tableView window] makeFirstResponder:self.tableView];
+	}
+    
+	return YES;
+	
+}
+
+- (void) selectRow:(NSInteger)row
+{
+	
+	[self endEditing];
+	
+//	[owner setShouldDelayListChangeEvents:NO];
+	
+	[self setSelectionIndex:row];
+	[self.tableView scrollRowToVisible:row];
+	
+}
+
+- (void) editRow:(NSInteger)row
+{
+	
+	if (row < [self.tableView numberOfRows]) {
+		[self.tableView editColumn:0 row:row withEvent:nil select:YES];
+	}
+	
+}
+
 - (BOOL)selectObjects:(NSArray *)objects scrollingToSelection:(BOOL)scrollToSelection
 {
 
@@ -100,21 +140,70 @@
     
 }
 
+- (NSInteger)clickedRow
+{
+	
+	return [self.tableView clickedRow];
+	
+}
+
+- (void)toggleVisibilityColumnWithIdentifier:(NSString *)identifer
+{
+    
+	NSTableColumn *tableColumn = [self.tableView tableColumnWithIdentifier:identifer];
+	if (tableColumn) {
+		[tableColumn setHidden:![tableColumn isHidden]];
+	}
+	
+}
+
+- (BOOL)isVisibleColumnWithIdentifier:(NSString *)identifer
+{
+    
+	NSTableColumn *tableColumn = [self.tableView tableColumnWithIdentifier:identifer];
+	if (tableColumn) {
+		return ![tableColumn isHidden];
+	}
+	
+	return NO;
+	
+}
+
+- (void)setVisibleColumn:(BOOL)value withIdentifier:(NSString *)identifer
+{
+	NSTableColumn *tableColumn = [self.tableView tableColumnWithIdentifier:identifer];
+	if (tableColumn && [tableColumn isHidden] == value) {
+		[tableColumn setHidden:!value];
+	}	
+	
+}
+
+- (NSScrollView *)tableScrollView
+{
+	
+	// 1st parent is a clip view, 2nd is the ScrollView
+	NSView *aView = [self.tableView superview];
+	while (aView && ![aView isKindOfClass:[NSScrollView class]]) {
+		aView = [aView superview];
+	}
+	
+	if (!aView) {
+		// something wrong, parent scrollview not found
+		return nil;
+	}
+	
+	// ok, we got a Scrollview. Let's play with it
+	return (NSScrollView *)aView;
+	
+}
+
 #pragma mark - Tableview delegate
 
 // NPTableview delegate methods
-- (void)deleteSelection
+- (void)deleteSelectionInTableView:(NPTableView *)tableView
 {
     
-    if (![self canRemove]) {
-        
-        NSBeep();
-        
-    } else {
-        
-        [self remove:self];
-
-    }
+    [self deleteSelection:tableView];
 
 }
 
@@ -165,7 +254,37 @@
 - (IBAction)deleteSelection:(id)sender
 {
     
-    [self deleteSelection];
+    if (![self canRemove]) {
+        
+        NSBeep();
+        
+    } else {
+        
+        [self remove:self];
+        
+    }
+    
+}
+
+
+- (IBAction)deleteClicked:(id)sender
+{
+    
+    if (![self canRemove]) {
+        
+        NSBeep();
+        
+    } else {
+        
+        NSInteger clickedRow = [self clickedRow];
+        
+        if ([NPGlobalConstants indexValid:clickedRow inArray:self.arrangedObjects]) {
+            
+            [self removeObjectAtArrangedObjectIndex:clickedRow];
+            
+        }
+        
+    }
     
 }
 

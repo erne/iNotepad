@@ -8,12 +8,13 @@
 
 #import <Foundation/Foundation.h>
 
-@class Note;
+@class NPNote;
 
 @protocol NPNoteDataProvider <NSObject>
 
 @required
-- (Note *)noteItem;
+- (NPNote *)noteItem;
+- (NSArray *)selectedNotes;
 - (NSTextView *)noteText;
 - (NSView *)printView;
 - (BOOL)noteDirty;

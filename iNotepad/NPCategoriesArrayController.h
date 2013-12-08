@@ -8,23 +8,36 @@
 
 #import <Cocoa/Cocoa.h>
 #import "NPTableManagedObjectsArrayController.h"
-#import "Category+Additions.h"
+#import "NPCategory+Additions.h"
 //#import "NPAllNotesCategoryProxy.h"
 
 //@class NPAllNotesCategoryProxy;
-@class FetchedNotesCategory;
+@class NPFetchedNotesCategory;
+@class NPNotesArrayController;
 
 @interface NPCategoriesArrayController : NPTableManagedObjectsArrayController
 
+enum searchScope {
+    searchScopeCurrent = 0,
+    searchScopeAll = 1
+};
+
+@property (weak) IBOutlet NPNotesArrayController *notesArrayController;
 //@property (strong, nonatomic) NPAllNotesCategoryProxy *allNotesCategory;
-@property (strong, nonatomic) FetchedNotesCategory *allNotesCategory;
-@property (strong, nonatomic) FetchedNotesCategory *recentNotesCategory;
+@property (strong, nonatomic) NPFetchedNotesCategory *allNotesCategory;
+@property (strong, nonatomic) NPFetchedNotesCategory *recentNotesCategory;
+@property (strong, nonatomic) NPFetchedNotesCategory *noCategory;
+@property (readwrite, nonatomic) BOOL showRecentNotesCategory;
+@property (readwrite, nonatomic) BOOL showNoCategory;
 @property (strong, nonatomic) NSArray *notesToCheckIfContained;
-@property (readwrite) NSInteger searchScope;
+@property (readwrite) enum searchScope searchScope;
 
 //- (void)newCategoryWithDictionaryData:(NSDictionary *)inCategoryDictionary;
 - (void)newCategoryEditingName:(BOOL)editName;
 - (BOOL)categorySelected;
-- (NSString *)selectedcategoryNames;
+- (BOOL)userCategorySelected;
+- (BOOL)userCategoryClicked;
+- (NSString *)categoryNames:(NSArray *)categories;
+- (NSString *)selectedCategoryNames;
 
 @end

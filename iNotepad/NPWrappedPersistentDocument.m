@@ -354,27 +354,34 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
         [contentWrapper addFileWrapper:persistentStoreWrapper];
         
     } else if (inSaveOperation == NSAutosaveElsewhereOperation) {
-        // This is a "Duplicate", so make a copy of the store to the new URL.
-        filewrapper = [[NSFileWrapper alloc] initWithURL:originalURL options:NSFileWrapperReadingImmediate error:outError];
-        if (!filewrapper) {
-            NSLog(@"unable to create wrapper for %@. error: %@", inAbsoluteURL.path, [*outError localizedDescription]);
-            return NO;
-        }
-
-        // delete bundle if it exists at destination (Filewrapper recommended method WriteToURL will not overwrite)
-        if ([[NSFileManager defaultManager] fileExistsAtPath:inAbsoluteURL.path]) {
-            success = [[NSFileManager defaultManager] removeItemAtURL:inAbsoluteURL error:outError];
-            if (!success) {
-                NSLog(@"unable to remove wrapper for %@. error: %@", inAbsoluteURL.path, [*outError localizedDescription]);
+        
+        if (originalURL) {
+            // This is a "Duplicate", so make a copy of the store to the new URL.
+            filewrapper = [[NSFileWrapper alloc] initWithURL:originalURL options:NSFileWrapperReadingImmediate error:outError];
+            if (!filewrapper) {
+                NSLog(@"unable to create wrapper for %@. error: %@", inAbsoluteURL.path, [*outError localizedDescription]);
                 return NO;
             }
-        }
+            
+            // delete bundle if it exists at destination (Filewrapper recommended method WriteToURL will not overwrite)
+            if ([[NSFileManager defaultManager] fileExistsAtPath:inAbsoluteURL.path]) {
+                success = [[NSFileManager defaultManager] removeItemAtURL:inAbsoluteURL error:outError];
+                if (!success) {
+                    NSLog(@"unable to remove wrapper for %@. error: %@", inAbsoluteURL.path, [*outError localizedDescription]);
+                    return NO;
+                }
+            }
+            
+            // write the copy
+            [filewrapper writeToURL:inAbsoluteURL
+                            options:NSFileWrapperWritingWithNameUpdating
+                originalContentsURL:nil
+                              error:outError];
 
-        // write the copy
-        [filewrapper writeToURL:inAbsoluteURL
-                        options:NSFileWrapperWritingWithNameUpdating
-            originalContentsURL:nil
-                          error:outError];
+        } else {
+            NSLog(@"NSAutosaveElsewhereOperation not handled");
+            return NO;
+        }
         
     } else { // This is not a Save-As operation.
            // Just create a file wrapper pointing to the existing URL.

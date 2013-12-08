@@ -13,7 +13,7 @@
 - (id)transformedValue:(id)value
 {
 	
-	if ([value intValue] == NSNotFound) {
+	if ([value integerValue] == NSNotFound) {
 		return [NSNumber numberWithInt:0];
 	}
 	

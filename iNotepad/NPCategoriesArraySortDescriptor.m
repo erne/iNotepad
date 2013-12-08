@@ -7,7 +7,7 @@
 //
 
 #import "NPCategoriesArraySortDescriptor.h"
-#import "Category+Additions.h"
+#import "NPCategory+Additions.h"
 //#import "CalculatedCategory.h"
 
 @implementation NPCategoriesArraySortDescriptor
@@ -18,30 +18,45 @@
 //	NSLog(@"custom sort called");
 	
 	// cast proper objects
-	Category *categoryItem1 = object1;
-	Category *categoryItem2 = object2;
+	NPCategory *categoryItem1 = object1;
+	NPCategory *categoryItem2 = object2;
     
     // All notes Category always on top
-    if ([categoryItem1.identifier isEqualToString:kAllNotesCategoryIdentifier]) {
+//    if ([categoryItem1.identifier isEqualToString:kAllNotesCategoryIdentifier]) {
+    if ([categoryItem1.categoryID isEqualToString:kAllNotesCategoryIdentifier]) {
 		// represents all notes, always first item
 		return NSOrderedAscending;
     }
-    if ([categoryItem2.identifier isEqualToString:kAllNotesCategoryIdentifier]) {
+//    if ([categoryItem2.identifier isEqualToString:kAllNotesCategoryIdentifier]) {
+    if ([categoryItem2.categoryID isEqualToString:kAllNotesCategoryIdentifier]) {
 		// represents all notes, always first item
 		return NSOrderedDescending;
     }
     
     // Fixed categories always before custom ones
-    if ([categoryItem1.identifier isEqualToString:kRecentNotesCategoryIdentifier]) {
+//    if ([categoryItem1.identifier isEqualToString:kRecentNotesCategoryIdentifier]) {
+    if ([categoryItem1.categoryID isEqualToString:kRecentNotesCategoryIdentifier]) {
         // Recent notes on top
         return NSOrderedAscending;
     }
-    if ([categoryItem2.identifier isEqualToString:kRecentNotesCategoryIdentifier]) {
+//    if ([categoryItem2.identifier isEqualToString:kRecentNotesCategoryIdentifier]) {
+    if ([categoryItem2.categoryID isEqualToString:kRecentNotesCategoryIdentifier]) {
         // Recent notes on top
         return NSOrderedDescending;
     }
     
-    
+    // Fixed categories always before custom ones
+//    if ([categoryItem1.identifier isEqualToString:kNoCategoryIdentifier]) {
+    if ([categoryItem1.categoryID isEqualToString:kNoCategoryIdentifier]) {
+        // no category notes on top
+        return NSOrderedAscending;
+    }
+//    if ([categoryItem2.identifier isEqualToString:kNoCategoryIdentifier]) {
+    if ([categoryItem2.categoryID isEqualToString:kNoCategoryIdentifier]) {
+        // no category notes on top
+        return NSOrderedDescending;
+    }
+   
    
 //	NSNumber *categoryPos1 = categoryItem1.position;  // [categoryItem1 valueForKey:@"categoryID"];
 //	NSNumber *categoryPos2 = categoryItem2.position;  // [categoryItem2 valueForKey:@"categoryID"];

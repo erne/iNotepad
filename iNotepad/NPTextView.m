@@ -8,6 +8,15 @@
 
 #import "NPTextView.h"
 
+@interface NPTextView ()
+
+- (void)setImage:(NSImage *)image forCell:(NSTextAttachmentCell *)cell atIndex:(NSUInteger)charIndex;
+
+@property (strong, nonatomic) NPImageViewController *imageViewController;
+
+
+@end
+
 @implementation NPTextView
 
 @dynamic delegate;
@@ -41,6 +50,63 @@
 	
 	return result;
 	
+}
+
+// image editing support
+#pragma mark - Image View delegate
+
+- (void)imageViewControllerDidClose:(NPImageViewController *)controller
+{
+    
+    self.imageViewController = nil;
+    
+}
+
+- (void)imageViewController:(NPImageViewController *)controller
+                editedImage:(NSImage *)image
+                contextInfo:(NSDictionary *)contextInfo
+{
+    
+    [self setImage:image
+           forCell:contextInfo[@"cell"]
+           atIndex:[contextInfo[@"charIndex"] integerValue]];
+    
+}
+
+- (void)editImage:(NSImage *)image forCell:(NSTextAttachmentCell *)cell inRect:(NSRect)cellFrame atIndex:(NSUInteger)charIndex
+{
+    
+    if (!self.imageViewController) {
+        self.imageViewController = [[NPImageViewController alloc] init];
+    }
+    
+    self.imageViewController.delegate = self;
+    
+    [self.imageViewController editImage:image
+                               fromView:self
+                                inFrame:cellFrame
+                            contextInfo:@{@"cell": cell, @"charIndex" : @(charIndex)}];
+    
+}
+
+- (void)setImage:(NSImage *)image forCell:(NSTextAttachmentCell *)cell atIndex:(NSUInteger)charIndex
+{
+    
+    NSData *data = image.TIFFRepresentation;
+    
+    NSFileWrapper *fileWrapper = [[NSFileWrapper alloc] initRegularFileWithContents:data];
+    fileWrapper.preferredFilename = cell.attachment.fileWrapper.preferredFilename;
+    
+    NSTextAttachment *attachment = [[NSTextAttachment alloc] initWithFileWrapper:fileWrapper];
+    
+    NSAttributedString *imageString = [NSAttributedString attributedStringWithAttachment:attachment];
+    
+    NSRange range = NSMakeRange(charIndex, 1);
+    if ([self shouldChangeTextInRange:range replacementString:imageString.string]) {
+        [self.textStorage replaceCharactersInRange:NSMakeRange(charIndex, 1) withAttributedString:imageString];
+        [self didChangeText];
+    }
+    
 }
 
 // Print support

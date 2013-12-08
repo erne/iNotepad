@@ -19,11 +19,15 @@ NSString * const kNotesDataType = @"com.apimac.inotepad.notes";
 // Categories handling
 NSString * const kCategoryIdentifier = @"Category";
 NSString * const kAllNotesCategoryIdentifier = @"AllNotesCategory";
+NSString * const kNoCategoryIdentifier = @"NoCategory";
 NSString * const kRecentNotesCategoryIdentifier = @"RecentNotesCategory";
 NSString * const kSmartCategoryIdentifier = @"SmartCategory";
 // Toolbar
 NSString * const kHistoryToolIdentifier = @"com.apimac.inotepad.navigationtool";
-
+NSString * const kLockToolIdentifier = @"com.apimac.inotepad.locktool";
+NSString * const kDefaultStyleToolIdentifier = @"com.apimac.inotepad.defaultstyletool";
+NSString * const kTextSizeToolIdentifier = @"com.apimac.inotepad.textsizetool";
+NSString * const kSpellCheckToolIdentifier = @"com.apimac.inotepad.spellchecktool";
 // Preferences constants
 NSString * const kTimesLaunched = @"MenuIDS";  // hide this info with fake name
 NSString * const kShowWelcomeKey = @"ShowWelcome";
@@ -33,6 +37,7 @@ NSString * const kLeftRightPrintMargins = @"LeftRightPrintMargins";
 NSString * const kRulerUnitsKey = @"RulerUnits";
 NSString * const kRulerUnitsChangeNotification = @"RulerUnitsChanged";
 NSString * const kDefaultFontKey = @"DefaultFont";
+NSString * const kDefaultFontColorKey = @"DefaultFontColor";
 NSString * const kDefaultFontChangeNotification = @"DefaultFontChanged";
 NSString * const kSelectedPaneKey = @"SelectedPane";
 NSString * const kExportFileTypeKey = @"ExportFileType";
@@ -121,5 +126,51 @@ NSString * const kExportAddExtensionKey = @"ExportAddExtension";
 //	
 //	return NO;
 }
+
++ (NSString *)realHomeDirectory
+{
+    
+    return [@"/Users/" stringByAppendingString:NSUserName()];
+    
+}
+
++ (NSString *)stringByAbbreviatingWithTildeInPath:(NSString *)itemPath
+{
+    
+    return [itemPath stringByReplacingOccurrencesOfString:[[self class] realHomeDirectory] withString:@"~"];
+    
+}
+
++ (NSManagedObject *)getManagedObject:(NSManagedObject *)object inContext:(NSManagedObjectContext *)context
+{
+    
+    NSPersistentStoreCoordinator *coordinator = context.persistentStoreCoordinator;
+    NSURL *URI = object.objectID.URIRepresentation;
+    NSManagedObjectID *ID = [coordinator managedObjectIDForURIRepresentation:URI];
+    NSManagedObject *contextObject = [context objectWithID:ID];
+    
+    return contextObject;
+    
+}
+
++ (NSArray *)getManagedObjects:(NSArray *)objects inContext:(NSManagedObjectContext *)context
+{
+    
+    NSMutableArray *contextObjects = [NSMutableArray arrayWithCapacity:objects.count];
+    for (NSManagedObject *obj in objects) {
+        NSManagedObject *contextObject = [self getManagedObject:obj inContext:context];
+        if (contextObject) {
+            [contextObjects addObject:contextObject];
+        }
+    }
+    
+    return [NSArray arrayWithArray:contextObjects];
+    
+}
+
+
+@end
+
+@implementation NPTagMessenger
 
 @end

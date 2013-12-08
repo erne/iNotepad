@@ -30,6 +30,7 @@
 // interface handlers
 - (NSInteger)numberOfItemsInHistoryMenu:(NSMenu *)menu;
 - (BOOL)menu:(NSMenu *)menu updateItem:(NSMenuItem *)item atIndex:(NSInteger)index shouldCancel:(BOOL)shouldCancel;
+- (void)buildMenu:(NSMenu *)menu;
 
 - (IBAction)navigate:(id)sender;
 

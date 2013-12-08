@@ -7,14 +7,15 @@ static BOOL _hasCancelButton;
 
 @implementation NSAlert (Blocks)
 
-+ (void)showSheetModalForWindow:(NSWindow*) window
-                        message:(NSString*) message
-                informativeText:(NSString*) text
-                     alertStyle:(NSAlertStyle) style
-              cancelButtonTitle:(NSString*) cancelButtonTitle
-              otherButtonTitles:(NSArray*) otherButtons
-                      onDismiss:(DismissBlock) dismissed
-                       onCancel:(CancelBlock) cancelled {
++ (void)showSheetModalForWindow:(NSWindow *)window
+                        message:(NSString *)message
+                informativeText:(NSString *)text
+                     alertStyle:(NSAlertStyle)style
+              cancelButtonTitle:(NSString *)cancelButtonTitle
+              otherButtonTitles:(NSArray *)otherButtons
+         suppressionButtonTitle:(NSString *)suppressionButton
+                      onDismiss:(DismissBlock)dismissed
+                       onCancel:(CancelBlock)cancelled {
 	
 	_cancelBlock  = [cancelled copy];
 	_dismissBlock  = [dismissed copy];
@@ -38,6 +39,11 @@ static BOOL _hasCancelButton;
 	else
 		_hasCancelButton = NO;
 	
+    if (suppressionButton) {
+        [alert setShowsSuppressionButton:YES];
+        [[alert suppressionButton] setTitle:suppressionButton];
+    }
+    
 	[alert beginSheetModalForWindow:window modalDelegate:self didEndSelector:@selector(alertDidEnd:returnCode:contextInfo:) contextInfo:nil];
 	
 //	return alert;
@@ -46,6 +52,7 @@ static BOOL _hasCancelButton;
 + (void)alertDidEnd:(NSAlert *)alert returnCode:(NSInteger)returnCode contextInfo:(void *)contextInfo {
 	NSInteger count = [[alert buttons] count];
 	NSInteger buttonIndex = returnCode-1000;
+    BOOL suppress = [alert.suppressionButton.objectValue boolValue];
 	
 	 // cancel button is last button added
 	if(_hasCancelButton && buttonIndex == count-1)
@@ -57,7 +64,7 @@ static BOOL _hasCancelButton;
 	else
 	{
         if (_dismissBlock) {
-            _dismissBlock(buttonIndex);
+            _dismissBlock(buttonIndex, suppress);
         }
 	}
     

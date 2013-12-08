@@ -11,21 +11,21 @@
 #import "NPTextView.h"
 
 @class NPDocument;
-@class Note;
+@class NPNote;
 
 @interface NPNoteWindowController : NSWindowController <NSWindowDelegate, NPNoteDataProvider, NPTextViewDelegate>
 
 // the designated initializer
-- (id)initWithNote:(Note *)note;
+- (id)initWithNote:(NPNote *)note;
 
 // returns our custom document controller
 - (NPDocument *)document;
 
 // the hook to the text view
-@property (unsafe_unretained) IBOutlet NSTextView *noteText;
+@property (unsafe_unretained) IBOutlet NPTextView *noteText;
 
 // the note item the window refers to
-@property (strong, nonatomic) Note *noteItem;
+@property (strong, nonatomic) NPNote *noteItem;
 
 // required also by NoteDataProvider protocol
 @property BOOL noteDirty;
@@ -33,5 +33,8 @@
 // Actions
 - (IBAction)deleteCurrentNote:(id)sender;
 - (IBAction)showNoteInMainWindow:(id)sender;
+- (IBAction)exportCurrentNote:(id)sender;
+- (IBAction)setDefaultStyle:(id)sender;
+- (IBAction)resizeText:(id)sender;
 
 @end

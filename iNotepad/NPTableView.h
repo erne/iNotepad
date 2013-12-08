@@ -8,10 +8,12 @@
 
 #import <Cocoa/Cocoa.h>
 
+@class NPTableView;
+
 @protocol NPTableViewDelegate <NSTableViewDelegate>
 
 @optional
-- (void)deleteSelection;
+- (void)deleteSelectionInTableView:(NPTableView *)tableView;
 //- (void)doubleClickAtRow:(NSInteger)row column:(NSInteger)column;
 
 @end

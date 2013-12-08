@@ -7,7 +7,7 @@
 //
 
 #import "NPAllNotesCategoryProxy.h"
-#import "Note.h"
+#import "NPNote.h"
 
 //#import "Category+Additions.h"
 
@@ -69,14 +69,14 @@
     
     if ([info.allKeys containsObject:NSInsertedObjectsKey]) {
         NSSet *insertedObjects = info[NSInsertedObjectsKey];
-        if ([insertedObjects.anyObject isKindOfClass:[Note class]]) {
+        if ([insertedObjects.anyObject isKindOfClass:[NPNote class]]) {
             [self addNotes:insertedObjects];
         }
     }
  
     if ([info.allKeys containsObject:NSDeletedObjectsKey]) {
         NSSet *deletedObjects = info[NSDeletedObjectsKey];
-        if ([deletedObjects.anyObject isKindOfClass:[Note class]]) {
+        if ([deletedObjects.anyObject isKindOfClass:[NPNote class]]) {
             [self removeNotes:deletedObjects];
         }
     }

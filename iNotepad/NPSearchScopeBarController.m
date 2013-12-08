@@ -9,7 +9,7 @@
 #import "NPSearchScopeBarController.h"
 
 #import "NPCategoriesArrayController.h"
-#import "Category+Additions.h"
+#import "NPCategory+Additions.h"
 
 @interface NPSearchScopeBarController ()
 
@@ -50,7 +50,7 @@
 		// set the title to current category name and select it
         NSString *cellTitle;
         if (categories.count == 1) {
-            Category *category = categories[0];
+            NPCategory *category = categories[0];
             cellTitle = category.categoryName;
         } else {
             cellTitle = NSLocalizedString(@"Selected Categories", @"Selected Categories");

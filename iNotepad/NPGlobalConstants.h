@@ -7,6 +7,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import <CoreData/CoreData.h>
 
 #define NSNotFoundRange ((NSRange){.location = (NSUInteger)NSNotFound, .length = 0UL})
 typedef void (^AnimationCompletionBlock)();
@@ -33,10 +34,15 @@ extern NSString * const kNotesDataType;
 // Categories handling
 extern NSString * const kCategoryIdentifier;
 extern NSString * const kAllNotesCategoryIdentifier;
+extern NSString * const kNoCategoryIdentifier;
 extern NSString * const kRecentNotesCategoryIdentifier;
 extern NSString * const kSmartCategoryIdentifier;
 // Toolbar
 extern NSString * const kHistoryToolIdentifier;
+extern NSString * const kLockToolIdentifier;
+extern NSString * const kDefaultStyleToolIdentifier;
+extern NSString * const kTextSizeToolIdentifier;
+extern NSString * const kSpellCheckToolIdentifier;
 // Preferences constants
 extern NSString * const kTimesLaunched;
 extern NSString * const kShowWelcomeKey;
@@ -46,6 +52,7 @@ extern NSString * const kLeftRightPrintMargins;
 extern NSString * const kRulerUnitsKey;
 extern NSString * const kRulerUnitsChangeNotification;
 extern NSString * const kDefaultFontKey;
+extern NSString * const kDefaultFontColorKey;
 extern NSString * const kDefaultFontChangeNotification;
 extern NSString * const kSelectedPaneKey;
 extern NSString * const kExportFileTypeKey;
@@ -55,5 +62,15 @@ extern NSString * const kExportAddExtensionKey;
 + (BOOL)regexValid:(NSString *)regexString error:(NSError *__autoreleasing*)error ;
 + (BOOL)indexValid:(NSInteger)index inArray:(NSArray *)array;
 + (BOOL)fileIsInvisibleAtPath:(NSString *)itemPath;
++ (NSString *)realHomeDirectory;
++ (NSString *)stringByAbbreviatingWithTildeInPath:(NSString *)itemPath;
++ (NSManagedObject *)getManagedObject:(NSManagedObject *)object inContext:(NSManagedObjectContext *)context;
++ (NSArray *)getManagedObjects:(NSArray *)objects inContext:(NSManagedObjectContext *)context;
+
+@end
+
+@interface NPTagMessenger : NSObject
+
+@property (readwrite, nonatomic) NSInteger tag;
 
 @end

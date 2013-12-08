@@ -7,6 +7,7 @@
 //
 
 #import <Cocoa/Cocoa.h>
+#import "NPImageViewController.h"
 
 // expand delegate protocol
 @protocol NPTextViewDelegate <NSTextViewDelegate>
@@ -19,8 +20,13 @@
 
 @end
 
-@interface NPTextView : NSTextView
+@interface NPTextView : NSTextView <NPImageViewControllerDelegate>
 
 @property (weak) id<NPTextViewDelegate> delegate;
+
+@property (readonly) NPImageViewController *imageViewController;
+
+// image editing support
+- (void)editImage:(NSImage *)image forCell:(NSTextAttachmentCell *)cell inRect:(NSRect)cellFrame atIndex:(NSUInteger)charIndex;
 
 @end

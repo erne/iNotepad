@@ -145,8 +145,8 @@
             key == NSDeleteCharFunctionKey ||
             key == NSBackspaceCharacter) {
             // a delete key
-            if ([self.delegate respondsToSelector:@selector(deleteSelection)]) {
-                [self.delegate deleteSelection];
+            if ([self.delegate respondsToSelector:@selector(deleteSelectionInTableView:)]) {
+                [self.delegate deleteSelectionInTableView:self];
                 return;
             }
             

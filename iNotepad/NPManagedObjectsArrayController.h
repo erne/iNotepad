@@ -10,7 +10,12 @@
 
 @interface NPManagedObjectsArrayController : NSArrayController
 
+- (BOOL)indexValid:(NSInteger)rowIndex;
+- (BOOL)canDelete;
+
 - (NSArray *)selectedObjectsIDs;
 - (NSArray *)selectedObjectsIDURIRepresentations;
+
+- (void)deleteArrangedObjects;
 
 @end

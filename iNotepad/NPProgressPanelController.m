@@ -186,13 +186,18 @@
 {
 	
 	// we're done
-	if ([[self window] isVisible]) {
-		if ([[self window] isSheet]) {
-			[NSApp endSheet:[self window]];
-		} else {
-			[NSApp stopModal];
-		}
-	}
+    // make sure we're closing on the main thread
+    dispatch_queue_t mainQueue = dispatch_get_main_queue();
+    dispatch_async(mainQueue, ^{
+        
+        if ([[self window] isVisible]) {
+            if ([[self window] isSheet]) {
+                [NSApp endSheet:[self window]];
+            } else {
+                [NSApp stopModal];
+            }
+        }
+    });
 	
 }
 

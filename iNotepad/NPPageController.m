@@ -7,7 +7,7 @@
 //
 
 #import "NPPageController.h"
-#import "Note+Additions.h"
+#import "NPNote+Additions.h"
 
 @interface NPPageController ()
 
@@ -194,6 +194,62 @@
 	}
 	
 	
+}
+
+- (void)buildMenu:(NSMenu *)menu
+{
+
+    [menu removeAllItems];
+    
+    NSMenuItem *item;
+    
+    NSUInteger index = 0;
+    for (id objectItem in self.arrangedObjects) {
+        // init configuration vars
+        BOOL itemAVailable = YES;
+        NSString *itemTitle = [objectItem description];
+        // ask the delegate
+        if ([self.delegate respondsToSelector:@selector(itemAvailable:)]) {
+            itemAVailable = [self.delegate itemAvailable:objectItem];
+        }
+        if ([self.delegate respondsToSelector:@selector(itemTitle:)]) {
+            itemTitle = [self.delegate itemTitle:objectItem];
+        }
+        
+        item = [[NSMenuItem alloc] init];
+        
+        if (itemAVailable) {
+            item.tag = index;
+        } else {
+            item.tag = -3;
+        }
+        
+		[item setTitle:itemTitle];
+        
+		[item setState:(index == self.selectedIndex ? NSOnState : NSOffState)];
+		[item setTarget:self];
+        [item setAction:@selector(navigate:)];
+        
+        [menu addItem:item];
+        
+        index++;
+
+    }
+    
+    [menu addItem:[NSMenuItem separatorItem]];
+    
+    item = [[NSMenuItem alloc] init];
+    
+    // action item
+    [item setTitle:NSLocalizedString(@"Clear History", @"Clear History Item")];
+    [item setState:NSOffState];
+    [item setTarget:self];
+    [item setAction:@selector(clearHistory:)];
+    [item setEnabled:[self.arrangedObjects count] > 1];
+    //NSLog(@"Enabled: %@", [item isEnabled] ? @"YES" : @"NO");
+    
+    [menu addItem:item];
+
 }
 
 - (IBAction)navigate:(id)sender

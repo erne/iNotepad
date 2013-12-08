@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<model name="" userDefinedModelVersionIdentifier="" type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="2061" systemVersion="12E55" minimumToolsVersion="Automatic" macOSVersion="Automatic" iOSVersion="Automatic">
-    <entity name="CalculatedCategory" representedClassName="CalculatedCategory" isAbstract="YES" parentEntity="Category" syncable="YES">
+<model userDefinedModelVersionIdentifier="" type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="3401" systemVersion="12F45" minimumToolsVersion="Automatic" macOSVersion="Automatic" iOSVersion="Automatic">
+    <entity name="CalculatedCategory" representedClassName="NPCalculatedCategory" isAbstract="YES" parentEntity="Category" syncable="YES">
         <attribute name="categoryID" optional="YES" attributeType="String" syncable="YES"/>
     </entity>
-    <entity name="Category" representedClassName="Category">
+    <entity name="Category" representedClassName="NPCategory">
         <attribute name="categoryName" optional="YES" attributeType="String">
             <userInfo/>
         </attribute>
@@ -13,7 +13,7 @@
         </relationship>
         <userInfo/>
     </entity>
-    <entity name="DocumentPreference" representedClassName="DocumentPreference" syncable="YES">
+    <entity name="DocumentPreference" representedClassName="NPDocumentPreference" syncable="YES">
         <attribute name="prefBlob" optional="YES" attributeType="Binary" syncable="YES"/>
         <attribute name="prefBoolean" optional="YES" attributeType="Boolean" syncable="YES"/>
         <attribute name="prefInteger" optional="YES" attributeType="Integer 64" defaultValueString="0" syncable="YES"/>
@@ -22,11 +22,11 @@
         <attribute name="prefString" optional="YES" attributeType="String" syncable="YES"/>
         <attribute name="prefType" optional="YES" attributeType="String" syncable="YES"/>
     </entity>
-    <entity name="FetchedNotesCategory" representedClassName="FetchedNotesCategory" parentEntity="CalculatedCategory" syncable="YES">
+    <entity name="FetchedNotesCategory" representedClassName="NPFetchedNotesCategory" parentEntity="CalculatedCategory" syncable="YES">
         <attribute name="fetchedNotes" optional="YES" transient="YES" syncable="YES"/>
         <attribute name="predicate" optional="YES" attributeType="Transformable" syncable="YES"/>
     </entity>
-    <entity name="Note" representedClassName="Note">
+    <entity name="Note" representedClassName="NPNote">
         <attribute name="label" optional="YES" attributeType="Integer 16" defaultValueString="0" syncable="YES"/>
         <attribute name="lastImportFlag" attributeType="Boolean" defaultValueString="NO" syncable="YES"/>
         <attribute name="noteCreated" optional="YES" attributeType="Date" syncable="YES"/>
@@ -52,10 +52,10 @@
     <fetchRequest name="FetchAllCategories" entity="Category" includePropertyValues="YES" includesPendingChanges="YES"/>
     <fetchRequest name="FetchAllNotes" entity="Note" includePropertyValues="YES" includesPendingChanges="YES"/>
     <elements>
-        <element name="Category" positionX="-54" positionY="-117" width="128" height="90"/>
-        <element name="DocumentPreference" positionX="-317" positionY="-117" width="128" height="150"/>
-        <element name="Note" positionX="108" positionY="-219" width="128" height="255"/>
-        <element name="CalculatedCategory" positionX="-56" positionY="0" width="128" height="58"/>
-        <element name="FetchedNotesCategory" positionX="-54" positionY="74" width="128" height="73"/>
+        <element name="Category" positionX="-54" positionY="-117" width="128" height="88"/>
+        <element name="DocumentPreference" positionX="-317" positionY="-117" width="128" height="148"/>
+        <element name="FetchedNotesCategory" positionX="-56" positionY="63" width="128" height="73"/>
+        <element name="Note" positionX="108" positionY="-219" width="128" height="253"/>
+        <element name="CalculatedCategory" positionX="-56" positionY="-15" width="128" height="60"/>
     </elements>
 </model>
