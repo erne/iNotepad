@@ -15,7 +15,7 @@ typedef void (^AnimationCompletionBlock)();
 @interface NPGlobalConstants : NSObject
 
 // Search properties
-    typedef NS_ENUM(NSUInteger, searchStyle) {
+typedef NS_ENUM(NSUInteger, searchStyle) {
 	// options used by scope bar (wrap around option actually always active, removed from scope bar user selectable options)
 	searchStyleFoundNotes = 1,  // limit search only to currently selected notes
 	searchStyleWrapAround = 2   // wrap around found notes when navigating results
@@ -25,6 +25,12 @@ typedef NS_ENUM(NSUInteger, searchMode) {
 	// options used by search field
 	searchModeEasy = 1,  // easy search
 	searchModeRegex = 2   // regex search
+};
+
+typedef NS_ENUM(NSUInteger, searchScope) {
+	// options used by scope bar
+    searchScopeCurrent = 0,  // limit search only to the notes in the current category
+    searchScopeAll = 1   // search in all notes
 };
 
 // Notes handling
@@ -66,6 +72,7 @@ extern NSString * const kExportAddExtensionKey;
 + (NSString *)stringByAbbreviatingWithTildeInPath:(NSString *)itemPath;
 + (NSManagedObject *)getManagedObject:(NSManagedObject *)object inContext:(NSManagedObjectContext *)context;
 + (NSArray *)getManagedObjects:(NSArray *)objects inContext:(NSManagedObjectContext *)context;
++ (void)showMessagePopover:(NSString *)message fromView:(NSView *)view inFrame:(NSRect)frame;
 
 @end
 

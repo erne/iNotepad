@@ -8,6 +8,11 @@
 
 #import <Foundation/Foundation.h>
 
+/*!
+ @category NPRTFDataToAttributedStringTransformer (Additions)
+ 
+ A value transformer that will retrieve an NSAttributedString from an NSData object.
+ */
 @interface NPRTFDataToAttributedStringTransformer : NSValueTransformer
 
 

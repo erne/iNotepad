@@ -17,10 +17,10 @@
 
 @interface NPCategoriesArrayController : NPTableManagedObjectsArrayController
 
-enum searchScope {
-    searchScopeCurrent = 0,
-    searchScopeAll = 1
-};
+//enum searchScope {
+//    searchScopeCurrent = 0,
+//    searchScopeAll = 1
+//};
 
 @property (weak) IBOutlet NPNotesArrayController *notesArrayController;
 //@property (strong, nonatomic) NPAllNotesCategoryProxy *allNotesCategory;
@@ -30,6 +30,7 @@ enum searchScope {
 @property (readwrite, nonatomic) BOOL showRecentNotesCategory;
 @property (readwrite, nonatomic) BOOL showNoCategory;
 @property (strong, nonatomic) NSArray *notesToCheckIfContained;
+//@property (strong, nonatomic) NSArray *searchScopeCategories;
 @property (readwrite) enum searchScope searchScope;
 
 //- (void)newCategoryWithDictionaryData:(NSDictionary *)inCategoryDictionary;
@@ -37,7 +38,11 @@ enum searchScope {
 - (BOOL)categorySelected;
 - (BOOL)userCategorySelected;
 - (BOOL)userCategoryClicked;
+- (BOOL)plainCategorySelected;
+- (BOOL)plainCategoryClicked;
 - (NSString *)categoryNames:(NSArray *)categories;
 - (NSString *)selectedCategoryNames;
+- (NSArray *)selectedUserCategories;
+- (NSArray *)selectedPlainCategories;
 
 @end

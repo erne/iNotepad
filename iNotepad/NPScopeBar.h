@@ -36,6 +36,8 @@
 - (void)hideAnimating:(BOOL)animate;
 - (void)showAnimating:(BOOL)animate;
 
+- (BOOL)isAnimating;
+
 - (IBAction)toggle:(id)sender;
 - (void)toggleWithContext:(id)context;
 - (void)toggleWithCompletionHandler:(AnimationCompletionBlock)completionHandler;

@@ -11,26 +11,9 @@
 
 @class NPNote;
 
-//@protocol CategoryProxy <NSObject>
-//
-//@property (nonatomic, retain) NSString * categoryName;
-//@property (nonatomic, retain) NSNumber * position;
-//@property (nonatomic, retain) NSSet *notes;
-//
-//- (id)initWithCategory:(id)category;
-//
-//- (void)addNotesObject:(Note *)value;
-//- (void)removeNotesObject:(Note *)value;
-//- (void)addNotes:(NSSet *)values;
-//- (void)removeNotes:(NSSet *)values;
-//
-//- (NSImage *)categoryIcon;
-//- (BOOL)editable;
-//
-//- (id)identifier;
-//
-//@end
-
+/*!
+ NPCategory is a subclass of the managed object class that mantains a relationship toward notes
+ */
 @interface NPCategory : NSManagedObject
 
 @property (nonatomic, retain) NSString * categoryID;

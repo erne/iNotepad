@@ -14,6 +14,18 @@
 @dynamic predicate;
 @dynamic fetchedNotes;
 
+- (id)initWithEntity:(NSEntityDescription *)entity insertIntoManagedObjectContext:(NSManagedObjectContext *)context
+{
+    
+    self = [super initWithEntity:entity insertIntoManagedObjectContext:context];
+    
+    return self;
+    
+}
+
+/* 
+ Override the categoryName attribute getter, this way we're able to use localized names for our default fetched categories.
+ */
 - (NSString *)categoryName
 {
     
@@ -34,19 +46,52 @@
     
 }
 
+/*
+ Retrieve the related notes using the predicate attribute.
+ */
 - (NSArray *)fetchedNotes
 {
     
+    // Notes is what we're after
     NSFetchRequest *request = [[NSFetchRequest alloc] initWithEntityName:@"Note"];
     
     if ([self.categoryID isEqualToString:kRecentNotesCategoryIdentifier]) {
+        // special case to handle recent notes
         NSDate *dateBeforeNow = [NSDate date];
+        
+        NSFetchRequest *maxDateRequest = [[NSFetchRequest alloc] initWithEntityName:@"Note"];
+        
+        // get last modification date in data store
+        [maxDateRequest setResultType:NSDictionaryResultType];
+        
+        NSExpression *keyPathExpression = [NSExpression expressionForKeyPath:@"noteModified"];
+        NSExpression *maxExpression = [NSExpression expressionForFunction:@"max:"
+                                                                arguments:@[keyPathExpression]];
+        
+        NSExpressionDescription *expressionDescription = [[NSExpressionDescription alloc] init];
+        [expressionDescription setName:@"maxDate"];
+        [expressionDescription setExpression:maxExpression];
+        [expressionDescription setExpressionResultType:NSDateAttributeType];
+        
+        [maxDateRequest setPropertiesToFetch:@[expressionDescription]];
+        
+        NSError * __autoreleasing error;
+        NSArray *result = [self.managedObjectContext executeFetchRequest:maxDateRequest error:&error];
+        
+        if (!result) {
+            NSLog(@"Error fetching max date: %@", error.localizedDescription);
+        } else if (result.count > 0) {
+            dateBeforeNow = [result[0] valueForKey:@"maxDate"];
+        }
+        
         NSCalendar *calendar = [NSCalendar currentCalendar];
         NSDateComponents *dateComponents = [[NSDateComponents alloc] init];
+        // we hard code a 10 days span to allow the note into the recents list
         [dateComponents setDay:-10];
         
         dateBeforeNow = [calendar dateByAddingComponents:dateComponents toDate:dateBeforeNow options:0];
         
+        // we use the substitution variable "dateBeforeNow" to find notes recently modified
         request.predicate = [self.predicate predicateWithSubstitutionVariables:@{@"dateBeforeNow": dateBeforeNow}];
         
     } else {
@@ -55,45 +100,25 @@
         
     }
     
+    // let's go hunting
     NSError * __autoreleasing error;
-    
-    // we're about to query the store, so make sure it's up to date
-    static BOOL saving = NO;
-    if (!saving && [self.managedObjectContext hasChanges]) {
-        saving = YES;  // avoid recursive calling
-        [self.managedObjectContext processPendingChanges];
-        if (![self.managedObjectContext save:&error]) {
-            NSLog(@"save failed in fetched notes: %@", error.localizedDescription);
-            
-        }
-        saving = NO;
-    }
 
     NSArray *fetchResults = [self.managedObjectContext executeFetchRequest:request
                                                                      error:&error];
     if (!fetchResults) {
+        // something went wrong
         NSLog(@"error fetching notes: %@", error.localizedDescription);
-        fetchResults = [[NSArray alloc] init];  // empty array
+          // make sure to return an empty array
+        fetchResults = [[NSArray alloc] init];
     }
-    
-//    if ([self.categoryID isEqualToString:kNoCategoryIdentifier]) {
-//        // couldn't find a way to do this in one step, so we have here all notes that have some category
-//        // just fetch all notes that are not in this array
-//        request.predicate = [NSPredicate predicateWithFormat:@"NOT (SELF IN %@)", fetchResults];
-//        
-////        fetchResults = [self.managedObjectContext executeFetchRequest:request
-////                                                                error:&error];
-////        if (!fetchResults) {
-////            NSLog(@"error fetching notes: %@", error.localizedDescription);
-////            fetchResults = [[NSArray alloc] init];  // empty array
-////        }
-//        
-//    }
     
     return fetchResults;
     
 }
 
+/*
+ Override the notes attribute getter, we're not using the relashionship here but returning the notes fetched by our predicate.
+ */
 - (NSSet *)notes
 {
     
@@ -101,6 +126,9 @@
     
 }
 
+/*
+ Override the notes attribute setter, we just make sure our object is up to date.
+ */
 - (void)setNotes:(NSSet *)notes
 {
     

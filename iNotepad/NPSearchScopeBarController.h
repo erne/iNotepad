@@ -18,10 +18,12 @@
 
 @property (weak) IBOutlet NSTextField *searchLabel;
 @property (weak) IBOutlet NSMatrix *scopeMatrix;
+@property (weak) IBOutlet NSSegmentedControl *continueSearchSegmentedControl;
 @property (weak) IBOutlet NPCategoriesArrayController *categoriesController;
 
 - (void)updateSearchScopeBarForCategories:(NSArray *)categories;
 - (BOOL)scopeBarHidden;
+- (BOOL)scopeBarAnimating;
 
 // NPScopeBar delegate
 @property (weak) IBOutlet NSLayoutConstraint *scopeBarConstraint;

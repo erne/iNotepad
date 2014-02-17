@@ -7,8 +7,7 @@
 //
 
 #import "NPGlobalConstants.h"
-
-#define NSNotFoundRange ((NSRange){.location = (NSUInteger)NSNotFound, .length = 0UL})
+#import "NPMessagePopoverController.h"
 
 @implementation NPGlobalConstants
 
@@ -147,7 +146,7 @@ NSString * const kExportAddExtensionKey = @"ExportAddExtension";
     NSPersistentStoreCoordinator *coordinator = context.persistentStoreCoordinator;
     NSURL *URI = object.objectID.URIRepresentation;
     NSManagedObjectID *ID = [coordinator managedObjectIDForURIRepresentation:URI];
-    NSManagedObject *contextObject = [context objectWithID:ID];
+    NSManagedObject *contextObject = [context existingObjectWithID:ID error:nil];
     
     return contextObject;
     
@@ -168,6 +167,14 @@ NSString * const kExportAddExtensionKey = @"ExportAddExtension";
     
 }
 
++ (void)showMessagePopover:(NSString *)message fromView:(NSView *)view inFrame:(NSRect)frame
+{
+    
+    NPMessagePopoverController *controller = [[NPMessagePopoverController alloc] init];
+    
+    [controller showMessage:message fromView:view inFrame:frame];
+    
+}
 
 @end
 

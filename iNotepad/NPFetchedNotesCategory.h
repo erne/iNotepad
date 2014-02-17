@@ -9,12 +9,28 @@
 #import <Foundation/Foundation.h>
 #import <CoreData/CoreData.h>
 #import "NPCategory.h"
-//#import "NPCalculatedCategory.h"
 
+/*!
+ NPFetchedNotesCategory is a subclass of the NPCategory managed object class
+ fetches the related notes using the predicate (transformable) attribute
+ and stores them in the (transient undefined) fetchedNotes attribute
+*/
+@interface NPFetchedNotesCategory : NPCategory
 
-@interface NPFetchedNotesCategory : NPCategory //NPCalculatedCategory
-
+/*!
+ @var predicate
+ 
+ The predicate property is used to set up the request that will fetch the wanted notes.
+ It is stored as a tranformable attribute in the core data model.
+ */
 @property (nonatomic, retain) NSPredicate *predicate;
-@property (nonatomic, retain) NSArray *fetchedNotes;
+
+/*!
+ @var fetchedNotes
+ 
+ The fetchedNotes property is used to retrieve the related notes using the predicate attribute.
+ It is stored as a undefined transient attribute in the core data model.
+ */
+@property (readonly, nonatomic) NSArray *fetchedNotes;
 
 @end

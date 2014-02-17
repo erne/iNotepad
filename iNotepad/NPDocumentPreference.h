@@ -10,6 +10,9 @@
 #import <CoreData/CoreData.h>
 
 
+/*!
+ NPDocumentPreference is a subclass of the managed object class that holds data needed to manage persistence on a document basis
+ */
 @interface NPDocumentPreference : NSManagedObject
 
 @property (nonatomic, retain) NSData * prefBlob;

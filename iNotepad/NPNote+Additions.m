@@ -15,8 +15,11 @@
 
 @end
 
+// empty note name is set to nil, so the interface will use its placeholder
+NSString *emptyNoteName = nil;
+// other possible options
 //const NSString *kEMPTY_NOTE_NAME = @"";
-NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
+//NSLocalizedString(@"New note", @"New note");
 
 @implementation NPNote (Additions)
 
@@ -27,6 +30,37 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
     
 }
 
+// utility method sets note properties to the default state, assigns it a name and links it to the passed categories
++ (void)blankNote:(NPNote *)note
+         withName:(NSString *)name
+    forCategories:(NSSet *)categories;
+{
+    
+    // configure the new managed object.
+    note.noteName = name;
+    note.noteTitle = (name ? name : emptyNoteName);
+    note.noteModified = note.noteCreated = [NSDate date];
+    note.categories = categories;
+    
+    [note setDefaultStyle];
+
+}
+
++ (NSAttributedString *)emptyStyle
+{
+    
+    // default font
+    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
+    NSData *data = [userDefaults objectForKey:kDefaultFontKey];
+	NSFont *defaultFont = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+    data = [userDefaults objectForKey:kDefaultFontColorKey];
+    NSColor *defaultFontColor = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+    
+    return [[NSAttributedString alloc] initWithString:@"" attributes:@{NSFontAttributeName : defaultFont,
+                                                                        NSForegroundColorAttributeName : defaultFontColor}];
+    
+}
+
 // returns a full formed note object already inserted in context
 + (NPNote *)newNoteInManagedObjectContext:(NSManagedObjectContext *)context
                                withName:(NSString *)name
@@ -34,28 +68,17 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
 {
     
     if (!context) {
+        // context must not be nil
         return nil;
     }
-    
-//    NSString *kEmptyNoteName = NSLocalizedString(@"New note", @"New note");
     
     NPNote *newNote = [NSEntityDescription insertNewObjectForEntityForName:[self entityName]
                                                     inManagedObjectContext:context];
     
-    // configure the new managed object.
-    newNote.noteName = name;
-    newNote.noteTitle = (name ? name : emptyNoteName);
-//    newNote.noteCreated = [NSDate date];
-    newNote.noteModified = newNote.noteCreated = [NSDate date];
-    newNote.categories = categories;
-    
-    [newNote setDefaultStyle];
-    
-//    if (categories) {
-//        [newNote addCategories:categories];
-//    }
-    
-//    [newNote updateAttributedString:[self emptyStyle]];
+    // configure the new managed object
+    [[self class] blankNote:newNote
+                   withName:name
+              forCategories:categories];
     
     return newNote;
     
@@ -67,17 +90,25 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
     
     NPNote *emptyNote;
         
-    @synchronized(self)
+    @synchronized(context)
     {
         
         // make this action transparent to undo
         [context processPendingChanges];
         [context.undoManager disableUndoRegistration];
+
+        NSError * __autoreleasing error;
         
+        if (context.persistentStoreCoordinator.persistentStores.count > 0) {
+            // we're going to fetch this one, so make sure we're up to date
+            if (![context save:&error]) {
+                NSLog(@"save failed in new empty note creation: %@", error.localizedDescription);
+            }
+        }
+
         // fetch all notes marked as trashable
         NSFetchRequest *fetchRequest = [[NSFetchRequest alloc] initWithEntityName:[self entityName]];
         [fetchRequest setPredicate:[NSPredicate predicateWithFormat:@"trashFlag = YES"]];
-        NSError * __autoreleasing error;
         NSArray *result = [context executeFetchRequest:fetchRequest
                                                  error:&error];
         if (!result) {
@@ -90,14 +121,9 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
                     [context deleteObject:result[i]];
                 }
                 // fill it with blank info
-                emptyNote.noteName = nil;
-                emptyNote.noteTitle = emptyNoteName;
-//                emptyNote.noteCreated = [NSDate date];
-                emptyNote.noteModified = emptyNote.noteCreated = [NSDate date];
-                emptyNote.categories = nil;
-
-                [emptyNote setDefaultStyle];
-//                [emptyNote updateAttributedString:[self emptyStyle]];
+                [[self class] blankNote:emptyNote
+                               withName:nil
+                          forCategories:nil];
 
             } else {
                 // nothing found, build a new one
@@ -142,66 +168,22 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
     
 }
 
-//// OVERRIDDING ACCESSOR METHOD IN NOTE, DISCOURAGED BUT PLENTY USEFUL
-//- (void)setNoteStyles:(NSData *)noteStyles
-//{
-//    
-//    // disable undo registration for text changes, leaving undo capabilities only while inside the note
-////    [self.managedObjectContext processPendingChanges];
-////    [self.managedObjectContext.undoManager disableUndoRegistration];
-//    [self.managedObjectContext.undoManager beginUndoGrouping];
-//    [self.managedObjectContext.undoManager setActionName:[NSString stringWithFormat:NSLocalizedString(@"Changes in Note “%@”", @"Undo Changes in Note"), self.noteTitle]];
-//    [self willChangeValueForKey:@"noteStyles"];
-//    [self setPrimitiveNoteStyles:noteStyles];
-//    
-//    [self updateNoteText:[self textStyle].string];
-//    
-//    [self didChangeValueForKey:@"noteStyles"];
-//    [self.managedObjectContext.undoManager endUndoGrouping];
-////    [self.managedObjectContext processPendingChanges];
-////    [self.managedObjectContext.undoManager enableUndoRegistration];
-//
-//
-//}
-
-//- (void)setNoteTitle:(NSString *)noteTitle
-//{
-//
-//    noteTitle = [noteTitle stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-//    if (noteTitle.length == 0) {
-//        // nil the note name if value is empty
-//        self.noteName = nil;
-//        // compute the title to show based on the note contents
-//        noteTitle = [self titleForEmptyName];
-//    } else {
-//        // set the name for the note
-//        self.noteName = noteTitle;
-//    }
-//
-//    [self.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Change Note Title", @"Undo Change Note Title")];
-//
-//    [self willChangeValueForKey:@"noteTitle"];
-//    [self setPrimitiveNoteTitle:noteTitle];
-//    [self didChangeValueForKey:@"noteTitle"];
-//
-//}
-
-// private methods to derive a title from the text
-
+// private method to derive a title from the text
 - (NSString *)noteName:(NSString *)inTitle maxLength:(NSInteger)inMax
 {
-	
-//    NSString *kEmptyNoteName = NSLocalizedString(@"New note", @"New note");
+    
+	// the result var
+	NSString *noteTitle;
+    
+	// remove the eventual token objects in title (strange that the scanner can't handle these)
+	noteTitle = [inTitle stringByReplacingOccurrencesOfString:@"\ufffc" withString:@""];
+    
+    // trim the string
+    noteTitle = [noteTitle stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     
     if (inTitle.length == 0) {
         return emptyNoteName;
     }
-    
-	// the result var
-	NSString *noteTitle;
-	
-	// remove the eventual token objects in title (strange that the scanner can't handle these)
-	noteTitle = [inTitle stringByReplacingOccurrencesOfString:@"\ufffc" withString:@""];
     
 	// the scanner
 	NSScanner *scanner = [NSScanner scannerWithString:noteTitle];
@@ -223,12 +205,12 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
 	NSString *tempTitle; 
 	if ([scanner scanCharactersFromSet:validCharacters
 							intoString:&tempTitle]) {
-		// trim the string
+		// trim the string again
 		noteTitle = [tempTitle stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
 	}
     
 	if ([noteTitle isEqualToString:@""]) {
-		// use "..." ellipsis for empty notes
+		// use nil for empty notes
 		noteTitle = emptyNoteName;
 	} else {
 		if ((inMax > 0) && ([noteTitle length] > inMax)) {
@@ -274,9 +256,11 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
     self.noteText = text;
     
     if (!self.noteName) {
+        // the note has no name, it is derived from the text
         NSString *noteTitle = [self titleForEmptyName];
         if (!(self.noteTitle == noteTitle)) {
- 
+            // the title needs update
+            // make it transparent to undo since it is a derived value
             [self.managedObjectContext processPendingChanges];
             [self.managedObjectContext.undoManager disableUndoRegistration];
             
@@ -287,23 +271,6 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
             [self.managedObjectContext processPendingChanges];
             [self.managedObjectContext.undoManager enableUndoRegistration];
 
-//            // we're calling this function from Note text setter, delay this operation to make it noticed by the controllers
-//            double delayInSeconds = .1;
-//            dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-//            dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-//                
-//                [self.managedObjectContext processPendingChanges];
-//                [self.managedObjectContext.undoManager disableUndoRegistration];
-//                
-//                [self willChangeValueForKey:@"noteTitle"];
-//                [self setPrimitiveValue:noteTitle forKey:@"noteTitle"];
-//                [self didChangeValueForKey:@"noteTitle"];
-//                
-//                [self.managedObjectContext processPendingChanges];
-//                [self.managedObjectContext.undoManager enableUndoRegistration];
-//                
-//            });
-
         }
     }
     
@@ -311,10 +278,16 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
     
 }
 
-// preferred utility method to set the style of a note, it takes an attributed string and archives it into the blob field textStyle
-- (void)updateAttributedString:(NSAttributedString *)attributedString
+//  preferred utility method to set the style of a note, it takes an attributed string and archives it into the core data attribute noteStyles
+- (void)setAttributedString:(NSAttributedString *)attributedString
 {
     
+    // handle the undo
+    [self.managedObjectContext.undoManager beginUndoGrouping];
+    [self.managedObjectContext.undoManager setActionName:[NSString stringWithFormat:@"%@  “%@”",
+                                                          NSLocalizedString(@"Changes in Note", @"Undo Changes in Note"),
+                                                          (self.noteTitle ? self.noteTitle : NSLocalizedString(@"Empty note", @"Empty note"))]];
+
 	// get the styled RTF data
 	NSData *rtfData;
 	if ([attributedString containsAttachments]) {
@@ -325,12 +298,24 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
 		rtfData = [attributedString RTFFromRange:NSMakeRange(0, [attributedString length]) documentAttributes:NULL];
 	}
     
+    // make it observable
+    [self willChangeValueForKey:@"attributedString"];
+    
+    // set the core data attribute for style data
     self.noteStyles = rtfData;
     
-    [self updateNoteText:attributedString.string];
+    // we take care here to update the plain text string in our noteText attribute
+    // we also check here the proper name for the note, that can depend on the note text if it has no title explicitly assigned
+    [self updateNoteText:[NSString stringWithString:attributedString.string]];
     
+    // make it observable
+    [self didChangeValueForKey:@"attributedString"];
+    
+    [self.managedObjectContext.undoManager endUndoGrouping];
+
 }
 
+// utility method to get raw attributed string
 - (NSAttributedString *)textStyle
 {
     
@@ -355,29 +340,17 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
 		}
         
     }
-    
+
     return attributedString;
     
 }
 
-+ (NSAttributedString *)emptyStyle
-{
-    
-    // default font
-    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
-    NSData *data = [userDefaults objectForKey:kDefaultFontKey];
-	NSFont *defaultFont = [NSKeyedUnarchiver unarchiveObjectWithData:data];
-    data = [userDefaults objectForKey:kDefaultFontColorKey];
-    NSColor *defaultFontColor = [NSKeyedUnarchiver unarchiveObjectWithData:data];
-
-    return [[NSAttributedString alloc] initWithString:@" " attributes:@{NSFontAttributeName : defaultFont,
-                                                                        NSForegroundColorAttributeName : defaultFontColor}];
-
-}
-
-// preferred utility method to get the style of a note, it retrieves the data from the blob field textStyle and returns an attributed string
+// preferred utility method to get the style of a note, it retrieves the data from the core data attribute noteStyles and returns an attributed string
 - (NSAttributedString *)attributedString
 {
+    
+    // make it observable
+    [self willAccessValueForKey:@"attributedString"];
 
 	// get the styled data
 	NSAttributedString *attributedString = [self textStyle];
@@ -396,19 +369,22 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
 		attributedString = [[NSAttributedString alloc] initWithString:noteString]; 
         
 	}
+    
+    // make it observable
+    [self didAccessValueForKey:@"attributedString"];
 
     return attributedString;
     
 }
 
-// utility method to get the note data
+// Utility method to get the note text data either as an attributed string or a plain text string
 - (id)noteTextData
 {
 	
-	// init var
+	// create a string var
 	NSString *noteString = nil;
 	
-    // init var
+    // try to get an attributed string from the store
     NSAttributedString *attributedString = [self textStyle];
     
     if (attributedString) {
@@ -429,19 +405,19 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
 	
 }
 
-// public utility method to set default note's style
+// Utility method to set default note style
 - (void)setDefaultStyle
 {
     
     [self.managedObjectContext processPendingChanges];
     [self.managedObjectContext.undoManager disableUndoRegistration];
-    [self updateAttributedString:[[self class] emptyStyle]];
+    [self setAttributedString:[[self class] emptyStyle]];
     [self.managedObjectContext processPendingChanges];
     [self.managedObjectContext.undoManager enableUndoRegistration];
     
 }
 
-// public utility method to get the title derived from text
+// Utility method to get the title derived from text
 - (NSString *)titleForEmptyName
 {
     
@@ -449,44 +425,32 @@ NSString *emptyNoteName = nil; //NSLocalizedString(@"New note", @"New note");
     
 }
 
+// Utility method to check for emptiness, will return YES if the note has no name and no text
 - (BOOL)noteEmpty
 {
 
     BOOL noteEmpty = ((!self.noteName ||
-                       [self.noteName isEqualToString:@""] ||
-                       NSEqualRanges(NSNotFoundRange, [self.noteName rangeOfCharacterFromSet:[[NSCharacterSet whitespaceAndNewlineCharacterSet] invertedSet]])) &&
+                       [self.noteName isEqualToString:@""]) &&
                       (!self.noteText ||
-                       [self.noteText isEqualToString:@""] ||
-                       NSEqualRanges(NSNotFoundRange, [self.noteText rangeOfCharacterFromSet:[[NSCharacterSet whitespaceAndNewlineCharacterSet] invertedSet]])));
+                       [self.noteText isEqualToString:@""]));
+
+//    BOOL noteEmpty = ((!self.noteName ||
+//                       [self.noteName isEqualToString:@""] ||
+//                       NSEqualRanges(NSNotFoundRange, [self.noteName rangeOfCharacterFromSet:[[NSCharacterSet whitespaceAndNewlineCharacterSet] invertedSet]])) &&
+//                      (!self.noteText ||
+//                       [self.noteText isEqualToString:@""] ||
+//                       NSEqualRanges(NSNotFoundRange, [self.noteText rangeOfCharacterFromSet:[[NSCharacterSet whitespaceAndNewlineCharacterSet] invertedSet]])));
     
     return noteEmpty;
     
 }
 
-//- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
-//{
-//    
-//    if ([keyPath isEqualToString:@"noteStyles"]) {
-//        
-//        [self updateNoteText:[self textStyle].string];
-//        
-//    }
-//    
-//}
-
+// Utility method to get the URI representation of the note
 - (id)identifier
 {
     
     return self.objectID.URIRepresentation;
     
 }
-
-// add KVO info for the noteTitle prop
-//+ (NSSet *)keyPathsForValuesAffectingNoteTitle
-//{
-//    
-//    return [NSSet setWithObjects:@"noteName", @"noteText", nil];
-//    
-//}
 
 @end

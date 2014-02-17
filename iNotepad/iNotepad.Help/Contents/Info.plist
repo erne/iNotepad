@@ -25,16 +25,12 @@
 	<key>HPDBookIndexPath</key>
 	<string>iNotepad.helpindex</string>
 	<key>HPDBookKBProduct</key>
-	<string>iNotepad</string>
+	<string>kiNotepad</string>
 	<key>HPDBookKBURL</key>
 	<string>http://www.apimac.com/support/</string>
 	<key>HPDBookTitle</key>
 	<string>iNotepad Help</string>
 	<key>HPDBookType</key>
 	<string>3</string>
-	<key>HPDBookTopicListCSSPath</key>
-	<string>sty/topiclist.css</string>
-	<key>HPDBookTopicListTemplatePath</key>
-	<string>sty/topiclist.xquery</string>
 </dict>
 </plist>

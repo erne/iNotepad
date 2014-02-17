@@ -2,8 +2,8 @@
 //  NPNote.h
 //  iNotepad
 //
-//  Created by Ernesto Giannotta on 21-07-13.
-//  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
+//  Created by Ernesto Giannotta on 02-02-14.
+//  Copyright (c) 2014 Ernesto Giannotta. All rights reserved.
 //
 
 #import <Foundation/Foundation.h>
@@ -11,6 +11,9 @@
 
 @class NPCategory;
 
+/*!
+ NPNote is a subclass of the managed object class that holds all data needed to represent a note and mantains a relationship toward categories
+ */
 @interface NPNote : NSManagedObject
 
 @property (nonatomic, retain) NSNumber * label;
@@ -22,14 +25,32 @@
 @property (nonatomic, retain) NSString * noteText;
 @property (nonatomic, retain) NSString * noteTitle;
 @property (nonatomic, retain) NSNumber * omitFlag;
+@property (nonatomic, retain) NSString * selectedRangeString;
 @property (nonatomic, retain) NSNumber * selFlag;
 @property (nonatomic, retain) NSNumber * trashFlag;
-@property (nonatomic, retain) NSString * selectedRangeString;
+@property (nonatomic, retain) NSString * windowFrameString;
+@property (nonatomic, retain) NSNumber * windowRulerVisible;
 @property (nonatomic, retain) NSSet *categories;
-// erne additions - transient property
+
+// erne additions - transient properties
+/*!
+ @var selectedRange
+ 
+ The selectedRange property is used to remember the user selection when the note was last edited.
+ It is a transient attribute backed by the string attribute selectedRangeString in the core data model.
+ */
 @property (nonatomic, assign) NSRange selectedRange;
 @property (nonatomic, assign) NSRange primitiveSelectedRange;
-//@property (strong, nonatomic) NSUndoManager *undoManager;
+
+/*!
+ @var windowFrame
+ 
+ The windowFrame property is used to remember the frame of the separate window for the note.
+ It is a transient attribute backed by the string attribute windowFrameString in the core data model.
+ */
+@property (nonatomic, assign) NSRect windowFrame;
+@property (nonatomic, assign) NSRect primitiveWindowFrame;
+
 @end
 
 @interface NPNote (CoreDataGeneratedAccessors)
@@ -38,9 +59,5 @@
 - (void)removeCategoriesObject:(NPCategory *)value;
 - (void)addCategories:(NSSet *)values;
 - (void)removeCategories:(NSSet *)values;
-
-// erne additions
-//- (void)setPrimitiveNoteStyles:(NSData *)styleData;
-//- (void)setPrimitiveNoteTitle:(NSString *)noteTitle;
 
 @end

@@ -10,10 +10,9 @@
 
 @interface NPTextView ()
 
-- (void)setImage:(NSImage *)image forCell:(NSTextAttachmentCell *)cell atIndex:(NSUInteger)charIndex;
+- (void)setImage:(NSImage *)image forCellAtIndex:(NSUInteger)charIndex;
 
 @property (strong, nonatomic) NPImageViewController *imageViewController;
-
 
 @end
 
@@ -40,6 +39,9 @@
 - (BOOL)resignFirstResponder
 {
     
+//    self.lastSelectedRange = self.selectedRange;
+//    self.lastScrollPoint = [self convertPoint:self.visibleRect.origin toView:self.superview];
+    
     BOOL result = [super resignFirstResponder];
 	
 	if (result) {
@@ -50,6 +52,115 @@
 	
 	return result;
 	
+}
+
+- (void)saveSelection
+{
+    
+    self.lastSelectedRange = self.selectedRange;
+    self.lastScrollPoint = [self convertPoint:self.visibleRect.origin toView:self.superview];
+
+}
+
+- (void)loadSelection
+{
+    
+    if (!NSEqualRanges(self.selectedRange, self.lastSelectedRange)) {
+        
+        self.loadingSelection = YES;
+        
+        @try {
+            [self setSelectedRange:self.lastSelectedRange];
+            [self scrollPoint:self.lastScrollPoint];
+        }
+        @catch (NSException *exception) {
+            if ([exception.name isEqualToString:NSRangeException]) {
+                NSLog(@"error setting selection: %@", exception.reason);
+                self.lastSelectedRange = NSMakeRange(0, 0);
+                self.lastScrollPoint = NSMakePoint(0, 0);
+                self.selectedRange = self.lastSelectedRange;
+                [self scrollPoint:self.lastScrollPoint];
+            }
+        }
+        @finally {
+            self.loadingSelection = NO;
+        }
+        
+    }
+
+}
+
+- (void)setAttributedString:(NSAttributedString *)attributedString
+{
+
+    [self.textStorage setAttributedString:attributedString];
+    
+}
+
+#pragma mark - Editing support
+
+- (BOOL)commitEditing
+{
+    
+    if ([self.delegate commitTextViewEditing:self]) {
+        
+        [(id)self.delegate objectDidEndEditing:self];
+        
+        return YES;
+        
+    }
+    
+    return NO;
+    
+//    BOOL result = NO;
+//    
+//    if (!self.isCommitted) {
+//        
+//        NSLog(@"Committing %@ to %@", self, self.delegate);
+//        
+//        result = [self.delegate commitTextViewEditing:self];
+//        
+//        self.isCommitted = YES;
+//        
+//    }
+//    
+//    if (self.isEditing) {
+//        
+//        self.isEditing = NO;
+//        
+//        [(id)self.delegate objectDidEndEditing:self];
+//        
+//    }
+//    
+//    //    self.isCommitting = NO;
+//    
+//    return result;
+    
+}
+
+- (BOOL)commitEditingAndReturnError:(NSError *__autoreleasing *)error
+{
+    
+    if (![self commitEditing]) {
+        if (error != NULL) {
+            *error = [NSError errorWithDomain:NSOSStatusErrorDomain
+                                         code:1
+                                     userInfo:@{NSLocalizedFailureReasonErrorKey: NSLocalizedString(@"Couldn't commit the note", @"Couldn't commit the note")}];
+        }
+        
+        return NO;
+        
+    };
+    
+    return YES;
+    
+}
+
+- (void)discardEditing
+{
+    
+    [self.delegate discardTextViewEditing:self];
+    
 }
 
 // image editing support
@@ -68,13 +179,18 @@
 {
     
     [self setImage:image
-           forCell:contextInfo[@"cell"]
-           atIndex:[contextInfo[@"charIndex"] integerValue]];
+    forCellAtIndex:[contextInfo[@"charIndex"] integerValue]];
     
 }
 
 - (void)editImage:(NSImage *)image forCell:(NSTextAttachmentCell *)cell inRect:(NSRect)cellFrame atIndex:(NSUInteger)charIndex
 {
+    
+    if ([self.delegate respondsToSelector:@selector(textShouldBeginEditing:)]) {
+        if (![self.delegate textShouldBeginEditing:self]) {
+            return;
+        }
+    }
     
     if (!self.imageViewController) {
         self.imageViewController = [[NPImageViewController alloc] init];
@@ -89,24 +205,41 @@
     
 }
 
-- (void)setImage:(NSImage *)image forCell:(NSTextAttachmentCell *)cell atIndex:(NSUInteger)charIndex
+- (void)setImage:(NSImage *)image forCellAtIndex:(NSUInteger)charIndex
 {
     
+    if ([self.delegate respondsToSelector:@selector(textDidBeginEditing:)]) {
+        NSNotification *notification = [NSNotification notificationWithName:NSTextDidBeginEditingNotification
+                                                                     object:self userInfo:NULL];
+        [self.delegate textDidBeginEditing:notification];
+    }
+
     NSData *data = image.TIFFRepresentation;
-    
     NSFileWrapper *fileWrapper = [[NSFileWrapper alloc] initRegularFileWithContents:data];
-    fileWrapper.preferredFilename = cell.attachment.fileWrapper.preferredFilename;
     
-    NSTextAttachment *attachment = [[NSTextAttachment alloc] initWithFileWrapper:fileWrapper];
-    
-    NSAttributedString *imageString = [NSAttributedString attributedStringWithAttachment:attachment];
-    
-    NSRange range = NSMakeRange(charIndex, 1);
-    if ([self shouldChangeTextInRange:range replacementString:imageString.string]) {
-        [self.textStorage replaceCharactersInRange:NSMakeRange(charIndex, 1) withAttributedString:imageString];
+    // try to get the attachment at index
+    NSDictionary *attributes = [self.textStorage attributesAtIndex:charIndex effectiveRange:NULL];
+    NSTextAttachment *textAttachment = attributes[@"NSAttachment"];
+    if (textAttachment) {
+        fileWrapper.preferredFilename = textAttachment.fileWrapper.preferredFilename;
+        [textAttachment setFileWrapper:fileWrapper];
+        [(NSCell *)textAttachment.attachmentCell setImage:image];
+        [self.textStorage setAttributes:attributes range:NSMakeRange(charIndex, 1)];
         [self didChangeText];
     }
     
+    if ([self.delegate respondsToSelector:@selector(textShouldEndEditing:)]) {
+        if (![self.delegate textShouldEndEditing:self]) {
+            return;
+        }
+    }
+
+    if ([self.delegate respondsToSelector:@selector(textDidEndEditing:)]) {
+        NSNotification *notification = [NSNotification notificationWithName:NSTextDidEndEditingNotification
+                                                                     object:self userInfo:NULL];
+        [self.delegate textDidEndEditing:notification];
+    }
+
 }
 
 // Print support

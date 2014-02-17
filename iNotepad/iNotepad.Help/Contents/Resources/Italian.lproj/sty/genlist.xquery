@@ -11,7 +11,7 @@ declare variable $AppleTopicListResults external;
 	<body id="apple-pd">
 		<div id="navbox" class="gradient">
 			<div id="navleftbox">
-				<a class="navlink_left" href="help:anchor='access' bookID=com.apimac.Notepad.Help">Home</a></div>
+				<a class="navlink_left" href="help:anchor='access' bookID=com.apimac.iNotepad.Help">Home</a></div>
 			<!--
 				<div id="navrightbox">
 				<a class="navlink_right" href="help:anchor='xall' bookID=com.apimac.Notepad.Help">Index</a></div>

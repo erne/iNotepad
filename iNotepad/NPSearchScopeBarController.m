@@ -33,13 +33,18 @@
 - (void)updateSearchScopeBarForCategories:(NSArray *)categories
 {
     
+    NSCell *allNotesCell = [self.scopeMatrix cellWithTag:1];
+    if (!allNotesCell.representedObject) {
+        [allNotesCell setRepresentedObject:@[self.categoriesController.allNotesCategory]];
+    }
+    
  	if ([categories containsObject:self.categoriesController.allNotesCategory]) {
 		// all notes have no other scope options
 		if ([self.scopeMatrix numberOfColumns] > 1) {
 			[self.scopeMatrix removeColumn:1];
 			[self.scopeMatrix sizeToCells];
 		}
-		[self.scopeMatrix selectCellWithTag:0];
+		[self.scopeMatrix selectCell:allNotesCell];
 	} else {
 		// add new button to matrix if needed
 		if ([self.scopeMatrix numberOfColumns] < 2) {
@@ -55,8 +60,10 @@
         } else {
             cellTitle = NSLocalizedString(@"Selected Categories", @"Selected Categories");
         }
-		[[self.scopeMatrix cellWithTag:0] setTitle:cellTitle];
-		[self.scopeMatrix selectCellWithTag:0];
+        NSCell *cell = [self.scopeMatrix cellWithTag:0];
+        [cell setRepresentedObject:categories];
+		[cell setTitle:cellTitle];
+		[self.scopeMatrix selectCell:cell];
 	}
     
     // new property in 10.8 SDK should take care of this
@@ -89,6 +96,13 @@
 {
 
     return [self.view isHidden];
+    
+}
+
+- (BOOL)scopeBarAnimating
+{
+
+    return [self.view isAnimating];
     
 }
 

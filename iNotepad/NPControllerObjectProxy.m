@@ -38,17 +38,60 @@
 - (id)initWithManagedObject:(NSManagedObject *)object
 {
     
-    if (![object isKindOfClass:[NSManagedObject class]]) {
+    if (self = [super init]) {
         
-        self = nil;
+        if (![object isKindOfClass:[NSManagedObject class]]) {
+            
+            self = nil;
+            
+        } else {
+            
+            self.managedObject = object;
+            
+        }
         
-    } else {
-    
-        self.managedObject = object;
-    
     }
     
     return self;
+    
+}
+
+//- (NSManagedObject *)managedObject
+//{
+//
+//    return _managedObject;
+//
+//}
+
+- (id)valueForKeyPath:(NSString *)keyPath
+{
+    
+    if ([keyPath isEqualToString:@"@count"]) {
+        return @(1); //[self.counter valueForKeyPath:keyPath];
+    }
+    
+    return [self.managedObject valueForKeyPath:keyPath];
+    
+}
+
+- (id)valueForKey:(NSString *)key
+{
+    
+    return [self.managedObject valueForKey:key];
+    
+}
+
+- (void)setValue:(id)value forKeyPath:(NSString *)keyPath
+{
+    
+    [self.managedObject setValue:value forKeyPath:keyPath];
+    
+}
+
+- (void)setValue:(id)value forKey:(NSString *)key
+{
+    
+    [self.managedObject setValue:value forKey:key];
     
 }
 
@@ -63,7 +106,7 @@
         [invocation getArgument:&key atIndex:2];
         
         if ([key isEqualToString:@"@count"]) {
-         
+            
             [invocation invokeWithTarget:[self counter]];
             
         } else {
@@ -75,26 +118,24 @@
     } else if ([self.managedObject respondsToSelector:selector]) {
         
         [invocation invokeWithTarget:self.managedObject];
-    
+        
+    } else {
+        
+        [invocation invokeWithTarget:nil];
+        
     }
-
-    [invocation invokeWithTarget:nil];
     
 }
 
 - (NSMethodSignature *)methodSignatureForSelector:(SEL)sel
 {
-
+    
     if ([self.managedObject respondsToSelector:sel]) {
         
         return [self.managedObject methodSignatureForSelector:sel];
         
-    } else if ([self respondsToSelector:sel]) {
-        
-        return [self methodSignatureForSelector:sel];
-        
     }
-
+    
     return nil;
     
 }

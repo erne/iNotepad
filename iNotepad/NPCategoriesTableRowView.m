@@ -58,6 +58,14 @@
 //        NSFrameRectWithWidth(self.bounds, 2.0);
     }
     
+    if (self.ghostSelect) {
+        NSBezierPath *path = [NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:7.5 yRadius:7.5];
+        path.lineWidth = 4.0;
+        [[NSColor secondarySelectedControlColor] set];
+        [path stroke];
+        //        NSFrameRectWithWidth(self.bounds, 2.0);
+    }
+    
 }
 
 @end

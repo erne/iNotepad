@@ -9,13 +9,14 @@
 #import <Foundation/Foundation.h>
 
 @class NPNote;
+@class NPTextView;
 
 @protocol NPNoteDataProvider <NSObject>
 
 @required
 - (NPNote *)noteItem;
 - (NSArray *)selectedNotes;
-- (NSTextView *)noteText;
+- (NPTextView *)noteTextView;
 - (NSView *)printView;
 - (BOOL)noteDirty;
 

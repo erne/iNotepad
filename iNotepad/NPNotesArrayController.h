@@ -40,7 +40,10 @@
 
 // filter handling
 @property (strong, nonatomic) NSMutableArray *notesToIncludeInFilter;
-- (void)filterNotes:(NSString *)findString searchMode:(searchMode)searchMode keepSelection:(BOOL)keepSelection;
+- (BOOL)filterNotes:(NSString *)findString
+         searchMode:(searchMode)searchMode
+      keepSelection:(BOOL)keepSelection
+              error:(NSError * __autoreleasing *)error;
 
 //- (void)refresh;
 
@@ -51,7 +54,6 @@
 //- (void)exportNotesWithDictionary:(NSDictionary *)exportDictionary;
 
 // actions
-- (IBAction)renameNote:(id)sender;
 - (IBAction)UnlinkSelectedNotes:(id)sender;
 - (IBAction)unlinkClickedNote:(id)sender;
 - (IBAction)unlinkAllNotes:(id)sender;

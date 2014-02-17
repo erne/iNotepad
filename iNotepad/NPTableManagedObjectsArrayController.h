@@ -20,10 +20,6 @@
               intoCategories:(NSArray *)categories
            completionHandler:(void (^)(NSArray *importedNotes))completionHandler;
 
-- (void)tableArrayController:(NPTableManagedObjectsArrayController *)controller
-           importCategoriesAtURLs:(NSArray *)URLs
-           completionHandler:(void (^)(NSArray *importedNotes))completionHandler;
-
 // export handling
 - (void)tableArrayController:(NPTableManagedObjectsArrayController *)controller
                  exportNotes:(NSArray *)notesToExport
@@ -60,13 +56,16 @@
 - (BOOL)isVisibleColumnWithIdentifier:(NSString *)identifer;
 - (void)setVisibleColumn:(BOOL)value withIdentifier:(NSString *)identifer;
 
+/*
+ Returns the index of the clicked row in our table view, it can be -1 if no row has been clicked.
+ */
 - (NSInteger)clickedRow;
 
 - (BOOL)isTableEditing;
 - (BOOL)endEditing;
 
-- (void)selectRow:(NSInteger)row;
-- (void)editRow:(NSInteger)row;
+- (BOOL)selectRow:(NSUInteger)row;
+- (void)editRow:(NSUInteger)row;
 
 - (BOOL)selectObjects:(NSArray *)objects scrollingToSelection:(BOOL)scrollToSelection;
 - (BOOL)containsObjects:(NSArray *)objects;

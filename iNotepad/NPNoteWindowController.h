@@ -22,10 +22,14 @@
 - (NPDocument *)document;
 
 // the hook to the text view
-@property (unsafe_unretained) IBOutlet NPTextView *noteText;
+@property (unsafe_unretained) IBOutlet NPTextView *noteTextView;
 
 // the note item the window refers to
 @property (strong, nonatomic) NPNote *noteItem;
+//@property (strong, nonatomic) NSObjectController *noteController;
+//@property (strong) IBOutlet NSObjectController *noteController;
+
+//- (NPNote *)noteItem;
 
 // required also by NoteDataProvider protocol
 @property BOOL noteDirty;

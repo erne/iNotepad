@@ -8,48 +8,88 @@
 
 #import "NPNote.h"
 
+/*!
+ @category NPNote (Additions)
+ 
+ Useful additions to the NPNote managed object subclass.
+ */
 @interface NPNote (Additions)
 
 // class methods
 
-// returns the entity name
+/*!
+ Returns the name of the entity represented by this managed object.
+ */
 + (NSString *)entityName;
 
-// returns an attributed string formatted with the default settings
+/*!
+ Returns an attributed string formatted with the default settings.
+ */
 + (NSAttributedString *)emptyStyle;
 
-// returns a full formed note object already inserted in context
+/*!
+ Returns a full formed note object already inserted in context.
+ */
 + (NPNote *)newNoteInManagedObjectContext:(NSManagedObjectContext *)context
                   withName:(NSString *)name
              forCategories:(NSSet *)categories;
 
-// returns a full formed note object already inserted in context marked as trashable
+/*!
+ Returns a full formed note object already inserted in context marked as trashable.
+ */
 + (NPNote *)newEmptyNoteInManagedObjectContext:(NSManagedObjectContext *)context;
 
-// reset last import flags
+/*!
+ Resets the passed note object and assigns to it the new passed name and categories.
+ */
++ (void)blankNote:(NPNote *)note
+         withName:(NSString *)name
+    forCategories:(NSSet *)categories;
+
+/*!
+ Resets last import flags.
+ */
 + (void)resetLastImportFlagsInManagedObjectContext:(NSManagedObjectContext *)context;
 
 // instance methods
 
 // preferred utility method to set the name of a note
 //- (void)updateNoteName:(NSString *)name;
-// preferred utility method to set the text of a note
+/*!
+ Preferred utility method to set the text of a note.
+ */
 - (void)updateNoteText:(NSString *)text;
-// preferred utility method to set the style of a note
-- (void)updateAttributedString:(NSAttributedString *)attributedString;
-// preferred utility method to get the style of a note
+/*!
+ Preferred utility method to set the style of a note, it takes an attributed string and archives it into the core data attribute noteStyles.
+ */
+- (void)setAttributedString:(NSAttributedString *)attributedString;
+/*!
+ Preferred utility method to get the style of a note, it retrieves the data from the core data attribute noteStyles and returns an attributed string.
+ */
 - (NSAttributedString *)attributedString;
-// utility method to get raw attribured string
+/*!
+ Utility method to get raw attributed string.
+ */
 - (NSAttributedString *)textStyle;
-// utility method to get the raw note data
+/*!
+ Utility method to get the note text data either as an attributed string or a plain text string.
+ */
 - (id)noteTextData;
-// public utility method to set default note's style
+/*!
+ Utility method to set default note style.
+ */
 - (void)setDefaultStyle;
-// public utility method to get the title derived from text
+/*!
+ Utility method to get the title derived from text.
+ */
 - (NSString *)titleForEmptyName;
-// public utility method to check for emptiness
+/*!
+ Utility method to check for emptiness, will return YES if the note has no name and no text.
+ */
 - (BOOL)noteEmpty;
-
+/*!
+ Utility method to get the URI representation of the note.
+ */
 - (id)identifier;
 
 @end

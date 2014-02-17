@@ -77,11 +77,20 @@
 - (BOOL)isTableEditing
 {
     
-	return [self indexValid:[self.tableView editedRow]];
+    id firstResponder = [[self.tableView window] firstResponder];
+    if ([firstResponder isKindOfClass:[NSView class]]) {
+        NSInteger row = [self.tableView rowForView:firstResponder];
+        return [self indexValid:row];
+    }
+
+    return NO;
+
+    // method for cell based tableView
+    //	return [self indexValid:[self.tableView editedRow]];
 	
 }
 
-- (BOOL) endEditing
+- (BOOL)endEditing
 {
 	
     //	return [self commitEditing];
@@ -93,24 +102,35 @@
 	
 }
 
-- (void) selectRow:(NSInteger)row
+- (BOOL)selectRow:(NSUInteger)row
 {
 	
-	[self endEditing];
-	
-//	[owner setShouldDelayListChangeEvents:NO];
-	
-	[self setSelectionIndex:row];
-	[self.tableView scrollRowToVisible:row];
-	
+    // no-op if the passed row is already selected
+    if (self.selectionIndex == row) {
+        return YES;
+    }
+    
+    // make sure we got a valid row
+    if ([NPGlobalConstants indexValid:row inArray:self.arrangedObjects]) {
+        // make sure we actually can set the new selection, maybe some editing in progress could prevent it
+        if ([self setSelectionIndex:row]) {
+            // scroll our table to show the selected row
+            [self.tableView scrollRowToVisible:row];
+            return YES;
+        }
+    }
+    
+    return NO;
+    
 }
 
-- (void) editRow:(NSInteger)row
+- (void)editRow:(NSUInteger)row
 {
 	
-	if (row < [self.tableView numberOfRows]) {
-		[self.tableView editColumn:0 row:row withEvent:nil select:YES];
-	}
+    // we want make sure to edit the selected row
+    if ([self selectRow:row]) {
+        [self.tableView editColumn:0 row:row withEvent:nil select:YES];
+    }
 	
 }
 
@@ -231,10 +251,10 @@
     // and set it as firstResponder.
     // This is due to core data removing the focus from binded tableview values after updating
     
-    NSLog(@"editor begun %@", aNotification.userInfo);
+//    NSLog(@"editor begun %@", aNotification.userInfo);
     
     NPMainWindow *window = (NPMainWindow *)self.tableView.window;
-    window.editingTableView = self.tableView;
+    window.editingObject = self.tableView;
     
     // try tell it to the document
 //    [[window.windowController document] objectDidBeginEditing:self];

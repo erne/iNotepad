@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="4510" systemVersion="12F45" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="4514" systemVersion="12F45" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment defaultVersion="1080" identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="4510"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="4514"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NPWelcomeWindowController">
@@ -43,6 +43,10 @@
                             <imageView wantsLayer="YES" translatesAutoresizingMaskIntoConstraints="NO" id="agu-00-8C6">
                                 <rect key="frame" x="179" y="304" width="128" height="128"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="128" id="0iA-Tr-xTV"/>
+                                    <constraint firstAttribute="height" constant="128" id="qhq-Uv-kwq"/>
+                                </constraints>
                                 <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="iNotepadApp" id="j5t-WC-2zw"/>
                             </imageView>
                             <customView autoresizesSubviews="NO" focusRingType="none" translatesAutoresizingMaskIntoConstraints="NO" id="ih6-Xd-2UN" customClass="NPRoundedView">
@@ -199,11 +203,11 @@
                                             </subviews>
                                             <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
                                         </clipView>
-                                        <scroller key="horizontalScroller" hidden="YES" verticalHuggingPriority="750" id="GgO-NF-voH">
+                                        <scroller key="horizontalScroller" hidden="YES" verticalHuggingPriority="750" horizontal="YES" id="GgO-NF-voH">
                                             <rect key="frame" x="-100" y="-100" width="0.0" height="16"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                         </scroller>
-                                        <scroller key="verticalScroller" verticalHuggingPriority="750" id="VQf-jW-dAD">
+                                        <scroller key="verticalScroller" verticalHuggingPriority="750" horizontal="NO" id="VQf-jW-dAD">
                                             <rect key="frame" x="289" y="0.0" width="16" height="388"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                         </scroller>
@@ -361,7 +365,7 @@ Gw
         <image name="NSStopProgressFreestandingTemplate" width="83" height="83"/>
         <image name="RemoveTemplate" width="14" height="14"/>
         <image name="RevealTemplate" width="14" height="14"/>
-        <image name="iNotepadApp" width="128" height="128"/>
+        <image name="iNotepadApp" width="256" height="256"/>
         <image name="iNotepadDocument" width="32" height="32"/>
     </resources>
 </document>

@@ -26,6 +26,7 @@
 @property NSMutableArray *disposableItems;
 
 @property NSViewAnimation *myAnimation;
+@property BOOL animating;
 
 @property (copy) id contextData;
 @property (copy, nonatomic) AnimationCompletionBlock completionBlock;
@@ -66,10 +67,10 @@
 	
 }
 
-- (BOOL)mouseDownCanMoveWindow
-{
-    return self.allowWindowDrag;
-}
+//- (BOOL)mouseDownCanMoveWindow
+//{
+//    return self.allowWindowDrag;
+//}
 
 - (void)drawRect:(NSRect)rect {
 	if (self.endingColor == nil || [self.startingColor isEqual:self.endingColor]) {
@@ -179,7 +180,7 @@
         }
         
         if (attachedViewConstraint) {
-            // we're all set, lets go
+            // we're all set, let's go
             
             CGFloat offset = self.bounds.size.height;
             if (hide) {
@@ -188,6 +189,8 @@
             
             if (animate) {
                 [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
+                    
+                    self.animating = YES;
                     
                     if (!hide) {
                         [self setHidden:NO];
@@ -473,6 +476,8 @@
 		
 		[self setHidden:NO];
 		
+        self.animating = YES;
+        
 		[self.myAnimation startAnimation];
 		
 		
@@ -644,6 +649,8 @@
 		[self.myAnimation setDuration:0.25];
 		[self.myAnimation setAnimationCurve:NSAnimationEaseIn];
 		
+        self.animating = YES;
+		
 		[self.myAnimation startAnimation];
 		
 	} else {
@@ -672,6 +679,13 @@
 		
 	}
 	
+}
+
+- (BOOL)isAnimating
+{
+
+    return self.animating;
+    
 }
 
 - (void)toggleWithContext:(id)context
@@ -757,6 +771,8 @@
 	self.myAnimation = nil;
 	
 	self.contextData = nil;
+    
+    self.animating = NO;
 	
 }
 

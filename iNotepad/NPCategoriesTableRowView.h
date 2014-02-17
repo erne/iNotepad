@@ -11,5 +11,6 @@
 @interface NPCategoriesTableRowView : NSTableRowView
 
 @property (readwrite, nonatomic) BOOL hilite;
+@property (readwrite, nonatomic) BOOL ghostSelect;
 
 @end

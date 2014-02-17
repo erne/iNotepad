@@ -8,20 +8,37 @@
 
 #import "NPCategory.h"
 
+/*!
+ @category NPCategory (Additions)
+ 
+ Useful additions to the NPCategory managed object subclass.
+ */
 @interface NPCategory (Additions)
 
+/*!
+ returns the name of the entity represented by this managed object.
+ */
 + (NSString *)entityName;
+/*!
+ returns an array of string identifiers for the built-in fetched categories.
+ */
++ (NSArray *)builtInCategoryIdentifiers;
 
-+ (NSArray *)categoriesInPositions:(NSArray *)positions
-            inManagedObjectContext:(NSManagedObjectContext *)context;
-
-- (void)contextChanged:(NSNotification *)notification;
-- (BOOL)isAffectedByContextChange:(NSNotification *)notification;
-
+/*!
+ returns an icon appropriate for the category.
+*/
 - (NSImage *)categoryIcon;
-- (BOOL)fixedCategory;
+/*!
+ Returns YES if this category is a built-in fetched category.
+*/
+- (BOOL)isBuiltInCategory;
+/*!
+ Returns YES if this category is user editable.
+ */
 - (BOOL)editable;
+/*!
+ Returns the identifier for this category
+ */
 - (NSString *)identifier;
-- (NSArray *)fixedCategoryIdentifiers;
 
 @end

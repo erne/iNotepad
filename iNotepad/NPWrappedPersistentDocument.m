@@ -14,6 +14,9 @@
 - (NSURL *)storeURLFromDocumentURL:(NSURL *)fileURL;
 - (NSURL *)documentURLFromStoreURL:(NSURL *)fileURL;
 - (void)setBundleBitForDirectoryAtURL:(NSURL *)url;
+- (NSFileWrapper *)createContentFolderAtURL:(NSURL *)inAbsoluteURL
+                          ofType:(NSString *)inTypeName
+                           error:(NSError **)outError;
 
 //@property (strong, nonatomic) NSPersistentStore *persistentStore;
 
@@ -275,13 +278,94 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
 #endif
 }
 
+- (NSFileWrapper *)createContentFolderAtURL:(NSURL *)inAbsoluteURL
+                          ofType:(NSString *)inTypeName
+                           error:(NSError **)outError
+{
+    
+    NSURL *originalURL = [self fileURL];  // this will be nil for new documents and even for duplicated ones
+    NSString *filePath = [inAbsoluteURL path];
+    
+    // Create the content folder
+    NSFileWrapper *contentWrapper = [[NSFileWrapper alloc] initDirectoryWithFileWrappers:nil];
+    // Create the document bundle containing the content folder, same as UIManagedDocument in iOS
+    NSFileWrapper *filewrapper = [[NSFileWrapper alloc] initDirectoryWithFileWrappers:@{storeContentName: contentWrapper}];
+    
+    // delete bundle if it exists (Filewrapper recommended method WriteToURL will not overwrite)
+    if ([[NSFileManager defaultManager] fileExistsAtPath:inAbsoluteURL.path]) {
+        if (![[NSFileManager defaultManager] removeItemAtURL:inAbsoluteURL error:outError]) {
+            NSLog(@"unable to remove wrapper for %@. error: %@", inAbsoluteURL.path, [*outError localizedDescription]);
+            return NO;
+        }
+    }
+    
+    // Create bundle hierarchy on disk
+    if (![filewrapper writeToURL:inAbsoluteURL
+                         options:0
+             originalContentsURL:nil
+                           error:outError]) {
+        NSLog(@"unable to write %@. error: %@", filePath, [*outError localizedDescription]);
+        return NO;
+    }
+    
+    // Now, the Core Data store...
+    NSURL *storeURL = [self storeURLFromDocumentURL:inAbsoluteURL]; //[self storeURLFromPath:filePath];
+    NSPersistentStoreCoordinator *coordinator = [[self managedObjectContext] persistentStoreCoordinator];
+    id originalStore = nil;
+    if (originalURL) {
+        NSURL *originalStoreURL = [self storeURLFromPath:[originalURL path]];
+        originalStore = [coordinator persistentStoreForURL:originalStoreURL];
+    } else {
+        // never saved yet, but still could be some autosave content on disk that coordinator reads from
+        // so attempt to retrieve a store from context
+        NSArray *persistentStores = [coordinator persistentStores];
+        if (persistentStores.count > 0) {
+            originalStore = persistentStores[0];
+        }
+    }
+    
+    if (originalStore != nil) {
+        // This is a "Save As", so migrate the store to the new URL.
+        if (![coordinator migratePersistentStore:originalStore
+                                           toURL:storeURL
+                                         options:nil
+                                        withType:[self persistentStoreTypeForFileType:inTypeName]
+                                           error:outError]) {
+            return nil;
+        }
+    }
+    else {
+        // This is the first Save of a new document, so configure the store.
+        if (![self configurePersistentStoreCoordinatorForURL:storeURL
+                                                      ofType:inTypeName
+                                          modelConfiguration:nil
+                                                storeOptions:nil
+                                                       error:nil]) {
+            return nil;
+        }
+    }
+    
+    // create a filewrapper for the persistent store
+    NSFileWrapper *persistentStoreWrapper = [[NSFileWrapper alloc] initWithURL:storeURL options:0 error:outError];
+    if (!persistentStoreWrapper) {
+        NSLog(@"unable to create wrapper for %@. error: %@", storeURL.path, [*outError localizedDescription]);
+        return nil;
+    }
+    
+    // add it to bundle wrapper hierarchy
+    [contentWrapper addFileWrapper:persistentStoreWrapper];
+    
+    return filewrapper;
+    
+}
+
 - (BOOL)writeSafelyToURL:(NSURL *)inAbsoluteURL ofType:(NSString *)inTypeName forSaveOperation:(NSSaveOperationType)inSaveOperation error:(NSError **)outError {
 	
     
     BOOL success = YES;
     NSFileWrapper *filewrapper = nil;
     NSURL *originalURL = [self fileURL];  // this will be nil for new documents and even for duplicated ones
-    NSString *filePath = [inAbsoluteURL path];
+//    NSString *filePath = [inAbsoluteURL path];
 	
     // Depending on the type of save operation:
     if (inSaveOperation == NSSaveAsOperation ||
@@ -289,69 +373,75 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
 		
         // Nothing exists at the URL: set up the directory and migrate the Core Data store.
         // Create the content folder
-        NSFileWrapper *contentWrapper = [[NSFileWrapper alloc] initDirectoryWithFileWrappers:nil];
-        // Create the document bundle containing the content folder, same as UIManagedDocument in iOS
-       filewrapper = [[NSFileWrapper alloc] initDirectoryWithFileWrappers:@{storeContentName: contentWrapper}];
- 
-        // delete bundle if it exists (Filewrapper recommended method WriteToURL will not overwrite)
-        if ([[NSFileManager defaultManager] fileExistsAtPath:inAbsoluteURL.path]) {
-            success = [[NSFileManager defaultManager] removeItemAtURL:inAbsoluteURL error:outError];
-            if (!success) {
-                NSLog(@"unable to remove wrapper for %@. error: %@", inAbsoluteURL.path, [*outError localizedDescription]);
-                return NO;
-            }
-        }
+        filewrapper = [self createContentFolderAtURL:inAbsoluteURL
+                                          ofType:inTypeName
+                                           error:outError];
         
-        // Create bundle hierarchy on disk
-        if (![filewrapper writeToURL:inAbsoluteURL
-                             options:0
-                 originalContentsURL:nil
-                               error:outError]) {
-            NSLog(@"unable to write %@. error: %@", filePath, [*outError localizedDescription]);
-            return NO;
-        }
+        success = (filewrapper != nil);
 
-        // deprecated method (it did overwrite happily however)
-//        [filewrapper writeToFile:filePath atomically:NO updateFilenames:NO];
-        
-        // Now, the Core Data store...
-        NSURL *storeURL = [self storeURLFromDocumentURL:inAbsoluteURL]; //[self storeURLFromPath:filePath];
-        NSPersistentStoreCoordinator *coordinator = [[self managedObjectContext] persistentStoreCoordinator];
-        id originalStore = nil;
-        if (originalURL) {
-            NSURL *originalStoreURL = [self storeURLFromPath:[originalURL path]];
-            originalStore = [coordinator persistentStoreForURL:originalStoreURL];
-        } else {
-            // never saved yet, but still could be some autosave content on disk that coordinator reads from
-            // so attempt to retrieve a store from context
-            NSArray *persistentStores = [coordinator persistentStores];
-            if (persistentStores.count > 0) {
-                originalStore = persistentStores[0];
-            }
-        }
-		
-        if (originalStore != nil) {
-            // This is a "Save As", so migrate the store to the new URL.
-            success = ([coordinator migratePersistentStore:originalStore
-                                                     toURL:storeURL
-                                                   options:nil
-                                                  withType:[self persistentStoreTypeForFileType:inTypeName]
-                                                     error:outError] != nil);
-        }
-		else {
-            // This is the first Save of a new document, so configure the store.
-            success = [self configurePersistentStoreCoordinatorForURL:storeURL ofType:inTypeName modelConfiguration:nil storeOptions:nil error:nil];
-        }
-        
-        // create a filewrapper for the persistent store
-        NSFileWrapper *persistentStoreWrapper = [[NSFileWrapper alloc] initWithURL:storeURL options:0 error:outError];
-        if (!persistentStoreWrapper) {
-            NSLog(@"unable to create wrapper for %@. error: %@", storeURL.path, [*outError localizedDescription]);
-            return NO;
-        }
-        
-        // add it to bundle wrapper hierarchy
-        [contentWrapper addFileWrapper:persistentStoreWrapper];
+//        NSFileWrapper *contentWrapper = [[NSFileWrapper alloc] initDirectoryWithFileWrappers:nil];
+//        // Create the document bundle containing the content folder, same as UIManagedDocument in iOS
+//       filewrapper = [[NSFileWrapper alloc] initDirectoryWithFileWrappers:@{storeContentName: contentWrapper}];
+// 
+//        // delete bundle if it exists (Filewrapper recommended method WriteToURL will not overwrite)
+//        if ([[NSFileManager defaultManager] fileExistsAtPath:inAbsoluteURL.path]) {
+//            success = [[NSFileManager defaultManager] removeItemAtURL:inAbsoluteURL error:outError];
+//            if (!success) {
+//                NSLog(@"unable to remove wrapper for %@. error: %@", inAbsoluteURL.path, [*outError localizedDescription]);
+//                return NO;
+//            }
+//        }
+//        
+//        // Create bundle hierarchy on disk
+//        if (![filewrapper writeToURL:inAbsoluteURL
+//                             options:0
+//                 originalContentsURL:nil
+//                               error:outError]) {
+//            NSLog(@"unable to write %@. error: %@", filePath, [*outError localizedDescription]);
+//            return NO;
+//        }
+//
+//        // deprecated method (it did overwrite happily however)
+////        [filewrapper writeToFile:filePath atomically:NO updateFilenames:NO];
+//        
+//        // Now, the Core Data store...
+//        NSURL *storeURL = [self storeURLFromDocumentURL:inAbsoluteURL]; //[self storeURLFromPath:filePath];
+//        NSPersistentStoreCoordinator *coordinator = [[self managedObjectContext] persistentStoreCoordinator];
+//        id originalStore = nil;
+//        if (originalURL) {
+//            NSURL *originalStoreURL = [self storeURLFromPath:[originalURL path]];
+//            originalStore = [coordinator persistentStoreForURL:originalStoreURL];
+//        } else {
+//            // never saved yet, but still could be some autosave content on disk that coordinator reads from
+//            // so attempt to retrieve a store from context
+//            NSArray *persistentStores = [coordinator persistentStores];
+//            if (persistentStores.count > 0) {
+//                originalStore = persistentStores[0];
+//            }
+//        }
+//		
+//        if (originalStore != nil) {
+//            // This is a "Save As", so migrate the store to the new URL.
+//            success = ([coordinator migratePersistentStore:originalStore
+//                                                     toURL:storeURL
+//                                                   options:nil
+//                                                  withType:[self persistentStoreTypeForFileType:inTypeName]
+//                                                     error:outError] != nil);
+//        }
+//		else {
+//            // This is the first Save of a new document, so configure the store.
+//            success = [self configurePersistentStoreCoordinatorForURL:storeURL ofType:inTypeName modelConfiguration:nil storeOptions:nil error:nil];
+//        }
+//        
+//        // create a filewrapper for the persistent store
+//        NSFileWrapper *persistentStoreWrapper = [[NSFileWrapper alloc] initWithURL:storeURL options:0 error:outError];
+//        if (!persistentStoreWrapper) {
+//            NSLog(@"unable to create wrapper for %@. error: %@", storeURL.path, [*outError localizedDescription]);
+//            return NO;
+//        }
+//        
+//        // add it to bundle wrapper hierarchy
+//        [contentWrapper addFileWrapper:persistentStoreWrapper];
         
     } else if (inSaveOperation == NSAutosaveElsewhereOperation) {
         
@@ -373,19 +463,47 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
             }
             
             // write the copy
-            [filewrapper writeToURL:inAbsoluteURL
-                            options:NSFileWrapperWritingWithNameUpdating
-                originalContentsURL:nil
-                              error:outError];
-
+            success = [filewrapper writeToURL:inAbsoluteURL
+                                      options:NSFileWrapperWritingWithNameUpdating
+                          originalContentsURL:nil
+                                        error:outError];
+            
         } else {
-            NSLog(@"NSAutosaveElsewhereOperation not handled");
-            return NO;
+            
+            NSPersistentStoreCoordinator *coordinator = [[self managedObjectContext] persistentStoreCoordinator];
+            // never saved yet, but still could be some autosave content on disk that coordinator reads from
+            // so attempt to retrieve a store from context
+            NSArray *persistentStores = [coordinator persistentStores];
+            if (persistentStores.count == 0) {
+                // Create the content folder
+                filewrapper = [self createContentFolderAtURL:inAbsoluteURL
+                                                  ofType:inTypeName
+                                                   error:outError];
+                
+                success = (filewrapper != nil);
+                
+            } else {
+                
+                // Just create a file wrapper pointing to the existing URL.
+                filewrapper = [[NSFileWrapper alloc] initWithURL:inAbsoluteURL
+                                                         options:NSFileWrapperReadingImmediate
+                                                           error:outError];
+                if (!filewrapper) {
+                    NSLog(@"unable to create wrapper for %@. error: %@", inAbsoluteURL.path, [*outError localizedDescription]);
+                    return NO;
+                }
+
+            }
+
+//            NSLog(@"NSAutosaveElsewhereOperation not handled");
+//            return NO;
         }
         
     } else { // This is not a Save-As operation.
            // Just create a file wrapper pointing to the existing URL.
-        filewrapper = [[NSFileWrapper alloc] initWithURL:inAbsoluteURL options:NSFileWrapperReadingImmediate error:outError];
+        filewrapper = [[NSFileWrapper alloc] initWithURL:inAbsoluteURL
+                                                 options:NSFileWrapperReadingImmediate
+                                                   error:outError];
         if (!filewrapper) {
             NSLog(@"unable to create wrapper for %@. error: %@", inAbsoluteURL.path, [*outError localizedDescription]);
             return NO;

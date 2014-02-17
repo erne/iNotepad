@@ -22,6 +22,6 @@
 }
 
 @property (weak) id<NPMainWindowDelegate> delegate;
-@property (weak, nonatomic) NSTableView *editingTableView;
+@property (unsafe_unretained, nonatomic) NSResponder *editingObject;
 
 @end

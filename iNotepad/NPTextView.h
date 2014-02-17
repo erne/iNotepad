@@ -13,6 +13,8 @@
 @protocol NPTextViewDelegate <NSTextViewDelegate>
 
 - (NSString *)currentNoteName;
+- (BOOL)commitTextViewEditing:(NSTextView *)textView;
+- (void)discardTextViewEditing:(NSTextView *)textView;
 
 @optional
 - (BOOL)becomeFirstResponder:(NSResponder *)responder;
@@ -24,9 +26,25 @@
 
 @property (weak) id<NPTextViewDelegate> delegate;
 
+@property (nonatomic) NSRange lastSelectedRange;
+@property (nonatomic) NSPoint lastScrollPoint;
+@property (nonatomic) BOOL loadingSelection;
+
+// editor support
+//@property (nonatomic) BOOL isEditing;
+//@property BOOL isCommitted;
+//@property (strong, nonatomic) id editorController;
+//@property (strong, nonatomic) NSString *controllerPath;
+
 @property (readonly) NPImageViewController *imageViewController;
 
 // image editing support
 - (void)editImage:(NSImage *)image forCell:(NSTextAttachmentCell *)cell inRect:(NSRect)cellFrame atIndex:(NSUInteger)charIndex;
+
+// selection persistence support
+- (void)saveSelection;
+- (void)loadSelection;
+
+- (void)setAttributedString:(NSAttributedString *)attributedString;
 
 @end

@@ -17,6 +17,10 @@
 @dynamic position;
 @dynamic notes;
 
+
+/*
+ Override the categoryName attribute setter, this way we're able to set a proper undo action name.
+ */
 - (void)setCategoryName:(NSString *)categoryName
 {
         

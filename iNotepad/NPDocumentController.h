@@ -9,17 +9,26 @@
 #import <Cocoa/Cocoa.h>
 #import "NPWindowControllerDelegate.h"
 
+/*!
+ @category NPDocumentController
+ 
+ A subclass of NSDocumentController that will be the app delegate to handle some application wide functionalities such as the History menu, the default style and the password setting as well as several utility windows such as Preferences, Welcome etc..
+ */
 @interface NPDocumentController : NSDocumentController <NSApplicationDelegate, NSMenuDelegate, NPWindowControllerDelegate>
 
-// hook the history menu
+/*!
+ @var historyMenu
+ 
+ The History menu hook is used to set the proper delegate whenever the frontmost document changes.
+ */
 @property (weak) IBOutlet NSMenu *historyMenu;
 
-// Text style properties
+/*!
+ @var defaultStringAttributes
+ 
+ The default style for the note stored application wide into the user defaults.
+ */
 @property (strong, nonatomic) NSDictionary *defaultStringAttributes;
-
-// KVO access to security vars
-@property (readwrite) BOOL requirePassword;
-@property (readwrite, copy) NSString *password;
 
 - (IBAction)showWelcome:(id)sender;
 - (IBAction)showPreferencesPanel:(id)sender;

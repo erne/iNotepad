@@ -8,7 +8,7 @@
 
 #import <Foundation/Foundation.h>
 
-@interface NPControllerObjectProxy : NSProxy
+@interface NPControllerObjectProxy : NSObject //NSProxy
 
 - (id)initWithManagedObject:(NSManagedObject *)object;
 

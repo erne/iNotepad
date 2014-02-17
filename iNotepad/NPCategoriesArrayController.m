@@ -14,7 +14,7 @@
 #import "NPFetchedNotesCategory.h"
 #import "NPNotesArrayController.h"
 #import "NPDocumentPreference.h"
-#import "NPNote.h"
+#import "NPNote+Additions.h"
 #import "NPControllerObjectProxy.h"
 
 //#import "NPCategoryObserver.h"
@@ -49,8 +49,10 @@
 - (void)complainForAttemptingDefaultCategoriesDeletion:(NSArray *)categories;
 
 // import handling
+- (void)importNotes:(NSArray *)notes intoCategories:(NSArray *)categories;
 - (void)importNotesAtURLs:(NSArray *)URLs intoCategories:(NSArray *)categories;
 - (void)importCategoriesAtURLS:(NSArray *)URLs;
+- (NPNote *)noteWithNote:(NPNote *)note forCategories:(NSArray *)categories;
 
 // export handling
 - (void)exportNotesInCategories:(NSArray *)categoriesToExport
@@ -169,7 +171,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
             // init drag operation mask
             [self.tableView setDraggingSourceOperationMask:NSDragOperationEvery forLocal:NO];
             // register to notice row indexes drags, needed for option drag duplication + notes drag + files drag
-           [self.tableView registerForDraggedTypes:@[kRowIndexesDataType, NSFilenamesPboardType]];
+            [self.tableView registerForDraggedTypes:@[kRowIndexesDataType, NSFilenamesPboardType]];
             
         } else {
             
@@ -220,6 +222,30 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
         [self filterChanged];
 
     } else {
+        
+        // check for special categories
+        for (NPCategory *category in self.selectedObjects) {
+            if ([category isKindOfClass:[NPFetchedNotesCategory class]]) {
+                // we're going to fetch this one, so make sure we're up to date
+                NSError * __autoreleasing error;
+                
+                // we're about to query the store, so make sure it's up to date
+//                static BOOL saving = NO;
+                if ([self.managedObjectContext hasChanges]) {
+//                    saving = YES;  // avoid recursive calling
+                    [self.managedObjectContext processPendingChanges];
+                    if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
+                        if (![self.managedObjectContext save:&error]) {
+                            NSLog(@"save failed in fetched notes: %@", error.localizedDescription);
+                            
+                        }
+                    }
+                    // we're done
+                    break;
+//                    saving = NO;
+                }
+            }
+        }
         
         // we didn't handle it so maybe super will do
         [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
@@ -275,6 +301,9 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 //    [contentArray addObject:self.allNotesCategory];
 //    
 //    [self setContent:contentArray];
+    
+    [self.managedObjectContext processPendingChanges];
+    [self.managedObjectContext.undoManager disableUndoRegistration];
 
     NSFetchRequest *fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"FetchedNotesCategory"];
     [fetchRequest setPredicate:[NSPredicate predicateWithFormat:@"categoryID = %@", kAllNotesCategoryIdentifier]];
@@ -312,6 +341,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     } else {
         
         self.recentNotesCategory = fetchResult[0];
+        self.recentNotesCategory.predicate = [NSPredicate predicateWithFormat:@"noteModified >= $dateBeforeNow"];
         
     }
 
@@ -335,6 +365,9 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 //        self.noCategory.predicate = [NSPredicate predicateWithFormat:@"SUBQUERY(categories, $var, $var.categoryID = nil).@count = 0"];
        
     }
+
+    [self.managedObjectContext processPendingChanges];
+    [self.managedObjectContext.undoManager enableUndoRegistration];
 
     fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"Category"];
     [fetchRequest setIncludesSubentities:YES];
@@ -390,7 +423,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (id)selection
 {
     
-    if (self.searchScope == 1) {
+    if (self.searchScope == searchScopeAll) {
         
         return [[NPControllerObjectProxy alloc] initWithManagedObject:self.allNotesCategory];
         
@@ -563,7 +596,25 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 //    }
     
     [self triggerSelectionObserving];
-        
+
+//    [self.tableView enumerateAvailableRowViewsUsingBlock:^(NSTableRowView *rowView, NSInteger row) {
+//        if (row > 0) {
+//            NPCategoriesTableRowView *myRowView = (NPCategoriesTableRowView *)rowView;
+//            BOOL ghostSelect = NO;
+//            
+//            if (self.searchScopeCategories) {
+//                if (![self.selectionIndexes containsIndex:row]) {
+//                    NPCategory *category = self.arrangedObjects[row];
+//                    ghostSelect = [self.searchScopeCategories containsObject:category];
+//                }
+//            }
+//            
+//            if (myRowView.ghostSelect != ghostSelect) {
+//                myRowView.ghostSelect = ghostSelect;
+//            }
+//        }
+//    }];
+
 }
 
 - (void)triggerSelectionObserving
@@ -605,7 +656,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     NSUndoManager *undo = self.managedObjectContext.undoManager;
     if (![undo isUndoing]) {
         NSString *actionName;
-        if (self.selectedObjects.count == 1) {
+        if (categories.count == 1) {
             actionName = NSLocalizedString(@"Add Category", @"Add Category Undo");
         } else {
             actionName = NSLocalizedString(@"Add Categories", @"Add Categories Undo");
@@ -797,7 +848,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (BOOL)isDefaultCategory:(NPCategory *)category
 {
     
-    return [category fixedCategory];
+    return [category isBuiltInCategory];
     
 //    static NSSet *defaultCategoriesIDS;
 //    
@@ -815,7 +866,11 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (BOOL)isDefaultCategoryAtIndex:(NSInteger)index
 {
     
-    return [self isDefaultCategory:self.arrangedObjects[index]];
+    if ([NPGlobalConstants indexValid:index inArray:self.arrangedObjects]) {
+        return [self isDefaultCategory:self.arrangedObjects[index]];
+    }
+    
+    return NO;
     
 }
 
@@ -829,7 +884,11 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (BOOL)isUserCategoryAtIndex:(NSInteger)index
 {
     
-    return [self isUserCategory:self.arrangedObjects[index]];
+    if ([NPGlobalConstants indexValid:index inArray:self.arrangedObjects]) {
+        return [self isUserCategory:self.arrangedObjects[index]];
+    }
+    
+    return NO;
     
 }
 
@@ -843,7 +902,11 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (BOOL)isPlainCategoryAtIndex:(NSInteger)index
 {
     
-    return [self isPlainCategory:self.arrangedObjects[index]];
+    if ([NPGlobalConstants indexValid:index inArray:self.arrangedObjects]) {
+        return [self isPlainCategory:self.arrangedObjects[index]];
+    }
+    
+    return NO;
     
 }
 
@@ -905,6 +968,18 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 
 #pragma mark - import handling
 
+- (void)importNotes:(NSArray *)notes intoCategories:(NSArray *)categories
+{
+    
+    // add them to the store and link category
+    // iterate dragged notes
+    for (NPNote *note in notes) {
+        // copy the note into our store
+        [self noteWithNote:note forCategories:categories];
+    }
+
+}
+
 - (void)importNotesAtURLs:(NSArray *)URLs
            intoCategories:(NSArray *)categories
 {
@@ -930,7 +1005,9 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
         category.categoryName = [[folderURL path] lastPathComponent];
         
         NSError __autoreleasing *error = nil;
-        [self.managedObjectContext save:&error];
+        if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
+            [self.managedObjectContext save:&error];
+        }
         
         if (!error) {
             [self importNotesAtURLs:@[folderURL] intoCategories:@[category]];
@@ -949,6 +1026,31 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 //                          completionHandler:NULL];
 //    }
     
+}
+
+- (NPNote *)noteWithNote:(NPNote *)note forCategories:(NSArray *)categories;
+{
+    
+	// this method returns a dictionary with note item's custom name and data
+	// called by the duplicate note method
+	
+	if (!note) {
+		return nil;
+	}
+    
+    NPNote *newNote = [NPNote newNoteInManagedObjectContext:self.managedObjectContext
+                                                   withName:note.noteName
+                                              forCategories:[NSSet setWithArray:categories]];
+    
+    // make sure to add it also to our virtual all notes category
+    //    [self.categoriesController.allNotesCategory addNotesObject:newNote];
+    
+    newNote.noteTitle = note.noteTitle;
+    newNote.noteStyles = note.noteStyles;
+    newNote.noteText = note.noteText;
+    
+	return newNote;
+	
 }
 
 #pragma mark - export handling
@@ -1093,7 +1195,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 				}
 			}
 		}
-	}
+    }
 	
 }
 
@@ -1239,17 +1341,13 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 {
  
     
-    NSLog(@"dragging on row %ld with operation %lu", (long)row, operation);
+//    NSLog(@"dragging on row %ld with operation %lu", (long)row, operation);
 
     // get the dragging source
     id dragSource = [info draggingSource];
     if ([dragSource isKindOfClass:[NSTableView class]]) {
         // dragging source is one of our application tables, cast it properly and get its controller
         NPTableManagedObjectsArrayController *sourceController = (NPTableManagedObjectsArrayController *)[(NSTableView *)dragSource dataSource];
-        if (sourceController.managedObjectContext != self.managedObjectContext) {
-            // source comes from another document, not supported currently
-            return NSDragOperationNone;
-        }
         
         if (sourceController == self) {
             // we're the drag source, cool for reordering and outlining
@@ -1257,70 +1355,118 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
             return NSDragOperationNone;
         }
         
-        // can't drop on current or default category
-        if (![self.selectionIndexes containsIndex:row] && [self isPlainCategoryAtIndex:row]) {
-            // don't allow drop above operations for notes
-            [aTableView setDropRow:row dropOperation:NSTableViewDropOn];
-            return NSDragOperationLink;
+        NSDragOperation dragOperation = NSDragOperationLink;
+        BOOL acceptDrop = YES;
+        BOOL dropFromOtherDocument = NO;
+        BOOL dropFromCategories = NO;
+        
+        if (sourceController.managedObjectContext != self.managedObjectContext) {
+            // source comes from another document, not supported currently
+            dropFromOtherDocument = YES;
+            dropFromCategories = [sourceController isKindOfClass:[NPCategoriesArrayController class]];
+            dragOperation = NSDragOperationCopy;
+//            return NSDragOperationNone;
+        }
+        
+        // can't drop on current or default category if source is our own document
+        if (dropFromOtherDocument) {
+            if ([self isDefaultCategoryAtIndex:row]) {
+                if (self.arrangedObjects[row] != self.allNotesCategory) {
+                    acceptDrop = NO;
+                }
+            }
+        } else {
+            if ([self.selectionIndexes containsIndex:row]
+                || [self isDefaultCategoryAtIndex:row]) {
+                acceptDrop = NO;
+            }
+        }
+        
+        if (acceptDrop) {
+            if (dropFromCategories) {
+                if (operation == NSTableViewDropAbove) {
+                    // don't support ordering yet, accept it on the all list
+                    [aTableView setDropRow:-1 dropOperation:NSTableViewDropOn];
+                }
+            } else {
+                // don't allow drop above operations for notes
+                [aTableView setDropRow:row dropOperation:NSTableViewDropOn];
+            }
+            
+            return dragOperation;
+            
         }
         
     } else {
         // should be files
         
-        // check for files using Filenames pasteboard type, using URL pasteboard type will get only 1 item
-        NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSFilenamesPboardType];
+        BOOL acceptDrop = YES;
+        // don't accept drop on fetched folders other than allNotesCategory
+        if ([self isDefaultCategoryAtIndex:row]) {
+            if (self.arrangedObjects[row] != self.allNotesCategory) {
+                acceptDrop = NO;
+            }
+        }
         
-        // get them into a set
-        NSSet *filePathsSet = [NSSet setWithArray:filePaths];
-        filePathsSet = [filePathsSet objectsPassingTest:^BOOL(id obj, BOOL *stop) {
+        // make sure we're dropping on a plain category or on the all notes placeholder
+        if (acceptDrop) {
+            // check for files using Filenames pasteboard type, using URL pasteboard type will get only 1 item
+            NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSFilenamesPboardType];
             
-            // check for aliases
-            NSNumber __autoreleasing *value = nil;
-            
-            if ([[NSURL fileURLWithPath:obj] getResourceValue:&value
-                                                       forKey:NSURLIsAliasFileKey
-                                                        error:NULL]) {
-                if (value.boolValue) {
-                    // it's an alias, needs to be resolved but sandbox doesn't like it
-                    // so ignore this item
+            // get them into a set
+            NSSet *filePathsSet = [NSSet setWithArray:filePaths];
+            filePathsSet = [filePathsSet objectsPassingTest:^BOOL(id obj, BOOL *stop) {
+                
+                // check for aliases
+                NSNumber __autoreleasing *value = nil;
+                
+                if ([[NSURL fileURLWithPath:obj] getResourceValue:&value
+                                                           forKey:NSURLIsAliasFileKey
+                                                            error:NULL]) {
+                    if (value.boolValue) {
+                        // it's an alias, needs to be resolved but sandbox doesn't like it
+                        // so ignore this item
+                        return NO;
+                    }
+                    
+                } else {
+                    // some error occurred
                     return NO;
+                    
                 }
                 
-            } else {
-                // some error occurred
-                return NO;
+                return  YES;
                 
-            }
+            }];
             
-            return  YES;
-
-        }];
-        
-        // get the filtered set back into the array
-        filePaths = filePathsSet.allObjects;
-        
-        if (filePaths.count > 0) {
-            // got some valid path
-            [info setNumberOfValidItemsForDrop:filePaths.count];
-
-            if (operation == NSTableViewDropAbove) {
-                // we're in blank space
+            // get the filtered set back into the array
+            filePaths = filePathsSet.allObjects;
+            
+            if (filePaths.count > 0) {
+                // got some valid path
+                [info setNumberOfValidItemsForDrop:filePaths.count];
                 
-                if ([self onlyFoldersInFilePaths:filePaths]) {
-                    // accept only folders
-                    [aTableView setDropRow:-1 dropOperation:NSTableViewDropOn];
+                if (operation == NSTableViewDropAbove) {
+                    // we're in blank space
+                    
+                    if ([self onlyFoldersInFilePaths:filePaths]) {
+                        // accept only folders
+                        [aTableView setDropRow:-1 dropOperation:NSTableViewDropOn];
+                        
+                        return NSDragOperationCopy;
+                        
+                    }
+                    
+                } else {
                     
                     return NSDragOperationCopy;
                     
                 }
                 
-            } else {
-                
-                return NSDragOperationCopy;
-                
             }
 
         }
+        
         
     }
  	
@@ -1339,18 +1485,84 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
         id dragSource = [info draggingSource];
         // dragging source is one of our application tables, cast it properly and get its controller
         NPTableManagedObjectsArrayController *sourceController = (NPTableManagedObjectsArrayController *)[(NSTableView *)dragSource dataSource];
+        // check if data come from another document
+        BOOL dropFromOtherDocument = (sourceController.managedObjectContext != self.managedObjectContext);
         // get the dragged notes in an array
-        NSArray *draggedNotes = [[sourceController arrangedObjects] objectsAtIndexes:rowIndexes];
+        NSArray *draggedObjects = [[sourceController arrangedObjects] objectsAtIndexes:rowIndexes];
         // Undo handling
         NSString *actionName;
-        if (draggedNotes.count == 1) {
-            actionName = NSLocalizedString(@"Add note to Category", @"Add note to Category Undo");
+        if (dropFromOtherDocument) {
+            BOOL dropFromCategories = [sourceController isKindOfClass:[NPCategoriesArrayController class]];
+            if (dropFromCategories) {
+                // incoming categories
+                
+                if (row < 0) {
+                    // add categories and their contents as notes
+                    for (NPCategory *category in draggedObjects) {
+                        NPCategory *newCategory = [self newCategory];
+                        newCategory.categoryName = category.categoryName;
+                        
+                        [self importNotes:category.notes.allObjects
+                           intoCategories:@[newCategory]];
+                        
+//                        NSError __autoreleasing *error = nil;
+//                        [self.managedObjectContext save:&error];
+                        
+//                        if (!error) {
+//                            [self importNotesAtURLs:@[folderURL] intoCategories:@[category]];
+//                        } else {
+//                            NSLog(@"error saving context %@", error.localizedDescription);
+
+                    }
+                    
+                } else {
+                    // add categories contents as notes
+                    
+                    for (NPCategory *category in draggedObjects) {
+                        
+                        [self importNotes:category.notes.allObjects
+                           intoCategories:@[self.arrangedObjects[row]]];
+                        
+                        //                        NSError __autoreleasing *error = nil;
+                        //                        [self.managedObjectContext save:&error];
+                        
+                        //                        if (!error) {
+                        //                            [self importNotesAtURLs:@[folderURL] intoCategories:@[category]];
+                        //                        } else {
+                        //                            NSLog(@"error saving context %@", error.localizedDescription);
+                        
+                    }
+
+                }
+                
+            } else {
+                // incoming notes
+                // add them to the store and link category
+                [self importNotes:draggedObjects
+                   intoCategories:@[self.arrangedObjects[row]]];
+                
+                if (draggedObjects.count == 1) {
+                    actionName = NSLocalizedString(@"Copy note into Category", @"Copy note into Category Undo");
+                } else {
+                    actionName = NSLocalizedString(@"Copy notes into Category", @"Copy notes into Category Undo");
+                }
+
+            }
+            
+            [self.managedObjectContext.undoManager setActionName:actionName];
+            
         } else {
-            actionName = NSLocalizedString(@"Add notes to Category", @"Add notes to Category Undo");
-        }
-        [self.managedObjectContext.undoManager setActionName:actionName];
-        // link them to category
-        [self.arrangedObjects[row] addNotes:[NSSet setWithArray:draggedNotes]];
+            // link them to category
+            [self.arrangedObjects[row] addNotes:[NSSet setWithArray:draggedObjects]];
+            
+            if (draggedObjects.count == 1) {
+                actionName = NSLocalizedString(@"Add note to Category", @"Add note to Category Undo");
+            } else {
+                actionName = NSLocalizedString(@"Add notes to Category", @"Add notes to Category Undo");
+            }
+            [self.managedObjectContext.undoManager setActionName:actionName];
+            
+       }
 
 		return YES; //[owner linkCategoryAtIndex:row toNotesIndexes:rowIndexes];
 		
@@ -1516,6 +1728,33 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     
 }
 
+- (BOOL)plainCategorySelected
+{
+    
+    NSArray *plainCategories = [self plainCategoriesInCategories:self.selectedObjects];
+    
+    return (plainCategories.count == 0);
+    
+}
+
+- (BOOL)plainCategoryClicked
+{
+    
+    NSInteger clickedRow = [self clickedRow];
+    
+    if ([NPGlobalConstants indexValid:clickedRow inArray:self.arrangedObjects]) {
+        
+        NSArray *plainCategories = [self plainCategoriesInCategories:@[self.arrangedObjects[clickedRow]]];
+        
+        return (plainCategories.count == 0);
+        
+    }
+    
+    return NO;
+    
+}
+
+
 - (NSString *)categoryNames:(NSArray *)categories
 {
   
@@ -1579,9 +1818,23 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 //    
 //}
 
+- (NSArray *)selectedUserCategories
+{
+    
+    return [self userCategoriesInCategories:self.selectedObjects];
+    
+}
+
+- (NSArray *)selectedPlainCategories
+{
+    
+    return [self plainCategoriesInCategories:self.selectedObjects];
+    
+}
+
 #pragma mark - Actions
 
-- (void)deleteSelection
+- (void)deleteSelection:(id)sender
 {
     
     [self attemptCategoriesDeletion:self.selectedObjects];

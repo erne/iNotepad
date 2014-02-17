@@ -33,7 +33,8 @@
 - (void)viewDidLoad
 {
     
-    self.view.hideSlidingToBottom = YES;;
+    self.view.hideSlidingToBottom = YES;
+//    self.view.allowWindowDrag = YES;
     
 }
 

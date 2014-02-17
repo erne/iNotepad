@@ -8,8 +8,10 @@
 
 #import <Cocoa/Cocoa.h>
 
+@class NPTextView;
+
 @interface NPNoteWindow : NSWindow
 
-@property (unsafe_unretained) IBOutlet NSTextView *noteText;
+@property (unsafe_unretained) IBOutlet NPTextView *noteTextView;
 
 @end

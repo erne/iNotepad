@@ -82,6 +82,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 - (void)updateNoteInfo;
 - (void)updateNoteInfoForNotes:(NSArray *)notes
                   withProvider:(id <NPNoteDataProvider>)noteDataProvider;
+- (BOOL)isSearchScopeBarVisible;
 
 // Text handling
 //- (NSTextStorage *)noteTextStorageForProvider:(id<NPNoteDataProvider>)provider;

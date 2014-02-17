@@ -147,6 +147,11 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
                                                      name:NSManagedObjectContextDidSaveNotification
                                                    object:nil];
         
+        [[NSNotificationCenter defaultCenter] addObserver:self
+                                                 selector:@selector(cleanup)
+                                                     name:NSApplicationWillTerminateNotification
+                                                   object:nil];
+        
         // the preferences for type & encoding
         self.formatForExport = [[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey];
         self.encodingForExport = [[NSUserDefaults standardUserDefaults] integerForKey:kExportFileEncodingKey];
@@ -172,11 +177,17 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 - (void)dealloc
 {
     
+    // unregister as an observer
     [[NSNotificationCenter defaultCenter] removeObserver:self];
+    
+    // unregister as observer of the User Defaults
+    [[NSUserDefaults standardUserDefaults] removeObserver:self forKeyPath:kExportFileTypeKey];
+    [[NSUserDefaults standardUserDefaults] removeObserver:self forKeyPath:kExportFileEncodingKey];
     
     [self.observedNote removeObserver:self forKeyPath:@"noteTitle"];
     [self.observedNote removeObserver:self forKeyPath:@"noteText"];
     [self.observedNote removeObserver:self forKeyPath:@"categories"];
+    
     
 }
 
@@ -207,7 +218,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 //{
 //    
 //    // make sure we have noticed the changes
-//    [self noticeChanges];
+////    [self noticeChanges];
 //    
 //    [super saveDocument:sender];
 //    
@@ -252,6 +263,15 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 //
 //}
 
+//- (BOOL)revertToContentsOfURL:(NSURL *)inAbsoluteURL ofType:(NSString *)inTypeName error:(NSError **)outError
+//{
+//    
+//    [[self mainWindowController] documentReverting];
+//    
+//    return [super revertToContentsOfURL:inAbsoluteURL ofType:inTypeName error:outError];
+//    
+//}
+
 - (void)canCloseDocumentWithDelegate:(id)delegate shouldCloseSelector:(SEL)shouldCloseSelector contextInfo:(void *)contextInfo
 {
 
@@ -292,7 +312,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     
 	[[self mainWindow] performSelector:@selector(makeKeyAndOrderFront:) withObject:self afterDelay:0.1];
 
-    NSLog(@"Ubiquitous URL: %@", [[NSFileManager defaultManager] URLForUbiquityContainerIdentifier:nil]);
+//    NSLog(@"Ubiquitous URL: %@", [[NSFileManager defaultManager] URLForUbiquityContainerIdentifier:nil]);
     
 }
 
@@ -349,6 +369,15 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     return YES;
 }
 
+- (void)autosaveWithImplicitCancellability:(BOOL)autosavingIsImplicitlyCancellable
+                         completionHandler:(void (^)(NSError *))completionHandler
+{
+    
+    [super autosaveWithImplicitCancellability:autosavingIsImplicitlyCancellable
+                            completionHandler:completionHandler];
+    
+}
+
 - (BOOL)readFromURL:(NSURL *)absoluteURL ofType:(NSString *)typeName error:(NSError **)outError
 {
 
@@ -397,6 +426,20 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     
 }
 
+//- (void)objectDidBeginEditing:(id)editor
+//{
+//    
+//    [super objectDidBeginEditing:editor];
+//    
+//}
+//
+//- (void)objectDidEndEditing:(id)editor
+//{
+//    
+//    [super objectDidEndEditing:editor];
+//    
+//}
+
 #pragma mark - Document handling
 
 - (NPDocumentController *)documentController
@@ -429,12 +472,12 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     
 //    [[self mainWindowController] documentClosing];
     
-    // unregister as an observer
-    [[NSNotificationCenter defaultCenter] removeObserver:self];
-    
-    // unregister as observer of the User Defaults
-    [[NSUserDefaults standardUserDefaults] removeObserver:self forKeyPath:kExportFileTypeKey];
-    [[NSUserDefaults standardUserDefaults] removeObserver:self forKeyPath:kExportFileEncodingKey];
+//    // unregister as an observer
+//    [[NSNotificationCenter defaultCenter] removeObserver:self];
+//    
+//    // unregister as observer of the User Defaults
+//    [[NSUserDefaults standardUserDefaults] removeObserver:self forKeyPath:kExportFileTypeKey];
+//    [[NSUserDefaults standardUserDefaults] removeObserver:self forKeyPath:kExportFileEncodingKey];
 
     [self savePreferences];
     
@@ -512,9 +555,9 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 	NSMutableArray *windowsArray = [NSMutableArray arrayWithCapacity:count];
     for (NPNoteWindowController *windowController in windowControllers) {
         [windowsArray addObject:@{@"noteID" : windowController.noteItem.objectID.URIRepresentation,
-         @"windowFrame" : [windowController.window stringWithSavedFrame],
-         @"windowOrder" : @([orderedWindows indexOfObject:windowController.window]),
-         @"windowMinimized" : @([windowController.window isMiniaturized])}];
+                                  @"windowFrame" : [windowController.window stringWithSavedFrame],
+                                  @"windowOrder" : @([orderedWindows indexOfObject:windowController.window]),
+                                  @"windowMinimized" : @([windowController.window isMiniaturized])}];
     }
     
 	NSData *windowsArrayData = [NSKeyedArchiver archivedDataWithRootObject:windowsArray];
@@ -551,7 +594,8 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
             windowsArray = [windowsArray sortedArrayUsingDescriptors:@[windowsSortDescriptor]];
             for (NSDictionary *windowDictionary in windowsArray) {
                 NSManagedObjectID *noteID = [self.managedObjectContext.persistentStoreCoordinator managedObjectIDForURIRepresentation:windowDictionary[@"noteID"]];
-                NPNote *noteItem = (NPNote *)[self.managedObjectContext objectWithID:noteID];
+                NSError __autoreleasing *error;
+                NPNote *noteItem = (NPNote *)[self.managedObjectContext existingObjectWithID:noteID error:&error];
                 if (noteItem) {
                     NPNoteWindowController *noteWindowController = [self openNoteWindow:noteItem];
                     [noteWindowController setShouldCascadeWindows:NO];
@@ -562,8 +606,14 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
                     if ([windowDictionary[@"windowMinimized"] boolValue]) {
                         [[noteWindowController window] miniaturize:self];
                     }
-                    
-                }
+//                    double delayInSeconds = .1;
+//                    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+//                    dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+//                        // restore previous text selection
+//                        [noteWindowController.noteText setSelectedRange:NSRangeFromString(windowDictionary[@"selectedRange"])];
+//                    });
+                } else if (error)
+                    NSLog(@"Could note retrieve a note by ID. %@", error.localizedDescription);
             }
         }
         
@@ -630,7 +680,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 	self.password = pass;
 	
 	// Update interface
-    [self.mainWindowController setLock:value];
+//    [self.mainWindowController setLock:value];
 
 	// save security prefs
 	[NPDocumentPreference setPrefBoolean:value
@@ -820,6 +870,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
         NSDateFormatter *dateFormatter = [[NSDateFormatter alloc] init];
         [dateFormatter setDateStyle:NSDateFormatterFullStyle];
         [dateFormatter setTimeStyle:NSDateFormatterNoStyle];
+        [dateFormatter setDoesRelativeDateFormatting:YES];
         
         label = NSLocalizedString(@"Created:", @"Created Label");
         labelSize = [label sizeWithAttributes:attributes];
@@ -833,7 +884,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
         infoString = [infoString stringByAppendingFormat:@"\t%@", label];
         infoString = [infoString stringByAppendingFormat:@"\t%@\n", [dateFormatter stringFromDate:noteItem.noteModified]];
         
-        NSTextStorage *noteTextStorage = [noteDataProvider.noteText textStorage];
+        NSTextStorage *noteTextStorage = [noteDataProvider.noteTextView textStorage];
         
         label = NSLocalizedString(@"Characters:", @"Characters Label");
         labelSize = [label sizeWithAttributes:attributes];
@@ -957,7 +1008,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
                                           forCategories:[NSSet setWithArray:categories]];
     
     //    newNote.noteName = fileName;
-    [newNote updateAttributedString:importedString];
+    [newNote setAttributedString:importedString];
     newNote.lastImportFlag = @(YES);
     
     //	NSDictionary *noteDictionary = [NSDictionary dictionaryWithObjectsAndKeys:
@@ -981,10 +1032,18 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 		return nil;
 	}
     
+    NSSet *categoriesSet;
+    
+    if (!categories) {
+        // nil categories need to be handled, try to derive them from the note iteself
+        categoriesSet = note.categories;
+    }
+    
+    
     if (self.managedObjectContext != context) {
         
         // operating in different contexts, get the categories by ID
-        categories = [NPGlobalConstants getManagedObjects:categories inContext:context];
+        categoriesSet = [NSSet setWithArray:[NPGlobalConstants getManagedObjects:categories inContext:context]];
         
     }
 	
@@ -994,7 +1053,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 	// set up a note with the imported data
     NPNote *newNote = [NPNote newNoteInManagedObjectContext:context
                                                    withName:noteName
-                                              forCategories:[NSSet setWithArray:categories]];
+                                              forCategories:categoriesSet];
     
     newNote.noteStyles = note.noteStyles;
     newNote.noteTitle = note.noteTitle;
@@ -1167,6 +1226,14 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
                  completionHandler:(void (^)(NSArray *importedNotes))completionHandler
 {
 	
+    // sanity check
+    if (!URLs) {
+        return;
+    }
+    if (!categories) {
+        categories = [[NSArray alloc] init];
+    }
+    
 	// URLs passed by importNotesAtURLs are already flattened, i.e. referring to single files or packages
 	
 	if ([URLs count] > 15) {
@@ -1642,6 +1709,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     //	}
     
     if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
+        [self.managedObjectContext processPendingChanges];
         [self.managedObjectContext save:nil];
     }
     
@@ -1786,7 +1854,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 			}
 		}
 		
-		[savePanel setAllowedFileTypes:(type ? @[([type isEqualToString:@"Auto"] ? preferredType : type)] : @[type])];
+		[savePanel setAllowedFileTypes:(type ? @[([type isEqualToString:@"Auto"] ? preferredType : type)] : nil)];
         
 		// call the class method to obtain a singleton instance of the Save Accessory View
 		[savePanel setAccessoryView:[NPSavePanelController saveAccessoryView:self.formatForExport
@@ -1901,7 +1969,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 //            } else {
                 NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:URI];
                 if (objectID) {
-                    NSManagedObject *object = [self.managedObjectContext objectWithID:objectID];
+                    NSManagedObject *object = [self.managedObjectContext existingObjectWithID:objectID error:nil];
                     if (object) {
                         [objects addObject:object];
                     }
@@ -2522,11 +2590,17 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 
 #pragma mark - Interface handling
 
-
 - (BOOL)noteInfoNeeded
 {
 
     return [[[NPInfoPanelController sharedInfoPanelController] window] isVisible];
+    
+}
+
+- (BOOL)isSearchScopeBarVisible
+{
+    
+    return ![[self mainWindowController] isSearchScopeBarHidden];
     
 }
 
@@ -2925,7 +2999,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                               
                               // user selected something to import
                               [self importNotesAtURLs:[openPanel URLs]
-                                       intoCategories:self.mainWindowController.selectedCategories
+                                       intoCategories:self.mainWindowController.selectedPlainCategories
                                     completionHandler:NULL];
                               
                           }

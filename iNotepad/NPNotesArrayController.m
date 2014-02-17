@@ -35,6 +35,7 @@
 //- (void)addNotes:(NSArray *)notesToAdd withProgressPanel:(ProgressPanelController *)progressPanel;
 
 // import handling
+- (void)importNotes:(NSArray *)notes;
 - (void)importNotesAtURLs:(NSArray *)URLs;
 //- (void)importNotesAtFlattenedURLs:(NSArray *)URLs;
 //- (void)importNotesAtURLS:(NSArray *)URLs withProgressPanel:(NPProgressPanelController *)progressPanel;
@@ -66,7 +67,7 @@
 @end
 
 // useful constants
-static void* const KVO_CONTEXT_SELECTION_INDEX = (void *)@"KVO_CONTEXT_SELECTION_INDEX";
+static void* const KVO_CONTEXT_CATEGORY_SELECTION_INDEX = (void *)@"KVO_CONTEXT_CATEGORY_SELECTION_INDEX";
 
 NSString * const noteNameColumnIdentifier = @"noteName";
 NSString * const noteCreatedColumnIdentifier = @"noteCreated";
@@ -143,7 +144,7 @@ const NSInteger kNotesListContextMenuExportTag = 208;
         [self.categoriesController addObserver:self
                                     forKeyPath:@"selectionIndexes"
                                        options:0
-                                       context:KVO_CONTEXT_SELECTION_INDEX];
+                                       context:KVO_CONTEXT_CATEGORY_SELECTION_INDEX];
         
         // observe the context for changes in selected categoies
         //            [[NSNotificationCenter defaultCenter] addObserver:self
@@ -175,7 +176,7 @@ const NSInteger kNotesListContextMenuExportTag = 208;
     // remove observation for selected categories indexes
     [self.categoriesController removeObserver:self
                                    forKeyPath:@"selectionIndexes"
-                                      context:KVO_CONTEXT_SELECTION_INDEX];
+                                      context:KVO_CONTEXT_CATEGORY_SELECTION_INDEX];
     
     // nil the pageController (unsafe_unretained)
     self.pageController = nil;
@@ -221,7 +222,7 @@ const NSInteger kNotesListContextMenuExportTag = 208;
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
 {
     
-    if (context == KVO_CONTEXT_SELECTION_INDEX) {
+    if (context == KVO_CONTEXT_CATEGORY_SELECTION_INDEX) {
         NSIndexSet *categoryIndexes = self.categoriesController.selectionIndexes;
         if (![self.categorySelectionIndexes isEqualToIndexSet:categoryIndexes]) {
             self.categorySelectionIndexes = categoryIndexes;
@@ -253,7 +254,7 @@ const NSInteger kNotesListContextMenuExportTag = 208;
             
         }
         
-        // we are registered as noteName observer via bindings, take advantage of it to update the trashFlag
+        // we are registered as noteTitle observer via bindings, take advantage of it to update the trashFlag
         if ([keyPath isEqualToString:@"noteTitle"]) {
             
             NPNote *note = (NPNote *)object;
@@ -272,7 +273,7 @@ const NSInteger kNotesListContextMenuExportTag = 208;
                 //            [self.notesToIncludeInFilter addObject:note];
                 if (!self.emptyNote) {
                     // set it as our empty note with the default style
-                    [note setDefaultStyle];
+//                    [note setDefaultStyle];
                     self.emptyNote = note;
                 }
             } else {
@@ -340,42 +341,44 @@ const NSInteger kNotesListContextMenuExportTag = 208;
 
 }
 
-- (void)objectDidBeginEditing:(id)editor
-{
-    
-    [super objectDidBeginEditing:editor];
-    NSLog(@"Notes editing with editor %@", editor);
-    
-    if (self.selectedObjects.count == 1) {
-        // make sure the edited note remains in list
-        [self.notesToIncludeInFilter addObject:self.selectedObjects[0]];
-    }
-    
-    NSView *view = [editor object];
-    NSWindow *window = view.window;
-    NSWindowController *windowController = window.windowController;
-    NSDocument *document = windowController.document;
-    [document objectDidBeginEditing:self];
+//** text bound via window controller will not trigger these events here
 
-}
-
-- (void)objectDidEndEditing:(id)editor
-{
-    
-    [super objectDidEndEditing:editor];
-    NSLog(@"Notes end editing with editor %@", editor);
-    
+//- (void)objectDidBeginEditing:(id)editor
+//{
+//    
+//    [super objectDidBeginEditing:editor];
+//    NSLog(@"Notes editing with editor %@", editor);
+//    
 //    if (self.selectedObjects.count == 1) {
-//        [self.notesToIncludeInFilter removeLastObject];
+//        // make sure the edited note remains in list
+//        [self.notesToIncludeInFilter addObject:self.selectedObjects[0]];
 //    }
-
-    NSView *view = [editor object];
-    NSWindow *window = view.window;
-    NSWindowController *windowController = window.windowController;
-    NSDocument *document = windowController.document;
-    [document objectDidEndEditing:self];
-    
-}
+//    
+//    NSView *view = [editor object];
+//    NSWindow *window = view.window;
+//    NSWindowController *windowController = window.windowController;
+//    NSDocument *document = windowController.document;
+//    [document objectDidBeginEditing:editor];
+//
+//}
+//
+//- (void)objectDidEndEditing:(id)editor
+//{
+//    
+//    [super objectDidEndEditing:editor];
+//    NSLog(@"Notes end editing with editor %@", editor);
+//    
+////    if (self.selectedObjects.count == 1) {
+////        [self.notesToIncludeInFilter removeLastObject];
+////    }
+//
+//    NSView *view = [editor object];
+//    NSWindow *window = view.window;
+//    NSWindowController *windowController = window.windowController;
+//    NSDocument *document = windowController.document;
+//    [document objectDidEndEditing:editor];
+//    
+//}
 
 - (BOOL)canRemove
 {
@@ -409,6 +412,17 @@ const NSInteger kNotesListContextMenuExportTag = 208;
 
     
 }
+
+#pragma mark - NSEditor protocol
+
+//- (void)discardEditing
+//{
+//    
+//    return;
+//    
+//    [super discardEditing];
+//    
+//}
 
 //- (BOOL)setSelectionIndexes:(NSIndexSet *)indexes
 //{
@@ -630,10 +644,21 @@ const NSInteger kNotesListContextMenuExportTag = 208;
 //    // make sure to remove virtual all notes category from the array passed to the Note creator
 //    [selectedCategories removeObject:self.categoriesController.allNotesCategory];
 
-    if (!self.emptyNote) {
-        // set up a new empty note
+    // first check
+    if (self.emptyNote) {
+        // make sure to fill it with blank info
+        [NPNote blankNote:self.emptyNote
+                 withName:nil
+            forCategories:nil];
+    } else {
         self.emptyNote = [NPNote newEmptyNoteInManagedObjectContext:self.managedObjectContext];
     }
+    
+//    // double check
+//    if (!self.emptyNote) {
+//        // set up a new empty note
+//        self.emptyNote = [NPNote newEmptyNoteInManagedObjectContext:self.managedObjectContext];
+//    }
     
     // make sure to link it to currently selected categories
     self.emptyNote.categories = [NSSet setWithArray:[self selectedCategories]];
@@ -718,6 +743,14 @@ const NSInteger kNotesListContextMenuExportTag = 208;
     // undo
     NSUndoManager *undoManager = context.undoManager;
 
+//    NSInteger groupingLevel = [undoManager groupingLevel];
+//    for (NSInteger i = 0; i < groupingLevel; i++) {
+//        [undoManager endUndoGrouping];
+//    }
+//    while ([undoManager groupingLevel] > 0) {
+//        [undoManager endUndoGrouping];
+//    }
+    
     //    if (![undoManager isRedoing]) {
 //    [undoManager beginUndoGrouping];
     //    }
@@ -726,66 +759,96 @@ const NSInteger kNotesListContextMenuExportTag = 208;
     [[undoManager prepareWithInvocationTarget:self] newNoteEditingName:NO];
     [undoManager setActionName:NSLocalizedString(@"Add Note", @"Add Note Undo")];
     
+//    [undoManager endUndoGrouping];
+    
+//    for (NSInteger i = 0; i < groupingLevel; i++) {
+//        [undoManager beginUndoGrouping];
+//    }
+    
+    // process changes here since we're about to disable the undo registration
+    [context processPendingChanges];
+    // disable core data undo registration here, we have already set this method to handle the undo calls
+    [undoManager disableUndoRegistration];
+
     if ([undoManager isUndoing]) {
         
 //        if (!self.emptyNote) {
 //            self.emptyNote = self.lastAddedNote;
 //        }
         
+        // we're undoing adding a note, let's check if there's one around
         if (self.emptyNote) {
             
-            [context processPendingChanges];
-            [undoManager disableUndoRegistration];
+            // disable core data undo registration here, we have already set this method to handle the undo calls
+//            [context processPendingChanges];
+//            [undoManager disableUndoRegistration];
 
+            // found one, remove it from the list of wanted objects
             [self.notesToIncludeInFilter removeObject:self.emptyNote];
+//            if (self.categoriesController.searchScope == searchScopeAll) {
+//                [self.tableView reloadData];
+//            } else {
+                // remove it from the controller
             [self removeObject:self.emptyNote];
-                        
+//            }
+            
 //            NSMutableArray *pageControllerObjects = [self.pageController.arrangedObjects mutableCopy];
 //            [pageControllerObjects removeObject:self.emptyNote];
 //            self.pageController.arrangedObjects = [NSArray arrayWithArray:pageControllerObjects];
             
             //        [undoManager endUndoGrouping];
             
-            [context processPendingChanges];
-            [undoManager enableUndoRegistration];
+//            [context processPendingChanges];
+//            [undoManager enableUndoRegistration];
 
         }
         
-        double delayInSeconds = 0.1;
-        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-            [undoManager removeAllActionsWithTarget:self];
-        });
+//        double delayInSeconds = 0.1;
+//        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+//        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+//            [undoManager removeAllActionsWithTarget:self];
+//        });
 
-        return;
+//        return;
         
+    } else {
+        
+        // create a note if needed, this method call will handle eventual existing empty notes
+        NPNote *newNote = [self newNoteWithName:nil];
+        
+//        if (self.categoriesController.searchScope == searchScopeAll) {
+//            [self.tableView reloadData];
+//        } else {
+        // add it to the controller, will be selected as set in IB
+        [self addObject:newNote];
+//        }
+    
+        
+//        [context processPendingChanges];
+//        [undoManager enableUndoRegistration];
+        
+        if (editName) {
+            double delayInSeconds = .0;
+            dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+            dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+                [self.tableView editColumn:0
+                                       row:self.selectionIndex
+                                 withEvent:nil
+                                    select:YES];
+            });
+        }
+
     }
 
 //    [undoManager endUndoGrouping];
 
-    [context processPendingChanges];
-    [undoManager disableUndoRegistration];
+//    [context processPendingChanges];
+//    [undoManager disableUndoRegistration];
     
-    // create a note
-    NPNote *newNote = [self newNoteWithName:nil];
-    
-    // add it to the controller, will be selected as set in IB
-    [self addObject:newNote];
- 
+    // reenable undo registration  before leaving
     [context processPendingChanges];
     [undoManager enableUndoRegistration];
-    
-    if (editName) {
-        double delayInSeconds = .0;
-        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-            [self.tableView editColumn:0
-                                   row:self.selectionIndex
-                             withEvent:nil
-                                select:YES];
-        });
-    }
-    
+
 }
 
 //- (void)addNotes:(NSArray *)notesToAdd withProgressPanel:(ProgressPanelController *)progressPanel
@@ -989,7 +1052,7 @@ const NSInteger kNotesListContextMenuExportTag = 208;
                        otherButtonTitles:@[NSLocalizedString(@"Remove from Category", @"Remove Notes from Category"), NSLocalizedString(@"Delete", @"Delete Notes")]
                   suppressionButtonTitle:nil
                                onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
-                                   NSLog(@"button pressed %li", (long)buttonIndex);
+//                                   NSLog(@"button pressed %li", (long)buttonIndex);
                                    
                                    if (buttonIndex == 0) {
                                        
@@ -1019,7 +1082,7 @@ const NSInteger kNotesListContextMenuExportTag = 208;
                                    
                                }
                                 onCancel:^{
-                                    NSLog(@"cancelled");
+//                                    NSLog(@"cancelled");
                                     // do nothing
                                     
                                 }];
@@ -1057,14 +1120,14 @@ const NSInteger kNotesListContextMenuExportTag = 208;
                            otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete Notes")]
                       suppressionButtonTitle:nil
                                    onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
-                                       NSLog(@"button pressed %li", (long)buttonIndex);
+//                                       NSLog(@"button pressed %li", (long)buttonIndex);
                                        
                                        // delete notes from the store
                                        [self deleteNotes:notes];
                                        
                                    }
                                     onCancel:^{
-                                        NSLog(@"cancelled");
+//                                        NSLog(@"cancelled");
                                         // do nothing
                                         
                                     }];
@@ -1194,18 +1257,17 @@ const NSInteger kNotesListContextMenuExportTag = 208;
 - (NSArray *)selectedCategories
 {
     
-    // get an array of selected categories
-    NSMutableArray *selectedCategories = [self.categoriesController.selectedObjects mutableCopy];
-    // make sure to remove virtual all notes category from the array passed to the Note creator
-    [selectedCategories removeObject:self.categoriesController.allNotesCategory];
-    
-    return [NSArray arrayWithArray:selectedCategories];
+    // get an array of plain selected categories
+    return [NSArray arrayWithArray:[self.categoriesController selectedPlainCategories]];
 
 }
 
 #pragma mark - Filter handling
 
-- (void)filterNotes:(NSString *)findString searchMode:(searchMode)searchMode keepSelection:(BOOL)keepSelection;
+- (BOOL)filterNotes:(NSString *)findString
+         searchMode:(searchMode)searchMode
+      keepSelection:(BOOL)keepSelection
+              error:(NSError * __autoreleasing *)error;
 {
     
     // clear the new notes array
@@ -1221,11 +1283,11 @@ const NSInteger kNotesListContextMenuExportTag = 208;
 
         } else {
             
-            NSError *regexError = nil;
-            if (![NPGlobalConstants regexValid:findString error:&regexError]) {
-                NSLog(@"Regex Error: %@", regexError.localizedDescription);
+//            NSError *regexError = nil;
+            if (![NPGlobalConstants regexValid:findString error:error]) {
+//                NSLog(@"Regex Error: %@", *error.localizedDescription);
                 NSBeep();
-                return;
+                return NO;
             }
             
             filterPredicate = [NSPredicate predicateWithFormat:@"(trashFlag = NO  AND noteText MATCHES[cd] %@) OR (self IN %@)", findString, self.notesToIncludeInFilter];
@@ -1262,6 +1324,8 @@ const NSInteger kNotesListContextMenuExportTag = 208;
         
     }
     
+    return YES;
+    
 }
 
 //- (void)refresh
@@ -1275,6 +1339,27 @@ const NSInteger kNotesListContextMenuExportTag = 208;
 //}
 
 #pragma mark - import handling
+
+- (void)importNotes:(NSArray *)notes
+{
+    
+    // create an array of notes holding the note's name and data
+    NSMutableArray *notesArray = [NSMutableArray arrayWithCapacity:[notes count]];
+    for (NPNote *note in notes) {
+        
+        // make a copy of the item
+        NPNote *noteToAdd = [self noteWithNote:note];
+        if (noteToAdd) {
+            // add it to the array
+            [notesArray addObject:noteToAdd];
+        }
+        
+    }
+    
+    // add notes to the controller
+    [self addObjects:notesArray];
+
+}
 
 - (void)importNotesAtURLs:(NSArray *)URLs
 {
@@ -1896,29 +1981,6 @@ const NSInteger kNotesListContextMenuExportTag = 208;
 
 }
 
-- (IBAction)renameNote:(id)sender
-{
-	
-	//[self endEditing];
-	if (![self endEditing]) {
-		return;
-	}
-    
-	NSInteger clickedRow = [self clickedRow];
-	
-	// make sure we select only the wanted row
-	if ([NPGlobalConstants indexValid:clickedRow inArray:self.arrangedObjects] && self.selectionIndex != clickedRow) {
-		// if contextual menu called a row not yet selected, select it here
-		[self selectRow:clickedRow];
-	} else if (self.selectionIndexes.count != 1) {
-		// if more than 1 note selected, select only 1 here
-		[self selectRow:self.selectionIndex];
-	}
-	// edit the note name
-	[self editRow:self.selectionIndex];
-	
-}
-
 - (IBAction)deleteClicked:(id)sender
 {
     
@@ -1972,12 +2034,14 @@ const NSInteger kNotesListContextMenuExportTag = 208;
     if ([dragSource isKindOfClass:[NSTableView class]]) {
         // dragging source is one of our application tables, cast it properly and get its controller
         NPTableManagedObjectsArrayController *sourceController = (NPTableManagedObjectsArrayController *)[(NSTableView *)dragSource dataSource];
-        if (sourceController != self) {
+        
+        if (sourceController.managedObjectContext != self.managedObjectContext) {
             // source comes from another document
   			// accept the drop on a whole table level
 			[aTableView setDropRow:-1 dropOperation:NSTableViewDropOn];
             return NSDragOperationCopy;
-        } else {
+            
+        } else if (sourceController == self) {
             // source is our own table
             // accept row indexes only for duplication
             if ([info draggingSourceOperationMask] != NSDragOperationCopy) {
@@ -1988,6 +2052,7 @@ const NSInteger kNotesListContextMenuExportTag = 208;
                 return [info draggingSourceOperationMask];
             }
         }
+        
     } else {
         // must be files, accept the drop on a whole table level
         
@@ -2069,27 +2134,39 @@ const NSInteger kNotesListContextMenuExportTag = 208;
         if ([dragSource isKindOfClass:[NSTableView class]]) {
             // dragging source is one of our application tables, cast it properly and get its controller
             NPTableManagedObjectsArrayController *sourceController = (NPTableManagedObjectsArrayController *)[(NSTableView *)dragSource dataSource];
-//            if (sourceController != self) {
-//                // source comes from another document
             
-            // get the dragged notes in an array
-            NSArray *draggedNotes = [[sourceController arrangedObjects] objectsAtIndexes:rowIndexes];
-            
-            // create an array of notes holding the note's name and data
-            NSMutableArray *notesArray = [NSMutableArray arrayWithCapacity:[draggedNotes count]];
-            for (NPNote *note in draggedNotes) {
+            // get the dragged objects in an array
+            NSArray *draggedObjects = [[sourceController arrangedObjects] objectsAtIndexes:rowIndexes];
+
+            if ([sourceController isKindOfClass:[NPCategoriesArrayController class]]) {
                 
-                // make a copy of the item
-                NPNote *noteToAdd = [self noteWithNote:note];
-                if (noteToAdd) {
-                    // add it to the array
-                    [notesArray addObject:noteToAdd];
+                for (NPCategory *category in draggedObjects) {
+                    
+                    [self importNotes:category.notes.allObjects];
+                    
                 }
+                
+            } else {
+                
+                [self importNotes:draggedObjects];
                 
             }
             
-            // add notes to the controller
-            [self addObjects:notesArray];
+//            // create an array of notes holding the note's name and data
+//            NSMutableArray *notesArray = [NSMutableArray arrayWithCapacity:[draggedNotes count]];
+//            for (NPNote *note in draggedNotes) {
+//                
+//                // make a copy of the item
+//                NPNote *noteToAdd = [self noteWithNote:note];
+//                if (noteToAdd) {
+//                    // add it to the array
+//                    [notesArray addObject:noteToAdd];
+//                }
+//                
+//            }
+//            
+//            // add notes to the controller
+//            [self addObjects:notesArray];
             
 //            } else {
 //
@@ -2171,7 +2248,7 @@ const NSInteger kNotesListContextMenuExportTag = 208;
     NSNumber *oldWidth = aNotification.userInfo[@"NSOldWidth"];
     NSNumber *newWidth = @(theColumn.width);
     
-    NSLog(@"Tableview %@ resized column %@. Old size was %@, new size is %@", theTable, theColumn, oldWidth, newWidth);
+//    NSLog(@"Tableview %@ resized column %@. Old size was %@, new size is %@", theTable, theColumn, oldWidth, newWidth);
     
     if ([oldWidth isEqualToNumber:newWidth]) {
         return;
@@ -2185,7 +2262,7 @@ const NSInteger kNotesListContextMenuExportTag = 208;
     }
     
     [self.tableView reloadDataForRowIndexes:[NSIndexSet indexSetWithIndexesInRange:[self.tableView rowsInRect:self.tableView.superview.bounds]]
-                              columnIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)]];
+                              columnIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange([theTable columnWithIdentifier:theColumn.identifier], 1)]];
     
     if ([self.delegate respondsToSelector:@selector(tableViewColumnDidResize:)]) {
         [self.delegate tableViewColumnDidResize:aNotification];

@@ -33,6 +33,7 @@
 
 @implementation NPDocumentController
 
+// set up all the initial defaults here
 + (void)initialize
 {
     
@@ -79,24 +80,28 @@
 - (void)dealloc
 {
 
+    // remove observations
     [[NSNotificationCenter defaultCenter] removeObserver:self];
 
 }
 
-//- (void)newDocument:(id)sender
+// override the addDocument method
 - (void)addDocument:(id)sender
 {
     
-    [super addDocument:sender];
-    
     if (self.welcomeWindowController) {
+        // we don't want no Welcome window when a document is open
         [self.welcomeWindowController close];
     }
+
+    // now let super do the job
+    [super addDocument:sender];
     
 }
 
 #pragma mark - private methods
 
+// keep the default note style up to date here
 - (void)handleDefaultFontChange:(NSNotification *)aNotification
 {
     
@@ -118,27 +123,6 @@
 }
 
 #pragma mark - application delegate methods
-
-//- (void)application:(NSApplication *)app didDecodeRestorableState:(NSCoder *)coder
-//{
-//    
-//    double delayInSeconds = 0.5;
-//    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-//    dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-//        if (self.currentDocument) {
-//            return;
-//        }
-//        
-//        if ([[NSUserDefaults standardUserDefaults] boolForKey:kShowWelcomeKey]) {
-//            
-//            // user wants to see the Welcome at startup
-//            [self showWelcome:nil];
-//            
-//        }
-//
-//});
-//
-//}
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
@@ -174,20 +158,20 @@
                                name:kDefaultFontChangeNotification
                              object:nil];
 
+    // observe the frontmost document changing
     [self addObserver:self
            forKeyPath:@"currentDocument"
               options:NSKeyValueObservingOptionNew
               context:nil];
     
     if ([[NSUserDefaults standardUserDefaults] boolForKey:kShowWelcomeKey]) {
-        
         // user wants to see the Welcome at startup
         [self showWelcome:nil];
-        
     }
     
 }
 
+// we don't want an untitled file created on open
 - (BOOL)applicationShouldOpenUntitledFile:(NSApplication *)sender
 {
 	
@@ -195,6 +179,7 @@
 	
 }
 
+// we want to show the Welcome window when no other window is visible
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)theApplication hasVisibleWindows:(BOOL)flag
 {
 	
@@ -207,9 +192,11 @@
 	
 }
 
+// here we get notified when frontmost document changes
 - (void)documentActivateNotification:(NSNotification *)notification
 {
     
+    // the delegate of the History menu must be the main window controller of the frontmost document
     id delegate = [notification.object mainWindowController];
     [self.historyMenu setDelegate:delegate];
 
@@ -218,6 +205,7 @@
 - (void)documentDeactivateNotification:(NSNotification *)notification
 {
 
+    // the History menu delegate must be unwired here
     [self.historyMenu setDelegate:nil];
 
 }
@@ -279,6 +267,11 @@
 		NSWindow *window = controller.window;
 		// get the corresponding item, it already has all necessary settings
         item = menuItemsDictionary[@(window.windowNumber)];
+        
+        if (!item) {
+            continue;
+        }
+        
 		if (![item onStateImage] && [window isDocumentEdited]) {
 			// we just add an edited dot if needed and no other mark is set
 			[item setOnStateImage:[NSImage imageNamed:@"editedImage"]];
@@ -383,7 +376,7 @@
 {
 	
 	if (!self.preferencesWindowController) {
-		// init the pref controller
+		// init the prefs controller
 		self.preferencesWindowController = [[NPPreferencesWindowController alloc] init];
         self.preferencesWindowController.delegate = self;
 	}
@@ -423,8 +416,6 @@
 		// init the agreement controller  by getting the correct agrement file path in main bundle
 		self.licenseAgreementController = [[NPMessageWindowController alloc] initWithMessageURL:[NSURL fileURLWithPath:[licenseAgreementPath stringByAddingPercentEscapesUsingEncoding:NSUTF8StringEncoding]]];
         self.licenseAgreementController.delegate = self;
-		// convert path to URL and pass it to controller
-//		[licenseAgreementController setMessageURL:[NSURL fileURLWithPath:[licenseAgreementPath stringByAddingPercentEscapesUsingEncoding:NSUTF8StringEncoding]]];
 		[[self.licenseAgreementController window] setTitle:NSLocalizedString(@"License Agreement", @"License Agreement Window Title")];
 	}
 	
@@ -448,8 +439,6 @@
 		// init the acknowledgment controller
 		self.acknowledgmentsController = [[NPMessageWindowController alloc] initWithMessageURL:[NSURL fileURLWithPath:[acknowledgmentsPath stringByAddingPercentEscapesUsingEncoding:NSUTF8StringEncoding]]];
         self.acknowledgmentsController.delegate = self;
-		// convert path to URL and pass it to controller
-//		[acknowledgmentsController setMessageURL:[NSURL fileURLWithPath:[acknowledgmentsPath stringByAddingPercentEscapesUsingEncoding:NSUTF8StringEncoding]]];
 		[[self.acknowledgmentsController window] setTitle:NSLocalizedString(@"Acknowledgments", @"Acknowledgments Window Title")];
 	}
 	

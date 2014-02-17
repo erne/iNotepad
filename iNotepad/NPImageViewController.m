@@ -31,16 +31,6 @@
     
 }
 
-- (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
-{
-    self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
-    if (self) {
-        // Initialization code here.
-    }
-    
-    return self;
-}
-
 - (void)dealloc
 {
     
@@ -74,7 +64,7 @@
     
 //    [self.imageView setValue:@(YES) forKey:@"showsCheckerboard"];
     
-    [[IKImageEditPanel sharedImageEditPanel] setHidesOnDeactivate: YES];
+    [[IKImageEditPanel sharedImageEditPanel] setHidesOnDeactivate:YES];
     
 //    [self.undoManager disableUndoRegistration];
     
@@ -87,9 +77,25 @@
     
     self.popover = nil;
     
-    if (!self.cancel && (self.undoManager.canUndo || (self.zoomFactor != self.imageView.zoomFactor))) {
+    BOOL edited = NO;
+    
+    IKImageEditPanel *editPanel = [IKImageEditPanel sharedImageEditPanel];
+    if ([editPanel isVisible]) {
+        if (editPanel.undoManager.canUndo) {
+            edited = YES;
+        }
+        [editPanel close];
+    }
+    
+    if (!edited) {
+        edited = (self.undoManager.canUndo || (self.zoomFactor != self.imageView.zoomFactor));
+    }
+    
+    if (!self.cancel && edited) {
         
         CGImageRef imageRef = self.imageView.image;
+        // retain the image to balance with later release
+        CGImageRetain(imageRef);
         
         if (imageRef) {
             
@@ -100,8 +106,11 @@
 
             if (self.degrees > 0 || self.flippedHorizontal || self.flippedVertical) {
                 
+                CGColorSpaceRef colorSpace = CGColorSpaceCreateWithName(kCGColorSpaceGenericRGB);
                 CGContextRef context = CGBitmapContextCreate(NULL,
-                                                             newSize.width, newSize.height, 8, 0, CGColorSpaceCreateWithName(kCGColorSpaceGenericRGB), (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+                                                             newSize.width, newSize.height, 8, 0, colorSpace, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+                
+                CGColorSpaceRelease(colorSpace);
                 
                 if (self.degrees > 0) {
                     CGFloat rotation = 0.0, XTranslate = 0.0, YTranslate = 0.0;
@@ -148,6 +157,9 @@
 
                 CGContextDrawImage(context, CGRectMake(0, 0, originalSize.width, originalSize.height), imageRef);
                 
+                // free the previous imageRef
+                CGImageRelease(imageRef);
+                // create new imageRef
                 imageRef = CGBitmapContextCreateImage(context);
                 
                 CGContextRelease(context);
@@ -159,6 +171,8 @@
             
             // get the image bitmap
             NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc] initWithCGImage:imageRef];
+            // let go the imageRef
+            CGImageRelease(imageRef);
             // apply the scaled size
             bitmap.size = newSize;
             // get it as NSImage
@@ -182,7 +196,7 @@
 
 #pragma mark - IKImageView delegate
 
-//- (void)imageDidChange: (IKImageView *) imageView
+//- (void)imageDidChange:(IKImageView *)imageView
 //{
 //    
 //    NSBeep();
@@ -220,17 +234,17 @@
     if (self.view) {
         
         CGImageRef imageRef = [image CGImageForProposedRect:NULL
-                                                         context:nil //[NSGraphicsContext currentContext]
-                                                           hints:nil];
+                                                    context:nil //[NSGraphicsContext currentContext]
+                                                      hints:nil];
         
         [self.imageView setImage:imageRef
                  imageProperties:@{(id)kCGImagePropertyDPIHeight : (id)@(72),
-         (id)kCGImagePropertyDPIWidth : (id)@(72),
-         (id)kCGImagePropertyDepth : (id)@(8),
-         (id)kCGImagePropertyColorModel : (id)kCGImagePropertyColorModelRGB,
-         (id)kCGImagePropertyPixelWidth : (id)@(CGImageGetWidth(imageRef)),
-         (id)kCGImagePropertyPixelHeight : (id)@(CGImageGetHeight(imageRef)),
-         (id)kCGImagePropertyHasAlpha : (id)kCFBooleanTrue}];
+                                   (id)kCGImagePropertyDPIWidth : (id)@(72),
+                                   (id)kCGImagePropertyDepth : (id)@(8),
+                                   (id)kCGImagePropertyColorModel : (id)kCGImagePropertyColorModelRGB,
+                                   (id)kCGImagePropertyPixelWidth : (id)@(CGImageGetWidth(imageRef)),
+                                   (id)kCGImagePropertyPixelHeight : (id)@(CGImageGetHeight(imageRef)),
+                                   (id)kCGImagePropertyHasAlpha : (id)kCFBooleanTrue}];
         
         self.zoomFactor = image.size.width / self.imageView.imageSize.width;
         

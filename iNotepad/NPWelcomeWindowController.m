@@ -127,7 +127,7 @@
 			if (fileAttributes) {
 				modificationDate = fileAttributes[NSFileModificationDate];
 			} else {
-				modificationDate = nil;
+				modificationDate = (id)[NSNull null];
 			}
 			
             NSString *filePath = [NPGlobalConstants stringByAbbreviatingWithTildeInPath:fileURL.path];
