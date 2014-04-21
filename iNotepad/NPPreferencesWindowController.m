@@ -8,30 +8,63 @@
 
 #import "NPPreferencesWindowController.h"
 #import "NSToolbar+Additions.h"
-#import "NPGlobalConstants.h"
 
 @interface NPPreferencesWindowController ()
 
+/*!
+ Private method to select a toolbar item having the passed identifier.
+ @param paneIdentifier
+ A string to identify which toobar item must be selected, will default to first item if no matching identifier is found.
+ */
 - (void)selectPane:(NSString *)paneIdentifier;
+
+/*!
+ Private method to show in the contents box the view with the passed identifier and set the window title.
+ @param paneIdentifier
+ A string to identify which pane view must be displayed.
+ @param title
+ The title to be assigned to the window.
+ */
 - (void)selectPane:(NSString *)paneIdentifier setTitle:(NSString *)title;
+
+/*!
+ Private method to set the default font.
+ */
 - (void)changeDefaultFont:(NSFont *)newFont;
+
+/*!
+ Private method to set the default font color.
+ */
 - (void)changeDefaultFontColor:(NSColor *)newColor;
 
+/*!
+ Private dictionary to store the different prefs views to be shown in the window.
+ */
 @property NSDictionary *panesDictionary;
+
+/*!
+ Private array to store the localized units description to be displayed in the units popup.
+ */
+@property (strong, nonatomic) NSArray *unitsArray;
+
+/*!
+ Private array to store the localized file formats description to be displayed in the formats popup.
+ */
+@property (strong, nonatomic) NSArray *formatsArray;
+
+// disabled support for fonts popup, default font is chosen via the font panel
+///*!
+// Private array to store the available fonts to be displayed in the fonts popup.
+// */
+//@property (strong, nonatomic) NSArray *fontsArray;
+//
+///*!
+// Private array to store the available font sizes to be displayed in the font sizes popup.
+// */
+//@property (strong, nonatomic) NSArray *fontSizesArray;
 
 @end
 
-//NSString * const kRulerUnitsKey = @"RulerUnits";
-//NSString * const kRulerUnitsChangeNotification = @"RulerUnitsChanged";
-//NSString * const kDefaultFontKey = @"DefaultFont";
-//NSString * const kDefaultFontColorKey = @"DefaultFontColor";
-//NSString * const kDefaultFontChangeNotification = @"DefaultFontChanged";
-//NSString * const kSelectedPaneKey = @"SelectedPane";
-//NSString * const kExportFileTypeKey = @"ExportFileType";
-//NSString * const kExportFileEncodingKey = @"ExportFileEncoding";
-//NSString * const kExportAddExtensionKey = @"ExportAddExtension";
-
-//static void* const KVO_CONTEXT_DEFAULT_COLOR_CHANGED = (void *)@"KVO_CONTEXT_DEFAULT_COLOR_CHANGED";
 
 @implementation NPPreferencesWindowController
 
@@ -69,19 +102,20 @@
                             @{@"title" : NSLocalizedString(@"Points", @"Points"), @"object" : @"Points"},
                             @{@"title" : NSLocalizedString(@"Picas", @"Picas"), @"object" : @"Picas"}];
 
-        self.fontsArray = [[NSFontManager sharedFontManager] availableFontFamilies];
-
-        self.fontSizesArray = @[@(9),
-                                @(10),
-                                @(11),
-                                @(12),
-                                @(13),
-                                @(14),
-                                @(18),
-                                @(24),
-                                @(36),
-                                @(48),
-                                @(72)];
+        // disabled support for fonts popup, default font is chosen via the font panel
+//        self.fontsArray = [[NSFontManager sharedFontManager] availableFontFamilies];
+//
+//        self.fontSizesArray = @[@(9),
+//                                @(10),
+//                                @(11),
+//                                @(12),
+//                                @(13),
+//                                @(14),
+//                                @(18),
+//                                @(24),
+//                                @(36),
+//                                @(48),
+//                                @(72)];
         
         NSMutableArray *formats = [NSMutableArray arrayWithCapacity:5];
         
@@ -118,6 +152,7 @@
             
         }
 
+        // finally create the formats array
         self.formatsArray = [NSArray arrayWithArray:formats];
 
     }
@@ -126,20 +161,12 @@
     
 }
 
-//- (void)dealloc
-//{
-//	
-//	// unregister as observer
-//	[[NSUserDefaults standardUserDefaults] removeObserver:self
-//                                               forKeyPath:kDefaultFontColorKey
-//                                                  context:KVO_CONTEXT_DEFAULT_COLOR_CHANGED];
-//	
-//}
-
 - (void)windowDidLoad
 {
+    // call super
     [super windowDidLoad];
     
+    // get the user defaults
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
     
 	// the selected units
@@ -157,6 +184,8 @@
     }
     self.defaultFontText.stringValue = [NSString stringWithFormat:@"%@ - %.1f", fontName, defaultFont.pointSize];
     [self.defaultFontColorWell setColor:defaultColor];
+
+    // disabled support for fonts popup, using fonts panel
 //	[fontsPopup selectItemWithTitle:[defaultFont familyName]];
 //	[fontSizeCombo setObjectValue:[NSNumber numberWithFloat:[defaultFont pointSize]]];
 
@@ -175,19 +204,10 @@
 
 }
 
-//- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
-//{
-//    
-//	if (context == KVO_CONTEXT_DEFAULT_COLOR_CHANGED) {
-//		// set the color of default text
-//		self.defaultFontText.textColor = self.defaultFontColorWell.color;
-//	}
-//	
-//}
-
 - (void)selectPane:(NSString *)paneIdentifier
 {
 	
+    // get the toolbar item with the passed identifier
 	NSToolbarItem *selectedItem = [[[self window] toolbar] itemForIdentifier:paneIdentifier];
 	if (!selectedItem) {
 		// if selected item can't be found default to pane 0
@@ -247,6 +267,7 @@
 	
 	// Clear the box
 	[self.contentBox setContentView:nil];
+    // resize the window
 	[window setFrame:windowFrame
 			 display:YES
 			 animate:YES];
@@ -265,10 +286,13 @@
 
         // update UI
         self.defaultFontText.font = newFont;
+        // get the font display name
         NSString *fontName = newFont.displayName;
         if (!fontName) {
+            // no display name found, use the generic font name
             fontName = newFont.fontName;
         }
+        // display it in the font field
         self.defaultFontText.stringValue = [NSString stringWithFormat:@"%@ - %.1f", fontName, newFont.pointSize];
         
         // tell observers about the change
@@ -300,6 +324,8 @@
 
 }
 
+#pragma mark - Font panel methods
+
 - (NSUInteger)validModesForFontPanel:(NSFontPanel *)fontPanel
 {
     
@@ -313,7 +339,9 @@
 - (void)changeFont:(id)sender
 {
     
+    // ask the font panel (sender) to create a new font converting the current font according to the new settings
     NSFont *defaultFont = [sender convertFont:self.defaultFontText.font];
+    // make sure to register the change
     [self changeDefaultFont:defaultFont];
     
 }
@@ -321,25 +349,20 @@
 - (void)changeAttributes:(id)sender
 {
     
+    // get the current font
     NSFont *defaultFont = self.defaultFontText.font;
+    // ask the font panel (sender) to create a new font converting the current font according to the new attributes
     NSDictionary *attributes = [sender convertAttributes:defaultFont.fontDescriptor.fontAttributes];
+    // get the color attribute
     NSColor *defaultColor = attributes[NSForegroundColorAttributeName];
     if (defaultColor) {
+        // handle the color change
         [self changeDefaultFontColor:defaultColor];
+        
     } else {
         
         // do nothing, don't support other attributes
         
-//        NSFontDescriptor *fontDescriptor = [NSFontDescriptor fontDescriptorWithFontAttributes:attributes];
-//        defaultFont = [NSFont fontWithDescriptor:fontDescriptor size:defaultFont.pointSize];
-//        [self changeDefaultFont:defaultFont];
-//        NSString *fontName = defaultFont.displayName;
-//        if (!fontName) {
-//            fontName = defaultFont.fontName;
-//        }
-//        NSAttributedString *attributedString = [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@ - %8.1f", fontName, defaultFont.pointSize]
-//                                                                               attributes:attributes];
-//        self.defaultFontText.attributedStringValue = attributedString;
     }
     
     
@@ -354,16 +377,20 @@
 - (IBAction)fontsPanelAction:(id)sender {
     
     if ([NSFontPanel sharedFontPanelExists]) {
+        // get the shared font panel
         NSFontPanel *fontPanel = [NSFontPanel sharedFontPanel];
         if ([fontPanel isVisible]) {
+            // just close it and bail out
             [fontPanel orderOut:self];
             return;
         }
     }
     
+    // make sure to update correctly the font panel
     NSFontManager *fontManager = [NSFontManager sharedFontManager];
     [fontManager setTarget:self];
     [fontManager setSelectedFont:self.defaultFontText.font isMultiple:NO];
+    // display it
     [fontManager orderFrontFontPanel:self];
     
 }
@@ -376,9 +403,9 @@
 
 - (IBAction)unitsPopupAction:(id)sender {
     
+    // get the unit string representation
 	NSString *rulerUnits = [[sender selectedItem] representedObject];
-//	// store it into defaults
-//	[[NSUserDefaults standardUserDefaults] setObject:rulerUnits forKey:kRulerUnitsKey];
+
 	// tell observers about the change
 	[[NSNotificationCenter defaultCenter] postNotificationName:kRulerUnitsChangeNotification
 														object:self

@@ -13,13 +13,16 @@
 - (BOOL)objectAvailable
 {
     
+    // get the object context
     NSManagedObjectContext *context = self.managedObjectContext;
     
     if (!context) {
+        // no context, return NO
         return NO;
     }
     
     if (self.isDeleted) {
+        // marked for deletion, return NO
         return NO;
     }
     

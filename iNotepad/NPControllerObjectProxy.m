@@ -8,31 +8,6 @@
 
 #import "NPControllerObjectProxy.h"
 
-@interface NPCounter : NSObject
-
-@end
-
-@implementation NPCounter
-
-- (id)valueForKeyPath:(NSString *)keyPath
-{
-    
-    if ([keyPath isEqualToString:@"@count"]) {
-        return @(1);
-    }
-    
-    return [super valueForKeyPath:keyPath];
-    
-}
-
-@end
-
-@interface NPControllerObjectProxy ()
-
-- (NPCounter *)counter;
-
-@end
-
 @implementation NPControllerObjectProxy
 
 - (id)initWithManagedObject:(NSManagedObject *)object
@@ -41,11 +16,11 @@
     if (self = [super init]) {
         
         if (![object isKindOfClass:[NSManagedObject class]]) {
-            
+            // not a fitting object, abort the init
             self = nil;
             
         } else {
-            
+            // store the represented managed object
             self.managedObject = object;
             
         }
@@ -56,41 +31,36 @@
     
 }
 
-//- (NSManagedObject *)managedObject
-//{
-//
-//    return _managedObject;
-//
-//}
-
 - (id)valueForKeyPath:(NSString *)keyPath
 {
     
     if ([keyPath isEqualToString:@"@count"]) {
-        return @(1); //[self.counter valueForKeyPath:keyPath];
+        // proxy is asked for count, always return 1
+        return @(1);
     }
     
+    // proxy is asked for some keyed value, ask the represented object for it
     return [self.managedObject valueForKeyPath:keyPath];
     
 }
 
 - (id)valueForKey:(NSString *)key
 {
-    
+    // proxy is asked for some keyed value, ask the represented object for it
     return [self.managedObject valueForKey:key];
     
 }
 
 - (void)setValue:(id)value forKeyPath:(NSString *)keyPath
 {
-    
+    // proxy is asked to set some keyed value, set it in the represented object
     [self.managedObject setValue:value forKeyPath:keyPath];
     
 }
 
 - (void)setValue:(id)value forKey:(NSString *)key
 {
-    
+    // proxy is asked to set some keyed value, set it in the represented object
     [self.managedObject setValue:value forKey:key];
     
 }
@@ -98,29 +68,31 @@
 - (void)forwardInvocation:(NSInvocation *)invocation
 {
     
+    // get the selector of the invocation
     SEL selector = [invocation selector];
     
     if (selector == @selector(valueForKeyPath:)) {
-        
+        // the selector is a demand for keyed value
+        // get the key
         NSString *key;
         [invocation getArgument:&key atIndex:2];
         
         if ([key isEqualToString:@"@count"]) {
-            
-            [invocation invokeWithTarget:[self counter]];
+            // proxy is asked for count, set ourself as target
+            [invocation invokeWithTarget:self];
             
         } else {
-            
+            // proxy is asked for some other keyed value, ask the represented object for it
             [invocation invokeWithTarget:self.managedObject];
             
         }
         
     } else if ([self.managedObject respondsToSelector:selector]) {
-        
+        // the represented object can handle the invocation, let's pass it to it
         [invocation invokeWithTarget:self.managedObject];
         
     } else {
-        
+        // don't know how to handle the invocation, let it slip to the void
         [invocation invokeWithTarget:nil];
         
     }
@@ -131,25 +103,12 @@
 {
     
     if ([self.managedObject respondsToSelector:sel]) {
-        
+        // the represented object can handle the selector, return the method signature for it
         return [self.managedObject methodSignatureForSelector:sel];
         
     }
     
     return nil;
-    
-}
-
-- (NPCounter *)counter
-{
-    
-    static NPCounter *counter;
-    
-    if (!counter) {
-        counter = [[NPCounter alloc] init];
-    }
-    
-    return counter;
     
 }
 

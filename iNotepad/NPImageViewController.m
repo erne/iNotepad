@@ -10,14 +10,49 @@
 
 @interface NPImageViewController ()
 
-//@property (strong, nonatomic) NSImage *image;
+/*!
+ Apply the changes to the edited image.
+ */
+- (void)applyChanges;
+
+/*!
+ A dictionary that will be passed back to delegate method.
+ */
 @property (strong, nonatomic) NSDictionary *contextInfo;
+
+/*!
+ The popover that will contain our editor.
+ */
 @property (strong, nonatomic) NSPopover *popover;
+
+/*!
+ Flag to signal that our changes must not be applied to the original image.
+ */
 @property BOOL cancel;
+
+/*!
+ The rotation degrees to be applied.
+ */
 @property NSUInteger degrees;
+
+/*!
+ Flag to signal the horizontal flip state.
+ */
 @property BOOL flippedHorizontal;
+
+/*!
+ Flag to signal the vertical flip state.
+ */
 @property BOOL flippedVertical;
+
+/*!
+ The zoom factor to be applied.
+ */
 @property CGFloat zoomFactor;
+
+/*!
+ Our own undo manager.
+ */
 @property (strong, nonatomic) NSUndoManager *undoManager;
 
 @end
@@ -34,7 +69,7 @@
 - (void)dealloc
 {
     
-    // kill the delegate
+    // release the delegate
     self.delegate = nil;
     
 }
@@ -45,10 +80,12 @@
     NSInteger keyCode = theEvent.keyCode;
     
     if (keyCode == 36 || keyCode == 76 || keyCode == 49) {
+        // confirm changes when return, enter or space key gets pressed
         [self.okButton performClick:self];
         return;
     }
     
+    // let super handle the event
     [super keyDown:theEvent];
     
 }
@@ -56,18 +93,147 @@
 - (void)loadView
 {
     
+    // make sure super does its job
     [super loadView];
     
+    // set up the action button
+    // make it perform the action on mouse down
     [self.actionButton sendActionOn:NSLeftMouseDownMask];
     
+    // add a down arrow to the right of the button image to advertise the presence of the action menu
+    NSImage *buttonImage = [NPGlobalConstants pulldownArrowWithImage:self.actionButton.image];
+    // set the new button image
+    self.actionButton.image = buttonImage;
+    
+    // create our own undo manager to avoid messing with the document one
     self.undoManager = [[NSUndoManager alloc] init];
     
 //    [self.imageView setValue:@(YES) forKey:@"showsCheckerboard"];
     
+    // tell the shared image edit panel to hide itself when the app is not frontmost
     [[IKImageEditPanel sharedImageEditPanel] setHidesOnDeactivate:YES];
     
-//    [self.undoManager disableUndoRegistration];
+}
+
+- (void)applyChanges
+{
     
+    // get our original image reference
+    CGImageRef imageRef = self.imageView.image;
+    // retain the image to balance with later release
+    CGImageRetain(imageRef);
+    
+    if (imageRef) {
+        // got a valid image reference
+        
+        // the size of image after eventual rotation
+        NSSize newSize = self.imageView.imageSize;
+        // the actual size of the image
+        NSSize originalSize = NSMakeSize(CGImageGetWidth(imageRef), CGImageGetHeight(imageRef));
+        
+        if (self.degrees > 0 || self.flippedHorizontal || self.flippedVertical) {
+            // some rotation or flip must be applied
+            
+            // get a color space
+            CGColorSpaceRef colorSpace = CGColorSpaceCreateWithName(kCGColorSpaceGenericRGB);
+            // create a graphic context
+            CGContextRef context = CGBitmapContextCreate(NULL,
+                                                         newSize.width, newSize.height, 8, 0, colorSpace, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+            // release the color space
+            CGColorSpaceRelease(colorSpace);
+            
+            if (self.degrees > 0) {
+                // some rotation to be applied
+                
+                // init vars
+                CGFloat rotation = 0.0, XTranslate = 0.0, YTranslate = 0.0;
+                
+                // convert rotation degrees to radiant
+                rotation = (self.degrees / 180.0) * M_PI;
+                
+                switch (self.degrees) {
+                    case 90:
+                        // 90° must translate up
+                        YTranslate = newSize.height;
+                        break;
+                        
+                    case 180:
+                        // 180° must translate up and right
+                        XTranslate = newSize.width;
+                        YTranslate = newSize.height;
+                        
+                        break;
+                        
+                    case 270:
+                        // 270° must translate right
+                        XTranslate = newSize.width;
+                        break;
+                        
+                    default:
+                        break;
+                }
+                
+                // translate
+                CGContextTranslateCTM(context, XTranslate, YTranslate);
+                // negative to get clockwise rotation
+                CGContextRotateCTM(context, -rotation);
+                
+            }
+            
+            CGFloat XTranslate = 0.0, YTranslate = 0.0, XScale = 1.0, YScale = 1.0;
+            if (self.flippedHorizontal) {
+                // to flip horizontal translate right
+                XTranslate = newSize.width;
+                // and scale X negative
+                XScale = -1.0;
+            }
+            
+            if (self.flippedVertical) {
+                // to flip vertical translate down
+                YTranslate = newSize.height;
+                // and scale Y negative
+                YScale = -1.0;
+            }
+            
+            // translate
+            CGContextTranslateCTM(context, XTranslate, YTranslate);
+            // scale
+            CGContextScaleCTM(context, XScale, YScale);
+            
+            // time to draw the image
+            CGContextDrawImage(context, CGRectMake(0, 0, originalSize.width, originalSize.height), imageRef);
+            
+            // free the previous imageRef
+            CGImageRelease(imageRef);
+            // create new imageRef
+            imageRef = CGBitmapContextCreateImage(context);
+            
+            // release the context
+            CGContextRelease(context);
+            
+        }
+        
+        // the size of image after scaling
+        newSize = [self.imageView convertImageRectToViewRect:NSMakeRect(0, 0, originalSize.width, originalSize.height)].size;
+        
+        // get the image bitmap
+        NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc] initWithCGImage:imageRef];
+        // let go the imageRef
+        CGImageRelease(imageRef);
+        // apply the scaled size
+        bitmap.size = newSize;
+        // get it as NSImage
+        NSImage *image = [[NSImage alloc] initWithData:bitmap.TIFFRepresentation];
+        
+        if ([self.delegate respondsToSelector:@selector(imageViewController:editedImage:contextInfo:)]) {
+            // tell the delegate we got a modified image
+            [self.delegate imageViewController:self
+                                   editedImage:image
+                                   contextInfo:self.contextInfo];
+        }
+        
+    }
+
 }
 
 #pragma mark - Popover delegate
@@ -75,120 +241,37 @@
 - (void)popoverDidClose:(NSNotification *)notification
 {
     
+    // release our popver
     self.popover = nil;
     
+    // init the edited flag
     BOOL edited = NO;
     
+    // get the edit panel
     IKImageEditPanel *editPanel = [IKImageEditPanel sharedImageEditPanel];
     if ([editPanel isVisible]) {
+        // it is visible
         if (editPanel.undoManager.canUndo) {
+            // it has some changes registered in its undo manager, set the edited flag
             edited = YES;
         }
+        // time to close it
         [editPanel close];
     }
     
     if (!edited) {
+        // edited flag still not set, set it if our undo manager has registered changes or if our zoom factor differs from the original one
         edited = (self.undoManager.canUndo || (self.zoomFactor != self.imageView.zoomFactor));
     }
     
     if (!self.cancel && edited) {
-        
-        CGImageRef imageRef = self.imageView.image;
-        // retain the image to balance with later release
-        CGImageRetain(imageRef);
-        
-        if (imageRef) {
-            
-            // the size of image after rotation
-            NSSize newSize = self.imageView.imageSize;
-            // the actual size of the image
-            NSSize originalSize = NSMakeSize(CGImageGetWidth(imageRef), CGImageGetHeight(imageRef));
-
-            if (self.degrees > 0 || self.flippedHorizontal || self.flippedVertical) {
-                
-                CGColorSpaceRef colorSpace = CGColorSpaceCreateWithName(kCGColorSpaceGenericRGB);
-                CGContextRef context = CGBitmapContextCreate(NULL,
-                                                             newSize.width, newSize.height, 8, 0, colorSpace, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
-                
-                CGColorSpaceRelease(colorSpace);
-                
-                if (self.degrees > 0) {
-                    CGFloat rotation = 0.0, XTranslate = 0.0, YTranslate = 0.0;
-                    
-                    rotation = (self.degrees / 180.0) * M_PI;
-                    
-                    switch (self.degrees) {
-                        case 90:
-                            YTranslate = newSize.height;
-                            break;
-                            
-                        case 180:
-                            XTranslate = newSize.width;
-                            YTranslate = newSize.height;
-                            
-                            break;
-                            
-                        case 270:
-                            XTranslate = newSize.width;
-                            break;
-                            
-                        default:
-                            break;
-                    }
-                    
-                    CGContextTranslateCTM(context, XTranslate, YTranslate);
-                    CGContextRotateCTM(context, -rotation);
-                    
-                }
-
-                CGFloat XTranslate = 0.0, YTranslate = 0.0, XScale = 1.0, YScale = 1.0;
-                if (self.flippedHorizontal) {
-                    XTranslate = newSize.width;
-                    XScale = -1.0;
-                }
-                
-                if (self.flippedVertical) {
-                    YTranslate = newSize.height;
-                    YScale = -1.0;
-                }
-                
-                CGContextTranslateCTM(context, XTranslate, YTranslate);
-                CGContextScaleCTM(context, XScale, YScale);
-
-                CGContextDrawImage(context, CGRectMake(0, 0, originalSize.width, originalSize.height), imageRef);
-                
-                // free the previous imageRef
-                CGImageRelease(imageRef);
-                // create new imageRef
-                imageRef = CGBitmapContextCreateImage(context);
-                
-                CGContextRelease(context);
-               
-            }
-            
-            // the size of image after scaling
-            newSize = [self.imageView convertImageRectToViewRect:NSMakeRect(0, 0, originalSize.width, originalSize.height)].size;
-            
-            // get the image bitmap
-            NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc] initWithCGImage:imageRef];
-            // let go the imageRef
-            CGImageRelease(imageRef);
-            // apply the scaled size
-            bitmap.size = newSize;
-            // get it as NSImage
-            NSImage *image = [[NSImage alloc] initWithData:bitmap.TIFFRepresentation];
-            
-            if ([self.delegate respondsToSelector:@selector(imageViewController:editedImage:contextInfo:)]) {
-                [self.delegate imageViewController:self
-                                       editedImage:image
-                                       contextInfo:self.contextInfo];
-            }
-            
-        }
+        // we didn't cancel and some changes were made
+        [self applyChanges];
         
     }
     
     if ([self.delegate respondsToSelector:@selector(imageViewControllerDidClose:)]) {
+        // tell the delegate that we're done
         [self.delegate imageViewControllerDidClose:self];
     }
 
@@ -196,16 +279,10 @@
 
 #pragma mark - IKImageView delegate
 
-//- (void)imageDidChange:(IKImageView *)imageView
-//{
-//    
-//    NSBeep();
-//    
-//}
-
 - (NSUndoManager *)undoManagerForOperation:(NSString *)operation
 {
     
+    // make sure we manage the image kit undos
     return self.undoManager;
     
 }
@@ -219,7 +296,7 @@
 {
     
     if (!self.popover) {
-        
+        // no popover, must create one
         self.popover = [[NSPopover alloc] init];
         self.popover.contentViewController = self;
         self.popover.delegate = self;
@@ -227,16 +304,21 @@
         
     }
     
-//    self.image = image;
+    // store the context info to pass it back later
     self.contextInfo = contextInfo;
+    
+    // init the zoom factor
     self.zoomFactor = .5;
     
     if (self.view) {
+        // make sure we load our view
         
+        // create an image reference from the passed image
         CGImageRef imageRef = [image CGImageForProposedRect:NULL
-                                                    context:nil //[NSGraphicsContext currentContext]
+                                                    context:nil
                                                       hints:nil];
         
+        // assign the image reference to our image editor
         [self.imageView setImage:imageRef
                  imageProperties:@{(id)kCGImagePropertyDPIHeight : (id)@(72),
                                    (id)kCGImagePropertyDPIWidth : (id)@(72),
@@ -246,37 +328,40 @@
                                    (id)kCGImagePropertyPixelHeight : (id)@(CGImageGetHeight(imageRef)),
                                    (id)kCGImagePropertyHasAlpha : (id)kCFBooleanTrue}];
         
+        // set our initial zoom factor dividing the current displayed width of the image by the actual width of the image as stored in the editor
         self.zoomFactor = image.size.width / self.imageView.imageSize.width;
-        
-//        [self.imageView willChangeValueForKey:@"zoomFactor"];
-//        self.imageView.zoomFactor = zoomFactor;
-//        [self.imageView didChangeValueForKey:@"zoomFactor"];
-        
-//        CGImageRelease(imageRef);
-        
+
+        // start with selection tool
         self.imageView.currentToolMode = IKToolModeSelect;
         
+        // get our view fame
         NSRect viewRect = self.view.frame;
-        NSRect frame = self.imageView.frame;
-        
-        CGFloat verticalMargin = (viewRect.size.height - frame.size.height);
-        
+        // get our editor view frame
+        NSRect imageRect = self.imageView.frame;
+        // calculate the bottom margin
+        CGFloat verticalMargin = (viewRect.size.height - imageRect.size.height);
+        // get the full size of the image
         NSSize size = self.imageView.imageSize;
+        // we want to show a square popover so get the maximum side value
         CGFloat square = fmax(size.width, size.height);
+        // make a square size
         size = NSMakeSize(square, square);
+        // add the bottom margin and a constant value for borders
         size.height += verticalMargin + 7;
-
-//        size.height += 1000;
         
+        // finally apply the size to the popover
         self.popover.contentSize = size;
 
     }
     
+    // we're ready to spawn the popover
     [self.popover showRelativeToRect:frame ofView:view preferredEdge:NSMaxXEdge];
     
+    // zoom the image in the editor
     self.imageView.zoomFactor = self.zoomFactor;
     
-    [self.zoomSlider bind:NSValueBinding
+    // bind the zoom factor of the image editor to the size slider
+    [self.sizeSlider bind:NSValueBinding
                  toObject:self.imageView
               withKeyPath:@"zoomFactor"
                   options:@{NSConditionallySetsEnabledBindingOption : @(YES),
@@ -287,15 +372,17 @@
 - (void)cancelEdit
 {
     
+    // set the cancel flag
     self.cancel = YES;
     
+    // close the popover
     [self.popover performClose:self];
 
 }
 
 - (BOOL)popoverVisible
 {
-
+    // our popover is visible while it exists
     return (self.popover != nil);
     
 }
@@ -304,98 +391,55 @@
 
 - (IBAction)sizeSliderAction:(id)sender {
     
+    // get the size of the image being edited
     NSSize size = self.imageView.imageSize;
     
+    // apply the slider value to the zoom factor of the image editor making sure to keep the image centered
     [self.imageView setImageZoomFactor:[sender doubleValue] centerPoint:NSMakePoint(size.width/2, size.height/2)];
     
 }
 
-- (IBAction)toolClicked:(id)sender {
-    
-    NSSegmentedControl *toolControl = (NSSegmentedControl *)sender;
-    
-    NSInteger tag = [toolControl.cell tagForSegment:toolControl.selectedSegment];
-    
-    if (tag == 0) {
-        
-        [self.undoManager disableUndoRegistration];
-        [self.imageView crop:sender];
-        [self.undoManager enableUndoRegistration];
-        
-//        if (self.degrees > 0) {
-//            
-//            size_t imageWidth = CGImageGetWidth(self.imageView.image);
-//            size_t imageHeight = CGImageGetHeight(self.imageView.image);
-//            //        NSSize imageSize = NSMakeSize(imageWidth, imageHeight);
-//            NSPoint centerPoint = NSMakePoint(imageWidth / 2, imageHeight / 2);
-//            centerPoint = [self.imageView convertImagePointToViewPoint:centerPoint];
-//            
-//            CGFloat rotation = 0.0;
-//            
-//                rotation = (self.degrees / 180.0) * M_PI;
-//            
-//            [self.imageView setRotationAngle:rotation centerPoint:centerPoint];
-//
-//        }
-        
-    } else if (tag == 1) {
-        
-        [self.undoManager disableUndoRegistration];
-        self.flippedHorizontal = !self.flippedHorizontal;
-        [self.imageView flipImageHorizontal:sender];
-        [self.undoManager enableUndoRegistration];
-
-//        IKImageEditPanel *imageEditPanel = [IKImageEditPanel sharedImageEditPanel];
-//        if (imageEditPanel.isVisible) {
-//            [imageEditPanel close];
-//        } else {
-//            imageEditPanel.dataSource = (id <IKImageEditPanelDataSource>)self.imageView;
-//            [imageEditPanel orderFront:self];
-//        }
-
-//        // removed support for rotation - too much bugs in IKImagView
-//        size_t imageWidth = CGImageGetWidth(self.imageView.image);
-//        size_t imageHeight = CGImageGetHeight(self.imageView.image);
-////        NSSize imageSize = NSMakeSize(imageWidth, imageHeight);
-//        NSPoint centerPoint = NSMakePoint(imageWidth / 2, imageHeight / 2);
-//        centerPoint = [self.imageView convertImagePointToViewPoint:centerPoint];
-//
-//        CGFloat rotation = 0.0;
+// disable tools support
+//- (IBAction)toolClicked:(id)sender {
+//    
+//    NSSegmentedControl *toolControl = (NSSegmentedControl *)sender;
+//    
+//    NSInteger tag = [toolControl.cell tagForSegment:toolControl.selectedSegment];
+//    
+//    if (tag == 0) {
 //        
-//        self.degrees += 90;
-//        if (self.degrees >= 360) {
-//            self.degrees = 0;
-//        } else {
-//            rotation = ((360 - self.degrees) / 180.0) * M_PI;
-//        }
+//        [self.imageView crop:sender];
+//        
+//    } else if (tag == 1) {
+//        
+//        self.flippedHorizontal = !self.flippedHorizontal;
+//        [self.imageView flipImageHorizontal:sender];
 //
-//        [self.imageView setRotationAngle:rotation centerPoint:centerPoint];
-
-    }
-    
-}
-
-- (IBAction)toolSelected:(id)sender {
-    
-    NSSegmentedControl *toolControl = (NSSegmentedControl *)sender;
-    
-    NSInteger tag = [toolControl.cell tagForSegment:toolControl.selectedSegment];
-    switch (tag) {
-        case 0:
-            self.imageView.currentToolMode = IKToolModeSelect;
-            break;
-
-        case 1:
-            self.imageView.currentToolMode = IKToolModeCrop;
-            break;
-
-        case 2:
-            self.imageView.currentToolMode = IKToolModeRotate;
-            break;
-
-    }
-    
-}
+//    }
+//    
+//}
+//
+//- (IBAction)toolSelected:(id)sender {
+//    
+//    NSSegmentedControl *toolControl = (NSSegmentedControl *)sender;
+//    
+//    NSInteger tag = [toolControl.cell tagForSegment:toolControl.selectedSegment];
+//    switch (tag) {
+//        case 0:
+//            self.imageView.currentToolMode = IKToolModeSelect;
+//            break;
+//
+//        case 1:
+//            self.imageView.currentToolMode = IKToolModeCrop;
+//            break;
+//
+//        case 2:
+//            self.imageView.currentToolMode = IKToolModeRotate;
+//            break;
+//
+//    }
+//    
+//}
 
 - (IBAction)okAction:(id)sender {
     
@@ -411,32 +455,46 @@
 
 - (IBAction)actionClicked:(id)sender {
     
+    // get the frame of the action button
     NSRect frame = [sender frame];
     
     if ([self.actionMenu popUpMenuPositioningItem:nil atLocation:frame.origin inView:self.view]) {
-       
+        // some menu was selected
+        
+        // get the tag of the selected item
         NSInteger tag = self.actionMenu.highlightedItem.tag;
+        
+        // update our private vars to keep them in sync with the image editor values
+        // seems weird but we must apply them ourselves when changes are confirmed
         
         switch (tag) {
             case 1:
+                // rotate left
                 if (self.degrees == 0) {
+                    // we don't want negative degrees, so start with 360 full rotation
                     self.degrees = 360;
                 }
+                // subtract 90°
                 self.degrees -= 90;                
                 break;
                 
             case 2:
+                // rotate right
+                // add 90°
                 self.degrees += 90;
                 if (self.degrees == 360) {
+                    // we don't want 360 full rotation, so start again with 0°
                     self.degrees = 0;
                 }
                break;
                 
             case 3:
+                // toggle the horizonatl flip
                 self.flippedHorizontal = !self.flippedHorizontal;
                 break;
                 
             case 4:
+                // toggle the vertical flip
                 self.flippedVertical = !self.flippedVertical;
                 break;
                 
@@ -444,25 +502,14 @@
                 break;
         }
         
-//        if (self.degrees == 90 || self.degrees == 270) {
-//            // switch size width and height
-//            NSSize size = self.popover.contentSize;
-//            CGFloat height = size.width;
-//            size.width = size.height;
-//            size.height = height;
-//            self.popover.contentSize = size;
-//        }
-
-        
     }
     
 }
 
 - (IBAction)cropAction:(id)sender {
     
-    [self.undoManager disableUndoRegistration];
     [self.imageView crop:sender];
-    [self.undoManager enableUndoRegistration];
+
 }
 
 @end

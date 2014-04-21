@@ -8,33 +8,19 @@
 
 #import "NPBottomBarController.h"
 
-@interface NPBottomBarController ()
-
-@end
-
 @implementation NPBottomBarController
 
 // override view prop
 @dynamic view;
 
-- (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
-{
-    self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
-    if (self) {
-        // Initialization code here.
-    }
-    
-    return self;
-}
-
 #pragma mark - NPScopebarDelegate delegate
-
 
 - (void)viewDidLoad
 {
     
+    // set the scopebar sliding direction toward bottom
     self.view.hideSlidingToBottom = YES;
-//    self.view.allowWindowDrag = YES;
+    //    self.view.allowWindowDrag = YES; // seems broken
     
 }
 

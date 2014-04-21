@@ -7,6 +7,7 @@
 //
 
 #import "NPCategory+Additions.h"
+#import "NPFetchedNotesCategory.h"
 #import "NPNote+Additions.h"
 #import "NPCalculatedCategory.h"
 #import "NPDocumentPreference.h"
@@ -79,6 +80,27 @@
     
     return [predicate evaluateWithObject:self];
 
+}
+
+- (BOOL)isUserCategory
+{
+    
+    return ![self isBuiltInCategory];
+    
+}
+
+- (BOOL)isPlainCategory
+{
+    
+    return [self isMemberOfClass:[NPCategory class]];
+    
+}
+
+- (BOOL)isFetchedNotesCategory
+{
+    
+    return [self isKindOfClass:[NPFetchedNotesCategory class]];
+    
 }
 
 - (BOOL)editable

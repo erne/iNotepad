@@ -8,18 +8,27 @@
 
 #import "NPFetchedNotesCategory.h"
 
+@interface NPFetchedNotesCategory ()
+
+/*!
+ An NSArray used to cache the fetched notes.
+ */
+@property (strong, nonatomic) NSArray *_fetchedNotes;
+
+@end
 
 @implementation NPFetchedNotesCategory
 
 @dynamic predicate;
 @dynamic fetchedNotes;
 
-- (id)initWithEntity:(NSEntityDescription *)entity insertIntoManagedObjectContext:(NSManagedObjectContext *)context
+@synthesize _fetchedNotes;
+
+- (void)didTurnIntoFault
 {
-    
-    self = [super initWithEntity:entity insertIntoManagedObjectContext:context];
-    
-    return self;
+ 
+    // clear the cache thus releasing its objects
+    self._fetchedNotes = nil;
     
 }
 
@@ -52,67 +61,73 @@
 - (NSArray *)fetchedNotes
 {
     
-    // Notes is what we're after
-    NSFetchRequest *request = [[NSFetchRequest alloc] initWithEntityName:@"Note"];
-    
-    if ([self.categoryID isEqualToString:kRecentNotesCategoryIdentifier]) {
-        // special case to handle recent notes
-        NSDate *dateBeforeNow = [NSDate date];
+    if (!self._fetchedNotes) {
+        // time to fetch
         
-        NSFetchRequest *maxDateRequest = [[NSFetchRequest alloc] initWithEntityName:@"Note"];
+        // Notes is what we're after
+        NSFetchRequest *request = [[NSFetchRequest alloc] initWithEntityName:@"Note"];
         
-        // get last modification date in data store
-        [maxDateRequest setResultType:NSDictionaryResultType];
-        
-        NSExpression *keyPathExpression = [NSExpression expressionForKeyPath:@"noteModified"];
-        NSExpression *maxExpression = [NSExpression expressionForFunction:@"max:"
-                                                                arguments:@[keyPathExpression]];
-        
-        NSExpressionDescription *expressionDescription = [[NSExpressionDescription alloc] init];
-        [expressionDescription setName:@"maxDate"];
-        [expressionDescription setExpression:maxExpression];
-        [expressionDescription setExpressionResultType:NSDateAttributeType];
-        
-        [maxDateRequest setPropertiesToFetch:@[expressionDescription]];
-        
-        NSError * __autoreleasing error;
-        NSArray *result = [self.managedObjectContext executeFetchRequest:maxDateRequest error:&error];
-        
-        if (!result) {
-            NSLog(@"Error fetching max date: %@", error.localizedDescription);
-        } else if (result.count > 0) {
-            dateBeforeNow = [result[0] valueForKey:@"maxDate"];
+        if ([self.categoryID isEqualToString:kRecentNotesCategoryIdentifier]) {
+            // special case to handle recent notes
+            NSDate *dateBeforeNow = [NSDate date];
+            
+            NSFetchRequest *maxDateRequest = [[NSFetchRequest alloc] initWithEntityName:@"Note"];
+            
+            // get last modification date in data store
+            [maxDateRequest setResultType:NSDictionaryResultType];
+            
+            NSExpression *keyPathExpression = [NSExpression expressionForKeyPath:@"noteModified"];
+            NSExpression *maxExpression = [NSExpression expressionForFunction:@"max:"
+                                                                    arguments:@[keyPathExpression]];
+            
+            NSExpressionDescription *expressionDescription = [[NSExpressionDescription alloc] init];
+            [expressionDescription setName:@"maxDate"];
+            [expressionDescription setExpression:maxExpression];
+            [expressionDescription setExpressionResultType:NSDateAttributeType];
+            
+            [maxDateRequest setPropertiesToFetch:@[expressionDescription]];
+            
+            NSError * __autoreleasing error;
+            NSArray *result = [self.managedObjectContext executeFetchRequest:maxDateRequest error:&error];
+            
+            if (!result) {
+                NSLog(@"Error fetching max date: %@", error.localizedDescription);
+            } else if (result.count > 0) {
+                dateBeforeNow = [result[0] valueForKey:@"maxDate"];
+            }
+            
+            NSCalendar *calendar = [NSCalendar currentCalendar];
+            NSDateComponents *dateComponents = [[NSDateComponents alloc] init];
+            // we hard code a 10 days span to allow the note into the recents list
+            [dateComponents setDay:-10];
+            
+            dateBeforeNow = [calendar dateByAddingComponents:dateComponents toDate:dateBeforeNow options:0];
+            
+            // we use the substitution variable "dateBeforeNow" to find notes recently modified
+            request.predicate = [self.predicate predicateWithSubstitutionVariables:@{@"dateBeforeNow": dateBeforeNow}];
+            
+        } else {
+            
+            request.predicate = self.predicate;
+            
         }
         
-        NSCalendar *calendar = [NSCalendar currentCalendar];
-        NSDateComponents *dateComponents = [[NSDateComponents alloc] init];
-        // we hard code a 10 days span to allow the note into the recents list
-        [dateComponents setDay:-10];
+        // let's go hunting
+        NSError * __autoreleasing error;
         
-        dateBeforeNow = [calendar dateByAddingComponents:dateComponents toDate:dateBeforeNow options:0];
-        
-        // we use the substitution variable "dateBeforeNow" to find notes recently modified
-        request.predicate = [self.predicate predicateWithSubstitutionVariables:@{@"dateBeforeNow": dateBeforeNow}];
-        
-    } else {
-        
-        request.predicate = self.predicate;
+        // cache the fetched notes
+        self._fetchedNotes = [self.managedObjectContext executeFetchRequest:request
+                                                                         error:&error];
+        if (!self._fetchedNotes) {
+            // something went wrong
+            NSLog(@"error fetching notes: %@", error.localizedDescription);
+            // make sure to return an empty array
+            self._fetchedNotes = [[NSArray alloc] init];
+        }
         
     }
     
-    // let's go hunting
-    NSError * __autoreleasing error;
-
-    NSArray *fetchResults = [self.managedObjectContext executeFetchRequest:request
-                                                                     error:&error];
-    if (!fetchResults) {
-        // something went wrong
-        NSLog(@"error fetching notes: %@", error.localizedDescription);
-          // make sure to return an empty array
-        fetchResults = [[NSArray alloc] init];
-    }
-    
-    return fetchResults;
+    return self._fetchedNotes;
     
 }
 
@@ -132,7 +147,8 @@
 - (void)setNotes:(NSSet *)notes
 {
     
-    [self.managedObjectContext refreshObject:self mergeChanges:YES];
+    [self refresh];
+//    [self.managedObjectContext refreshObject:self mergeChanges:YES];
     
 }
 

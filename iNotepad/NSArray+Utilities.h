@@ -8,8 +8,12 @@
 
 #import <Foundation/Foundation.h>
 
+/*!
+ NSArray class extension with some useful functions.
+ */
 @interface NSArray (Utilities)
 
+- (BOOL)indexValid:(NSInteger)index;
 - (BOOL)containsObjects:(NSArray *)objects;
 - (BOOL)containsAnyObjectInArray:(NSArray *)objects;
 

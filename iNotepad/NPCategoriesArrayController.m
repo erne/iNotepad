@@ -8,78 +8,260 @@
 
 #import "NPCategoriesArrayController.h"
 #import "NPCategoriesArraySortDescriptor.h"
-//#import "NPCategoryProxy.h"
-//#import "NPAllNotesCategoryProxy.h"
 #import "NPCategoriesTableRowView.h"
 #import "NPFetchedNotesCategory.h"
 #import "NPNotesArrayController.h"
 #import "NPDocumentPreference.h"
 #import "NPNote+Additions.h"
 #import "NPControllerObjectProxy.h"
-
-//#import "NPCategoryObserver.h"
+#import "NSFileManager+Additions.h"
 
 @interface NPCategoriesArrayController ()
 
 //pragma mark events handling
+/*!
+ Called when notesToCheckIfContained have changed and refreshes the hilite on the appropriate category rows.
+ */
 - (void)notesToCheckChanged;
-//- (void)selectionChanged;
-//- (void)notesChanged;
+
+/*!
+ Called when the search scope has changed and refreshes the bound notes appropriately.
+ */
 - (void)searchScopeChanged;
+
+/*!
+ Called when the filter predicate has changed and refreshes the displayed categories appropriately.
+ */
 - (void)filterChanged;
+
+/*!
+ Called to force a refresh of bound notes.
+ */
 - (void)triggerSelectionObserving;
 
 // categories handling
+/*!
+ Returns YES if the passed Category object is a plain category. Plain categories are user defined categories with plain relationship to Note objects.
+ */
 - (BOOL)isPlainCategory:(NPCategory *)category;
+
+/*!
+ Returns YES if the Category object at the passed index is a plain category. Plain categories are user defined categories with plain relationship to Note objects.
+ */
 - (BOOL)isPlainCategoryAtIndex:(NSInteger)index;
+
+/*!
+ Returns YES if the passed Category object is a calculated category. Calculated categories are those whose Note objects are fetched via predicate.
+ */
+- (BOOL)isCalculatedCategory:(NPCategory *)category;
+
+/*!
+ Returns YES if the Category object at the passed index is a calculated category. Calculated categories are those whose Note objects are fetched via predicate.
+ */
+- (BOOL)isCalculatedCategoryAtIndex:(NSInteger)index;
+
+/*!
+ Returns YES if the passed Category object is a user defined category. User defined categories Note objects are either plain relationship or fetched via predicate.
+ */
 - (BOOL)isUserCategory:(NPCategory *)category;
+
+/*!
+ Returns YES if the Category object at the passed index is a user defined category. User defined categories Note objects are either plain relationship or fetched via predicate.
+ */
 - (BOOL)isUserCategoryAtIndex:(NSInteger)index;
-- (BOOL)isDefaultCategory:(NPCategory *)category;
-- (BOOL)isDefaultCategoryAtIndex:(NSInteger)index;
+
+/*!
+ * @function isBuiltInCategory
+ *
+ * @abstract 
+ *
+ * Returns YES if the passed Category object is a built-in category.
+ *
+ * @discussion
+ *
+ * Built-in categories are defined by the application and their Note objects are fetched via predicate.
+ *
+ * Currently we have 3 built-in categories:
+ *
+ * "All Notes" shows all notes in the store.
+ *
+ * "Recent Notes" shows the recently modified notes.
+ *
+ * "No Category" shows the notes which have no related user category.
+ *
+*/
+- (BOOL)isBuiltInCategory:(NPCategory *)category;
+
+/*!
+ * @function isBuiltInCategoryAtIndex
+ *
+ * @abstract
+ *
+ * Returns YES if the Category object at the passed index is a built-in category.
+ *
+ * @discussion
+ *
+ * Built-in categories are defined by the application and their Note objects are fetched via predicate.
+ *
+ * Currently we have 3 built-in categories:
+ *
+ * "All Notes" shows all notes in the store.
+ *
+ * "Recent Notes" shows the recently modified notes.
+ *
+ * "No Category" shows the notes which have no related user category.
+ *
+ */
+- (BOOL)isBuiltInCategoryAtIndex:(NSInteger)index;
+
+/*!
+ Returns an array of the plain Category objects contained in the passed array. Plain categories are user defined categories with plain relationship to Note objects.
+ */
 - (NSArray *)plainCategoriesInCategories:(NSArray *)categories;
+
+/*!
+ Returns an array of the user defined Category objects contained in the passed array. User defined categories Note objects are either plain relationship or fetched via predicate.
+ */
 - (NSArray *)userCategoriesInCategories:(NSArray *)categories;
+
+/*!
+ Returns an array of the calculated Category objects contained in the passed array. Calculated categories are those whose Note objects are fetched via predicate.
+ */
 - (NSArray *)calculatedCategoriesInCategories:(NSArray *)categories;
-- (NSArray *)defaultCategoriesInCategories:(NSArray *)categories;
+
+/*!
+ * @function builtInCategoriesInCategories
+ *
+ * @abstract
+ *
+ *  Returns an array of the built-in Category objects contained in the passed array.
+ *
+ * @discussion
+ *
+ * Built-in categories are defined by the application and their Note objects are fetched via predicate.
+ *
+ * Currently we have 3 built-in categories:
+ *
+ * "All Notes" shows all notes in the store.
+ *
+ * "Recent Notes" shows the recently modified notes.
+ *
+ * "No Category" shows the notes which have no related user category.
+ *
+
+ */
+- (NSArray *)builtInCategoriesInCategories:(NSArray *)categories;
+
+/*!
+ Creates and returns a new Category object.
+ */
 - (NPCategory *)newCategory;
+
+/*!
+ Ask the user how to behave in category deletion, if appropriate.
+ */
 - (void)attemptCategoriesDeletion:(NSArray *)categories;
 
 // data handling
+/*!
+ Adds the passed categories to our managed array.
+ */
 - (void)addCategories:(NSArray *)categories;
+
+/*!
+ Removes the passed categories from our managed array deleting the linked notes from the store if requested.
+ @param deleteLinkedNotes
+ If YES the notes linked to the passed categories will be deleted from the permanent store.
+ */
 - (void)removeCategories:(NSArray *)categories deletingLinkedNotes:(BOOL)deleteLinkedNotes;
+
+/*!
+ User attempted to delete some default categories, ask him how to procede.
+ */
 - (void)complainForAttemptingDefaultCategoriesDeletion:(NSArray *)categories;
 
 // import handling
+/*!
+ Import the passed Note objects into our store and assign them the passed category objects.
+ */
 - (void)importNotes:(NSArray *)notes intoCategories:(NSArray *)categories;
+
+/*!
+ Import the text files located at the passed URL objects into our store and assign them the passed category objects. This implementation defers the job to our delegate.
+ */
 - (void)importNotesAtURLs:(NSArray *)URLs intoCategories:(NSArray *)categories;
+
+/*!
+ Creates a new Category object for every directory folder located at the passed URL object and imports the text files it contains into our store assigning them the newly created category objects.
+ @discussion This implementation assumes that each of the passed URL objects points to a valid Finder folder and assigns its name to new Category object.
+ */
 - (void)importCategoriesAtURLS:(NSArray *)URLs;
+
+/*!
+ Creates a new Note object copying data from the passed note and assigns it the passed Category objects.
+ */
 - (NPNote *)noteWithNote:(NPNote *)note forCategories:(NSArray *)categories;
 
 // export handling
+/*!
+ Creates a new directory folder for each of the passed Category objects at the Finder location represented by the passed URL object and creates therein a text file for each Note object it is related to.
+ @param categoriesToExport
+ An array of the Category objects we want to export as folders.
+ @param categoryURL
+ The URL pointing to the location where folders should be created.
+ @param exportedFoldersNames
+ An array passed by reference to be filled with the names of the created folders.
+ */
 - (void)exportNotesInCategories:(NSArray *)categoriesToExport
                           toURL:(NSURL *)categoryURL
            exportedFoldersNames:(NSMutableArray *)exportedFoldersNames;
+
+/*!
+ Creates a new directory folder at the Finder location represented by the passed URL object with the name of passed Category object and creates therein a text file for each Note object the category is related to.
+ */
 - (NSString *)exportNotesInCategory:(NPCategory *)category
                               toURL:(NSURL *)categoryURL;
+
+/*!
+ Creates a text file on disk at the location pointed by the passed URL object for each of the passed Note objects.
+ @param notesToExport
+ An array of the Note objects we want to export as text files.
+ @param noteURL
+ The URL pointing to the location where files should be created.
+ @param exportedFilesNames
+ An array passed by reference to be filled with the names of the created files.
+ */
 - (void)exportNotes:(NSArray *)notesToExport
               toURL:(NSURL *)noteURL
  exportedFilesNames:(NSMutableArray *)exportedFilesNames;
 
 // drop handling
+/*!
+ Returns YES if all the passed NSURL objects array represent a Finder folder.
+ */
 - (BOOL)onlyFoldersInFilePaths:(NSArray *)filePaths;
 
 // notes change observing
+/*!
+ Called when some change occurred in managed object context.
+ */
 - (void)contextChanged:(NSNotification *)notification;
-//@property NSArray *observedCategories;
 
-@property (strong, nonatomic) NSSet *allNotesCategorySet;
+/*!
+ Flag to be set when some property affecting sort has changed.
+ */
+@property BOOL restoreSelection;
 
 @end
 
-//static void* const KVO_CONTEXT_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_SELECTION_CHANGED";
-//static void* const KVO_CONTEXT_NOTES_CHANGED = (void *)@"KVO_CONTEXT_NOTES_CHANGED";
+// context constants to deal with KVO
 static void* const KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED = (void *)@"KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED";
 static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEARCH_SCOPE_CHANGED";
 static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHANGED";
+//static void* const KVO_CONTEXT_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_SELECTION_CHANGED";
+
+const NSInteger kCategoriesListContextMenuRenameTag = 201;
+const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 
 @implementation NPCategoriesArrayController
 
@@ -88,11 +270,6 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     
     self = [super initWithCoder:aDecoder];
     if (self) {
-//        // observe selection
-//        [self addObserver:self
-//               forKeyPath:@"selection"
-//                  options:0
-//                  context:KVO_CONTEXT_SELECTION_CHANGED];
 
         // observe notes to check
         [self addObserver:self
@@ -115,7 +292,12 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
                forKeyPath:@"showNoCategory"
                   options:NSKeyValueObservingOptionNew
                   context:KVO_CONTEXT_FILTER_CHANGED];
-        
+
+//        [self addObserver:self
+//               forKeyPath:@"selection"
+//                  options:NSKeyValueObservingOptionNew
+//                  context:KVO_CONTEXT_SELECTION_CHANGED];
+
         // observe context
         [[NSNotificationCenter defaultCenter] addObserver:self
                                                  selector:@selector(contextChanged:)
@@ -131,14 +313,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (void)dealloc
 {
     
-//    [self.observedCategories removeObserver:self
-//                       fromObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
-//                                 forKeyPath:@"notes"
-//                                    context:KVO_CONTEXT_NOTES_CHANGED];
-//    
-//    [self removeObserver:self
-//              forKeyPath:@"selection"];
-    
+    // remove observation
     [self removeObserver:self
               forKeyPath:@"notesToCheckIfContained"];
 
@@ -151,12 +326,11 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     [self removeObserver:self
               forKeyPath:@"showNoCategory"];
 
+//    [self removeObserver:self
+//              forKeyPath:@"selection"];
+ 
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     
-    // remove reference to context, may be alrady dealloced when reaching here thus breaking observation removing mechanism!!!
-//                                                    name:NSManagedObjectContextObjectsDidChangeNotification
-//                                                  object:self.managedObjectContext];
-
 }
 
 - (void)awakeFromNib
@@ -166,15 +340,17 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
         
         if (!_awaken) {
             
+            //be sure to call super
             [super awakeFromNib];
-
+            
             // init drag operation mask
             [self.tableView setDraggingSourceOperationMask:NSDragOperationEvery forLocal:NO];
             // register to notice row indexes drags, needed for option drag duplication + notes drag + files drag
             [self.tableView registerForDraggedTypes:@[kRowIndexesDataType, NSFilenamesPboardType]];
-            
+
         } else {
             
+            //be sure to call super
             [super awakeFromNib];
 
         }
@@ -182,16 +358,6 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     }
 
 }
-
-//- (void)addObserver:(NSObject *)anObserver forKeyPath:(NSString *)keyPath options:(NSKeyValueObservingOptions)options context:(void *)context
-//{
-//
-//    [super addObserver:anObserver
-//            forKeyPath:keyPath
-//               options:options
-//               context:context];
-//    
-//}
 
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
 {
@@ -204,35 +370,31 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     } else if (context == KVO_CONTEXT_SEARCH_SCOPE_CHANGED) {
         
         [self searchScopeChanged];
- 
-        //    if (context == KVO_CONTEXT_SELECTION_CHANGED) {
-        //
-        //        [self selectionChanged];
-        //
-        //    }
-        
-        //    if (context == KVO_CONTEXT_NOTES_CHANGED) {
-        //  
-        //        [self notesChanged];
-        //
-        //    }
 
     } else if (context == KVO_CONTEXT_FILTER_CHANGED) {
         
         [self filterChanged];
 
+//    } else if (context == KVO_CONTEXT_SELECTION_CHANGED) {
+//        
+//        if (self.restoreSelection) {
+//            if ([self.selectedObjects isEqualToArray:@[self.allNotesCategory]]) {
+////                [self selectObjects:self.lastSelectedObjects scrollingToSelection:NO];
+//                self.restoreSelection = NO;
+//                self.lastSelectedObjects = nil;
+//            }
+//        }
+        
     } else {
         
-        // check for special categories
+        // check for special categories in selection
         for (NPCategory *category in self.selectedObjects) {
             if ([category isKindOfClass:[NPFetchedNotesCategory class]]) {
                 // we're going to fetch this one, so make sure we're up to date
                 NSError * __autoreleasing error;
                 
                 // we're about to query the store, so make sure it's up to date
-//                static BOOL saving = NO;
                 if ([self.managedObjectContext hasChanges]) {
-//                    saving = YES;  // avoid recursive calling
                     [self.managedObjectContext processPendingChanges];
                     if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
                         if (![self.managedObjectContext save:&error]) {
@@ -242,11 +404,23 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
                     }
                     // we're done
                     break;
-//                    saving = NO;
                 }
             }
         }
         
+        if ([keyPath isEqualToString:@"categoryName"]) {
+            if ([object isRefreshing]) {
+                // we're dealing with a calculated category being refreshed, ignore the notification
+            } else {
+                // categoryName has been changed, set a proper undo title
+                NSUndoManager *undoManager = self.managedObjectContext.undoManager;
+                if (![undoManager isUndoing]) {
+                    [undoManager setActionName:NSLocalizedString(@"Change Category Name", @"Undo Change Category Name")];
+                }
+                // categoryName change will affect sort, we want to restore the selection
+                self.restoreSelection = YES;
+            }
+        }
         // we didn't handle it so maybe super will do
         [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
         
@@ -254,57 +428,14 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 
 }
 
-//- (void)updateAllNotesCategory{
-// 
-//    static NSManagedObjectModel *model;
-//    static NSFetchRequest *fetchAllNotes;
-//
-//    if (!model) {
-//        model = [NSManagedObjectModel mergedModelFromBundles:nil];
-//    }
-//    if (!fetchAllNotes) {
-//        fetchAllNotes = [model fetchRequestTemplateForName:@"FetchAllNotes"];
-//    }
-//    
-//    // clear relations
-//    [self.allNotesCategory removeNotes:self.allNotesCategory.notes];
-//    
-//    NSError *error;
-//    NSArray *allNotesArray = [self.managedObjectContext executeFetchRequest:fetchAllNotes error:&error];
-//    if (allNotesArray && allNotesArray.count > 0) {
-//        [self.allNotesCategory addNotes:[NSSet setWithArray:allNotesArray]];
-//    } else {
-//        NSLog(@"Error fetching all notes: %@", error.localizedDescription);
-//    }   
-//    
-//}
-
 - (void)prepareContent
 {
-    
-//    NSManagedObjectModel *model = [NSManagedObjectModel mergedModelFromBundles:nil];
-//    NSFetchRequest *fetchAllCategories = [model fetchRequestTemplateForName:@"FetchAllCategories"];
-//    NSError * __autoreleasing error;
-//    NSArray *allCategoriesArray = [self.managedObjectContext executeFetchRequest:fetchAllCategories error:&error];
-//    if (!allCategoriesArray) {
-//        NSLog(@"Error fetching all categories: %@", error.localizedDescription);
-//    }
-//    
-//    self.allNotesCategory = [[NPAllNotesCategoryProxy alloc]
-//                             initWithDictionary:@{@"identifier" : kAllNotesCategoryIdentifier,
-//                             @"categoryName" : NSLocalizedString(@"All Notes", @"All Notes"),
-//                             @"position" : @(-1)}
-//                             inManagedObjectContext:self.managedObjectContext];
-//        
-//    NSMutableArray *contentArray = [allCategoriesArray mutableCopy];
-////    [contentArray addObject:[[NPCategoryProxy alloc] initWithCategory:self.allNotesCategory]];
-//    [contentArray addObject:self.allNotesCategory];
-//    
-//    [self setContent:contentArray];
-    
+
+    // disable undo
     [self.managedObjectContext processPendingChanges];
     [self.managedObjectContext.undoManager disableUndoRegistration];
 
+    // check for the existence of the default "All Notes" fetched category
     NSFetchRequest *fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"FetchedNotesCategory"];
     [fetchRequest setPredicate:[NSPredicate predicateWithFormat:@"categoryID = %@", kAllNotesCategoryIdentifier]];
     
@@ -312,110 +443,125 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     NSArray *fetchResult = [self.managedObjectContext executeFetchRequest:fetchRequest error:&error];
     
     if (fetchResult.count == 0) {
+        // "All Notes" fetched category not found, must create it and store it into our property
         self.allNotesCategory = [NSEntityDescription insertNewObjectForEntityForName:@"FetchedNotesCategory"
                                                                              inManagedObjectContext:self.managedObjectContext];
+       
+        // set the identifier
         self.allNotesCategory.categoryID = kAllNotesCategoryIdentifier;
         
         // this will be overridden by Calculated Category subclass
         self.allNotesCategory.categoryName = NSLocalizedString(@"All Notes", @"All Notes");
         
     } else {
-        
+        // "All Notes" fetched category found, just store it into our property
         self.allNotesCategory = fetchResult[0];
         
     }
     
+    // check for the existence of the default "Recent Notes" fetched category
     fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"FetchedNotesCategory"];
     [fetchRequest setPredicate:[NSPredicate predicateWithFormat:@"categoryID = %@", kRecentNotesCategoryIdentifier]];
     
     fetchResult = [self.managedObjectContext executeFetchRequest:fetchRequest error:&error];
     
     if (fetchResult.count == 0) {
+        // "Recent Notes" fetched category not found, must create it and store it into our property
         self.recentNotesCategory = [NSEntityDescription insertNewObjectForEntityForName:@"FetchedNotesCategory"
                                                                                     inManagedObjectContext:self.managedObjectContext];
+        // set the identifier
         self.recentNotesCategory.categoryID = kRecentNotesCategoryIdentifier;
+
+        // this will be overridden by Calculated Category subclass
         self.recentNotesCategory.categoryName = NSLocalizedString(@"Recent Notes", @"Recent Notes");
         
+        // the predicate to be used to fetch the related notes
         self.recentNotesCategory.predicate = [NSPredicate predicateWithFormat:@"noteModified >= $dateBeforeNow"];
         
     } else {
-        
+        // "Recent Notes" fetched category found, just store it into our property
         self.recentNotesCategory = fetchResult[0];
-        self.recentNotesCategory.predicate = [NSPredicate predicateWithFormat:@"noteModified >= $dateBeforeNow"];
         
     }
 
+    // check for the existence of the default "No Category" fetched category
     fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"FetchedNotesCategory"];
     [fetchRequest setPredicate:[NSPredicate predicateWithFormat:@"categoryID = %@", kNoCategoryIdentifier]];
     
     fetchResult = [self.managedObjectContext executeFetchRequest:fetchRequest error:&error];
     
     if (fetchResult.count == 0) {
+        // "No Category" fetched category not found, must create it and store it into our property
         self.noCategory = [NSEntityDescription insertNewObjectForEntityForName:@"FetchedNotesCategory"
                                                                                     inManagedObjectContext:self.managedObjectContext];
+        // set the identifier
         self.noCategory.categoryID = kNoCategoryIdentifier;
+
+        // this will be overridden by Calculated Category subclass
         self.noCategory.categoryName = NSLocalizedString(@"No Category", @"No Category");
         
         // we accomplish this with a subquery
         self.noCategory.predicate = [NSPredicate predicateWithFormat:@"SUBQUERY(categories, $var, $var.categoryID = nil).@count = 0"];
         
     } else {
-        
+        // "No Category" fetched category found, just store it into our property
         self.noCategory = fetchResult[0];
-//        self.noCategory.predicate = [NSPredicate predicateWithFormat:@"SUBQUERY(categories, $var, $var.categoryID = nil).@count = 0"];
        
     }
 
+    // enable the undo
     [self.managedObjectContext processPendingChanges];
     [self.managedObjectContext.undoManager enableUndoRegistration];
 
+    // set up the fetch for the controller content
     fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"Category"];
+    // include subentities since we want to retrieve FetchedNotesCategory subclasses
     [fetchRequest setIncludesSubentities:YES];
     
     fetchResult = [self.managedObjectContext executeFetchRequest:fetchRequest error:&error];
     
+    // set the content to a mutable copy of the fetched array
     [self setContent:[fetchResult mutableCopy]];
 
+    // sort the results by custom position (not yet implemented) and category name
     NPCategoriesArraySortDescriptor *categoriesArraySortDescriptor = [NPCategoriesArraySortDescriptor sortDescriptorWithKey:@"position" ascending:YES];
     NSSortDescriptor *categoriesArraySortDescriptor2 = [NSSortDescriptor sortDescriptorWithKey:@"categoryName" ascending:YES selector:@selector(localizedCaseInsensitiveCompare:)];
     [self setSortDescriptors:@[categoriesArraySortDescriptor, categoriesArraySortDescriptor2]];
     
 }
 
-//- (BOOL)setSelectedObjects:(NSArray *)objects
-//{
-//    
-//    BOOL success;
-//    
-//    success = [super setSelectedObjects:objects];
-//    
-//    if (success) {
-//        // remove observation on previous selection
-//        [self.observedCategories removeObserver:self
-//                           fromObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
-//                                     forKeyPath:@"notes"
-//                                        context:(__bridge void *)(KVO_CONTEXT_NOTES_CHANGED)];
-//        // add observation on current selection
-//        [objects addObserver:self
-//          toObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, objects.count)]
-//                  forKeyPath:@"notes"
-//                     options:NSKeyValueObservingOptionNew
-//                     context:(__bridge void *)(KVO_CONTEXT_NOTES_CHANGED)];
-//        self.observedCategories = objects;
-//    }
-//    
-//    return success;
-//    
-//}
-
 - (void)rearrangeObjects
 {
+
+    // static flag to avoid recursive calling
+    static BOOL rearrangingObjects = NO;
     
-    NSArray *selectedObjects = self.selectedObjects;
-    
-    [super rearrangeObjects];
-    
-    [self setSelectedObjects:selectedObjects];
+    if (!rearrangingObjects) {
+        // we're not rearranging yet, set the flag
+        rearrangingObjects = YES;
+ 
+        // selection persistence when rearranging objects
+        NSArray *selectedObjects = nil;
+        
+        if (self.restoreSelection) {
+            // selection persistence required, store previous selected objects
+            selectedObjects = self.selectedObjects;
+        }
+        
+        // let super do its job
+        [super rearrangeObjects];
+        
+        if (self.restoreSelection) {
+            // selection persistence required, select previously selected objects
+            [self selectObjects:selectedObjects scrollingToSelection:NO];
+            // clear the persistence flag
+            self.restoreSelection = NO;
+        }
+
+        // we're done, clear the recursion flag
+        rearrangingObjects = NO;
+        
+    }
     
 }
 
@@ -424,7 +570,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 {
     
     if (self.searchScope == searchScopeAll) {
-        
+        // the search scope is all the stored notes, ignore the actual selection and pass a custom proxy representing the "All Notes" category
         return [[NPControllerObjectProxy alloc] initWithManagedObject:self.allNotesCategory];
         
     }
@@ -438,31 +584,13 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (void)contextChanged:(NSNotification *)notification
 {
     
-//    NSLog(@"Categories Controller - Context changed: %@", notification);
-    
-//    return;
-    
     if ([self managedObjectContext] != [notification object]) {
         // not interested - weird we get here since we're registered observers only of our context
         return;
     }
-    // we're interested only in Category change (in particular changes that affect the notes relationship)
-    Class interestingClass = [NPNote class]; //[NPCategory class];
+    // we're interested only in Note change
+    Class interestingClass = [NPNote class];
     NSSet *interestingObjects = [NSSet set];
-    
-    // we look for refreshes
-//    NSSet *changedObjects = [notification.userInfo[NSRefreshedObjectsKey] objectsPassingTest:^BOOL(id obj, BOOL *stop) {
-//        return [obj isKindOfClass:interestingClass];
-//    }];
-//    
-//    interestingObjects = [interestingObjects setByAddingObjectsFromSet:changedObjects];
-//    
-//    // we look for updates
-//    changedObjects = [notification.userInfo[NSUpdatedObjectsKey] objectsPassingTest:^BOOL(id obj, BOOL *stop) {
-//        return [obj isKindOfClass:interestingClass];
-//    }];
-//    
-//    interestingObjects = [interestingObjects setByAddingObjectsFromSet:changedObjects];
     
     // interested right now in insertions or deletions of notes
     NSSet *changedObjects = [notification.userInfo[NSInsertedObjectsKey] objectsPassingTest:^BOOL(id obj, BOOL *stop) {
@@ -485,40 +613,14 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     // we have inserted or deleted some notes, if we've selected some fetched notes category it may need to be refreshed
     for (NPCategory *category in self.selectedObjects) {
         
-        if ([category isMemberOfClass:[NPFetchedNotesCategory class]]) {
+        if ([self isCalculatedCategory:category]) {
             // fetched notes categories need to be refreshed
-            [self.managedObjectContext refreshObject:category mergeChanges:YES];
+            [category refresh];
+//            [self.managedObjectContext refreshObject:category mergeChanges:YES];
             
         }
         
     }
-    
-    // look among selected objects
-//    for (NPCategory *category in self.selectedObjects) {
-//        if ([interestingObjects containsObject:category]) {
-//            // a selected category is affected by changes
-//            // trick to refresh the selection bindings
-//            [self triggerSelectionObserving];
-//            
-//            //            dispatch_queue_t mainQueue = dispatch_get_main_queue();
-//            //            dispatch_async(mainQueue, ^{
-//            //                // trick to refresh the selection bindings
-//            //                [self willChangeValueForKey:@"selection"];
-//            //                [self didChangeValueForKey:@"selection"];
-//            //            });
-//            
-//            // job done, let's move on
-//            break;
-//        }
-//    }
-    
-    //    for (NPCategory *category in self.selectedObjects) {
-    //        if ([category isAffectedByContextChange:notification]) {
-    //            [self willChangeValueForKey:@"selection"];
-    //            [self didChangeValueForKey:@"selection"];
-    //            break;
-    //        }
-    //    }
     
 }
 
@@ -526,18 +628,26 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 {
     
     [self.tableView enumerateAvailableRowViewsUsingBlock:^(NSTableRowView *rowView, NSInteger row) {
+        // scans the tableView rows
         if (row > 0) {
+            // ignore row 0 since it represents all notes
+            // get our custom table row view
             NPCategoriesTableRowView *myRowView = (NPCategoriesTableRowView *)rowView;
+            // init var
             BOOL hilite = NO;
             
             if (self.notesToCheckIfContained) {
+                // some notes to check
                 if (![self.selectionIndexes containsIndex:row]) {
+                    // this row is not selected already, get corresponding category
                     NPCategory *category = self.arrangedObjects[row];
+                    // check if all wanted notes are contained in it
                     hilite = [category.notes.allObjects containsObjects:self.notesToCheckIfContained];
                 }
             }
             
             if (myRowView.hilite != hilite) {
+                // update interface
                 myRowView.hilite = hilite;
             }
         }
@@ -545,75 +655,11 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 
 }
 
-//- (void)selectionChanged
-//{
-//    
-//    if ([self.observedCategories isEqualToArray:self.selectedObjects]) {
-//        // Nothing to do here, move one
-//        return;
-//    }
-//    
-//    // remove observation on previous selection
-//    [self.observedCategories removeObserver:self
-//                       fromObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
-//                                 forKeyPath:@"notes"
-//                                    context:KVO_CONTEXT_NOTES_CHANGED];
-//    
-//    // add observation on current selection
-//    self.observedCategories = self.selectedObjects;
-//    [self.observedCategories addObserver:self
-//                      toObjectsAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.observedCategories.count)]
-//                              forKeyPath:@"notes"
-//                                 options:NSKeyValueObservingOptionNew
-//                                 context:KVO_CONTEXT_NOTES_CHANGED];
-//
-//}
-
-//- (void)notesChanged
-//{
-//
-//    [self triggerSelectionObserving];
-//
-//}
-
 - (void)searchScopeChanged
 {
     
-//    if (self.searchScope == searchScopeAll) {
-//        
-//        // unbind current storage
-//        [self.notesArrayController unbind:@"contentSet"];
-//        
-//        // restore our local binding
-//        [self.notesArrayController bind:@"contentSet"
-//          toObject:self.bindingInfo[NSObservedObjectKey]
-//       withKeyPath:self.bindingInfo[NSObservedKeyPathKey]
-//           options:self.bindingInfo[NSOptionsKey]];
-//
-//        
-//    } else {
-//        
-//    }
-    
+    // just refresh the bound notes
     [self triggerSelectionObserving];
-
-//    [self.tableView enumerateAvailableRowViewsUsingBlock:^(NSTableRowView *rowView, NSInteger row) {
-//        if (row > 0) {
-//            NPCategoriesTableRowView *myRowView = (NPCategoriesTableRowView *)rowView;
-//            BOOL ghostSelect = NO;
-//            
-//            if (self.searchScopeCategories) {
-//                if (![self.selectionIndexes containsIndex:row]) {
-//                    NPCategory *category = self.arrangedObjects[row];
-//                    ghostSelect = [self.searchScopeCategories containsObject:category];
-//                }
-//            }
-//            
-//            if (myRowView.ghostSelect != ghostSelect) {
-//                myRowView.ghostSelect = ghostSelect;
-//            }
-//        }
-//    }];
 
 }
 
@@ -623,26 +669,26 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     // force category selection change to update our content
     [self willChangeValueForKey:@"selection"];
     [self didChangeValueForKey:@"selection"];
-    
-//    for (NPCategory *category in self.selectedObjects) {
-//        [self.managedObjectContext refreshObject:category mergeChanges:YES];
-//    }
   
 }
 
 - (void)filterChanged
 {
     
+    // init an empty array
     NSMutableArray *subPredicates = [NSMutableArray arrayWithCapacity:2];
     
     if (!self.showRecentNotesCategory) {
+        // we don't want to see the "Recent Notes" category, filter it out in a subPredicate
         [subPredicates addObject:[NSPredicate predicateWithFormat:@"categoryID != %@", kRecentNotesCategoryIdentifier]];
     }
     
     if (!self.showNoCategory) {
+        // we don't want to see the "No Category" category, filter it out in a subPredicate
         [subPredicates addObject:[NSPredicate predicateWithFormat:@"categoryID != %@", kNoCategoryIdentifier]];
     }
     
+    // update our filter
     self.filterPredicate = [NSCompoundPredicate andPredicateWithSubpredicates:subPredicates];
     
 }
@@ -663,9 +709,11 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
         }
         [self.managedObjectContext.undoManager setActionName:actionName];
     }
+    // don't understand why this action is not automatically registered by the framework
     [self.managedObjectContext.undoManager registerUndoWithTarget:self
                                                          selector:@selector(removeCategories:deletingLinkedNotes:)
                                                             object:categories];
+    // add the categories to the array
     [self addObjects:categories];
     
 }
@@ -673,7 +721,8 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (void)complainForAttemptingDefaultCategoriesDeletion:(NSArray *)categories
 {
 
-    NSArray *defaultCategories = [self defaultCategoriesInCategories:categories];
+    // get an array of default categories contained in passed array
+    NSArray *defaultCategories = [self builtInCategoriesInCategories:categories];
     
     if (defaultCategories.count == categories.count) {
         
@@ -720,10 +769,11 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (void)removeCategories:(NSArray *)categories deletingLinkedNotes:(BOOL)deleteLinkedNotes
 {
     
-    NSArray *defaultCategories = [self defaultCategoriesInCategories:categories];
+    // look for default categories among passed categories
+    NSArray *defaultCategories = [self builtInCategoriesInCategories:categories];
     
     if (defaultCategories.count > 0) {
-        
+        // can't delete some of the passed categories, tell it to the user and bail out
         [self complainForAttemptingDefaultCategoriesDeletion:categories];
         
         return;
@@ -731,6 +781,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     }
     
     if (deleteLinkedNotes) {
+        // we are requested to delete from the store all notes lined to passed categories
         if ([self.delegate respondsToSelector:@selector(deleteNotes:)]) {
             for (NPCategory *category in categories) {
                 // leave it to the delegate
@@ -750,29 +801,29 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
         }
         [self.managedObjectContext.undoManager setActionName:actionName];
     }
+    // don't understand why this action is not automatically registered by the framework
     [self.managedObjectContext.undoManager registerUndoWithTarget:self
                                                          selector:@selector(addCategories:)
                                                            object:categories];
-
+    // remove the categories from the array
     [self removeObjects:categories];
     
 }
 
 - (NPCategory *)newCategory{
     
+    // set a default name for the new category
     NSString *categoryName = NSLocalizedString(@"New Category", @"New Category Name");
     
-    // Undo
-//    [self.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Add Category", @"Add Category Undo")];
 	// Create new category
 	NPCategory *newCategory = [NSEntityDescription insertNewObjectForEntityForName:@"Category"
                                                           inManagedObjectContext:self.managedObjectContext];
+    
+    // assign the name to the category
     newCategory.categoryName = categoryName;
-//    newCategory.position = @(0);  position is 0 by default
 	
 	// add new object to controller, will be selected as set in IB
     [self addCategories:@[newCategory]];
-//    [self addObjectWithUndo:newCategory];
     
     return newCategory;
     
@@ -785,31 +836,17 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     NSUInteger flags = [[NSApp currentEvent] modifierFlags] & NSDeviceIndependentModifierFlagsMask;
     BOOL optionPressed = (flags == NSAlternateKeyMask);
     
-    //    if (self.selectedObjects.count > 1) {
-    //        [NSAlert showSheetModalForWindow:self.tableView.window
-    //                                 message:NSLocalizedString(@"Can't delete more than one category at once.",@"Can't delete more than a category at once")
-    //                         informativeText:NSLocalizedString(@"Select only one category and try again.",@"Select only one category and try again")
-    //                              alertStyle:NSInformationalAlertStyle
-    //                       cancelButtonTitle:nil
-    //                       otherButtonTitles:nil
-    //                  suppressionButtonTitle:nil
-    //                               onDismiss:NULL
-    //                                onCancel:NULL];
-    //
-    //        return;
-    //
-    //    }
-    
 	if (optionPressed) {
 		// option key pressed so don't bother with the dialog
 		[self removeCategories:categories deletingLinkedNotes:NO];
         
 	} else {
         
-        NSArray *defaultCategories = [self defaultCategoriesInCategories:categories];
+        // check for default categories in the passed array
+        NSArray *defaultCategories = [self builtInCategoriesInCategories:categories];
         
         if (defaultCategories.count > 0) {
-            
+            // some default categories found, they can't be deleted so tell it to the user
             [self complainForAttemptingDefaultCategoriesDeletion:categories];
             
             return;
@@ -823,7 +860,6 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
         } else {
             message = [NSString stringWithFormat:NSLocalizedString(@"Do you want to delete the %@ category?",@"Delete Selected Category Message"), [self categoryNames:categories]];
         }
-        //        NSString *selectedCategories = [NSString stringWithFormat:NSLocalizedString(@"Selected categories are: %@", @"Selected categories are"), [self selectedCategoryNames]];
         
         [NSAlert showSheetModalForWindow:self.tableView.window
                                  message:message
@@ -833,7 +869,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
                        otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete Categories")]
                   suppressionButtonTitle:NSLocalizedString(@"Delete also all contained notes", @"Delete also all contained notes")
                                onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
-                                   
+                                   // do it
                                    [self removeCategories:categories deletingLinkedNotes:suppress];
                                    
                                }
@@ -845,46 +881,49 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 
 }
 
-- (BOOL)isDefaultCategory:(NPCategory *)category
+- (BOOL)isBuiltInCategory:(NPCategory *)category
 {
     
     return [category isBuiltInCategory];
     
-//    static NSSet *defaultCategoriesIDS;
-//    
-//    if ([category isKindOfClass:[NPCalculatedCategory class]]) {
-//        if (!defaultCategoriesIDS) {
-//            defaultCategoriesIDS = [NSSet setWithObjects:kAllNotesCategoryIdentifier, kNoCategoryIdentifier, kRecentNotesCategoryIdentifier, nil];
-//        }
-//        return ([defaultCategoriesIDS containsObject:[(NPCalculatedCategory *)category categoryID]]);
-//    }
-//    
-//    return NO;
-    
 }
 
-- (BOOL)isDefaultCategoryAtIndex:(NSInteger)index
+- (BOOL)isBuiltInCategoryAtIndex:(NSInteger)index
 {
     
-    if ([NPGlobalConstants indexValid:index inArray:self.arrangedObjects]) {
-        return [self isDefaultCategory:self.arrangedObjects[index]];
+    if ([self.arrangedObjects indexValid:index]) {
+        return [self isBuiltInCategory:self.arrangedObjects[index]];
     }
     
     return NO;
     
 }
 
+- (BOOL)isCalculatedCategory:(NPCategory *)category
+{
+    
+    return [category isFetchedNotesCategory];
+    
+}
+
+- (BOOL)isCalculatedCategoryAtIndex:(NSInteger)index
+{
+    
+    return [self isCalculatedCategory:self.arrangedObjects[index]];
+    
+}
+
 - (BOOL)isUserCategory:(NPCategory *)category
 {
     
-    return ![self isDefaultCategory:category];
+    return [category isUserCategory];
     
 }
 
 - (BOOL)isUserCategoryAtIndex:(NSInteger)index
 {
     
-    if ([NPGlobalConstants indexValid:index inArray:self.arrangedObjects]) {
+    if ([self.arrangedObjects indexValid:index]) {
         return [self isUserCategory:self.arrangedObjects[index]];
     }
     
@@ -895,14 +934,14 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (BOOL)isPlainCategory:(NPCategory *)category
 {
     
-    return [category isMemberOfClass:[NPCategory class]];
+    return [category isPlainCategory];
     
 }
 
 - (BOOL)isPlainCategoryAtIndex:(NSInteger)index
 {
     
-    if ([NPGlobalConstants indexValid:index inArray:self.arrangedObjects]) {
+    if ([self.arrangedObjects indexValid:index]) {
         return [self isPlainCategory:self.arrangedObjects[index]];
     }
     
@@ -939,27 +978,19 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     
     NSSet *categoriesSet = [NSSet setWithArray:categories];
     categoriesSet = [categoriesSet objectsPassingTest:^BOOL(id obj, BOOL *stop) {
-//        return [obj isKindOfClass:[NPCalculatedCategory class]];
-        return [obj isKindOfClass:[NPFetchedNotesCategory class]];
-
+        return [self isCalculatedCategory:obj];
     }];
     
     return categoriesSet.allObjects;
     
 }
 
-- (NSArray *)defaultCategoriesInCategories:(NSArray *)categories
+- (NSArray *)builtInCategoriesInCategories:(NSArray *)categories
 {
-    
-//    static NSSet *defaultCategoriesIDS;
-//    if (!defaultCategoriesIDS) {
-//        defaultCategoriesIDS = [NSSet setWithObjects:kAllNotesCategoryIdentifier, kRecentNotesCategoryIdentifier, nil];
-//    }
     
     NSSet *categoriesSet = [NSSet setWithArray:[self calculatedCategoriesInCategories:categories]];
     categoriesSet = [categoriesSet objectsPassingTest:^BOOL(id obj, BOOL *stop) {
-        return [self isDefaultCategory:obj];
-//        return ([defaultCategoriesIDS containsObject:[obj categoryID]]);
+        return [self isBuiltInCategory:obj];
     }];
     
     return categoriesSet.allObjects;
@@ -971,11 +1002,20 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (void)importNotes:(NSArray *)notes intoCategories:(NSArray *)categories
 {
     
-    // add them to the store and link category
-    // iterate dragged notes
-    for (NPNote *note in notes) {
-        // copy the note into our store
-        [self noteWithNote:note forCategories:categories];
+    if ([self.delegate respondsToSelector:@selector(tableArrayController:importNotes:intoCategories:completionHandler:)]) {
+        // tell the delegate
+        [self.delegate tableArrayController:self
+                                importNotes:notes
+                             intoCategories:categories
+                          completionHandler:NULL];
+    } else {
+        // do it ourselves
+        // add them to the store and link category
+        // iterate dragged notes
+        for (NPNote *note in notes) {
+            // copy the note into our store
+            [self noteWithNote:note forCategories:categories];
+        }
     }
 
 }
@@ -984,6 +1024,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
            intoCategories:(NSArray *)categories
 {
 	
+    // we don't know how to handle this, leave it to the delegate
     if ([self.delegate respondsToSelector:@selector(tableArrayController:importNotesAtURLs:intoCategories:completionHandler:)]) {
         [self.delegate tableArrayController:self
                           importNotesAtURLs:URLs
@@ -996,20 +1037,25 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (void)importCategoriesAtURLS:(NSArray *)URLs
 {
     
+    // disable undo when importing
     [self.managedObjectContext processPendingChanges];
     [self.managedObjectContext.undoManager disableUndoRegistration];
     
     for (NSURL *folderURL in URLs) {
         // assume we got only valid folders from caller
+        // create a new category
         NPCategory *category = [self newCategory];
+        // assign it the same name as the importd folder
         category.categoryName = [[folderURL path] lastPathComponent];
         
         NSError __autoreleasing *error = nil;
         if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
+            // save the context
             [self.managedObjectContext save:&error];
         }
         
         if (!error) {
+            // import the text files contained in the folder
             [self importNotesAtURLs:@[folderURL] intoCategories:@[category]];
         } else {
             NSLog(@"error saving context %@", error.localizedDescription);
@@ -1020,36 +1066,15 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     [self.managedObjectContext processPendingChanges];
     [self.managedObjectContext.undoManager enableUndoRegistration];
     
-//    if ([self.delegate respondsToSelector:@selector(tableArrayController:importCategoriesAtURLs:completionHandler:)]) {
-//        [self.delegate tableArrayController:self
-//                          importCategoriesAtURLs:URLs
-//                          completionHandler:NULL];
-//    }
-    
 }
 
 - (NPNote *)noteWithNote:(NPNote *)note forCategories:(NSArray *)categories;
 {
     
-	// this method returns a dictionary with note item's custom name and data
-	// called by the duplicate note method
-	
-	if (!note) {
-		return nil;
-	}
-    
-    NPNote *newNote = [NPNote newNoteInManagedObjectContext:self.managedObjectContext
-                                                   withName:note.noteName
-                                              forCategories:[NSSet setWithArray:categories]];
-    
-    // make sure to add it also to our virtual all notes category
-    //    [self.categoriesController.allNotesCategory addNotesObject:newNote];
-    
-    newNote.noteTitle = note.noteTitle;
-    newNote.noteStyles = note.noteStyles;
-    newNote.noteText = note.noteText;
-    
-	return newNote;
+    // call the class method of NPNote to get a note duplicate
+    return [NPNote noteWithNote:note
+         inManagedObjectContext:self.managedObjectContext
+                  forCategories:[NSSet setWithArray:categories]];
 	
 }
 
@@ -1060,13 +1085,12 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
              exportedFoldersNames:(NSMutableArray *)exportedFoldersNames
 {
     
-//    NSMutableArray *exportedFilesNames = [NSMutableArray arrayWithCapacity:categoriesToExport.count];
-    
     for (NPCategory *category in categoriesToExport) {
 
         NSString *categoryFolderName = [self exportNotesInCategory:category toURL:categoryURL];
         
         if (categoryFolderName) {
+            // add the name to the array passed by reference
             [exportedFoldersNames addObject:categoryFolderName];
         }
         
@@ -1078,43 +1102,24 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
                               toURL:(NSURL *)categoryURL
 {
 
+    // init folder name var
     NSString *categoryFolderName = nil;
     
+    // init an URL for the new folder
     NSURL *exportedCategoryURL = nil;
+    // get the file manager
     NSFileManager *fileManager = [[NSFileManager alloc] init];
+    // init a bool to be filled by reference
     BOOL isDirectory = NO;
 
     if ([fileManager fileExistsAtPath:categoryURL.path isDirectory:&isDirectory] && isDirectory) {
+        // the passed URL points to a valid existing folder
         
-        // get a name for the file
-        categoryFolderName = category.categoryName;
-        
-        // try to avoid overwrite existing folders
-        if ([fileManager fileExistsAtPath:[categoryURL.path stringByAppendingPathComponent:categoryFolderName]]) {
-            
-            NSString *tempName;
-            NSInteger i = 0;
-            do {
-                i++;
-                tempName = [NSString stringWithFormat:@"%@ %ld", categoryFolderName, (long)i];
-            } while ([fileManager fileExistsAtPath:[categoryURL.path stringByAppendingPathComponent:tempName]]);
-            categoryFolderName = tempName;
-            
-        }
+        // get an unique name for the folder
+        categoryFolderName = [fileManager uniqueFileName:category.categoryName forPath:categoryURL.path];
         
         // build an URL for the folder
-        // replace question mark, why cannnot be done by stringByAddingPercentEscapesUsingEncoding function?
-        CFStringRef escapedURL = CFURLCreateStringByAddingPercentEscapes(kCFAllocatorDefault,
-                                                                         (CFStringRef)categoryFolderName,
-                                                                         NULL,
-                                                                         CFSTR("?"),
-                                                                         kCFStringEncodingUTF8);
-        
-        exportedCategoryURL = [NSURL URLWithString:(__bridge NSString *)escapedURL
-                                 relativeToURL:categoryURL];
-        
-        // release the escapedURL
-        CFRelease(escapedURL);
+        exportedCategoryURL = [NSURL fileURLWithPath:[categoryURL.path stringByAppendingPathComponent:categoryFolderName]];
         
         // create the folder
         NSError * __autoreleasing error;
@@ -1122,7 +1127,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
                   withIntermediateDirectories:NO
                                    attributes:nil
                                         error:&error]) {
-            
+            // create a text file for each related note
             [self exportNotes:category.notes.allObjects
                         toURL:exportedCategoryURL
            exportedFilesNames:nil];
@@ -1135,6 +1140,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
         
     }
     
+    // return the name of the created folder
     return categoryFolderName;
 
 }
@@ -1144,6 +1150,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
  exportedFilesNames:(NSMutableArray *)exportedFilesNames
 {
     
+    // we don't want to do that, leave it to the delegate
     if ([self.delegate respondsToSelector:@selector(tableArrayController:exportNotes:toURL:exportedFilesNames:)]) {
         [self.delegate tableArrayController:self
                                 exportNotes:notesToExport
@@ -1152,128 +1159,6 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     }
     
 }
-
-#pragma mark - Table View Delegate
-
-//- (NSTableRowView *)tableView:(NSTableView *)tableView rowViewForRow:(NSInteger)row
-//{
-//    
-//    NPCategoriesTableRowView *rowView = [tableView rowViewAtRow:row makeIfNecessary:YES];
-//    if (!rowView) {
-//        rowView = [[NPCategoriesTableRowView alloc] initWithFrame:NSMakeRect(0, 0, 10, 10)];
-//    }
-//
-//    if ([self isCategoryAtIndex:row]) {
-//		if (self.notesToCheckIfContained) {
-//			if (!(row == [self selectionIndex])) {
-//                Category *category = self.arrangedObjects[row];
-//				if ([category.notes.allObjects containsObjects:self.notesToCheckIfContained]) {
-//					// use selected text background color to hilite linked categories
-//                    rowView.hilite = YES;
-////					rowView.emphasized = YES;
-////                    rowView.selected = YES;
-////                    rowView.backgroundColor = [NSColor selectedTextBackgroundColor];
-//				}
-//			}
-//		}
-//	}
-//
-//    return rowView;
-//    
-//}
-
-- (void)tableView:(NSTableView *)aTableView willDisplayCell:(id)aCell forTableColumn:(NSTableColumn *)aTableColumn row:(NSInteger)rowIndex
-{
-	
-	if ([self isPlainCategoryAtIndex:rowIndex]) {
-		if (self.notesToCheckIfContained) {
-			if (!(rowIndex == [self selectionIndex])) {
-				if ([self.arrangedObjects[rowIndex] containsObjects:self.selectedObjects]) {
-					// use selected text background color to hilite linked categories
-					[[NSColor selectedTextBackgroundColor] set];
-					NSRectFill([aTableView rectOfRow:rowIndex]);
-				}
-			}
-		}
-    }
-	
-}
-
-// NPTableViewDelegate
-//- (void)deleteSelection
-//{
-//    
-//    [self attemptCategoriesDeletion:self.selectedObjects];
-//    
-//    return;
-//    
-//    // check for option key pressed
-//    NSUInteger flags = [[NSApp currentEvent] modifierFlags] & NSDeviceIndependentModifierFlagsMask;
-//    BOOL optionPressed = (flags == NSAlternateKeyMask);
-//
-////    if (self.selectedObjects.count > 1) {
-////        [NSAlert showSheetModalForWindow:self.tableView.window
-////                                 message:NSLocalizedString(@"Can't delete more than one category at once.",@"Can't delete more than a category at once")
-////                         informativeText:NSLocalizedString(@"Select only one category and try again.",@"Select only one category and try again")
-////                              alertStyle:NSInformationalAlertStyle
-////                       cancelButtonTitle:nil
-////                       otherButtonTitles:nil
-////                  suppressionButtonTitle:nil
-////                               onDismiss:NULL
-////                                onCancel:NULL];
-////        
-////        return;
-////
-////    }
-//    
-//	if (optionPressed) {
-//		// option key pressed so don't bother with the dialog
-//		[self removeCategories:self.selectedObjects deletingLinkedNotes:NO];
-//        
-//	} else {
-//        
-//        NSArray *categories = self.selectedObjects;
-//        
-//        NSArray *defaultCategories = [self defaultCategoriesInCategories:categories];
-//        
-//        if (defaultCategories.count > 0) {
-//            
-//            [self complainForAttemptingDefaultCategoriesDeletion:categories];
-//            
-//            return;
-//            
-//        }
-//
-//		// show a dialog to confirm deletion
-//        NSString *message = nil;
-//        if (categories.count > 1) {
-//            message = [NSString stringWithFormat:NSLocalizedString(@"Do you want to delete the %@ categories?",@"Delete Selected Categories Message"), [self selectedCategoryNames]];
-//        } else {
-//            message = [NSString stringWithFormat:NSLocalizedString(@"Do you want to delete the %@ category?",@"Delete Selected Category Message"), [self selectedCategoryNames]];
-//        }
-////        NSString *selectedCategories = [NSString stringWithFormat:NSLocalizedString(@"Selected categories are: %@", @"Selected categories are"), [self selectedCategoryNames]];
-//        
-//        [NSAlert showSheetModalForWindow:self.tableView.window
-//                                 message:message
-//                         informativeText:nil
-//                              alertStyle:NSInformationalAlertStyle
-//                       cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
-//                       otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete Categories")]
-//                  suppressionButtonTitle:NSLocalizedString(@"Delete also all contained notes", @"Delete also all contained notes")
-//                               onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
-//                                
-//                                   [self removeCategories:categories deletingLinkedNotes:suppress];
-//                                   
-//                               }
-//                                onCancel:^{
-//                                    // do nothing
-//                                }];
-//		
-//	}
-//
-//}
-
-#pragma mark - Table View Datasource
 
 // drop handling
 - (BOOL)onlyFoldersInFilePaths:(NSArray *)filePaths
@@ -1288,24 +1173,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
         NSFileManager *fileManager = [[NSFileManager alloc] init];
         // check for folders
         for (NSString *filePath in filePaths) {
-            
-            // removed check for aliases, already performed by caller
-//            NSError * __autoreleasing error = nil;
-//            
-//            // check for aliases
-//            NSNumber __autoreleasing *value = nil;
-//            
-//            if ([[NSURL fileURLWithPath:filePath] getResourceValue:&value
-//                                                            forKey:NSURLIsAliasFileKey
-//                                                             error:&error]) {
-//                if (value.boolValue) {
-//                    // it's an alias, needs to be resolved but sandbox doesn't like it
-//                    // so ignore this item
-//                    continue;
-//                }
-//                
-//            }
-            
+                        
             // start assuming it's not a folder
             BOOL isDirectory = NO;
             
@@ -1333,6 +1201,8 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     
 }
 
+#pragma mark - Table View Datasource
+
 // Drag & drop
 - (NSDragOperation)tableView:(NSTableView *)aTableView
 				validateDrop:(id < NSDraggingInfo >)info
@@ -1345,6 +1215,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 
     // get the dragging source
     id dragSource = [info draggingSource];
+    
     if ([dragSource isKindOfClass:[NSTableView class]]) {
         // dragging source is one of our application tables, cast it properly and get its controller
         NPTableManagedObjectsArrayController *sourceController = (NPTableManagedObjectsArrayController *)[(NSTableView *)dragSource dataSource];
@@ -1355,44 +1226,55 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
             return NSDragOperationNone;
         }
         
+        // init drag operation as link
         NSDragOperation dragOperation = NSDragOperationLink;
+        // init accept drop flag to YES
         BOOL acceptDrop = YES;
+        // init drop from a different document flag to NO
         BOOL dropFromOtherDocument = NO;
+        // init drop from a category list to NO
         BOOL dropFromCategories = NO;
         
         if (sourceController.managedObjectContext != self.managedObjectContext) {
-            // source comes from another document, not supported currently
+            // source comes from another document, set the flag
             dropFromOtherDocument = YES;
+            // check if source is a category list and set the flag accordingly
             dropFromCategories = [sourceController isKindOfClass:[NPCategoriesArrayController class]];
+            // set the operation to copy
             dragOperation = NSDragOperationCopy;
-//            return NSDragOperationNone;
         }
         
-        // can't drop on current or default category if source is our own document
         if (dropFromOtherDocument) {
-            if ([self isDefaultCategoryAtIndex:row]) {
+            // source is a different document
+            if ([self isCalculatedCategoryAtIndex:row]) {
+                // drop is on a calculated category
                 if (self.arrangedObjects[row] != self.allNotesCategory) {
+                    // only the All Notes calculated category is allowed to accept drop from a different document
                     acceptDrop = NO;
                 }
             }
         } else {
+            // source is our own document
             if ([self.selectionIndexes containsIndex:row]
-                || [self isDefaultCategoryAtIndex:row]) {
+                || [self isCalculatedCategoryAtIndex:row]) {
+                // can't drop on a currently selected or any calculated category if source is our own document
                 acceptDrop = NO;
             }
         }
         
         if (acceptDrop) {
+            // we're still accepting drop
             if (dropFromCategories) {
                 if (operation == NSTableViewDropAbove) {
-                    // don't support ordering yet, accept it on the all list
+                    // don't support ordering yet, accept it on the whole list
                     [aTableView setDropRow:-1 dropOperation:NSTableViewDropOn];
                 }
             } else {
-                // don't allow drop above operations for notes
+                // don't allow drop above operations for notes, always force a drop on
                 [aTableView setDropRow:row dropOperation:NSTableViewDropOn];
             }
             
+            // ready to return the wanted operation
             return dragOperation;
             
         }
@@ -1400,20 +1282,22 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     } else {
         // should be files
         
+        // init the accept drop flag to YES
         BOOL acceptDrop = YES;
-        // don't accept drop on fetched folders other than allNotesCategory
-        if ([self isDefaultCategoryAtIndex:row]) {
+        
+        // make sure we're dropping on a plain category or on the all notes placeholder
+        if ([self isCalculatedCategoryAtIndex:row]) {
             if (self.arrangedObjects[row] != self.allNotesCategory) {
+                // don't accept drop on calculated folders other than allNotesCategory
                 acceptDrop = NO;
             }
         }
         
-        // make sure we're dropping on a plain category or on the all notes placeholder
         if (acceptDrop) {
             // check for files using Filenames pasteboard type, using URL pasteboard type will get only 1 item
             NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSFilenamesPboardType];
             
-            // get them into a set
+            // get them into a set to be filtered
             NSSet *filePathsSet = [NSSet setWithArray:filePaths];
             filePathsSet = [filePathsSet objectsPassingTest:^BOOL(id obj, BOOL *stop) {
                 
@@ -1450,15 +1334,17 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
                     // we're in blank space
                     
                     if ([self onlyFoldersInFilePaths:filePaths]) {
-                        // accept only folders
+                        // accept only folders on the whole list
                         [aTableView setDropRow:-1 dropOperation:NSTableViewDropOn];
                         
+                        // return the copy operation
                         return NSDragOperationCopy;
                         
                     }
                     
                 } else {
                     
+                    // return the copy operation
                     return NSDragOperationCopy;
                     
                 }
@@ -1470,12 +1356,15 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
         
     }
  	
+    // if we reach here, drop is not accepted
 	return NSDragOperationNone;
     
 }
 
 - (BOOL)tableView:(NSTableView *)aTableView acceptDrop:(id < NSDraggingInfo >)info row:(NSInteger)row dropOperation:(NSTableViewDropOperation)operation
 {
+    
+    // get the data for the row index type
 	NSData *data = [[info draggingPasteboard] dataForType:kRowIndexesDataType];
 	if (data) {
 		
@@ -1489,47 +1378,51 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
         BOOL dropFromOtherDocument = (sourceController.managedObjectContext != self.managedObjectContext);
         // get the dragged notes in an array
         NSArray *draggedObjects = [[sourceController arrangedObjects] objectsAtIndexes:rowIndexes];
-        // Undo handling
+        
+        // Init a string for undo handling
         NSString *actionName;
+        
         if (dropFromOtherDocument) {
+            // drop is from a different document
             BOOL dropFromCategories = [sourceController isKindOfClass:[NPCategoriesArrayController class]];
             if (dropFromCategories) {
                 // incoming categories
-                
                 if (row < 0) {
-                    // add categories and their contents as notes
+                    // destination is the list as a whole, add the dragged categories and fill them with their note contents
                     for (NPCategory *category in draggedObjects) {
+                        // create a new category
                         NPCategory *newCategory = [self newCategory];
+                        // name it same as the dragged one
                         newCategory.categoryName = category.categoryName;
                         
+                        // import the note contents
                         [self importNotes:category.notes.allObjects
                            intoCategories:@[newCategory]];
-                        
-//                        NSError __autoreleasing *error = nil;
-//                        [self.managedObjectContext save:&error];
-                        
-//                        if (!error) {
-//                            [self importNotesAtURLs:@[folderURL] intoCategories:@[category]];
-//                        } else {
-//                            NSLog(@"error saving context %@", error.localizedDescription);
+
+                        // handle the undo title
+                        if (draggedObjects.count == 1) {
+                            actionName = NSLocalizedString(@"Copy Category", @"Copy Category Undo");
+                        } else {
+                            actionName = NSLocalizedString(@"Copy Categories", @"Copy Categories Undo");
+                        }
 
                     }
                     
                 } else {
-                    // add categories contents as notes
+                    // destination is a category, add categories contents as notes
                     
                     for (NPCategory *category in draggedObjects) {
                         
+                        // import the note contents of the dragged category and link them to the dropped-on category
                         [self importNotes:category.notes.allObjects
                            intoCategories:@[self.arrangedObjects[row]]];
                         
-                        //                        NSError __autoreleasing *error = nil;
-                        //                        [self.managedObjectContext save:&error];
-                        
-                        //                        if (!error) {
-                        //                            [self importNotesAtURLs:@[folderURL] intoCategories:@[category]];
-                        //                        } else {
-                        //                            NSLog(@"error saving context %@", error.localizedDescription);
+                        // handle the undo title
+                        if (draggedObjects.count == 1) {
+                            actionName = NSLocalizedString(@"Copy Category Contents", @"Copy Category Contents Undo");
+                        } else {
+                            actionName = NSLocalizedString(@"Copy Categories Contents", @"Copy Categories Contents Undo");
+                        }
                         
                     }
 
@@ -1537,38 +1430,42 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
                 
             } else {
                 // incoming notes
-                // add them to the store and link category
+                // import them into the store and link them to the dropped-on category
                 [self importNotes:draggedObjects
                    intoCategories:@[self.arrangedObjects[row]]];
                 
+                // handle the undo title
                 if (draggedObjects.count == 1) {
-                    actionName = NSLocalizedString(@"Copy note into Category", @"Copy note into Category Undo");
+                    actionName = NSLocalizedString(@"Copy Note into Category", @"Copy Note into Category Undo");
                 } else {
-                    actionName = NSLocalizedString(@"Copy notes into Category", @"Copy notes into Category Undo");
+                    actionName = NSLocalizedString(@"Copy Notes into Category", @"Copy Notes into Category Undo");
                 }
 
             }
             
-            [self.managedObjectContext.undoManager setActionName:actionName];
-            
         } else {
-            // link them to category
+            // drop is from our own document, must be note objects
+            // link them to the dropped-on category
             [self.arrangedObjects[row] addNotes:[NSSet setWithArray:draggedObjects]];
             
+            // handle the undo title
             if (draggedObjects.count == 1) {
-                actionName = NSLocalizedString(@"Add note to Category", @"Add note to Category Undo");
+                actionName = NSLocalizedString(@"Add Note to Category", @"Add Note to Category Undo");
             } else {
-                actionName = NSLocalizedString(@"Add notes to Category", @"Add notes to Category Undo");
+                actionName = NSLocalizedString(@"Add Notes to Category", @"Add Notes to Category Undo");
             }
-            [self.managedObjectContext.undoManager setActionName:actionName];
             
        }
 
-		return YES; //[owner linkCategoryAtIndex:row toNotesIndexes:rowIndexes];
+        // assign the undo title
+        [self.managedObjectContext.undoManager setActionName:actionName];
+
+        // we're done
+		return YES;
 		
 	}
 	
-    // check for files
+    // no row index data, check for files
     NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSFilenamesPboardType];
 	if (filePaths) {
 		
@@ -1579,27 +1476,34 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 		}
         
         if (row < 0) {
-            // add folders as categories and their contents as notes
+            // dropped on the whole list, add folders as categories and their contents as notes
             [self importCategoriesAtURLS:URLs];
             
         } else {
             
-            // files and folder contents as notes
+            // dropped on a category row, import files and folder contents as notes
+            
+            // init array of category objects to be linked as nil, this is equivalent to a drop on the All Notes category
             NSArray *categories = nil;
             if ([self isPlainCategoryAtIndex:row]) {
+                // if it's a plain category, add it to the array of category objects to be linked
                 categories = @[self.arrangedObjects[row]];
             }
             
+            // do the import
             [self importNotesAtURLs:URLs
                      intoCategories:categories];
 
         }
 		
+        // we're done
 		return YES;
 		
 	}
 
+    // if we reach here, then no valid data were found and drop was not accepted
 	return NO;
+    
 }
 
 // Returns a Boolean value that indicates whether a drag operation is allowed.
@@ -1617,6 +1521,7 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 					forType:NSFilesPromisePboardType];
 	
 	return YES;
+    
 }
 
 // Returns an array of filenames that represent theindexSet rows for a drag to dropDestination.
@@ -1625,10 +1530,12 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 	
 	NSMutableArray *exportedFoldersNames = [[NSMutableArray alloc] initWithCapacity:[indexSet count]];
 	
+    // time to create the promised folders and their contents
 	[self exportNotesInCategories:[self.arrangedObjects objectsAtIndexes:indexSet]
                             toURL:dropDestination
              exportedFoldersNames:exportedFoldersNames];
 	
+    // return the names of the created folders
 	return exportedFoldersNames;
 	
 }
@@ -1638,10 +1545,16 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (void)newCategoryEditingName:(BOOL)editName;
 {
     
+    // group the undo
+    [self.managedObjectContext.undoManager beginUndoGrouping];
+    
+    // create the new category
     [self newCategory];
     
+    [self.managedObjectContext.undoManager endUndoGrouping];
+
 	if (editName) {
-		// edit the newly added category
+		// edit the newly added category name
         [self.tableView editColumn:0
                                row:self.selectionIndex
                          withEvent:nil
@@ -1650,104 +1563,62 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 
 }
 
-//- (void)newCategoryWithDictionaryData:(NSDictionary *)inCategoryDictionary
-//{
-//    
-//    NSString *categoryName;
-//	NSArray *linkedNotes = nil;
-//    
-//	BOOL editName = YES;  // new category likely wants to be edited
-//                           // handle category data
-//	if (inCategoryDictionary) {
-//		categoryName = [inCategoryDictionary objectForKey:@"categoryName"];
-//		linkedNotes = [inCategoryDictionary objectForKey:@"linkedNotes"];
-//		editName = NO;  // don't select existing category
-//	} else {
-//		categoryName = NSLocalizedString(@"New Category", @"New Category Name");
-//	}
-//    
-//    // Undo
-//    [self.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Add Category", @"Add Category Undo")];
-//	// Create new category
-//	Category *newCategory = [NSEntityDescription insertNewObjectForEntityForName:@"Category"
-//                                                          inManagedObjectContext:self.managedObjectContext];
-//    newCategory.categoryName = categoryName;
-//    newCategory.position = 0;
-//	
-//	// handle category data
-//	if (linkedNotes) {
-//		// handle linked notes
-//        newCategory.notes = [NSSet setWithArray:linkedNotes];
-//	}
-//	
-//	// add new object to controller, will be selected as set in IB
-//    [self addObject:newCategory];
-//		
-//	if (editName) {
-//		// edit the newly added category
-//        [self.tableView editColumn:0
-//                               row:self.selectionIndex
-//                         withEvent:nil
-//                            select:YES];
-//	}
-//	    
-//}
-
-- (BOOL)categorySelected
-{
-    
-    NSArray *calculatedCategories = [self calculatedCategoriesInCategories:self.selectedObjects];
-    
-    return (calculatedCategories.count == 0);
-    
-}
-
-- (BOOL)userCategorySelected
-{
-
-    NSArray *defaultCategories = [self defaultCategoriesInCategories:self.selectedObjects];
-
-    return (defaultCategories.count == 0);
-    
-}
-
-- (BOOL)userCategoryClicked
-{
-    
-    NSInteger clickedRow = [self clickedRow];
-    
-    if ([NPGlobalConstants indexValid:clickedRow inArray:self.arrangedObjects]) {
-
-        NSArray *defaultCategories = [self defaultCategoriesInCategories:@[self.arrangedObjects[clickedRow]]];
-
-        return (defaultCategories.count == 0);
-
-    }
-    
-    return NO;
-    
-}
-
 - (BOOL)plainCategorySelected
 {
     
-    NSArray *plainCategories = [self plainCategoriesInCategories:self.selectedObjects];
+    // get an array of calculated categories among selection
+    NSArray *calculatedCategories = [self calculatedCategoriesInCategories:self.selectedObjects];
     
-    return (plainCategories.count == 0);
+    // return YES only if no calculated categories were found
+    return (calculatedCategories.count == 0);
     
 }
 
 - (BOOL)plainCategoryClicked
 {
     
+    // get the clicked row index
     NSInteger clickedRow = [self clickedRow];
     
-    if ([NPGlobalConstants indexValid:clickedRow inArray:self.arrangedObjects]) {
+    if ([self.arrangedObjects indexValid:clickedRow]) {
         
-        NSArray *plainCategories = [self plainCategoriesInCategories:@[self.arrangedObjects[clickedRow]]];
+        // get the category object at the clicked row index
+        NPCategory *category = self.arrangedObjects[clickedRow];
         
-        return (plainCategories.count == 0);
+        // return YES if it is a plain category
+        return [self isPlainCategory:category];
         
+    }
+    
+    return NO;
+    
+}
+
+- (BOOL)userCategorySelected
+{
+
+    // get an array of built-in categories among selection
+    NSArray *builtInCategories = [self builtInCategoriesInCategories:self.selectedObjects];
+
+    // return YES only if no built-in categories were found
+    return (builtInCategories.count == 0);
+    
+}
+
+- (BOOL)userCategoryClicked
+{
+    
+    // get the clicked row index
+    NSInteger clickedRow = [self clickedRow];
+    
+    if ([self.arrangedObjects indexValid:clickedRow]) {
+        
+        // get the category object at the clicked row index
+        NPCategory *category = self.arrangedObjects[clickedRow];
+        
+        // return YES if it is an user category
+        return [self isUserCategory:category];
+
     }
     
     return NO;
@@ -1758,13 +1629,17 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 - (NSString *)categoryNames:(NSArray *)categories
 {
   
+    // get an array of user categories among those in the passed array
     NSArray *userCategories = [self userCategoriesInCategories:categories];
+    // init an array to hold the names
     NSMutableArray *categoryNames = [NSMutableArray arrayWithCapacity:userCategories.count];
     
     for (NPCategory *category in userCategories) {
+        // format the category name between smart quotes
         [categoryNames addObject:[NSString stringWithFormat:@"“%@”", category.categoryName]];;
     }
     
+    // return the names as comma separated string
     return [categoryNames componentsJoinedByString:@", "];
 
 }
@@ -1773,55 +1648,6 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
 {
     
     return [self categoryNames:self.selectedObjects];
-    
-//    NSArray *plainCategories = [self plainCategoriesInCategories:self.selectedObjects];
-//    NSMutableArray *categoryNames = [NSMutableArray arrayWithCapacity:plainCategories.count];
-//    
-//    for (NPCategory *category in plainCategories) {
-//        [categoryNames addObject:[NSString stringWithFormat:@"“%@”", category.categoryName]];;
-//    }
-//    
-//    return [categoryNames componentsJoinedByString:@", "];
-    
-}
-
-//- (NSArray *)selectedObjectsIDURIRepresentations
-//{
-//    
-//    NSArray *selectedObjects = self.selectedObjects;
-//    NSMutableArray *IDURIs = [NSMutableArray arrayWithCapacity:selectedObjects.count];
-//    for (id obj in selectedObjects) {
-//        [IDURIs addObject:[obj identifier]];
-////        if ([obj isEqual:self.allNotesCategory]) {
-////            [IDURIs addObject:kAllNotesCategoryIdentifier];
-////        } else {
-////            [IDURIs addObject:obj.objectID.URIRepresentation];            
-////        }
-//    }
-//    
-//    // make sure to return an immutable array
-//    return [NSArray arrayWithArray:IDURIs];   
-//    
-//}
-
-// !!BROKEN MECHANISM FOR CONTROLLERS!!
-//+ (NSSet *)keyPathsForValuesAffectingValueForKey:(NSString *)key
-//{
-//    
-//    NSSet *keyPaths = [super keyPathsForValuesAffectingValueForKey:key];
-//    
-//    if ([key isEqualToString:@"selection"]) {
-//        keyPaths = [keyPaths setByAddingObject:@"searchScope"];
-//    }
-//    
-//    return keyPaths;
-//    
-//}
-
-- (NSArray *)selectedUserCategories
-{
-    
-    return [self userCategoriesInCategories:self.selectedObjects];
     
 }
 
@@ -1832,11 +1658,19 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
     
 }
 
+- (NSArray *)selectedUserCategories
+{
+    
+    return [self userCategoriesInCategories:self.selectedObjects];
+    
+}
+
 #pragma mark - Actions
 
 - (void)deleteSelection:(id)sender
 {
     
+    // call private method asking user how to handle deletion
     [self attemptCategoriesDeletion:self.selectedObjects];
     
     return;
@@ -1854,14 +1688,37 @@ static void* const KVO_CONTEXT_FILTER_CHANGED = (void *)@"KVO_CONTEXT_FILTER_CHA
         
         NSInteger clickedRow = [self clickedRow];
         
-        if ([NPGlobalConstants indexValid:clickedRow inArray:self.arrangedObjects]) {
+        if ([self.arrangedObjects indexValid:clickedRow]) {
             
-            [self attemptCategoriesDeletion:@[self.arrangedObjects[clickedRow]]];
+            // call private method asking user how to handle deletion
+           [self attemptCategoriesDeletion:@[self.arrangedObjects[clickedRow]]];
             
         }
         
     }
     
+}
+
+#pragma mark Menu Delegate
+// we're the delegate of our contextual menu, this breaks the MVC paradigm since the target of the menu actions is the Main window controller but it's handy to have separate menu delegation handling so to avoid checking which menu is calling delegate methods in Main window controller.
+- (void)menuNeedsUpdate:(NSMenu *)menu {
+	
+	NSInteger clickedRow = [self clickedRow];
+	
+	NSIndexSet *selectedRows = [self selectionIndexes];
+	NSMenuItem *item = nil;
+	
+	if ([selectedRows containsIndex:clickedRow]) {
+		item = [menu itemWithTag:kCategoriesListContextMenuDeleteTag];
+		[item setTitle:NSLocalizedString(@"Delete Selected Categories…", @"Delete Selected Categories")];
+		[item setAction:@selector(deleteSelectedCategories:)];
+		
+	} else {
+		item = [menu itemWithTag:kCategoriesListContextMenuDeleteTag];
+		[item setTitle:NSLocalizedString(@"Delete Category…", @"Delete Category")];
+		[item setAction:@selector(deleteClickedCategory:)];
+	}
+	
 }
 
 

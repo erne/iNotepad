@@ -6,16 +6,21 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
 #import "NPScopeBar.h"
 
+/*!
+ NSViewController subclass handling the bottom bar in the document's main window.
+ */
 @interface NPBottomBarController : NSViewController <NPScopebarDelegate>
 
-// override view prop
+/*!
+ Overridden view property to get a properly cast NPScopeBar object.
+ */
 @property (weak) IBOutlet NPScopeBar *view;
 
 // NPScopeBar delegate
-//@property (weak) IBOutlet NSLayoutConstraint *scopeBarConstraint;
-//@property (weak) IBOutlet NSLayoutConstraint *attachedViewConstraint;
+// the scopebar will ask its delegate for these constraints to perform show/hide animations
+@property (weak) IBOutlet NSLayoutConstraint *scopeBarConstraint;
+@property (weak) IBOutlet NSLayoutConstraint *attachedViewConstraint;
 
 @end

@@ -11,7 +11,14 @@
 
 @interface NPInfoPanelController ()
 
+/*!
+ Method called by the notification center when a document gets activated.
+ */
 - (void)documentActivateNotification:(NSNotification *)notification;
+
+/*!
+ Method called by the notification center when a document gets deactivated.
+ */
 - (void)documentDeactivateNotification:(NSNotification *)notification;
 
 @end
@@ -28,11 +35,15 @@
 + (NPInfoPanelController *)sharedInfoPanelController
 {
     
+    // holds the shared info panel
     static NPInfoPanelController *_sharedInfoPanelController;
     
+    // called only once
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
+        // create the shared info panel controller
         _sharedInfoPanelController = [[[self class] alloc] init];
+        // set the current document
         _sharedInfoPanelController.currentDocument = [[NSDocumentController sharedDocumentController] currentDocument];
         
         // watch for document switches
@@ -57,12 +68,15 @@
 - (void)dealloc
 {
     
+    // remove observations
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     
 }
 
 - (void)windowDidLoad
 {
+    
+    // call super
     [super windowDidLoad];
     
     // allow the panel to become key only when needed

@@ -10,19 +10,52 @@
 
 @interface NPPasswordController ()
 
+/*!
+ Enum type to determine the kind of task the class will perform.
+ */
 enum passMode {
-    askPassword = 0,
-    setPassword = 1
+    askPassword = 0, // will ask the user to enter a password that matches with the one stored in our property
+    setPassword = 1 // will ask the user to set a password
 };
 
+/*!
+ Private method called to verify if the password entered by the user matches the one stored in our property.
+ */
 - (void)verifyPassword;
+
+/*!
+ Private method called to accept the password set by the user.
+ */
 - (void)acceptPassword;
+
+/*!
+ Private method that animates the lock icon to give visual feedback when the user has entered incorrect data.
+ */
 - (void)vibrate;
 
+/*!
+ Private method called by the sheet when dismissed.
+ */
+- (void)passwordSheetDidEnd:(NSWindow *)sheet returnCode:(NSInteger)returnCode contextInfo:(void *)contextInfo;
+
+/*!
+ Private property where the string that must match is stored.
+ */
 @property (strong, nonatomic) NSString *password;
 
+/*!
+ Private property that will determine the class task.
+ */
 @property (readwrite, nonatomic) enum passMode mode;  // 0 = ask; 1 = set
+
+/*!
+ Private property where we store the number of attempts made by user to enter a correct password, only 3 attempts will be allowed.
+ */
 @property (readwrite, nonatomic) NSInteger attempts;
+
+/*!
+ Since we accept to set a password in 2 steps we use this private property to store which we're in.
+ */
 @property (readwrite, nonatomic) NSInteger step;
 
 @end
@@ -36,44 +69,26 @@ enum passMode {
 
 }
 
-//- (id)initWithWindow:(NSWindow *)window
-//{
-//    self = [super initWithWindow:window];
-//    if (self) {
-//        // Initialization code here.
-//    }
-//    return self;
-//}
-//
-//- (void)windowDidLoad
-//{
-//    [super windowDidLoad];
-//    
-//    // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
-//}
-
 - (void)passwordSheetDidEnd:(NSWindow *)sheet returnCode:(NSInteger)returnCode contextInfo:(void *)contextInfo
 {
 	
+    // make sure we close our stuff
 	[self close];
-	
-//	if (returnCode == NSOKButton) {
-    
+	   
     // perform the action on the delegate (passing nil if no success)
     [self.delegate passwordSet:self.password];
-//	}
 	
 }
 
 #pragma mark - public methods
 
-- (BOOL)askPassword:(NSString *)pass
+- (BOOL)askPassword:(NSString *)password
 {
     
-	// reset var
+	// reset props
 	self.attempts = 0;
 	
-	self.password = pass;
+	self.password = password;
 	
 	self.mode = askPassword;
 	
@@ -82,7 +97,7 @@ enum passMode {
 	
 }
 
-- (void)setPasswordForWindow:(NSWindow *)aWindow withDelegate:(id<NPPasswordControllerDelegate>)aDelegate //selector:(SEL)aSelector
+- (void)setPasswordForWindow:(NSWindow *)aWindow withDelegate:(id<NPPasswordControllerDelegate>)aDelegate
 {
     
 	// be sure we got a window
@@ -90,19 +105,18 @@ enum passMode {
 		[self window];
 	}
     
-	// reset var
+	// reset props
 	self.step = 0;
 	
 	self.mode = setPassword;
 	
-	// start with an open lock icon
+	// start with an open lock icon and an empty pass field
 	[self.lockIconView setImage:[NSImage imageNamed:@"OpenedPadlockIcon"]];
 	[self.passwordCaption setStringValue:NSLocalizedString(@"Please enter the new password:", @"Enter new password")];
 	[self.passwordField setStringValue:@""];
 	
-	// don't retain these objects, we will run as modal and we're sure they'll be valid when we need them
+    // set our delegate
 	self.delegate = aDelegate;
-//	self.passSelector = aSelector;
     
 	// set password with a modal sheet
 	[NSApp beginSheet:[self window]
@@ -118,12 +132,16 @@ enum passMode {
 - (void)vibrate
 {
     
-     NSRect startFrame = [self.lockIconView frame];
+    // set the starting frame
+    NSRect startFrame = [self.lockIconView frame];
+    // set left frame
     NSRect leftFrame = startFrame;
     leftFrame.origin.x -= 10;
+    // set right frame
     NSRect rightFrame = startFrame;
     rightFrame.origin.x += 10;
     
+    // build vibrate animations dictionaries
     NSDictionary *leftAnimation = @{NSViewAnimationTargetKey : self.lockIconView,
                                     NSViewAnimationStartFrameKey : [NSValue valueWithRect:startFrame],
                                     NSViewAnimationEndFrameKey : [NSValue valueWithRect:leftFrame]};
@@ -134,16 +152,20 @@ enum passMode {
                                    NSViewAnimationStartFrameKey : [NSValue valueWithRect:rightFrame],
                                    NSViewAnimationEndFrameKey : [NSValue valueWithRect:startFrame]};
     
+    // group them in the animation array
     NSArray *animations = @[leftAnimation, rightAnimation, endAnimation];
     
+    // create the animation
     NSViewAnimation *animation = [[NSViewAnimation alloc] initWithViewAnimations:animations];
     
+    // set the animation behavior
     animation.duration = 0.25;
     animation.animationCurve = NSAnimationEaseInOut;
     animation.frameRate = 25;
     
     animation.animationBlockingMode = NSAnimationNonblockingThreaded;
     
+    // let's run
     [animation startAnimation];
     
 }
@@ -152,25 +174,38 @@ enum passMode {
 {
 	
 	if (self.step == 0) {
+        // first step completed, user entered a new password
+        
+        // increment the step prop
 		self.step = 1;
+        
 		// store password enterd by user in a var
 		self.password = [self.passwordField stringValue];
-		// clear the password field
+		
+        // clear the password field
 		[self.passwordField setStringValue:@""];
+        
 		// show a closed lock icon
 		[self.lockIconView setImage:[NSImage imageNamed:@"ClosedPadlockIcon"]];
-		// ask again for password
+        
+		// ask again for password confirmation
 		[self.passwordCaption setStringValue:NSLocalizedString(@"Please re-enter the password:", @"Re-enter password")];
+        
 	} else {
+        // second step completed, user entered again the password for confirmation
+        
 		if ([self.password isEqualToString:[self.passwordField stringValue]]) {
 			// the entered passwords do match, time to dismiss the sheet
 			[NSApp endSheet:[self window] returnCode:NSOKButton];
+            
 		} else {
 			// the entered passwords do not match, keep asking
 			NSBeep();
             
+            // animate the lock icon
             [self vibrate];
             
+            // clear the password field
 			[self.passwordField setStringValue:@""];
             
 		}
@@ -180,25 +215,29 @@ enum passMode {
 
 - (void)verifyPassword
 {
-    
-	// useless method, animation will not work for modal window
-	//[self setVibraTimer:nil];
 	
 	if ([self.password isEqualToString:self.passwordField.stringValue]) {
 		// user entered correct password, end the modal session with OK code
 		[self close];
 		[NSApp stopModalWithCode:NSOKButton];
+        
 	} else {
+        // user entered incorrect password, end the modal session with Cancel code
 		if (self.attempts == 3) {
-			// user entered incorrect password, end the modal session with Cancel code
+            // 3 attempts is the max allowed
 			//[self incorrectAlert];  // disabled alert, the caller will take responsability to warn the user
+            // time to close
 			[self close];
+            // stop the  modal session
 			[NSApp stopModalWithCode:NSCancelButton];
+            
 		} else {
+            // increment the attempts count
 			self.attempts++;
 			
+            // complain aurally
 			NSBeep();
-            
+            // complain visually
             [self vibrate];
             
 		}

@@ -8,9 +8,15 @@
 
 #import <Foundation/Foundation.h>
 
+/*!
+ Delegate protocol for the NSWindowController class.
+ */
 @protocol NPWindowControllerDelegate <NSObject>
 
 @required
+/*!
+ Inform the delegate that the controller's window is about to close.
+ */
 - (void)controllerWillCloseWindow:(NSWindowController *)controller;
 
 @end

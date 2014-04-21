@@ -18,101 +18,295 @@
 #import "NSWindow+Additions.h"
 #import "NPInfoPanelController.h"
 #import "NPSavePanelController.h"
-//#import "NPPasswordController.h"
-//#import "NPCategoriesArraySortDescriptor.h"
-//#import "NPNotesArraySortDescriptor.h"
-//#import "NPTableView.h"
-
-//#import "NPUndo.h"
+#import "NSFileManager+Additions.h"
 
 @interface NPDocument ()
 
 // Document handling
+/*!
+ Returns our subclass of Document controller
+ */
 - (NPDocumentController *)documentController;
+
+/*!
+ Saves the document specific preferences, most of which have been already saved by the Main window controller.
+ */
 - (void)savePreferences;
+
+/*!
+ Saves the document windows preferences.
+ */
 - (void)saveWindowsPreferences;
+
+/*!
+ Load the document specific preferences, most of which have been already loaded by the Main window controller.
+ */
 - (void)loadPreferences;
+
+/*!
+ Load the document windows preferences.
+ */
+- (void)loadWindowsPreferences;
+
+/*!
+ Makes sure the document status gets saved.
+ */
 - (void)cleanup;
+
+// events handling
+
+/*!
+ The method called by the core data notification system when context gets saved.
+ */
 - (void)contextDidSave:(NSNotification *)notification;
-//- (void)noticeChanges;
+
+/*!
+ The method called by the undo manager notification system when an undo action is about to be performed.
+ */
+- (void)undoManagerWillUndo:(NSNotification *)aNotification;
+
+/*!
+ The method called by the undo manager notification system when an redo action is about to be performed.
+ */
+- (void)undoManagerWillRedo:(NSNotification *)aNotification;
+
+/*!
+ The method called by the undo manager notification system when an undo or redo action has been performed.
+ */
+- (void)undoManagerDidUndo:(NSNotification *)aNotification;
 
 // Security handling
+/*!
+ Private method to set a password protection for the document.
+ */
 - (void)setRequirePassword:(BOOL)value withPassword:(NSString *)pass;
+
+/*!
+ The password protecting the document.
+ */
 @property (strong, nonatomic) NSString *password;
+
+/*!
+ The controller managing the password window.
+ */
 @property (strong, nonatomic) NPPasswordController *passwordController;
 
-// Data handling
-- (void)addNotes:(NSArray *)notes
-  intoCategories:(NSArray *)categories
-withProgressPanel:(NPProgressPanelController *)progressPanel
-completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
-- (void)addNotesWithDictionary:(NSDictionary *)addDictionary;
-//- (NSArray *)selectedIDsInController:(NSArrayController *)controller;
-
-//// Font handling
-//- (void)handleDefaultFontChange:(NSNotification *)aNotification;
-
 // Categories handling
+/*!
+ Private utility method to get the URI objects representing the Category objects selected in the category list of the main window.
+ */
 - (NSArray *)selectedCategoryIDs;
 
 // Notes handling
+/*!
+ Private utility method to get the URI objects representing the Note objects selected in the notes list of the main window.
+ */
 - (NSArray *)selectedNoteIDs;
+
+/*!
+ Private method to get a Note object from the contents of a text file located at the passed URL and link it to the passed Category objects.
+ @param noteURL
+ The URL pointing to the file whose contents will be used to create the new note.
+ @param context
+ The managed object context into which the note will be created.
+ @param categories
+ The array of Category objects that will be linked to the created note.
+ @result
+ The created Note object or nil on failure.
+ */
 - (NPNote *)noteFromFileURL:(NSURL *)noteURL
    inManagedObjectContext:(NSManagedObjectContext *)context
             forCategories:(NSArray *)categories;
+
+/*!
+ Private method to get a Note object from the contents of the passed Note object and link it to the passed Category objects.
+ @param note
+ The Note object whose contents will be used to create the new note.
+ @param context
+ The managed object context into which the note will be created.
+ @param categories
+ The array of Category objects that will be linked to the created note.
+ @result
+ The created Note object or nil on failure.
+ */
 - (NPNote *)noteFromNote:(NPNote *)note
      inManagedObjectContext:(NSManagedObjectContext *)context
               forCategories:(NSArray *)categories;
 
-@property (readwrite, nonatomic) NPNote *primitiveObservedNote;
+/*!
+ Private method to update our observation of the note being edited or viewed.
+ */
+- (void)updateObservedNote:(NPNote *)observedNote;
+
+/*!
+ Private property holding a reference to the note being observed.
+ */
+@property (readwrite, nonatomic) NPNote *observedNote;
+
+// Data handling
+/*!
+ Private method to add the passed notes into our document data store.
+ 
+ @param notes
+ An NSArray of Note objects that must be added to our store.
+ 
+ @param categories
+ An NSArray of Category objects that must be linked to the added notes.
+ 
+ @param progressPanel
+ A progress panel to display the progress of the operation.
+ 
+ @param completionHandler
+ A block to be executed once the adding has been completed.
+ 
+ */
+- (void)addNotes:(NSArray *)notes
+  intoCategories:(NSArray *)categories
+withProgressPanel:(NPProgressPanelController *)progressPanel
+completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
+
+/*!
+ Private method to add notes from a thread using a dictionary that encapsulates all needed objects. The dictionary can have the following key/data pairs: required "notes" holding an NSArray of Note objects to be added,  optional "progressPanel" holding a NPProgressPanelController object,optional "categories" holding an NSArray of Category objects to be linked to the added notes, optional "completionHandler" holding a block object to be executed once the adding has been completed.
+*/
+ - (void)addNotesWithDictionary:(NSDictionary *)addDictionary;
 
 // export handling
+/*!
+ Private method to export the passed attributed string to a text file of the passed type on disk.
+ @param stringToExport
+ The attributed string to be written on disk.
+ @param noteURL
+ The location on disk where the file must be created.
+ @param type
+ The document type of the text file being created.
+ @result
+ Yes if the file has been successfully created, NO otherwise.
+ */
 - (BOOL)exportString:(NSAttributedString *)stringToExport
                toURL:(NSURL *)noteURL
               asType:(NSString *)type;
 
+/*!
+ Private method to export the passed Note object to a text file of the passed type on disk.
+ @param note
+ The Note object whose contents have to be written on disk.
+ @param noteURL
+ The location on disk where the file must be created.
+ @param type
+ The document type of the text file being created.
+ @result
+ The name of the created file or nil on failure.
+ */
 - (NSString *)exportNote:(NPNote *)note
                    toURL:(NSURL *)noteURL
                   asType:(NSString *)typeUTI;
 
+/*!
+ Private method to export each of the Note objects in the passed array to a text file of the passed type on disk.
+ @param notesToExport
+ The array of Note object whose contents have to be written on disk.
+ @param noteURL
+ The location on disk where the files must be created.
+ @param exportedFilesNames
+ An array to be filled with the names of the created files.
+ @param progressPanel
+ A progress panel to give feedback to user.
+ */
 - (void)exportNotes:(NSArray *)notesToExport
 			  toURL:(NSURL *)noteURL
  exportedFilesNames:(NSMutableArray *)exportedFilesNames
   withProgressPanel:(NPProgressPanelController *)progressPanel;
 
+/*!
+ Private utility method to try to determine the best document type depending on the Note object's contents.
+ */
 - (NSString *)preferredExportTypeForNote:(NPNote *)note;
 
 // Import Handling
+/*!
+ Private method to import as notes each of the text files located at the passed URL objects.
+ @param URLs
+ The array of URL objects pointing to text files whose contents have to be imported as notes. These URL objects have already been flattened, which means they point to files only and not folders.
+ @param categories
+ An array of Category objects that must be linkd to the imported notes.
+ @param completionHandler
+ A block to be executed once the import is complete, an array of the imported Note objects will be passed as parameter.
+ */
 - (void)importNotesAtFlattenedURLs:(NSArray *)URLs
                     intoCategories:(NSArray *)categories
                  completionHandler:(void (^)(NSArray *importedNotes))completionHandler;
+
+/*!
+ Private method to import notes from a thread using a dictionary that encapsulates all needed objects. The dictionary can have the following key/data pairs: required "notes" holding an NSArray of Note objects to be added,  optional "progressPanel" holding a NPProgressPanelController object,optional "categories" holding an NSArray of Category objects to be linked to the added notes, optional "completionHandler" holding a block object to be executed once the adding has been completed.
+ */
 - (void)importNotesWithDictionary:(NSDictionary *)importDictionary;
+
+/*!
+ Private method to import as notes each of the text files located at the passed URL objects.
+ @param URLs
+ The array of URL objects pointing to locations on disk whose contents have to be imported as notes. These URL objects will be flattened, which means that if they point to folders, the folders contents will be stored in a flat only files array. The nested folders will be ignored.
+ @param categories
+ An array of Category objects that must be linkd to the imported notes.
+ @param progressPanel
+ A progress panel to give feedback to user.
+ @param completionHandler
+ A block to be executed once the import is complete, an array of the imported Note objects will be passed as parameter.
+ */
 - (void)importNotesAtURLS:(NSArray *)URLs
            intoCategories:categories
         withProgressPanel:(NPProgressPanelController *)progressPanel
         completionHandler:(void (^)(NSArray *importedNotes))completionHandler;
 
 // Windows handling
-//- (NPMainWindowController *)mainWindowController;
+/*!
+ Private utility method to get the controller of the main window.
+ */
+- (NPMainWindowController *)mainWindowController;
+
+/*!
+ Private utility method to get the controller of the window that gets the keyboard input.
+ */
 - (NSWindowController *)keyWindowController;
+
+/*!
+ Private utility method to get the controller of the Note window that manages the passed Note object.
+ */
 - (NPNoteWindowController *)noteWindowControllerForNote:(NPNote *)note;
+
+/*!
+ Private utility method to open a Note window that manages the passed Note object and get its controller.
+ */
 - (NPNoteWindowController *)openNoteWindow:(NPNote *)note;
+
+/*!
+ Private utility method to get an array of objects conforming to the NPNoteDataProvider protocol that manage the passed Note object.
+ */
 - (NSArray *)providersForNote:(NPNote *)note;
 
 // Interface handling
+/*!
+ Private utility method to determine if note info should be processed.
+ */
 - (BOOL)noteInfoNeeded;
-//- (void)updateNoteInfoForNotes:(NSArray *)notes
-//                  withProvider:(id <NPNoteDataProvider>)noteDataProvider;
-//- (void)updateDateFormatter:(NSDateFormatter *)dateFormatter forWidth:(double)width;
-//- (void)setSplitterFrames;
 
+/*!
+ Private utility method to post a notification with the passed name.
+ */
+- (void)postNotification:(NSString *)notificationName;
+
+/*!
+ Private dictionary object containing the processed note info.
+ */
 @property (readwrite, nonatomic) NSDictionary *noteInfo;
 
-// Bool keeping track of actual text editing, to be used by TextDidEndEditing to trigger data update
-@property (readwrite) BOOL noteTextEdited;
+/*! Bool keeping track of actual text editing, to be used by TextDidEndEditing to trigger data update
+ */
+@property (readwrite, nonatomic) BOOL noteTextEdited;
 
-// status handling
-@property (readwrite, nonatomic) BOOL preferencesInited;
+// print handling
+/*! Bool keeping track of printing, to be used by windowForSheet to pass the correct window for the print panel.
+ */
+@property (readwrite, nonatomic) BOOL sheetForPrinting;
 
 @end
 
@@ -130,6 +324,8 @@ static void* const KVO_CONTEXT_OBSERVED_NOTE_CONTENTS_CHANGED = (void *)@"KVO_CO
 static void* const KVO_CONTEXT_EXPORT_FILE_TYPE_CHANGED = (void *)@"KVO_CONTEXT_EXPORT_FILE_TYPE_CHANGED";
 static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED";
 
+const NSInteger BATCH_COUNT = 15;
+
 @implementation NPDocument
 
 - (id)init
@@ -137,20 +333,45 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     self = [super init];
     if (self) {
         // Add your subclass-specific initialization here.
-        [[NSNotificationCenter defaultCenter] addObserver:self
-                                                 selector:@selector(cleanup)
-                                                     name:NSApplicationWillTerminateNotification
-                                                   object:nil];
+
+        NSNotificationCenter *defaultCenter = [NSNotificationCenter defaultCenter];
         
-        [[NSNotificationCenter defaultCenter] addObserver:self
-                                                 selector:@selector(contextDidSave:)
-                                                     name:NSManagedObjectContextDidSaveNotification
-                                                   object:nil];
+        [defaultCenter addObserver:self
+                           selector:@selector(cleanup)
+                               name:NSApplicationWillTerminateNotification
+                             object:nil];
         
-        [[NSNotificationCenter defaultCenter] addObserver:self
-                                                 selector:@selector(cleanup)
-                                                     name:NSApplicationWillTerminateNotification
-                                                   object:nil];
+        [defaultCenter addObserver:self
+                           selector:@selector(contextDidSave:)
+                               name:NSManagedObjectContextDidSaveNotification
+                             object:nil];
+        
+        [defaultCenter addObserver:self
+                           selector:@selector(cleanup)
+                               name:NSApplicationWillTerminateNotification
+                             object:nil];
+        
+        NSUndoManager *undoManager = self.managedObjectContext.undoManager;
+        
+        [defaultCenter addObserver:self
+                           selector:@selector(undoManagerWillUndo:)
+                               name:NSUndoManagerWillUndoChangeNotification
+                             object:undoManager];
+        
+        [defaultCenter addObserver:self
+                           selector:@selector(undoManagerWillRedo:)
+                               name:NSUndoManagerWillRedoChangeNotification
+                             object:undoManager];
+        
+        [defaultCenter addObserver:self
+                           selector:@selector(undoManagerDidUndo:)
+                               name:NSUndoManagerDidUndoChangeNotification
+                             object:undoManager];
+        
+        [defaultCenter addObserver:self
+                           selector:@selector(undoManagerDidUndo:)
+                               name:NSUndoManagerDidRedoChangeNotification
+                             object:undoManager];
         
         // the preferences for type & encoding
         self.formatForExport = [[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey];
@@ -184,8 +405,9 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     [[NSUserDefaults standardUserDefaults] removeObserver:self forKeyPath:kExportFileTypeKey];
     [[NSUserDefaults standardUserDefaults] removeObserver:self forKeyPath:kExportFileEncodingKey];
     
+    // clear observation on current note
     [self.observedNote removeObserver:self forKeyPath:@"noteTitle"];
-    [self.observedNote removeObserver:self forKeyPath:@"noteText"];
+    [self.observedNote removeObserver:self forKeyPath:@"noteStyles"];
     [self.observedNote removeObserver:self forKeyPath:@"categories"];
     
     
@@ -198,12 +420,22 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 {
     
     if (context == KVO_CONTEXT_OBSERVED_NOTE_CONTENTS_CHANGED) {
+        // the contents of the note being observed have changed
+        
+        if ([keyPath isEqualToString:@"noteStyles"] && self.undoingNoteChanges) {
+            // the attribute affected by changes is the note's text and has been modified by an undo action so we need to update the note text field's contents
+            [[self mainWindowController] refreshNoteText];
+        }
+        
+        // update the note info dictionary
         [self updateNoteInfo];
         
     } else  if (context == KVO_CONTEXT_EXPORT_FILE_TYPE_CHANGED) {
+        // the format for file export has been changed, update our property with the new value
         self.formatForExport = [change objectForKey:NSKeyValueChangeNewKey];
         
     } else if (context == KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED) {
+        // the encoding for file export has been changed, update our property with the new value
         self.encodingForExport = [[change objectForKey:NSKeyValueChangeNewKey] unsignedIntegerValue];
         
     } else {
@@ -214,67 +446,10 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 
 }
 
-//- (void)saveDocument:(id)sender
-//{
-//    
-//    // make sure we have noticed the changes
-////    [self noticeChanges];
-//    
-//    [super saveDocument:sender];
-//    
-//}
-
-//- (void)saveToURL:(NSURL *)url
-//           ofType:(NSString *)typeName
-// forSaveOperation:(NSSaveOperationType)saveOperation
-//completionHandler:(void (^)(NSError *))completionHandler
-//{
-//
-//    // make sure we have noticed the changes
-//    [self noticeChanges];
-//    
-//    [super saveToURL:url
-//              ofType:typeName
-//    forSaveOperation:saveOperation
-//   completionHandler:completionHandler];
-//    
-//}
-
-//- (BOOL)writeSafelyToURL:(NSURL *)absoluteURL
-//				  ofType:(NSString *)typeName
-//		forSaveOperation:(NSSaveOperationType)saveOperation
-//				   error:(NSError **)outError
-//{
-//    
-//    // make sure we have noticed the changes
-//    [self noticeChanges];
-//    
-//    return [super writeSafelyToURL:absoluteURL
-//                     ofType:typeName
-//           forSaveOperation:saveOperation
-//                      error:outError];
-//    
-//}
-
-//- (void)close
-//{
-//
-//    [self cleanup];
-//
-//}
-
-//- (BOOL)revertToContentsOfURL:(NSURL *)inAbsoluteURL ofType:(NSString *)inTypeName error:(NSError **)outError
-//{
-//    
-//    [[self mainWindowController] documentReverting];
-//    
-//    return [super revertToContentsOfURL:inAbsoluteURL ofType:inTypeName error:outError];
-//    
-//}
-
 - (void)canCloseDocumentWithDelegate:(id)delegate shouldCloseSelector:(SEL)shouldCloseSelector contextInfo:(void *)contextInfo
 {
 
+    // time to save preferences
     [self cleanup];
     
     [super canCloseDocumentWithDelegate:delegate
@@ -283,99 +458,26 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     
 }
 
-//- (void)shouldCloseWindowController:(NSWindowController *)windowController delegate:(id)delegate shouldCloseSelector:(SEL)shouldCloseSelector contextInfo:(void *)contextInfo
-//{
-//   
-//    [[self mainWindowController] documentClosing];
-//
-//    [super shouldCloseWindowController:windowController
-//                              delegate:delegate
-//                   shouldCloseSelector:shouldCloseSelector
-//                           contextInfo:contextInfo];
-//    
-//}
-
-//- (NSString *)windowNibName
-//{
-//    // Override returning the nib file name of the document
-//    // If you need to use a subclass of NSWindowController or if your document supports multiple NSWindowControllers, you should remove this method and override -makeWindowControllers instead.
-//    return @"NPDocument";
-//}
-
 - (void)makeWindowControllers
 {
 
 	// we want our custom window controller to be set
 	[self addWindowController:[[NPMainWindowController alloc] init]];
 
+    // restore the saved status
     [self loadPreferences];
     
+    // mak sure main window is front
 	[[self mainWindow] performSelector:@selector(makeKeyAndOrderFront:) withObject:self afterDelay:0.1];
 
 //    NSLog(@"Ubiquitous URL: %@", [[NSFileManager defaultManager] URLForUbiquityContainerIdentifier:nil]);
     
 }
 
-//- (void)addWindowController:(NSWindowController *)windowController
-//{
-//    
-//    [super addWindowController:windowController];
-//    
-//    if (self.preferencesInited) {
-//        [self performSelector:@selector(saveWindowsPreferences) withObject:nil afterDelay:0.5];
-//    }
-//
-//}
-
-//- (void)removeWindowController:(NSWindowController *)windowController
-//{
-//    
-//    [super removeWindowController:windowController];
-//    
-//    [self saveWindowsPreferences];
-//    
-//}
-
-//- (void)windowControllerDidLoadNib:(NSWindowController *)aController
-//{
-//
-//    [super windowControllerDidLoadNib:aController];
-//    
-//    // Add any code here that needs to be executed once the windowController has loaded the document's window.
-//    
-//    // set up a context for preferences
-//    self.prefsContext = [[NSManagedObjectContext alloc] init];
-//    [self.prefsContext setPersistentStoreCoordinator:[self.managedObjectContext persistentStoreCoordinator]];
-//    self.prefsContext.undoManager = nil;
-//    
-////	// Observe the preferences change
-////	[[NSNotificationCenter defaultCenter] addObserver:self
-////											 selector:@selector(handleDefaultFontChange:)
-////												 name:kDefaultFontChangeNotification
-////											   object:nil];
-//    
-//
-//}
-
-//- (BOOL)isDocumentEdited
-//{
-//    
-//    return [super isDocumentEdited] || self.appTerminating;
-//    
-//}
-
 + (BOOL)autosavesInPlace
 {
+    // enable autosave
     return YES;
-}
-
-- (void)autosaveWithImplicitCancellability:(BOOL)autosavingIsImplicitlyCancellable
-                         completionHandler:(void (^)(NSError *))completionHandler
-{
-    
-    [super autosaveWithImplicitCancellability:autosavingIsImplicitlyCancellable
-                            completionHandler:completionHandler];
-    
 }
 
 - (BOOL)readFromURL:(NSURL *)absoluteURL ofType:(NSString *)typeName error:(NSError **)outError
@@ -399,11 +501,14 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
                                        inManagedObjectContext:self.prefsContext];
         
         if (self.requirePassword) {
+            // have to ask password
             if (!self.passwordController) {
+                // create the controller
                 self.passwordController = [[NPPasswordController alloc] init];
             }
             
             if (![self.passwordController askPassword:self.password]) {
+                // ask for the password
                 if ( outError != NULL ) {
                     // pass a meaningful error to caller
                     NSDictionary *errorDictionary = [NSDictionary dictionaryWithObjectsAndKeys:NSLocalizedString(@"Can't open this notes file.", @"Can't open file"), NSLocalizedDescriptionKey,
@@ -426,20 +531,6 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     
 }
 
-//- (void)objectDidBeginEditing:(id)editor
-//{
-//    
-//    [super objectDidBeginEditing:editor];
-//    
-//}
-//
-//- (void)objectDidEndEditing:(id)editor
-//{
-//    
-//    [super objectDidEndEditing:editor];
-//    
-//}
-
 #pragma mark - Document handling
 
 - (NPDocumentController *)documentController
@@ -448,6 +539,8 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     return (NPDocumentController *)[NSDocumentController sharedDocumentController];
     
 }
+
+#pragma mark - Events handling
 
 - (void)contextDidSave:(NSNotification *)notification
 {
@@ -458,6 +551,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     if (context != self.managedObjectContext
         && context.persistentStoreCoordinator == self.managedObjectContext.persistentStoreCoordinator
         && context != self.prefsContext) {
+        // sync the changes
         [self.managedObjectContext processPendingChanges];
         [self.managedObjectContext.undoManager disableUndoRegistration];
         [self.managedObjectContext mergeChangesFromContextDidSaveNotification:notification];
@@ -467,21 +561,47 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     
 }
 
-- (void)cleanup;
+
+- (void)undoManagerWillUndo:(NSNotification *)aNotification
 {
     
-//    [[self mainWindowController] documentClosing];
+    // try to identify undo action target by name
+    NSUndoManager *undoManager = [aNotification object];
+    NSString *undoActionName = [undoManager undoActionName];
+    NSString *undoPrefix = NSLocalizedString(@"Changes in Note", @"Undo Changes in Note");
+    if (!NSEqualRanges([undoActionName rangeOfString:undoPrefix], NSNotFoundRange)) {
+        // set the core data undo signal flag
+        self.undoingNoteChanges = YES;
+    }
     
-//    // unregister as an observer
-//    [[NSNotificationCenter defaultCenter] removeObserver:self];
-//    
-//    // unregister as observer of the User Defaults
-//    [[NSUserDefaults standardUserDefaults] removeObserver:self forKeyPath:kExportFileTypeKey];
-//    [[NSUserDefaults standardUserDefaults] removeObserver:self forKeyPath:kExportFileEncodingKey];
+}
+
+- (void)undoManagerWillRedo:(NSNotification *)aNotification
+{
+    
+    // try to identify undo action target by name
+    NSUndoManager *undoManager = [aNotification object];
+    NSString *undoActionName = [undoManager redoActionName];
+    NSString *undoPrefix = NSLocalizedString(@"Changes in Note", @"Undo Changes in Note");
+    if (!NSEqualRanges([undoActionName rangeOfString:undoPrefix], NSNotFoundRange)) {
+        // set the core data undo signal flag
+        self.undoingNoteChanges = YES;
+    }
+    
+}
+
+- (void)undoManagerDidUndo:(NSNotification *)aNotification
+{
+    
+    // clear the core data undo signal flag
+    self.undoingNoteChanges = NO;
+    
+}
+
+- (void)cleanup;
+{
 
     [self savePreferences];
-    
-//    [self closeAllNoteWindows];
     
 }
 
@@ -491,48 +611,6 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     // store preferences on a DB basis
     
     [self saveWindowsPreferences];
-	
-//	// the subwindows
-//    
-//	NSArray *orderedWindows = [NSApp orderedWindows];
-//	
-//	NSArray *windowControllers = [self windowControllers];
-//    NSUInteger count = windowControllers.count;
-//    if (count == 0) {
-//        // really weird, bail out
-//        return;
-//    }
-//    
-//    windowControllers = [windowControllers subarrayWithRange:NSMakeRange(1, count - 1)];
-//    count = windowControllers.count;
-//	NSMutableArray *windowsArray = [NSMutableArray arrayWithCapacity:count];
-//    for (NPNoteWindowController *windowController in windowControllers) {
-//        [windowsArray addObject:@{@"noteID" : windowController.noteItem.objectID.URIRepresentation,
-//         @"windowFrame" : [windowController.window stringWithSavedFrame],
-//         @"windowOrder" : @([orderedWindows indexOfObject:windowController.window]),
-//         @"windowMinimized" : @([windowController.window isMiniaturized])}];
-//    }
-//    
-////	NSUInteger i, count = [windowControllers count];
-////	for (i = 1; i < count; i++) {
-////		NPNoteWindowController *windowController = [windowControllers objectAtIndex:i];
-////        
-////        [windowsArray addObject:@{@"noteID" : windowController.noteItem.objectID.URIRepresentation,
-////         @"windowFrame" : [windowController.window stringWithSavedFrame],
-////         @"windowOrder" : @([orderedWindows indexOfObject:windowController.window]),
-////         @"windowMinimized" : @([windowController.window isMiniaturized])}];
-////        
-////	}
-//	
-//	NSData *windowsArrayData = [NSKeyedArchiver archivedDataWithRootObject:windowsArray];
-//    [DocumentPreference setPrefBlob:windowsArrayData
-//                              forType:@"Window"
-//                             withName:@"SubWindows"
-//               inManagedObjectContext:self.managedObjectContext];
-//    
-//    // make sure prefs get saved in context
-//    [self.managedObjectContext save:nil];
-
     
 }
 
@@ -549,7 +627,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
         return;
     }
     
-    // strip first controller which is Main Window
+    // strip first controller which is Main Window already saved by Main window controller
     windowControllers = [windowControllers subarrayWithRange:NSMakeRange(1, count - 1)];
     count = windowControllers.count;
 	NSMutableArray *windowsArray = [NSMutableArray arrayWithCapacity:count];
@@ -575,8 +653,17 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 
 - (void)loadPreferences
 {
+ 
+    // load preferences on a DB basis
     
-    self.checkMenu = YES;
+    [self loadWindowsPreferences];
+    
+}
+
+- (void)loadWindowsPreferences
+{
+    
+//    self.checkMenu = YES; don't remember what it's for, just remove it
     
     // the subwindows
     NSData *windowsArrayData = [NPDocumentPreference prefBlobForType:@"Window"
@@ -587,16 +674,21 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     if (windowsArrayData) {
         NSArray *windowsArray = [NSKeyedUnarchiver unarchiveObjectWithData:windowsArrayData];
         if (windowsArray) {
-            // build a descriptor to sort the windows
+            // build a descriptor and sort the windows
             NSSortDescriptor *windowsSortDescriptor = [[NSSortDescriptor alloc] initWithKey:@"windowOrder"
                                                                                   ascending:YES
                                                                                    selector:@selector(compare:)];
             windowsArray = [windowsArray sortedArrayUsingDescriptors:@[windowsSortDescriptor]];
+            
             for (NSDictionary *windowDictionary in windowsArray) {
+                // get ID of the Note object managed by the window
                 NSManagedObjectID *noteID = [self.managedObjectContext.persistentStoreCoordinator managedObjectIDForURIRepresentation:windowDictionary[@"noteID"]];
+                
+                // get the Note object from the ID
                 NSError __autoreleasing *error;
                 NPNote *noteItem = (NPNote *)[self.managedObjectContext existingObjectWithID:noteID error:&error];
                 if (noteItem) {
+                    // got a note, open a window for it
                     NPNoteWindowController *noteWindowController = [self openNoteWindow:noteItem];
                     [noteWindowController setShouldCascadeWindows:NO];
                     [noteWindowController.window setFrameFromString:windowDictionary[@"windowFrame"]];
@@ -606,71 +698,15 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
                     if ([windowDictionary[@"windowMinimized"] boolValue]) {
                         [[noteWindowController window] miniaturize:self];
                     }
-//                    double delayInSeconds = .1;
-//                    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-//                    dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-//                        // restore previous text selection
-//                        [noteWindowController.noteText setSelectedRange:NSRangeFromString(windowDictionary[@"selectedRange"])];
-//                    });
                 } else if (error)
                     NSLog(@"Could note retrieve a note by ID. %@", error.localizedDescription);
             }
         }
         
-        //[[self mainWindow] makeKeyAndOrderFront:self];
-        
     }
-    
-//    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
-//    
-//    // default font
-//	NSData *data = [userDefaults objectForKey:kDefaultFontKey];
-//	NSFont *defaultFont = [NSKeyedUnarchiver unarchiveObjectWithData:data];
-//    data = [userDefaults objectForKey:kDefaultFontColorKey];
-//    NSColor *defaultFontColor = [NSKeyedUnarchiver unarchiveObjectWithData:data];
-//	self.defaultStringAttributes = @{NSFontAttributeName : defaultFont,
-//                                     NSForegroundColorAttributeName : defaultFontColor};
-
-    self.preferencesInited = YES;
     
 }
 
-//- (void)handleDefaultFontChange:(NSNotification *)aNotification
-//{
-//    
-//	// the prefs window will notify us for default note attributes change
-//    NSDictionary *attributes = aNotification.userInfo;
-//    
-//    NSFont *defaultFont = attributes[NSFontAttributeName];
-//    if (!defaultFont) {
-//        defaultFont = self.defaultStringAttributes[NSFontAttributeName];
-//    }
-//    NSColor *defaultFontColor = attributes[NSForegroundColorAttributeName];
-//    if (!defaultFontColor) {
-//        defaultFontColor = self.defaultStringAttributes[NSForegroundColorAttributeName];
-//    }
-//    
-//    self.defaultStringAttributes = @{NSFontAttributeName : defaultFont,
-//                                     NSForegroundColorAttributeName : defaultFontColor};
-//	
-//}
-
-//- (void)noticeChanges
-//{
-//    
-//    // make sure we have noticed the changes
-//    NSLog(@"Should be noticing changes");
-//    
-//    return;
-//    
-//    if (self.isDocumentEdited) {
-//        // force coredata bindings to update
-//        id firstResponder = self.mainWindow.firstResponder;
-//        [self.mainWindow makeFirstResponder:nil];
-//        [self.mainWindow makeFirstResponder:firstResponder];
-//    }
-//
-//}
 #pragma mark - Security handling
 
 - (void)setRequirePassword:(BOOL)value withPassword:(NSString *)pass
@@ -678,9 +714,6 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     
 	self.requirePassword = value;
 	self.password = pass;
-	
-	// Update interface
-//    [self.mainWindowController setLock:value];
 
 	// save security prefs
 	[NPDocumentPreference setPrefBoolean:value
@@ -713,30 +746,6 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 
 // public
 
-//- (BOOL)isNoteClicked
-//{
-//	
-//	// the clicked note, useful for fine tuning menus in bindings
-//	return [[self mainWindowController] isNoteClicked];
-//	
-//}
-//
-//- (BOOL)hasAvailableNotes
-//{
-//    
-//	// if at least 1 note is available, useful for fine tuning menus in bindings
-//    return [[self mainWindowController] hasAvailableNotes];
-//    
-//}
-//
-//- (BOOL)isNoteSelected
-//{
-//    
-//	// the selected note, useful for fine tuning menus in bindings
-//    return [[self mainWindowController] isNoteSelected];
-//    
-//}
-
 - (NPNote *)selectedNote
 {
     
@@ -744,14 +753,16 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     
 }
 
-- (NPNote *)observedNote
+- (void)showNotesInMainWindowList:(NSArray *)notes;
 {
-    
-    return self.primitiveObservedNote;
+
+    [[self mainWindowController] selectNotes:notes scrollingToSelection:YES];
     
 }
 
-- (void)setObservedNote:(NPNote *)observedNote
+//private
+
+- (void)updateObservedNote:(NPNote *)observedNote
 {
     
     if (observedNote == self.observedNote) {
@@ -759,10 +770,10 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     }
     
     [self.observedNote removeObserver:self forKeyPath:@"noteTitle"];
-    [self.observedNote removeObserver:self forKeyPath:@"noteText"];
+    [self.observedNote removeObserver:self forKeyPath:@"noteStyles"];
     [self.observedNote removeObserver:self forKeyPath:@"categories"];
     
-    self.primitiveObservedNote = observedNote;
+    self.observedNote = observedNote;
     
     [self.observedNote addObserver:self
                         forKeyPath:@"noteTitle"
@@ -770,7 +781,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
                            context:KVO_CONTEXT_OBSERVED_NOTE_CONTENTS_CHANGED];
     
     [self.observedNote addObserver:self
-                        forKeyPath:@"noteText"
+                        forKeyPath:@"noteStyles"
                            options:0
                            context:KVO_CONTEXT_OBSERVED_NOTE_CONTENTS_CHANGED];
     
@@ -778,188 +789,8 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
                         forKeyPath:@"categories"
                            options:0
                            context:KVO_CONTEXT_OBSERVED_NOTE_CONTENTS_CHANGED];
-
-}
-
-- (void)showNoteInMainWindowList:(NPNote *)note;
-{
-
-    [[self mainWindowController] selectNotes:@[note] scrollingToSelection:YES];
     
 }
-
-- (void)updateNoteInfo
-{
-	
-	// helper method, will compute the current data provider (i.e. this class for main or the window controller holding the currently edited note) and call the designated method
-	
-	id <NPNoteDataProvider> noteDataProvider = (id <NPNoteDataProvider>)[self keyWindowController];
-	
-//	// get the frontmost window
-//	NSWindowController *currentWindowController = [self keyWindowController];
-//	
-//	if (currentWindowController == [self mainWindowController]) {
-//		// MyDocument is the provider for main window data
-//		noteDataProvider = currentWindowController;
-//	} else {
-//		// the frontmost note window controller
-//		noteDataProvider = (NoteWindowController *)currentWindowController;
-//	}
-	
-	// call the designated method
-	[self updateNoteInfoForNotes:[noteDataProvider selectedNotes]
-                    withProvider:noteDataProvider];
-	
-}
-
-- (void)updateNoteInfoForNotes:(NSArray *)notes
-                  withProvider:(id <NPNoteDataProvider>)noteDataProvider
-{
-	
-	if (![self noteInfoNeeded]) {
-		// perform check at this designated method level so all callers can rely on it
-		return;
-	}
-	
-	// update var keeping info about note, this will be observed and used by info panel
-//	[self willChangeValueForKey:@"noteInfo"];
-    
-	NSUInteger selectionCount = notes.count;
-	
-	if (selectionCount == 0) {
-		// no selection makes up for an empty info
-		NSFont *infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
-		NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
-		NSString *noteName = [NSString stringWithFormat:NSLocalizedString(@"no note selected", @"no note selected"), selectionCount];
-		NSAttributedString *headInfo = [[NSAttributedString alloc] initWithString:noteName
-																		attributes:attributes];
-		self.noteInfo = @{@"headInfo": headInfo,
-                    @"linkedCategories" : @""};
-		
-	} else if (selectionCount > 1) {
-		// more than 1 note selected, generic info needed
-		NSFont *infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
-		NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
-		NSString *noteName = [NSString stringWithFormat:NSLocalizedString(@"%d notes selected", @"multiple notes selected"), selectionCount];
-		NSAttributedString *headInfo = [[NSAttributedString alloc] initWithString:noteName
-                                                                        attributes:attributes];
-		
-        self.noteInfo = @{@"noteIcon": [NSImage imageNamed:@"MultiNotes"],
-                          @"headInfo" : headInfo,
-                          @"linkedCategories" : @""};
-		
-	} else {
-		// 1 note selected, full info needed
-        NPNote *noteItem = notes[0];
-//		NSInteger noteID = [[[noteIDs objectAtIndex:0] objectForKey:@"noteID"] integerValue];
-//		NSDictionary *noteItem = [self noteItemDictionaryForID:noteID];
-		
-//		if (noteItem) {
-        
-        self.observedNote = noteItem;
-			
-        // init a label string and a size to use for calculate tab indent
-        NSString *label = nil;
-        NSSize labelSize;
-        CGFloat labelOffset = 0.0;
-        
-        NSFont *infoFont = [NSFont systemFontOfSize:[NSFont smallSystemFontSize]];
-        NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
-        
-        // create the attributed string for description
-        NSDateFormatter *dateFormatter = [[NSDateFormatter alloc] init];
-        [dateFormatter setDateStyle:NSDateFormatterFullStyle];
-        [dateFormatter setTimeStyle:NSDateFormatterNoStyle];
-        [dateFormatter setDoesRelativeDateFormatting:YES];
-        
-        label = NSLocalizedString(@"Created:", @"Created Label");
-        labelSize = [label sizeWithAttributes:attributes];
-        labelOffset = labelSize.width;
-        NSString *infoString = [NSString stringWithFormat:@"\t%@", label];
-        infoString = [infoString stringByAppendingFormat:@"\t%@\n", [dateFormatter stringFromDate:noteItem.noteCreated]];
-        
-        label = NSLocalizedString(@"Modified:", @"Modified Label");
-        labelSize = [label sizeWithAttributes:attributes];
-        labelOffset = fmax(labelOffset, labelSize.width);
-        infoString = [infoString stringByAppendingFormat:@"\t%@", label];
-        infoString = [infoString stringByAppendingFormat:@"\t%@\n", [dateFormatter stringFromDate:noteItem.noteModified]];
-        
-        NSTextStorage *noteTextStorage = [noteDataProvider.noteTextView textStorage];
-        
-        label = NSLocalizedString(@"Characters:", @"Characters Label");
-        labelSize = [label sizeWithAttributes:attributes];
-        labelOffset = fmax(labelOffset, labelSize.width);
-        infoString = [infoString stringByAppendingFormat:@"\t%@", label];
-        infoString = [infoString stringByAppendingFormat:@"\t%ld\n", (unsigned long)noteTextStorage.length];
-        
-        label = NSLocalizedString(@"Words:", @"Words Label");
-        labelSize = [label sizeWithAttributes:attributes];
-        labelOffset = fmax(labelOffset, labelSize.width);
-        infoString = [infoString stringByAppendingFormat:@"\t%@", label];
-        infoString = [infoString stringByAppendingFormat:@"\t%ld\n", (unsigned long)noteTextStorage.words.count];
-        
-        label = NSLocalizedString(@"Paragraphs:", @"Paragraphs Label");
-        labelSize = [label sizeWithAttributes:attributes];
-        labelOffset = fmax(labelOffset, labelSize.width);
-        infoString = [infoString stringByAppendingFormat:@"\t%@", label];
-        infoString = [infoString stringByAppendingFormat:@"\t%ld\n", (unsigned long)noteTextStorage.paragraphs.count];
-        
-        CGFloat firstTabLocation = labelOffset;
-        CGFloat secondTabLocation = firstTabLocation + [@" " sizeWithAttributes:attributes].width;
-        NSMutableParagraphStyle *infoParagraphStyle = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
-        NSArray *tabStops = @[[[NSTextTab alloc] initWithType:NSRightTabStopType
-                                                     location:firstTabLocation],
-                              [[NSTextTab alloc] initWithType:NSLeftTabStopType
-                                                     location:secondTabLocation]];
-        [infoParagraphStyle setTabStops:tabStops];
-        [infoParagraphStyle setFirstLineHeadIndent:0.00];
-        [infoParagraphStyle setHeadIndent:secondTabLocation];
-        
-        attributes = @{NSFontAttributeName: infoFont,
-                       NSForegroundColorAttributeName : [NSColor whiteColor],
-                       NSParagraphStyleAttributeName : infoParagraphStyle};
-        
-        NSAttributedString *info = [[NSAttributedString alloc] initWithString:infoString attributes:attributes];
-        
-        // now create the attributed string for info header
-        infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
-        attributes = @{NSFontAttributeName: infoFont};
-        NSString *noteName = noteItem.noteTitle;
-        if (!noteName) {
-            // if name not yet assigned use a placeholder
-            noteName = NSLocalizedString(@"<New note>", @"<New note>");
-        }
-        NSMutableAttributedString *headInfo = [[NSMutableAttributedString alloc] initWithString:noteName
-                                                                                      attributes:attributes];
-        
-        NSArray *linkedCategories = noteItem.categories.allObjects;
-        NSMutableArray *categoryNames = [NSMutableArray arrayWithCapacity:linkedCategories.count];
-        
-        for (NPCategory *category in linkedCategories) {
-            if ([category isMemberOfClass:[NPCategory class]]) {
-                [categoryNames addObject:category.categoryName];
-            }
-        }
-        
-        if (linkedCategories) {
-            infoFont = [NSFont systemFontOfSize:[NSFont smallSystemFontSize]];
-            attributes = @{NSFontAttributeName : infoFont,
-                           NSForegroundColorAttributeName : [NSColor lightGrayColor]};
-            [headInfo appendAttributedString:[[NSAttributedString alloc]
-                                               initWithString:[NSString stringWithFormat:@"\n%@", [categoryNames componentsJoinedByString:@"; "]]
-                                               attributes:attributes]];
-        }
-        
-        self.noteInfo = @{@"noteIcon" : [NSImage imageNamed:@"Note"],
-                          @"headInfo" : headInfo,
-                          @"attributedString" : info};
-			
-//		}		
-	}
-    
-}
-
-//private
 
 - (NSArray *)selectedNoteIDs
 {
@@ -988,12 +819,6 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 	
 	// get the name for the note from the file name
 	NSString *fileName = [[[noteURL path] lastPathComponent] stringByDeletingPathExtension];
-    //	NSRange allRange = NSMakeRange(0, [importedString length]);
-	
-    //	// get the style data to be stored into the DB
-    //	NSData *styleData = ([importedString containsAttachments] ?
-    //						 [importedString RTFDFromRange:allRange documentAttributes:NULL] :
-    //						 [importedString RTFFromRange:allRange documentAttributes:NULL]);
     
     if (self.managedObjectContext != context) {
         
@@ -1010,12 +835,6 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     //    newNote.noteName = fileName;
     [newNote setAttributedString:importedString];
     newNote.lastImportFlag = @(YES);
-    
-    //	NSDictionary *noteDictionary = [NSDictionary dictionaryWithObjectsAndKeys:
-    //									fileName, @"noteName",
-    //									[importedString string], @"note",
-    //									styleData, @"noteStyles",
-    //									[NSNumber numberWithBool:YES], @"lastImportFlag", nil];
 	
 	// pass it up
 	return newNote;
@@ -1032,18 +851,21 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 		return nil;
 	}
     
-    NSSet *categoriesSet;
-    
-    if (!categories) {
-        // nil categories need to be handled, try to derive them from the note iteself
-        categoriesSet = note.categories;
+    if (!categories && (note.managedObjectContext == self.managedObjectContext)) {
+        // nil categories in the same context will be handled as duplicate, try to derive them from the note itself
+        categories = note.categories.allObjects;
     }
     
+    NSSet *categoriesSet;
     
     if (self.managedObjectContext != context) {
         
         // operating in different contexts, get the categories by ID
         categoriesSet = [NSSet setWithArray:[NPGlobalConstants getManagedObjects:categories inContext:context]];
+        
+    } else {
+        
+        categoriesSet = [NSSet setWithArray:categories];
         
     }
 	
@@ -1060,6 +882,293 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 	
 	// pass it up
 	return newNote;
+	
+}
+
+#pragma mark - Data handling
+
+// public
+
+- (NSArray *)managedObjectsFromIDURIArray:(NSArray *)IDArray
+{
+    
+    if (IDArray && IDArray.count > 0) {
+        // got something to work with
+        
+        // get our persistent store coordinator
+        NSPersistentStoreCoordinator *coordinator = self.managedObjectContext.persistentStoreCoordinator;
+        
+        // set up a mutable array to hold the retrieved objects
+        NSMutableArray *objects = [NSMutableArray arrayWithCapacity:IDArray.count];
+        for (id URI in IDArray) {
+            // get the object ID from the coordinator
+            NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:URI];
+            if (objectID) {
+                // get the object from the context, but only if it actually exists
+                NSManagedObject *object = [self.managedObjectContext existingObjectWithID:objectID error:nil];
+                if (object) {
+                    // make sure we got one and add it to the array
+                    [objects addObject:object];
+                }
+            }
+        }
+        // make sure to return immutable array
+        return [NSArray arrayWithArray:objects];
+    }
+    
+    return nil;
+    
+}
+
+- (void)cleanNotesDatabase
+{
+    
+    // remove all empty notes
+    NSFetchRequest *fetchRequest = [NSFetchRequest fetchRequestWithEntityName:[NPNote entityName]];
+    NSPredicate *emptyPredicate = [NSPredicate predicateWithFormat:@"(noteName = nil OR noteName = '' OR noteName MATCHES '^\\s*$') AND (noteText = nil OR noteText = '' OR noteText MATCHES '^\\s*$')"];
+    [fetchRequest setPredicate:emptyPredicate];
+    NSError * __autoreleasing error = nil;
+    NSArray *emptyNotesArray = [self.managedObjectContext executeFetchRequest:fetchRequest error:&error];
+    if (!error && emptyNotesArray.count > 0) {
+        [self.managedObjectContext processPendingChanges];
+        [self.managedObjectContext.undoManager disableUndoRegistration];
+        for (NSManagedObject *object in emptyNotesArray) {
+            [self.managedObjectContext deleteObject:object];
+        }
+        [self.managedObjectContext processPendingChanges];
+        [self.managedObjectContext.undoManager enableUndoRegistration];
+    }
+    
+}
+
+- (void)deleteNotes:(NSArray *)notesToDelete
+{
+    
+    // delete the passed notes
+    
+    // get our managed object context
+    NSManagedObjectContext *context = self.managedObjectContext;
+    for (NPNote *note in notesToDelete) {
+        
+        // handle note windows
+        NPNoteWindowController *noteWindowController = [self noteWindowControllerForNote:note];
+        if (noteWindowController) {
+            // close the window of a deleted note
+            [noteWindowController close];
+        }
+        
+        // kill relationships
+        [note setCategories:nil];
+        
+        // do the thing
+        [context deleteObject:note];
+        
+    }
+    
+}
+
+- (void)addNotes:(NSArray *)notes
+  intoCategories:(NSArray *)categories
+completionHandler:(void (^)(NSArray *addedNotes))completionHandler
+{
+    
+	if (notes.count > BATCH_COUNT) {
+        // if notes to process are more than 15 , use a progress panel thread
+		NPProgressPanelController *progressPanel = [[NPProgressPanelController alloc] init];
+
+        NSMutableDictionary *userDictionary = [NSMutableDictionary dictionary];
+        
+        [userDictionary setObject:notes forKey:@"notes"];
+        
+        if (categories) {
+            [userDictionary setObject:categories forKey:@"categories"];
+        }
+        
+        // make sure we pass a valid object to dictionary when no category is passed
+        if (completionHandler) {
+            [userDictionary setObject:completionHandler forKey:@"completionHandler"];
+        };
+        
+        // execute the add from a progress panel sheet thread
+		[progressPanel runWithWindow:[self windowForSheet]
+							  target:self
+							selector:@selector(addNotesWithDictionary:)
+					  userDictionary:userDictionary];
+		
+	} else {
+		// process them straight away in main thread
+		[self addNotes:notes
+        intoCategories:categories
+     withProgressPanel:nil
+     completionHandler:completionHandler];
+	}
+    
+}
+
+// private
+
+- (void)addNotesWithDictionary:(NSDictionary *)addDictionary
+{
+	
+	// called by progress panel with a dictionary contaning an array of URLs and maybe other optional objects
+	
+    // required
+	NSArray *notes = addDictionary[@"notes"];
+    if (notes) {
+        // optional
+        NPProgressPanelController *progressPanel = addDictionary[@"progressPanel"];
+        NSArray *categories = addDictionary[@"categories"];
+        void (^completionHandler)(NSArray *) = addDictionary[@"completionHandler"];
+        
+        // call the importer method with the URLs array
+        [self addNotes:notes
+        intoCategories:categories
+     withProgressPanel:progressPanel
+     completionHandler:completionHandler];
+    }
+	
+}
+
+- (void)addNotes:(NSArray *)notes
+  intoCategories:(NSArray *)categories
+withProgressPanel:(NPProgressPanelController *)progressPanel
+completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
+{
+	
+	// vars needed to handle the batch import and the progress panel
+	NSUInteger notesCount = notes.count;
+	NSUInteger count = 0;
+	
+	if (notesCount == 0) {
+		// no notes to add
+		return;
+	}
+	
+	if (progressPanel) {
+		// we have a progress panel to handle
+		//[progressPanel setWindowTitle:NSLocalizedString(@"Import", @"Import")];
+		[progressPanel setMessage:NSLocalizedString(@"Adding note:", @"Adding note:")];
+	}
+	
+    //#ifndef XSTORE
+    //
+    //	if ([self checkAddNoteRegistrationLimit:[notesToAdd count]]) {
+    //		// max notes limit for unregistered app
+    //		return;
+    //
+    //	}
+    //
+    //#endif
+    
+	// init an array ready to hold the added note items
+	NSMutableArray *addedNotes = [[NSMutableArray alloc] initWithCapacity:notes.count];
+	
+    // use our managed object context for import, can't use it in a different thread from the one in which it was created, that is the main thread in our case
+    NSManagedObjectContext *importContext = self.managedObjectContext;
+	
+    while (count < notesCount) {
+        
+        // batch add 15 notes at a time
+        NSRange batchRange = NSMakeRange(count, MIN(BATCH_COUNT, notesCount - count));
+        // fill a subarray with 15 or less Note objects
+        NSArray *batchArray = [notes subarrayWithRange:batchRange];
+        
+        // process batches in own autorelease pool
+        @autoreleasepool {
+            
+            for (NPNote *note in batchArray) {
+                // increment count
+                count++;
+                if (progressPanel) {
+                    // handle the progress panel
+                    double delta = (count * 100)/notesCount;
+                    if (delta > [progressPanel progressBarValue]) {
+                        [progressPanel setProgressBarValue:delta];
+                    }
+                    
+                    NSString *noteTitle = note.noteTitle;
+                    if (!noteTitle) {
+                        noteTitle = kEmptyNoteName;
+                    }
+
+                    [progressPanel setDetails:noteTitle];
+                    
+                    if ([progressPanel stopped]) {
+                        // user stopped the import, set count var to exit the add loop
+                        count = notesCount;
+                        //					NSLog(@"Stop executed");
+                        // exit the batch loop
+                        break;
+                    }
+                    
+                }
+                
+                // operations on managed object context must be always performed on main thread
+                if ([NSThread isMainThread]) {
+                    // we're on main thread already, proceed as usual
+                    // create the note item
+                    NPNote *noteItem = [self noteFromNote:note
+                                   inManagedObjectContext:importContext
+                                            forCategories:categories];
+                    if (noteItem) {
+                        // valid note dictionary, add it to the array to process,
+                        [addedNotes addObject:noteItem];
+                    }
+                } else {
+                    // we're not on main thread, dispatch the operation on main
+                    NPNote __block *noteItem = nil;
+                    // create the note item in the main thread
+                    dispatch_queue_t mainQueue = dispatch_get_main_queue();
+                    dispatch_sync(mainQueue, ^{
+                        noteItem = [self noteFromNote:note
+                               inManagedObjectContext:importContext
+                                        forCategories:categories];
+                    });
+                    if (noteItem) {
+                        // valid note dictionary, add it to the array to process,
+                        [addedNotes addObject:noteItem];
+                    }
+               }
+
+                
+            }
+            
+            // operations on managed object context must be always performed on main thread
+           if ([NSThread isMainThread]) {
+               // we're on main thread already, proceed as usual
+               // save the batch
+                NSError * __autoreleasing error;
+                [importContext save:&error];
+                if (error) {
+                    NSLog(@"Error saving import batch");
+                }
+            } else {
+                // we're not on main thread, dispatch the operation on main
+                // save the batch in the main thread
+                dispatch_queue_t mainQueue = dispatch_get_main_queue();
+                dispatch_sync(mainQueue, ^{
+                    NSError * __autoreleasing error;
+                    [importContext save:&error];
+                    if (error) {
+                        NSLog(@"Error saving import batch");
+                    }
+                });
+            }
+            
+        }
+        
+    }
+    
+    
+	if (progressPanel) {
+		// close the progress panel
+		[progressPanel endProgress];
+	}
+    
+    if (completionHandler) {
+        // execute the completion block, if any
+        completionHandler(addedNotes);
+    }
 	
 }
 
@@ -1209,17 +1318,6 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 	
 }
 
-- (void)importCategoriesAtURLs:(NSArray *)URLs
-             completionHandler:(void (^)(NSArray *))completionHandler
-{
-    
-    for (NSURL *folderURL in URLs) {
-        // assuming we got only valid folders from caller
-        
-    }
-    
-}
-
 // private
 - (void)importNotesAtFlattenedURLs:(NSArray *)URLs
                     intoCategories:(NSArray *)categories
@@ -1303,25 +1401,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
     NSManagedObjectContext *importContext = [[NSManagedObjectContext alloc] initWithConcurrencyType:NSPrivateQueueConcurrencyType];
     NSPersistentStoreCoordinator *coordinator = [self.managedObjectContext persistentStoreCoordinator];
     [importContext setPersistentStoreCoordinator:coordinator];
-//    [importContext processPendingChanges];
     importContext.undoManager = nil;
-
-//    NSManagedObjectContext *importContext = [[NSManagedObjectContext alloc] init]; //self.managedObjectContext;
-//    [importContext setPersistentStoreCoordinator:self.managedObjectContext.persistentStoreCoordinator];
-//    [importContext setUndoManager:nil];
-//    
-//    NSMutableArray *importCategories = [NSMutableArray arrayWithCapacity:categories.count];
-//    for (NSManagedObject *object in categories) {
-//        [importCategories addObject:[importContext objectWithID:object.objectID]];
-//    }
-
-//    NSString *actionName;
-//    if (URLsCount == 1) {
-//        actionName = NSLocalizedString(@"Import Note", @"Import Note Undo");
-//    } else {
-//        actionName = NSLocalizedString(@"Import Notes", @"Import Notes Undo");
-//    }
-//    [managedObjectContext.undoManager setActionName:actionName];
     
     // reset last import flags
     [NPNote resetLastImportFlagsInManagedObjectContext:importContext];
@@ -1372,87 +1452,27 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
                     
                 }
                 
-                // save
+                // save here since we know the context was created in this thread
                 NSError * __autoreleasing error;
                 [importContext save:&error];
                 if (error) {
                     NSLog(@"Error saving import batch: %@", error);
                 }
-                
-//                // saving is safe only on the main thread
-//                dispatch_queue_t mainQueue = dispatch_get_main_queue();
-//                if (mainQueue == dispatch_get_current_queue()) {
-//                    // do it in async mode or app will hang
-//                    dispatch_async(mainQueue, ^{
-//                        NSError * __autoreleasing error;
-//                        [importContext save:&error];
-//                        if (error) {
-//                            NSLog(@"Error saving import batch: %@", error);
-//                        }
-//                    });
-//                    
-//                } else {
-//                    // do it in sync mode or contexts will get mangled
-//                    dispatch_sync(mainQueue, ^{
-//                        NSError * __autoreleasing error;
-//                        [importContext save:&error];
-//                        if (error) {
-//                            NSLog(@"Error saving import batch: %@", error);
-//                        }
-//                    });
-//                    
-//                }
             }
         }
 
     }];
     
-    
-    
-//	for (NSURL *noteURL in URLs) {
-//		
-//		if (progressPanel) {
-//			// handle the progress panel
-//			double delta = (count++ * 100)/URLsCount;
-//			if (delta > [progressPanel progressBarValue]) {
-//				[progressPanel setProgressBarValue:delta];
-//			}
-//            
-//			[progressPanel setDetails:[[noteURL path] lastPathComponent]];
-//			if ([progressPanel stopped]) {
-//				// user stopped the import
-//				//					NSLog(@"Stop executed");
-//				break;
-//			}
-//		}
-//		
-//        // get the note info into a dictionary
-//		Note *newNote = [self noteFromFileURL:noteURL inCategories:categories];
-//		if (newNote) {
-//			// valid note dictionary, add it to the array to process,
-//			[importNotesArray addObject:newNote];
-//		}
-//        
-//	}
-    
 	if (progressPanel) {
 		// close the progress panel
 		[progressPanel endProgress];
 	}
-	
-//    [importContext processPendingChanges];
-//    [importContext.undoManager enableUndoRegistration];
 
     if (completionHandler) {
+        // execute the completion handler, if any
+        // make sure to pass objects in the correct context
         completionHandler([NPGlobalConstants getManagedObjects:importNotesArray inContext:self.managedObjectContext]);
     }
-    
-//	if ([importNotesArray count] > 0) {
-//        
-//		// add the notes to our array (not sure if actually needed)
-//		[self addObjects:importNotesArray];
-//        
-//	}
 	
 }
 
@@ -1640,43 +1660,23 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 		NSURL *exportedNoteURL = nil;
 		NSFileManager *fileManager = [[NSFileManager alloc] init];
 		BOOL isDirectory = NO;
-		
+
 		if ([fileManager fileExistsAtPath:[noteURL path] isDirectory:&isDirectory] && isDirectory) {
 			
+            
 			// get a name for the file
 			noteName = note.noteTitle;
-			
-			// try to avoid overwrite existing files
-			if ([fileManager fileExistsAtPath:[[noteURL path] stringByAppendingPathComponent:(ext ? [noteName stringByAppendingPathExtension:ext] : noteName)]]) {
-				NSString *tempName;
-				NSInteger i = 0;
-				do {
-					i++;
-					tempName = [NSString stringWithFormat:@"%@ %ld", noteName, (long)i];
-				} while ([fileManager fileExistsAtPath:[[noteURL path] stringByAppendingPathComponent:(ext ? [tempName stringByAppendingPathExtension:ext] : tempName)]]);
-				noteName = tempName;
-			}
-            
 			if (ext) {
 				// add the extension if we got one
 				noteName = [noteName stringByAppendingPathExtension:ext];
 			}
+
+            // get an unique name for the file
+            noteName = [fileManager uniqueFileName:noteName forPath:[noteURL path]];
 			
 			// build an URL for the file
-			// replace question mark, why cannnot be done by stringByAddingPercentEscapesUsingEncoding function?
-//            CFStringRef escapedURL = CFURLCreateStringByAddingPercentEscapes(kCFAllocatorDefault,
-//                                                                             (CFStringRef)noteName,
-//                                                                             NULL,
-//                                                                             CFSTR("?"),
-//                                                                             kCFStringEncodingUTF8);
-            
-//			exportedNoteURL = [NSURL URLWithString:(__bridge NSString *)escapedURL
-//                                     relativeToURL:noteURL];
             NSString *notePath = [noteURL.path stringByAppendingPathComponent:noteName];
-            exportedNoteURL = [NSURL fileURLWithPath:notePath isDirectory:YES];
-            
-            // release the escapedURL
-//            CFRelease(escapedURL);
+            exportedNoteURL = [NSURL fileURLWithPath:notePath isDirectory:NO];
             
 		} else {
 			
@@ -1703,28 +1703,25 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
               toURL:(NSURL *)noteURL
  exportedFilesNames:(NSMutableArray *)exportedFilesNames
 {
-	
-    //	if ([self isDocumentEdited]) {
-    //		[self saveNote];
-    //	}
     
-    if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
-        [self.managedObjectContext processPendingChanges];
-        [self.managedObjectContext save:nil];
-    }
-    
+    // be sure to commit editing here
+    [[self mainWindowController] endEditing];
+
 	if ([notesToExport count] > 15) {
 		// use a progress panel thread if exporting more than 15 notes
 		NPProgressPanelController *progressPanel = [[NPProgressPanelController alloc] init];
 		
-		NSDictionary *userDictionary;
-		if (exportedFilesNames) {
-			userDictionary = [NSDictionary dictionaryWithObjects:[NSArray arrayWithObjects:notesToExport, noteURL, exportedFilesNames, nil]
-														 forKeys:[NSArray arrayWithObjects:@"notesToExport", @"noteURL", @"exportedFilesNames", nil]];
-		} else {
-			userDictionary = [NSDictionary dictionaryWithObjects:[NSArray arrayWithObjects:notesToExport, noteURL, nil]
-                                                         forKeys:[NSArray arrayWithObjects:@"notesToExport", @"noteURL", nil]];
-		}
+		NSDictionary *userDictionary = @{@"notesToExport": notesToExport,
+                                         @"noteURL": noteURL};
+
+        // removed support for exportedFileNames because we will perform export in a thread and by the time the array is filled this method has already returned to the caller with an empty array. We could cheat here passing just note names that could however be incorrect at the end of the actual export operation.
+//		if (exportedFilesNames) {
+//			userDictionary = [NSDictionary dictionaryWithObjects:[NSArray arrayWithObjects:notesToExport, noteURL, exportedFilesNames, nil]
+//														 forKeys:[NSArray arrayWithObjects:@"notesToExport", @"noteURL", @"exportedFilesNames", nil]];
+//		} else {
+//			userDictionary = [NSDictionary dictionaryWithObjects:[NSArray arrayWithObjects:notesToExport, noteURL, nil]
+//                                                         forKeys:[NSArray arrayWithObjects:@"notesToExport", @"noteURL", nil]];
+//		}
 		
 		[progressPanel runWithWindow:[self mainWindow]
 							  target:self
@@ -1749,12 +1746,14 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 	NPProgressPanelController *progressPanel = exportDictionary[@"progressPanel"];  // [exportDictionary objectForKey:@"progressPanel"];
 	NSArray *notesToExport = exportDictionary[@"notesToExport"];  // [exportDictionary objectForKey:@"notesToExport"];
 	NSURL *noteURL = exportDictionary[@"noteURL"];  // [exportDictionary objectForKey:@"noteURL"];
-	NSMutableArray *exportedFilesNames = exportDictionary[@"exportedFilesNames"];  // [exportDictionary objectForKey:@"exportedFilesNames"];
+    
+    // removed support for exportedFileNames because we will perform export in a thread and caller needing this info has already returned
+//	NSMutableArray *exportedFilesNames = exportDictionary[@"exportedFilesNames"];
 	
 	// call the designated method
 	[self exportNotes:notesToExport
 				toURL:noteURL
-   exportedFilesNames:exportedFilesNames
+   exportedFilesNames:nil
 	withProgressPanel:progressPanel];
 	
 }
@@ -1873,6 +1872,10 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
                               if (result == NSOKButton) {
                                   
                                   // the user confirmed single note export, we got note ID in the context info
+                                  
+                                  // be sure to commit editing here
+                                  [[self mainWindowController] endEditing];
+
                                   [self exportNote:note
                                              toURL:[savePanel URL]
                                             asType:self.formatForExport];
@@ -1882,10 +1885,7 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
                               // reset props that may have been changed in the save panel to default
                               self.formatForExport = [[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey];
                               self.encodingForExport = [[NSUserDefaults standardUserDefaults] integerForKey:kExportFileEncodingKey];
-                              
-                              //                              [self savePanelDidEnd:savePanel
-                              //                                         returnCode:result
-                              //                                        contextInfo:(void *)noteID];
+
                           }
          
          ];
@@ -1923,9 +1923,6 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
                                            
                                        }
                                        
-                                       //                              [self saveDirectoryPanelDidEnd:saveDirectoryPanel
-                                       //                                         returnCode:result
-                                       //                                        contextInfo:notesToExport];
                                    }
          
          ];
@@ -1950,346 +1947,66 @@ static void* const KVO_CONTEXT_EXPORT_FILE_ENCODING_CHANGED = (void *)@"KVO_CONT
 	
 }
 
-#pragma mark - Data handling
+#pragma mark - Windows handling
 
-- (NSArray *)managedObjectsFromIDURIArray:(NSArray *)IDArray
+// public
+
+
+- (NSWindow *)mainWindow
 {
     
-    if (IDArray && IDArray.count > 0) {
-        NSPersistentStoreCoordinator *coordinator = self.managedObjectContext.persistentStoreCoordinator;
-        NSMutableArray *objects = [NSMutableArray arrayWithCapacity:IDArray.count];
-        for (id URI in IDArray) {
-            // check if url contains the allNotesCategory identifier
-            if ([URI isKindOfClass:[NSURL class]]) {
-//                if ([URI isEqualTo:kAllNotesCategoryIdentifier]) {
-//                id allNotesCategory = [self mainWindowController].categoriesController.allNotesCategory;
-//                if (allNotesCategory) {
-//                    [objects addObject:[self mainWindowController].categoriesController.allNotesCategory];
-//                }
-//            } else {
-                NSManagedObjectID *objectID = [coordinator managedObjectIDForURIRepresentation:URI];
-                if (objectID) {
-                    NSManagedObject *object = [self.managedObjectContext existingObjectWithID:objectID error:nil];
-                    if (object) {
-                        [objects addObject:object];
-                    }
-                }
-            }
-        }
-        // make sure to return immutable array
-        return [NSArray arrayWithArray:objects];
+    NSWindowController *mainWindowController = [self mainWindowController];
+    if ([mainWindowController isWindowLoaded]) {
+        // make sure to return a valid inited window
+        return [mainWindowController window];
     }
-
+    
     return nil;
     
 }
 
-- (void)cleanNotesDatabase
+- (NSWindow *)keyWindow
 {
     
-    // remove all empty notes
-    NSFetchRequest *fetchRequest = [NSFetchRequest fetchRequestWithEntityName:[NPNote entityName]];
-    NSPredicate *emptyPredicate = [NSPredicate predicateWithFormat:@"(noteName = nil OR noteName = '' OR noteName MATCHES '^\\s*$') AND (noteText = nil OR noteText = '' OR noteText MATCHES '^\\s*$')"];
-//    NSPredicate *emptyPredicate = [NSPredicate predicateWithFormat:@"noteName = '' AND noteText = ''"];
-    [fetchRequest setPredicate:emptyPredicate];
-    NSError * __autoreleasing error = nil;
-    NSArray *emptyNotesArray = [self.managedObjectContext executeFetchRequest:fetchRequest error:&error];
-    if (!error && emptyNotesArray.count > 0) {
-//        [self.managedObjectContext processPendingChanges];
-//        [self.managedObjectContext.undoManager disableUndoRegistration];
-        for (NSManagedObject *object in emptyNotesArray) {
-            [self.managedObjectContext deleteObject:object];
-        }
-//        [self.managedObjectContext processPendingChanges];
-//        [self.managedObjectContext.undoManager enableUndoRegistration];
-    }
+    // the window responding to keyboard
+    return [[self keyWindowController] window];
     
 }
 
-- (void)deleteNotes:(NSArray *)notesToDelete
+- (void)openNoteWindowsForNotes:(NSArray *)notes
 {
-
-    // delete the passed notes
-    NSManagedObjectContext *context = self.managedObjectContext;
-    for (NPNote *note in notesToDelete) {
-        
-        // handle note windows
-        NPNoteWindowController *noteWindowController = [self noteWindowControllerForNote:note];
-        if (noteWindowController) {
-            // close the window of a deleted note
-            [noteWindowController close];
-        }
-        
-        [context deleteObject:note];
-        
-    }
-    
-}
-
-- (void)addNotes:(NSArray *)notes
-                    intoCategories:(NSArray *)categories
-                 completionHandler:(void (^)(NSArray *addedNotes))completionHandler
-{
+	
+	for (NPNote *note in notes) {
 		
-	if (notes.count > 15) {
-		// if notes to process are more than 15 , use a progress panel thread
-		NPProgressPanelController *progressPanel = [[NPProgressPanelController alloc] init];
+		// get a window controller for the note
+		NPNoteWindowController *noteWindowController = [self openNoteWindow:note];
 		
-        // make sure we pass a valid object to dictionary when no completion handler is passed
-        id handler = [NSNull null];
-        if (completionHandler) {
-            handler = completionHandler;
-        };
+		if (([[NSApp currentEvent] modifierFlags] & NSShiftKeyMask) == NO) {
+			[noteWindowController showWindow:self];
+		} else {
+			// shift click prevents to bring child to front
+			[[noteWindowController window] orderWindow:NSWindowBelow relativeTo:[[self mainWindow] windowNumber]];
+		}
         
-		[progressPanel runWithWindow:[self windowForSheet]
-							  target:self
-							selector:@selector(addNotesWithDictionary:)
-					  userDictionary:@{@"notes": notes, @"categories": categories, @"completionHandler": handler}];
-		
-	} else {
-		// process them straight away in main thread
-		[self addNotes:notes
-        intoCategories:categories
-     withProgressPanel:nil
-     completionHandler:completionHandler];
 	}
     
 }
 
-- (void)addNotesWithDictionary:(NSDictionary *)addDictionary
+- (void)closeAllNoteWindows
 {
 	
-	// called by progress panel with a dictionary contaning an array of URLs
-	
-	NPProgressPanelController *progressPanel = addDictionary[@"progressPanel"];
-	NSArray *notes = addDictionary[@"notes"];
-    NSArray *categories = addDictionary[@"categories"];
-    void (^completionHandler)(NSArray *) = addDictionary[@"completionHandler"];
-	
-	// call the importer method with the URLs array
-    [self addNotes:notes
-    intoCategories:categories
- withProgressPanel:progressPanel
- completionHandler:completionHandler];
+	// reverse iterate window controllers and close them
+	// leave the main window open
+	NSArray *windowControllers = [self windowControllers];
+	NSInteger i, count = [windowControllers count] - 1;
+	for (i = count; i > 0; i--) {
+		NSWindowController *controller = [windowControllers objectAtIndex:i];
+		[controller close];
+	}
 	
 }
 
-- (void)addNotes:(NSArray *)notes
-  intoCategories:(NSArray *)categories
-withProgressPanel:(NPProgressPanelController *)progressPanel
-completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
-{
-	
-	// vars needed to handle the progress panel
-	NSUInteger notesCount = notes.count;
-	NSUInteger count = 0;
-	
-	if (notesCount == 0) {
-		// no notes to add
-		return;
-	}
-	
-	if (progressPanel) {
-		// we have a progress panel to handle
-		//[progressPanel setWindowTitle:NSLocalizedString(@"Import", @"Import")];
-		[progressPanel setMessage:NSLocalizedString(@"Adding note:", @"Adding note:")];
-	}
-	
-//#ifndef XSTORE
-//    
-//	if ([self checkAddNoteRegistrationLimit:[notesToAdd count]]) {
-//		// max notes limit for unregistered app
-//		return;
-//		
-//	}
-//	
-//#endif
-	
-	// check if there's an empty note around
-//	[self clearEmptyNewNote];
-    
-	// init an array ready to hold the added note items
-	NSMutableArray *addedNotes = [[NSMutableArray alloc] initWithCapacity:notes.count];
-	
-//	for (NPNote *note in notes) {
-//        
-//		// create the note item from the dictionary
-//		NPNote *noteItem = [self noteFromNote:note
-//                       inManagedObjectContext:self.managedObjectContext
-//                                forCategories:categories];
-//        
-////		if (noteItem) {
-////			// add it to the array
-////			[addedNotes addObject:noteItem];
-////		}
-//        
-//		if (progressPanel) {
-//			// handle the progress panel
-//			double delta = (count++ * 100)/notesCount;
-//			if (delta > [progressPanel progressBarValue]) {
-//				[progressPanel setProgressBarValue:delta];
-//			}
-//			[progressPanel setDetails:noteItem.noteName];
-//			if ([progressPanel stopped]) {
-//				// user stopped the import
-//				//					NSLog(@"Stop executed");
-//				break;
-//			}
-//		}
-//	}
-
-    NSManagedObjectContext *importContext = self.managedObjectContext;
-    
-//    NSManagedObjectContext *importContext = [[NSManagedObjectContext alloc] init];
-//    NSPersistentStoreCoordinator *coordinator = [self.managedObjectContext persistentStoreCoordinator];
-//    [importContext setPersistentStoreCoordinator:coordinator];
-//    //    [importContext processPendingChanges];
-//    importContext.undoManager = nil;
-    
-    //    NSManagedObjectContext *importContext = [[NSManagedObjectContext alloc] init]; //self.managedObjectContext;
-    //    [importContext setPersistentStoreCoordinator:self.managedObjectContext.persistentStoreCoordinator];
-    //    [importContext setUndoManager:nil];
-    //
-    //    NSMutableArray *importCategories = [NSMutableArray arrayWithCapacity:categories.count];
-    //    for (NSManagedObject *object in categories) {
-    //        [importCategories addObject:[importContext objectWithID:object.objectID]];
-    //    }
-    
-    //    NSString *actionName;
-    //    if (URLsCount == 1) {
-    //        actionName = NSLocalizedString(@"Import Note", @"Import Note Undo");
-    //    } else {
-    //        actionName = NSLocalizedString(@"Import Notes", @"Import Notes Undo");
-    //    }
-    //    [managedObjectContext.undoManager setActionName:actionName];
-    
-    //    NSMutableArray *importNotesArray = [[NSMutableArray alloc] initWithCapacity:[URLs count]];
-	
-    while (count < notesCount) {
-        
-        NSRange batchRange = NSMakeRange(count, MIN(15, notesCount - count));
-        NSArray *batchArray = [notes subarrayWithRange:batchRange];
-        
-        @autoreleasepool {
-            
-            for (NPNote *note in batchArray) {
-                count++;
-                if (progressPanel) {
-                    // handle the progress panel
-                    double delta = (count * 100)/notesCount;
-                    if (delta > [progressPanel progressBarValue]) {
-                        [progressPanel setProgressBarValue:delta];
-                    }
-                    
-                    [progressPanel setDetails:note.noteName];
-                    if ([progressPanel stopped]) {
-                        // user stopped the import
-                        //					NSLog(@"Stop executed");
-                        break;
-                    }
-                }
-                
-                // create the note item
-                NPNote *noteItem = [self noteFromNote:note
-                               inManagedObjectContext:importContext
-                                        forCategories:categories];
-                
-                if (noteItem) {
-                    // valid note dictionary, add it to the array to process,
-                    [addedNotes addObject:noteItem];
-                }
-                
-            }
-            
-            NSError * __autoreleasing error;
-            [importContext save:&error];
-            if (error) {
-                NSLog(@"Error saving import batch");
-            }
-
-//            // saving is safe only on the main thread
-//            dispatch_queue_t mainQueue = dispatch_get_main_queue();
-//            dispatch_async(mainQueue, ^{
-//                NSError * __autoreleasing error;
-//                [importContext save:&error];
-//                if (error) {
-//                    NSLog(@"Error saving import batch");
-//                }
-//            });
-            
-        }
-        
-    }
-
-    
-	if (progressPanel) {
-		// close the progress panel
-		[progressPanel endProgress];
-	}
-	
-//    [importContext processPendingChanges];
-//    [importContext.undoManager enableUndoRegistration];
-    
-    if (completionHandler) {
-        completionHandler(addedNotes);
-//        completionHandler([NPGlobalConstants getManagedObjects:addedNotes inContext:self.managedObjectContext]);
-    }
-
-//	if (progressPanel) {
-//		// show the barber pole while finalizing the import
-//		[progressPanel setProgressBarValue:-1];
-//	}
-	
-//	// time to save on disk
-//	[mDB flush];
-//	
-//	// handle the undo
-//	ignoreAction = YES;
-//	NSUndoManager *undoManager = [self undoManager];
-//	[[undoManager prepareWithInvocationTarget:self] deleteNotes:addedNotes];
-//	//	NSLog(@"Adding undo for Import");
-//	if (![undoManager isUndoing]) {
-//		// using this function only to import to date so use the import tag for undo menu
-//		NSString *actionName;
-//		if ([addedNotes count] == 1) {
-//			actionName = NSLocalizedString(@"Add Note", @"Add Note Undo");
-//		} else {
-//			actionName = NSLocalizedString(@"Add Notes", @"Add Notes Undo");
-//		}
-//		[undoManager setActionName:actionName];
-//	}
-//	
-//	// make sure the adding will be noticed by the binding system
-//	NSRange range = NSMakeRange([notesArray count],[addedNotes count]);
-//	NSIndexSet *indexes = [NSIndexSet indexSetWithIndexesInRange:range];
-//	[self willChange:NSKeyValueChangeInsertion valuesAtIndexes:indexes forKey:@"notesArray"];
-//	[notesArray addObjectsFromArray:addedNotes];
-//	[self didChange:NSKeyValueChangeInsertion valuesAtIndexes:indexes forKey:@"notesArray"];
-	
-//	if (progressPanel) {
-//		// close the progress panel
-//		[progressPanel endProgress];
-//		[tableNotesController performSelectorOnMainThread:@selector(rearrangeObjects)
-//                                               withObject:nil
-//                                            waitUntilDone:NO];
-//	} else {
-//		[tableNotesController rearrangeObjects];
-//	}
-    
-//	// force change
-//	NSInteger selectedRow = [tableNotesController selectedRow];
-//	if (selectedRow < 0) {
-//		if ([[tableNotesController arrangedObjects] count] > 0) {
-//			// make sure to select something
-//			[tableNotesController selectRow:0];
-//		}
-//	} else {
-//		[self noteSelected:selectedRow];
-//	}
-	
-}
-
-#pragma mark - Windows handling
+// private
 
 - (NPMainWindowController *)mainWindowController
 {
@@ -2323,35 +2040,20 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     return nil;
     
 }
- 
-- (NSWindow *)mainWindow
+
+// carefully override in NSPersistentDocument since it's used by framework for the window title menu!
+- (NSWindow *)windowForSheet
 {
-    
-    NSWindowController *mainWindowController = [self mainWindowController];
-    if ([mainWindowController isWindowLoaded]) {
-        // make sure to return a valid inited window
-        return [mainWindowController window];
+	
+    if (self.sheetForPrinting) {
+        // show print sheets on the key window
+        return [self keyWindow];
     }
     
-    return nil;
-    
+	// call super implementation
+	return [super windowForSheet];
+	
 }
- 
-- (NSWindow *)keyWindow
-{
-    
-    // the window responding to keyboard
-    return [[self keyWindowController] window];
-    
-}
- 
-//- (NSWindow *)windowForSheet
-//{
-//	
-//	// show sheets on the key window
-//	return [self keyWindow];
-//	
-//}
 
 - (NPNoteWindowController *)noteWindowControllerForNote:(NPNote *)note
 {
@@ -2405,54 +2107,6 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	
 }
 
-- (void)openNoteWindowsForNotes:(NSArray *)notes
-{
-	
-	for (NPNote *note in notes) {
-		
-		// get a window controller for the note
-		NPNoteWindowController *noteWindowController = [self openNoteWindow:note];
-		
-		if (([[NSApp currentEvent] modifierFlags] & NSShiftKeyMask) == NO) {
-			[noteWindowController showWindow:self];
-		} else {
-			// shift click prevents to bring child to front
-			[[noteWindowController window] orderWindow:NSWindowBelow relativeTo:[[self mainWindow] windowNumber]];
-		}
-        
-	}
-    
-}
-
-- (void)closeAllNoteWindows
-{
-	
-	// reverse iterate window controllers and close them
-	// leave the main window open
-	NSArray *windowControllers = [self windowControllers];
-	NSInteger i, count = [windowControllers count] - 1;
-	for (i = count; i > 0; i--) {
-		NSWindowController *controller = [windowControllers objectAtIndex:i];
-		[controller close];
-	}
-	
-}
-
-- (id<NPNoteDataProvider>)noteDataProviderMatchingProvider:(id<NPNoteDataProvider>)callerProvider
-{
-    
-    NSArray *providers = [self providersForNote:callerProvider.noteItem];
-    
-    for (id<NPNoteDataProvider> provider in providers) {
-        if (provider != callerProvider) {
-            return provider;
-        }
-    }
-    
-    return nil;
-    
-}
-
 #pragma mark - Text handling
 
 - (NSDictionary *)defaultStringAttributes
@@ -2475,47 +2129,29 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 
 #pragma mark - Print stuff
 
+- (void)runModalPrintOperation:(NSPrintOperation *)printOperation delegate:(id)delegate didRunSelector:(SEL)didRunSelector contextInfo:(void *)contextInfo
+{
+    
+    // set the printing flag
+    self.sheetForPrinting = YES;
+    
+    [super runModalPrintOperation:printOperation
+                         delegate:delegate
+                   didRunSelector:didRunSelector
+                      contextInfo:contextInfo];
+    
+    // clear the printing flag
+    self.sheetForPrinting = NO;
+    
+}
+
 - (NSView *)printableViewForPrintInfo:(NSPrintInfo *)printInfo
 {
     
+    // get the printable view from the controller of the frontmost window
     id<NPNoteDataProvider> controller = (id<NPNoteDataProvider>)[self keyWindowController];
     
     return [controller printView];
-    
-//    NoteTextView *printView;
-//	
-//    // CREATE THE PRINT VIEW
-//    // get the frame from the printer setup
-//	NSRect frameRect = NSRectFromCGRect(CGRectInset(NSRectToCGRect([printInfo imageablePageBounds]),
-//													[printInfo leftMargin],
-//													[printInfo topMargin]));
-//    printView = [[[NoteTextView alloc] initWithFrame:frameRect] autorelease];
-//    [printView setVerticallyResizable:YES];
-//    [printView setHorizontallyResizable:NO];
-//	
-//    // ADD THE TEXT
-//	NSTextStorage *printTextStorage = nil;
-//	NSWindowController *windowController = [self keyWindowController];
-//	if (windowController == [self mainWindowController]) {
-//		// we're printing from the main window
-//		printTextStorage = [noteText textStorage];
-//		[printView setDelegate:self];
-//	} else {
-//		// we're printing from a sub window
-//		NoteWindowController *noteWindowController = (NoteWindowController *)windowController;
-//		printTextStorage = [noteWindowController noteTextStorage];
-//		[printView setDelegate:noteWindowController];
-//	}
-//    
-//	// load the text storage into the print view
-//	[[printView textStorage] setAttributedString:printTextStorage];
-//	
-//    
-//    // Resize the print view to fit the added text
-//    // (Is this done automatically?)
-//    //    [printView sizeToFit];
-//    
-//    return printView;
     
 }
 
@@ -2523,29 +2159,28 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 {
 	
 	// get a custom print info
-	NSPrintInfo *tempPrintInfo = [self printInfo];
+	NSPrintInfo *printInfo = [self printInfo];
 	// Get the margins from prefs
 	double x = [[NSUserDefaults standardUserDefaults] doubleForKey:kLeftRightPrintMargins];
-	[tempPrintInfo setLeftMargin:x];   //72.0];
-	[tempPrintInfo setRightMargin:x]; //72.0];
+	[printInfo setLeftMargin:x];   //72.0];
+	[printInfo setRightMargin:x]; //72.0];
 	x = [[NSUserDefaults standardUserDefaults] doubleForKey:kTopBottomPrintMargins];
-	[tempPrintInfo setTopMargin:x];   //72.0];
-	[tempPrintInfo setBottomMargin:x];  //72.0];
+	[printInfo setTopMargin:x];   //72.0];
+	[printInfo setBottomMargin:x];  //72.0];
                                         // get the page numbering prefs
     BOOL numberPages = [[NSUserDefaults standardUserDefaults] boolForKey:kNumberPagesWhenPrinting];
     if ([printSettings count] || numberPages) {
 		// we got entries in printsettings that need to be added to the print info
-//		tempPrintInfo = [tempPrintInfo copy];
-		[[tempPrintInfo dictionary] addEntriesFromDictionary:printSettings];
+		[[printInfo dictionary] addEntriesFromDictionary:printSettings];
 		if (numberPages) {
-			[[tempPrintInfo dictionary] setValue:[NSNumber numberWithBool:YES] forKey:NSPrintHeaderAndFooter];
+			[[printInfo dictionary] setValue:[NSNumber numberWithBool:YES] forKey:NSPrintHeaderAndFooter];
 		}
     }
 	
 	// get a view suitable for print
-	NSView *printableView = [self printableViewForPrintInfo:tempPrintInfo];
+	NSView *printableView = [self printableViewForPrintInfo:printInfo];
 	// use it to set up a print operation
-	NSPrintOperation *op = [NSPrintOperation printOperationWithView:printableView printInfo:tempPrintInfo];
+	NSPrintOperation *op = [NSPrintOperation printOperationWithView:printableView printInfo:printInfo];
     [op setShowsPrintPanel:YES];
     [op setShowsProgressPanel:YES];
     
@@ -2560,15 +2195,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	
 }
 
-//- (BOOL)shouldChangePrintInfo:(NSPrintInfo *)newPrintInfo
-//{
-//    
-//	// allow change the print info but avoid the changes count to be updated
-//	ignoreAction = YES;
-//	return YES;
-//	
-//}
-
+// override the document printInfo
 - (NSPrintInfo *)printInfo {
 	
 	static BOOL setUpPrintInfoDefaults = NO;
@@ -2590,10 +2217,230 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 
 #pragma mark - Interface handling
 
-- (BOOL)noteInfoNeeded
-{
+// public
 
-    return [[[NPInfoPanelController sharedInfoPanelController] window] isVisible];
+- (id)delegateForHistoryMenu;
+{
+    
+    // the delegate for the history menu is the Main window controller
+    return [self mainWindowController];
+    
+}
+
+- (void)noteDataProviderDidBecomeMain:(id <NPNoteDataProvider>)provider
+{
+    
+    // a new provider has got the user attention
+    
+    // update the shared info panel
+    [self updateSelectionForProvider:provider];
+    
+    // tell it to everybody (the Document controller will notice)
+    [self postNotification:NPDocumentActivateNotification];
+    
+}
+
+- (void)noteDataProviderDidResignMain:(id <NPNoteDataProvider>)provider
+{
+    
+    // a provider has lost the user attention
+
+    // tell it to everybody (the Document controller will notice)
+    [self postNotification:NPDocumentDeactivateNotification];
+    
+}
+
+- (id<NPNoteDataProvider>)noteDataProviderMatchingProvider:(id<NPNoteDataProvider>)aProvider
+{
+    
+    // get all providers managing the same noteItem as the passed provider
+    NSArray *providers = [self providersForNote:aProvider.noteItem];
+    
+    for (id<NPNoteDataProvider> provider in providers) {
+        if (provider != aProvider) {
+            // the provider is not the one passed as parameter, so return it as the matching one
+            return provider;
+        }
+    }
+    
+    // none found
+    return nil;
+    
+}
+
+- (void)updateNoteInfo
+{
+	
+	// helper method, will get the current data provider and call the designated method
+	
+	id <NPNoteDataProvider> noteDataProvider = (id <NPNoteDataProvider>)[self keyWindowController];
+	
+	// call the designated method
+	[self updateSelectionForProvider:noteDataProvider];
+	
+}
+
+- (void)updateSelectionForProvider:(id <NPNoteDataProvider>)noteDataProvider
+{
+    
+    // init a note item
+    NPNote *noteItem = nil;
+    
+    // get the provider's selection
+    NSArray *notes = noteDataProvider.selectedNotes;
+    
+    // count the selected notes
+	NSUInteger selectionCount = notes.count;
+    
+    if (selectionCount == 1) {
+        // only 1 note selected, set it as our note item
+        noteItem = notes[0];
+    }
+    
+    // make sure we're observing the correct note item (nil for multiple or no selection)
+    [self updateObservedNote:noteItem];
+    
+	if (![self noteInfoNeeded]) {
+		// perform check at this designated method level so all callers can rely on it
+		return;
+	}
+	
+	if (selectionCount == 0) {
+		// no selection makes up for an empty info
+		NSFont *infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
+		NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
+		NSString *noteName = [NSString stringWithFormat:NSLocalizedString(@"no note selected", @"no note selected"), selectionCount];
+		NSAttributedString *headInfo = [[NSAttributedString alloc] initWithString:noteName
+                                                                       attributes:attributes];
+		self.noteInfo = @{@"headInfo": headInfo};
+		
+	} else if (selectionCount > 1) {
+		// more than 1 note selected, generic info needed
+		NSFont *infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
+		NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
+		NSString *noteName = [NSString stringWithFormat:NSLocalizedString(@"%d notes selected", @"multiple notes selected"), selectionCount];
+		NSAttributedString *headInfo = [[NSAttributedString alloc] initWithString:noteName
+                                                                       attributes:attributes];
+		
+        self.noteInfo = @{@"noteIcon": [NSImage imageNamed:@"MultiNotes"],
+                          @"headInfo" : headInfo};
+		
+	} else {
+		// 1 note selected, full info needed
+        
+        // init a label string and a size to use for calculate tab indent
+        NSString *label = nil;
+        NSSize labelSize;
+        CGFloat labelOffset = 0.0;
+        
+        NSFont *infoFont = [NSFont systemFontOfSize:[NSFont smallSystemFontSize]];
+        NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
+        
+        // create the attributed string for description
+        // set up a date formatter
+        NSDateFormatter *dateFormatter = [[NSDateFormatter alloc] init];
+        [dateFormatter setDateStyle:NSDateFormatterFullStyle];
+        [dateFormatter setTimeStyle:NSDateFormatterNoStyle];
+        [dateFormatter setDoesRelativeDateFormatting:YES];
+        
+        // create the info
+        label = NSLocalizedString(@"Created:", @"Created Label");
+        labelSize = [label sizeWithAttributes:attributes]; // calculate the width of the label
+        labelOffset = labelSize.width; // store it into labelOffset, it will then be used as right tab stop
+        NSString *infoString = [NSString stringWithFormat:@"\t%@", label];
+        infoString = [infoString stringByAppendingFormat:@"\t%@\n", [dateFormatter stringFromDate:noteItem.noteCreated]];
+        
+        label = NSLocalizedString(@"Modified:", @"Modified Label");
+        labelSize = [label sizeWithAttributes:attributes];
+        labelOffset = fmax(labelOffset, labelSize.width); // make sure we use the maximum label width for labelOffset
+        infoString = [infoString stringByAppendingFormat:@"\t%@", label];
+        infoString = [infoString stringByAppendingFormat:@"\t%@\n", [dateFormatter stringFromDate:noteItem.noteModified]];
+        
+        // get the text storage
+        NSTextStorage *noteTextStorage = [noteDataProvider.noteTextView textStorage];
+        
+        // count characters
+        label = NSLocalizedString(@"Characters:", @"Characters Label");
+        labelSize = [label sizeWithAttributes:attributes];
+        labelOffset = fmax(labelOffset, labelSize.width);
+        infoString = [infoString stringByAppendingFormat:@"\t%@", label];
+        infoString = [infoString stringByAppendingFormat:@"\t%ld\n", (unsigned long)noteTextStorage.length];
+        
+        // count words
+        label = NSLocalizedString(@"Words:", @"Words Label");
+        labelSize = [label sizeWithAttributes:attributes];
+        labelOffset = fmax(labelOffset, labelSize.width);
+        infoString = [infoString stringByAppendingFormat:@"\t%@", label];
+        infoString = [infoString stringByAppendingFormat:@"\t%ld\n", (unsigned long)noteTextStorage.words.count];
+        
+        // count paragraphs
+        label = NSLocalizedString(@"Paragraphs:", @"Paragraphs Label");
+        labelSize = [label sizeWithAttributes:attributes];
+        labelOffset = fmax(labelOffset, labelSize.width);
+        infoString = [infoString stringByAppendingFormat:@"\t%@", label];
+        infoString = [infoString stringByAppendingFormat:@"\t%ld\n", (unsigned long)noteTextStorage.paragraphs.count];
+        
+        CGFloat firstTabLocation = labelOffset; // will be used for a right tab stop
+        CGFloat secondTabLocation = firstTabLocation + [@" " sizeWithAttributes:attributes].width; // will be used for a left tab stop
+
+        // init a paragraph object
+        NSMutableParagraphStyle *infoParagraphStyle = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
+        // insert appropriate tab stops
+        NSArray *tabStops = @[[[NSTextTab alloc] initWithType:NSRightTabStopType
+                                                     location:firstTabLocation],
+                              [[NSTextTab alloc] initWithType:NSLeftTabStopType
+                                                     location:secondTabLocation]];
+        [infoParagraphStyle setTabStops:tabStops];
+        // start at 0 left
+        [infoParagraphStyle setFirstLineHeadIndent:0.00];
+        // make sure wrapping lines indent correctly
+        [infoParagraphStyle setHeadIndent:secondTabLocation];
+        
+        // set attributes for the info text
+        attributes = @{NSFontAttributeName: infoFont,
+                       NSForegroundColorAttributeName : [NSColor whiteColor],
+                       NSParagraphStyleAttributeName : infoParagraphStyle};
+        
+        // create the attributed string for the info
+        NSAttributedString *info = [[NSAttributedString alloc] initWithString:infoString attributes:attributes];
+        
+        // now create the info header
+        
+        // set up the font
+        infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
+        attributes = @{NSFontAttributeName: infoFont};
+        
+        // set up the note title
+        NSString *noteName = noteItem.noteTitle;
+        if (!noteName) {
+            // if name not yet assigned use a placeholder
+            noteName = NSLocalizedString(@"<New note>", @"<New note>");
+        }
+        
+        // create the attributed string for info header
+        NSMutableAttributedString *headInfo = [[NSMutableAttributedString alloc] initWithString:noteName
+                                                                                     attributes:attributes];
+        
+        // get the linked Categories as a string
+        NSString *categoriesString = [noteItem categoryNamesSeparatedBy:@"; "];
+        if (categoriesString) {
+            // got some linked categories, set a smaller font with a grey color
+            infoFont = [NSFont systemFontOfSize:[NSFont smallSystemFontSize]];
+            attributes = @{NSFontAttributeName : infoFont,
+                           NSForegroundColorAttributeName : [NSColor lightGrayColor]};
+            
+            // add this info to the header
+            [headInfo appendAttributedString:[[NSAttributedString alloc]
+                                              initWithString:[NSString stringWithFormat:@"\n%@", categoriesString]
+                                              attributes:attributes]];
+        }
+        
+        // set up the note info dictionary, will be used by bindings in the Info pane
+        self.noteInfo = @{@"noteIcon" : [NSImage imageNamed:@"Note"],
+                          @"headInfo" : headInfo,
+                          @"info" : info};
+        
+	}
     
 }
 
@@ -2601,6 +2448,15 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 {
     
     return ![[self mainWindowController] isSearchScopeBarHidden];
+    
+}
+
+// private
+
+- (BOOL)noteInfoNeeded
+{
+
+    return [[[NPInfoPanelController sharedInfoPanelController] window] isVisible];
     
 }
 
@@ -2612,204 +2468,6 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     [notificationCenter postNotificationName:notificationName object:self];
     
 }
-
-- (void)noteDataProviderDidBecomeMain:(id <NPNoteDataProvider>)provider
-{
-    
-    [self updateNoteInfoForNotes:provider.selectedNotes
-                    withProvider:provider];
-    
-    [self postNotification:NPDocumentActivateNotification];
-
-}
-
-- (void)noteDataProviderDidResignMain:(id <NPNoteDataProvider>)provider
-{
-    
-    [self postNotification:NPDocumentDeactivateNotification];
-    
-}
-
-//- (void)updateDateFormatter:(NSDateFormatter *)dateFormatter forWidth:(double)width
-//{
-//    
-//    if (width < 125.0) {
-//        dateFormatter.dateStyle = NSDateFormatterShortStyle;
-//    } else if (width < 140.0) {
-//        dateFormatter.dateStyle = NSDateFormatterMediumStyle;
-//    } else if (width < 195.0) {
-//        dateFormatter.dateStyle = NSDateFormatterLongStyle;
-//    } else {
-//        dateFormatter.dateStyle = NSDateFormatterFullStyle;
-//    }
-//
-//}
-
-//- (void)setSplitterFrames
-//{
-//    
-//    NSString *categoriesRectString = [DocumentPreference prefStringForType:@"Splitter"
-//                                                        withName:@"CategoriesFrame"
-//                                                    defaultValue:nil
-//                                          inManagedObjectContext:self.managedObjectContext];
-//    
-//    if (!categoriesRectString) {
-//        // likely first open, just bail out
-//        return;
-//    }
-//    
-//    NSString *notesRectString = [DocumentPreference prefStringForType:@"Splitter"
-//                                                        withName:@"NotesFrame"
-//                                                    defaultValue:nil
-//                                          inManagedObjectContext:self.managedObjectContext];
-//    
-//    NSDictionary *splitterFramesDictionary = @{@"CategoriesFrame": categoriesRectString,
-//                                               @"NotesFrame": notesRectString};
-//    
-//    [[self mainWindowController] setSplitterFramesWithDictionary:splitterFramesDictionary];
-//    	
-//
-////	@try {
-////				
-////        
-////        
-////		// the collapsed status
-////		BOOL listsHidden = [DocumentPreference prefBooleanForType:@"Splitter"
-////                                                         withName:@"ListHidden"
-////                                                     defaultValue:NO
-////                                           inManagedObjectContext:self.managedObjectContext];
-//		
-//		// the splitters settings
-////		NSString *rectString;
-////		NSRect windowFrame, noteFrame, listsFrame, categoriesFrame, notesFrame;
-////		
-////		windowFrame = [[[self mainWindow] contentView] frame];
-////		
-////		// the Main frames
-////        rectString = [DocumentPreference prefStringForType:@"Sidebar"
-////                                                  withName:@"NoteTextFrame"
-////                                              defaultValue:nil
-////                                    inManagedObjectContext:self.managedObjectContext];
-//////		rectString = [prefs prefStringValue:@"Sidebar" withName:@"NoteTextFrame" defaultValue:nil];
-////		if (!rectString) {
-////			// likely first open, just bail out
-////			return;
-////		}
-////		//NSAssert(rectString, @"No note frame data available");
-////		noteFrame = NSRectFromString(rectString);
-////		NSAssert(NSMinX(noteFrame) >= NSMinX(windowFrame), @"Note frame left edge inconsitency");
-////		NSAssert(NSMaxX(noteFrame) == NSMaxX(windowFrame), @"Note frame right edge inconsitency");
-////		NSAssert(NSMaxY(noteFrame) == NSMaxY(windowFrame), @"Note frame top edge inconsitency");
-////		NSAssert(NSMinY(noteFrame) == NSMinY(windowFrame), @"Note frame bottom edge inconsitency");
-////		
-////		rectString = [prefs prefStringValue:@"Sidebar" withName:@"ListsFrame" defaultValue:nil];
-////		NSAssert(rectString, @"No lists frame data available");
-////		listsFrame = NSRectFromString(rectString);
-////		NSAssert(NSMinX(listsFrame) == NSMinX(windowFrame), @"Lists frame left edge inconsitency");
-////		NSAssert(listsHidden ? NSMaxX(listsFrame) <= NSMaxX(windowFrame) - 1 : NSMaxX(listsFrame) == NSMinX(noteFrame) - 1, @"Lists frame right edge inconsitency");
-////		NSAssert(NSMaxY(listsFrame) == NSMaxY(windowFrame), @"Lists frame top edge inconsitency");
-////		NSAssert(NSMinY(listsFrame) == NSMinY(windowFrame), @"Lists frame bottom edge inconsitency");
-////		
-////		// the Lists Frames
-////		rectString = [prefs prefStringValue:@"Sidebar" withName:@"CategoriesFrame" defaultValue:nil];
-////		NSAssert(rectString, @"No categories frame data available");
-////		categoriesFrame = NSRectFromString(rectString);
-////		NSAssert(NSMinX(categoriesFrame) == NSMinX(windowFrame), @"Categories frame left edge inconsitency");
-////		NSAssert(NSMaxX(categoriesFrame) < NSMaxX(listsFrame) && NSMaxX(categoriesFrame) <= kMaximumCategoriesListWidth, @"Categories frame right edge inconsitency");
-////		NSAssert(NSMaxY(categoriesFrame) == NSMaxY(windowFrame), @"Categories frame top edge inconsitency");
-////		NSAssert(NSMinY(categoriesFrame) == NSMinY(windowFrame), @"Categories frame bottom edge inconsitency");
-////		
-////		rectString = [prefs prefStringValue:@"Sidebar" withName:@"NotesFrame" defaultValue:nil];
-////		NSAssert(rectString, @"No notes frame data available");
-////		notesFrame = NSRectFromString(rectString);
-////		NSAssert(NSMinX(notesFrame) == NSMaxX(categoriesFrame) + 1 , @"Notes frame left edge inconsitency");
-////		NSAssert(NSMaxX(notesFrame) == NSMaxX(listsFrame), @"Notes frame right edge inconsitency");
-////		NSAssert(NSMaxY(listsFrame) == NSMaxY(windowFrame), @"Notes frame top edge inconsitency");
-////		NSAssert(NSMinY(listsFrame) == NSMinY(windowFrame), @"Notes frame bottom edge inconsitency");
-////		
-////		[noteView setFrame:noteFrame];
-////		[[listsView superview] setFrame:listsFrame];
-////		[[[listsView subviews] objectAtIndex:0] setFrame:categoriesFrame];
-////		[[[listsView subviews] objectAtIndex:1] setFrame:notesFrame];
-////		
-////		if (listsHidden) {
-////			[self toggleLists:self];
-////		}
-////		
-////	}
-////	@catch (NSException * e) {
-////		NSLog(@"%@", [e description]);
-////		return;
-////	}
-//    
-//}
-
-- (IBAction)toggleInfoPanel:(id)sender
-{
-	
-    [[NPInfoPanelController sharedInfoPanelController] toggleInfoPanel];
-    if ([self noteInfoNeeded]) {
-        [self updateNoteInfo];
-    }
-	
-}
-
-#pragma mark Menu Delegate
-// we're the delegate of the history menu
-
-//- (void)menuWillOpen:(NSMenu *)menu
-//{
-//    
-//    NSLog(@"menu will open: %@", menu);
-//  
-//    // weird delegate mechanism broken, only willOpen and needsUpdate get called
-////    [[[self mainWindowController] pageController] buildMenu:menu];
-//    
-//}
-
-//- (void)menuNeedsUpdate:(NSMenu *)menu
-//{
-//
-//    NSLog(@"menu needs update: %@", menu);
-//
-//    if (menu.title) {
-//        
-//        // weird delegate mechanism broken, only willOpen and needsUpdate get called
-//        [[[self mainWindowController] pageController] buildMenu:menu];
-//
-//    }
-//
-//}
-
-// the following calls are broken in Xcode 5
-//- (NSInteger)numberOfItemsInMenu:(NSMenu *)menu
-//{
-//	
-//    // get the needed info from the page controller
-//	return [[[self mainWindowController] pageController] numberOfItemsInHistoryMenu:menu];
-//	
-//}
-//
-//- (BOOL)menu:(NSMenu *)menu updateItem:(NSMenuItem *)item atIndex:(NSInteger)index shouldCancel:(BOOL)shouldCancel
-//{
-//	
-//	if (shouldCancel) {
-//		// we don't need to show the menu, just remove all items after the one passed
-//		for (NSInteger i = [menu numberOfItems]; i >= index; i--) {
-//			[menu removeItemAtIndex:i];
-//		}
-//		return NO;
-//	}
-//	
-//	// update the passed menu, get the needed info from the history controller
-//	[[[self mainWindowController] pageController] menu:menu
-//                                            updateItem:item
-//                                               atIndex:index
-//                                          shouldCancel:NO];
-//	
-//	return YES;
-//	
-//}
 
 #pragma mark menu validation
 - (BOOL)validateMenuItem:(NSMenuItem *)anItem
@@ -2826,144 +2484,34 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	
 }
 
-#pragma mark - Table delegate
-
-//- (void)tableViewSelectionDidChange:(NSNotification *)notification
-//{
-// 
-//    NSTableView *senderTable = [notification object];
-//    
-//    if (senderTable == self.categoriesTable) {
-//        NSLog(@"Selected category: %@", [self.categoriesController.selection valueForKey:@"categoryName"]);
-//    }
-//
-//    if (senderTable == self.notesTable) {
-//        NSLog(@"Selected note: %@", [self.notesController.selection valueForKey:@"noteTitle"]);
-//    }
-//
-//}
-//
-//- (void)tableViewColumnDidResize:(NSNotification *)aNotification
-//{
-//    
-//    NSTableView *theTable = aNotification.object;
-//    NSTableColumn *theColumn = aNotification.userInfo[@"NSTableColumn"];
-//    NSNumber *oldWidth = aNotification.userInfo[@"NSOldWidth"];
-//    NSNumber *newWidth = @(theColumn.width);
-//    
-//    NSLog(@"Tableview %@ resized column %@. Old size was %@, new size is %@", theTable, theColumn, oldWidth, newWidth);
-//    
-//    if ([oldWidth isEqualToNumber:newWidth]) {
-//        return;
-//    }
-//    
-//    if (theTable == self.notesTable) {
-//        if ([theColumn.identifier isEqual: @"CreatedColumn"]) {
-//            [self updateDateFormatter:self.createdDateFormatter forWidth:newWidth.doubleValue];
-//        }
-//        if ([theColumn.identifier isEqual: @"ModifiedColumn"]) {
-//            [self updateDateFormatter:self.modifiedDateFormatter forWidth:newWidth.doubleValue];
-//        }
-//        [self.notesTable reloadDataForRowIndexes:[NSIndexSet indexSetWithIndexesInRange:[self.notesTable rowsInRect:self.notesTable.superview.bounds]] columnIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)]];
-//    }
-//    
-//}
-//
-//- (void)tableView:(NSTableView *)tableView didAddRowView:(NSTableRowView *)rowView forRow:(NSInteger)row
-//{
-//
-//    if (tableView == self.notesTable) {
-//        NSTableCellView *createdCell = [rowView viewAtColumn:1];
-//        createdCell.textField.formatter = self.createdDateFormatter;
-//        createdCell = [rowView viewAtColumn:2];
-//        createdCell.textField.formatter = self.modifiedDateFormatter;
-//    }
-//    
-//}
-
-#pragma mark - TextField delegate
-
-//- (void)textDidBeginEditing:(NSNotification *)aNotification
-//{
-//    
-//    NSText *theText = aNotification.object;
-//    if ([theText isEqual:self.noteText]) {
-//        self.noteTextEdited = YES;
-//    }
-//    
-//}
-//
-//- (void)textDidEndEditing:(NSNotification *)aNotification
-//{
-//
-//    NSText *theText = aNotification.object;
-//    if ([theText isEqual:self.noteText] && self.noteTextEdited) {
-//        self.noteTextEdited = NO;
-//        NSArray *notesArray = self.notesController.selectedObjects;
-//        if (notesArray.count == 1) {
-//            Note *note = notesArray[0];
-//            [note updateNoteText:self.noteText.attributedString.string];
-//        }
-//    }
-//
-//}
-
-//- (BOOL)control:(NSControl *)control textShouldEndEditing:(NSText *)fieldEditor
-//{
-//    
-//    if ([control isEqual:self.noteText]) {
-//        NSArray *notesArray = self.notesController.selectedObjects;
-//        if (notesArray.count == 1) {
-//            Note *note = notesArray[0];
-//            [note updateNoteText:self.noteText.attributedString.string];
-//        }
-//    }
-//    
-//    return YES;
-//    
-//}
-
-//- (BOOL)control:(NSControl *)control textView:(NSTextView *)textView doCommandBySelector:(SEL)command
-//{
-//    
-//    NSLog(@"Command Selector: %@", NSStringFromSelector(command));
-//    
-//    NSView *superview = control.superview;
-//    while (![superview isKindOfClass:[NPTableView class]]) {
-//        superview = superview.superview;
-//    }
-//    
-//    if (superview) {
-//        NPTableView *tableView = (NPTableView *)superview;
-//        if (command == @selector(insertTab:) || command == @selector(selectNextKeyView:)) {
-//            [tableView.window makeFirstResponder:tableView.myNextKeyView];
-//            return  YES;
-//        }
-//        if (command == @selector(insertBackTab:) || command == @selector(selectPreviousKeyView:)) {
-//            [tableView.window makeFirstResponder:tableView.myPreviousKeyView];
-//            return  YES;
-//        }
-//
-//    }
-//        
-//    return NO;
-//    
-//}
-
 #pragma mark - Password Controller delegate
 
 - (void)passwordSet:(NSString *)password
 {
     
+    // if no password is passed then it's not required
     BOOL requirePassword = (password ? YES : NO);
+    
     [self setRequirePassword:requirePassword
                 withPassword:password];
     
+    // let go the password controller
     self.passwordController = nil;
     
 }
 
 #pragma mark - Actions
+
+- (IBAction)toggleInfoPanel:(id)sender
+{
+	
+    // get the shared info panel instance and toggle its visible state
+    [[NPInfoPanelController sharedInfoPanelController] toggleInfoPanel];
+    if ([self noteInfoNeeded]) {
+        [self updateNoteInfo];
+    }
+	
+}
 
 - (IBAction)toggleLock:(id)sender {
 	
@@ -2985,9 +2533,12 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 {
     
     NSOpenPanel *openPanel = [NSOpenPanel openPanel];
+    // allow multiple file selection
 	[openPanel setAllowsMultipleSelection:YES];
 	[openPanel setCanChooseFiles:YES];
+    // allow the selection of folders, all contained text files will be imported
 	[openPanel setCanChooseDirectories:YES];
+    // we're importing, no folder creation required
 	[openPanel setCanCreateDirectories:NO];
 	[openPanel setPrompt:NSLocalizedString(@"Import", "Import button")];
 	[openPanel setMessage:NSLocalizedString(@"Select files and folders to import.", @"Select files and folders to import")];
@@ -2999,7 +2550,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                               
                               // user selected something to import
                               [self importNotesAtURLs:[openPanel URLs]
-                                       intoCategories:self.mainWindowController.selectedPlainCategories
+                                       intoCategories:[[self mainWindowController] selectedPlainCategories]
                                     completionHandler:NULL];
                               
                           }

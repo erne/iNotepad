@@ -6,10 +6,8 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
-
 /*!
- @category NPWrappedPersistentDocument
+ @class NPWrappedPersistentDocument
  
  A subclass of NSPersistentDocument that allow the core data store to be nested into a bundled package.
  */

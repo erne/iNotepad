@@ -6,39 +6,61 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
 #import "NPNoteDataProvider.h"
 #import "NPTextView.h"
 
 @class NPDocument;
 @class NPNote;
 
+/*!
+ NSWindowController subclass to display the contents of a Note object.
+ */
 @interface NPNoteWindowController : NSWindowController <NSWindowDelegate, NPNoteDataProvider, NPTextViewDelegate>
 
-// the designated initializer
+/*!
+ The designated initializer, takes a Note object as argument.
+ */
 - (id)initWithNote:(NPNote *)note;
 
-// returns our custom document controller
+/*!
+ Returns our custom document controller.
+ */
 - (NPDocument *)document;
 
-// the hook to the text view
+/*!
+ The hook to the Note text view.
+ */
 @property (unsafe_unretained) IBOutlet NPTextView *noteTextView;
 
-// the note item the window refers to
+/*!
+ The Note object the window refers to.
+ */
 @property (strong, nonatomic) NPNote *noteItem;
-//@property (strong, nonatomic) NSObjectController *noteController;
-//@property (strong) IBOutlet NSObjectController *noteController;
 
-//- (NPNote *)noteItem;
-
-// required also by NoteDataProvider protocol
+/*!
+ Dirty flag, required also by NoteDataProvider protocol.
+ */
 @property BOOL noteDirty;
 
 // Actions
+/*!
+ Action method to delete the Note object the window refers to.
+ */
 - (IBAction)deleteCurrentNote:(id)sender;
+
+/*!
+ Action method to select the Note object the window refers to in the main window notes list.
+ */
 - (IBAction)showNoteInMainWindow:(id)sender;
+
+/*!
+ Action method to export as text file the Note object the window refers to.
+ */
 - (IBAction)exportCurrentNote:(id)sender;
+
+/*!
+ Action method to apply the default text style to the selected text.
+ */
 - (IBAction)setDefaultStyle:(id)sender;
-- (IBAction)resizeText:(id)sender;
 
 @end

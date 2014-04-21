@@ -6,10 +6,14 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
-
+/*!
+ NSButtonCell subclass to be used in buttons to allow a custom inset.
+ */
 @interface NPBigButtonCell : NSButtonCell
 
+/*!
+ The horizontal inset we want to apply to the button cell.
+ */
 @property (readwrite) CGFloat inset;
 
 @end

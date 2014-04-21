@@ -7,30 +7,33 @@
 //
 
 #import "NPRTFDataToAttributedStringTransformer.h"
+#import "NSAttributedString+Additions.h"
 
 @implementation NPRTFDataToAttributedStringTransformer
 
 - (id)transformedValue:(id)value
 {
     
-    // init var
-    NSAttributedString *attributedString = nil;
+    return [NSAttributedString attributedStringWithRTFData:value];
     
-    if (value) {
-        attributedString = [[NSAttributedString alloc]
-                             initWithRTFD:value
-                             documentAttributes:NULL];
-        
-        if (!attributedString) {
-            // try to get the plain RTF data
-            attributedString = [[NSAttributedString alloc]
-                                 initWithRTF:value
-                                 documentAttributes:NULL];
-        }
-        
-    }
-
-    return attributedString;
+//    // init var
+//    NSAttributedString *attributedString = nil;
+//    
+//    if (value) {
+//        attributedString = [[NSAttributedString alloc]
+//                             initWithRTFD:value
+//                             documentAttributes:NULL];
+//        
+//        if (!attributedString) {
+//            // try to get the plain RTF data
+//            attributedString = [[NSAttributedString alloc]
+//                                 initWithRTF:value
+//                                 documentAttributes:NULL];
+//        }
+//        
+//    }
+//
+//    return attributedString;
     
 }
 

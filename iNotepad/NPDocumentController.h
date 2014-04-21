@@ -6,11 +6,10 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
 #import "NPWindowControllerDelegate.h"
 
 /*!
- @category NPDocumentController
+ @class NPDocumentController
  
  A subclass of NSDocumentController that will be the app delegate to handle some application wide functionalities such as the History menu, the default style and the password setting as well as several utility windows such as Preferences, Welcome etc..
  */

@@ -6,10 +6,14 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
-
+/*!
+ NSWindow class extension with some useful functions.
+ */
 @interface NSWindow (Additions)
 
+/*!
+ Make sure the receiver is visible on screen.
+ */
 - (void)validateWindowPosition;
 
 @end

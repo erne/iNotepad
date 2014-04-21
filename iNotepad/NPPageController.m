@@ -11,6 +11,9 @@
 
 @interface NPPageController ()
 
+/*!
+ Private method that will properly enable the passed segmented control.
+ */
 - (void)updateNavigationButton:(NSSegmentedControl *)navigationButton;
 
 @end
@@ -19,17 +22,8 @@
 
 @dynamic delegate;
 
-- (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
-{
-    self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
-    if (self) {
-        // Initialization code here.
-    }
-    
-    return self;
-}
-
 #pragma mark Public Methods
+
 - (id)selectedItem{
     
     return self.arrangedObjects[self.selectedIndex];
@@ -60,42 +54,61 @@
 	// -1 = forward
 	// >=0 = index
 	
+    // assuming an NSSegmentedControl toolbar item is being passed
+    NSAssert([[toolItem view] isKindOfClass:[NSSegmentedControl class]], @"Only NSToolbarItem containing NSSegmentedControl allowed for the setUpMenuForItem: method of NPPageController class.");
+    
+    // cast the proper segmented control
 	NSSegmentedControl *navigationButton = (NSSegmentedControl *)[toolItem view];
 	
+    // create two menus for Back and Forward navigation
 	NSMenu *backwardMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Back", @"Back Title")];
 	NSMenu *forwardMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Forward", @"Forward Title")];
 	
+    // set us as delegate of these menus, they'll be created on the fly by delegate methods
 	[backwardMenu setDelegate:self];
 	[forwardMenu setDelegate:self];
 	
+    // add the menus to the segmented control elements
 	[navigationButton setMenu:backwardMenu forSegment:0];
 	[navigationButton setMenu:forwardMenu forSegment:1];
 	
+    // create a navigation menu to be used by the toolbar item
 	NSMenu *navigationMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Back/Forward", @"Back/Forward Title")];
 	
+    // create the Back item
 	NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Back", @"Back Title")
 												   action:@selector(navigate:)
 											keyEquivalent:@""];
 	[item setTag:-2];
 	[item setTarget:self];
+
+    // attach to it the backward submenu
 	[item setSubmenu:backwardMenu];
 	
+    // add it to the navigation menu
 	[navigationMenu addItem:item];
 	
+    // create the Forward item
 	item = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Forward", @"Forward Title")
 									   action:@selector(navigate:)
 								keyEquivalent:@""];
 	[item setTag:-1];
 	[item setTarget:self];
-	[item setSubmenu:forwardMenu];
+
+    // attach to it the forward submenu
+    [item setSubmenu:forwardMenu];
 	
+    // add it to the navigation menu
 	[navigationMenu addItem:item];
 	
+    // create an item menu to be used by the toolbar item
 	item = [[NSMenuItem alloc] initWithTitle:[navigationMenu title]
 									   action:NULL
 								keyEquivalent:@""];
+    // attach to it the navigation submenu
 	[item setSubmenu:navigationMenu];
 	
+    // set the toolbar item menu representation
 	[toolItem setMenuFormRepresentation:item];
     
 }
@@ -106,23 +119,13 @@
 	// pick the selected item
 	id historyItem = [self selectedItem];
 	
-	// delete all but restore current selection
-    self.arrangedObjects = @[historyItem];
-    
-//	NSRange range = NSMakeRange(0, [history count]);
-//	NSIndexSet *indexes = [NSIndexSet indexSetWithIndexesInRange:range];
-//    
-//	[self willChange:NSKeyValueChangeRemoval valuesAtIndexes:indexes forKey:@"history"];
-//	[history removeAllObjects];
-//	// this will trigger the change event, but we will ignore it because of the arrangingHistory lock
-//	[self didChange:NSKeyValueChangeRemoval valuesAtIndexes:indexes forKey:@"history"];
-//    
-//    // add the picked item
-//	[self addObject:historyItem];
-//    // and release it
-//    [historyItem release];
-//	
-//	arrangingHistory = NO;
+    if (historyItem) {
+        // delete all but restore current selection
+        self.arrangedObjects = @[historyItem];
+    } else {
+        // no selection, just nil the array
+        self.arrangedObjects = nil;
+    }
 	
 }
 
@@ -130,34 +133,20 @@
 - (NSInteger)numberOfItemsInHistoryMenu:(NSMenu *)menu
 {
 	
-	return [self.arrangedObjects count] + 2;
+	// add 2 to the count of the objects managed by the page controller, one for a separator and another for the Clear menu item
+    return [self.arrangedObjects count] + 2;
 	
 }
+
+#pragma mark Private Methods
 
 - (void)updateItemInHistoryMenu:(NSMenuItem *)item atIndex:(NSInteger)index
 {
 	
 	// used by menu delegate to show items
 	if (index < [self.arrangedObjects count]) {
-//		// standard navigation item
-//		NSDictionary *historyItem = [[self arrangedObjects] objectAtIndex:index];
-//		NSString *itemTitle = [historyItem objectForKey:@"itemName"];
-
-        // got note objects in array
-//        Note *note = (Note *)self.arrangedObjects[index];
-//        NSString *itemTitle = note.noteTitle;
-//		if (!itemTitle) {
-//			itemTitle = kEmptyNoteName;
-//		}
-//        if (!note.managedObjectContext || [note.managedObjectContext.deletedObjects containsObject:note]) {
-//            itemTitle = [itemTitle stringByAppendingString:NSLocalizedString(@" (deleted)", @"deleted note token")];
-//            [item setTag:-3];
-//        } else if ([note.trashFlag isEqualToNumber:[NSNumber numberWithBool:YES]]) {
-//            [item setTag:-3];
-//        } else {
-//            [item setTag:index];
-//        }
-
+        // navigation action item
+        
         // get the object 
         id objectItem = self.arrangedObjects[index];
         // init configuration vars
@@ -172,25 +161,34 @@
         }
        
         if (itemAVailable) {
+            // tag the menu item with its index position
             item.tag = index;
         } else {
+            // no action tag
             item.tag = -3;
         }
         
+        // set the title for the menu item
 		[item setTitle:itemTitle];
         
+        // set the checkmark
 		[item setState:(index == self.selectedIndex ? NSOnState : NSOffState)];
+        // set the target to self
 		[item setTarget:self];
+        // set the navigation action
         [item setAction:@selector(navigate:)];
         
 	} else if (index == [self.arrangedObjects count] + 1) {
-		// action item
+		// Clear History action item
 		[item setTitle:NSLocalizedString(@"Clear History", @"Clear History Item")];
+        // clear the checkmark
 		[item setState:NSOffState];
+        // set the target to self
 		[item setTarget:self];
+        // set the clear history action
 		[item setAction:@selector(clearHistory:)];
+        // enable it if we have objects to clear
 		[item setEnabled:[self.arrangedObjects count] > 1];
-		//NSLog(@"Enabled: %@", [item isEnabled] ? @"YES" : @"NO");
 	}
 	
 	
@@ -199,6 +197,7 @@
 - (void)buildMenu:(NSMenu *)menu
 {
 
+    // start with an empty menu
     [menu removeAllItems];
     
     NSMenuItem *item;
@@ -216,38 +215,53 @@
             itemTitle = [self.delegate itemTitle:objectItem];
         }
         
+        // create a menu item
         item = [[NSMenuItem alloc] init];
         
         if (itemAVailable) {
-            item.tag = index;
+            // tag the menu item with its index position
+           item.tag = index;
         } else {
+            // no action tag
             item.tag = -3;
         }
         
+        // set the title for the menu item
 		[item setTitle:itemTitle];
         
+        // set the checkmark
 		[item setState:(index == self.selectedIndex ? NSOnState : NSOffState)];
+        // set the target to self
 		[item setTarget:self];
+        // set the navigation action
         [item setAction:@selector(navigate:)];
         
+        // add the item to the menu
         [menu addItem:item];
         
+        // increment the index
         index++;
 
     }
     
+    // add a separator
     [menu addItem:[NSMenuItem separatorItem]];
     
+    // create a menu item
     item = [[NSMenuItem alloc] init];
     
-    // action item
+    // Clear History action item
     [item setTitle:NSLocalizedString(@"Clear History", @"Clear History Item")];
+    // clear the checkmark
     [item setState:NSOffState];
+    // set the target to self
     [item setTarget:self];
+    // set the clear history action
     [item setAction:@selector(clearHistory:)];
+    // enable it if we have objects to clear
     [item setEnabled:[self.arrangedObjects count] > 1];
-    //NSLog(@"Enabled: %@", [item isEnabled] ? @"YES" : @"NO");
     
+    // add the item to the menu
     [menu addItem:item];
 
 }
@@ -255,18 +269,20 @@
 - (IBAction)navigate:(id)sender
 {
 	
-//	lastIndex = [self selectionIndex];
-	
 	// we estabilish conventional tags
 	// -3 = do nothing
 	// -2 = back,
 	// -1 = forward
 	// >=0 = index
+    
+    // init tag to no action
 	NSInteger tag = -3;
 	
 	if ([sender isKindOfClass:[NSSegmentedControl class]]) {
+        // get the tag from the segment
 		tag = [[sender cell] tagForSegment:[sender selectedSegment]];
 	} else {
+        // get the tag from the sender
 		tag = [sender tag];
 	}
 	
@@ -275,7 +291,6 @@
 	} else if (tag == -1) {
 		[self navigateForward:sender];
 	} else if (tag >= 0) {
-//        self.selectedIndex = tag;
 		[self takeSelectedIndexFrom:@(tag)];
 	}
 	
@@ -345,10 +360,12 @@
 	
 	// Handle Back and Forward menus
 	if ([[menu title] isEqualToString:NSLocalizedString(@"Back", @"Back Title")]) {
+        // back menu will hold as many items as the index currently selected
 		return self.selectedIndex;
 	}
 	
 	if ([[menu title] isEqualToString:NSLocalizedString(@"Forward", @"Forward Title")]) {
+        // forward menu will hold as many items as the total items count minus the index currently selected minus 1
 		return [self.arrangedObjects count] - self.selectedIndex - 1;
 	}
 	
@@ -356,16 +373,24 @@
     
 }
 
-- (BOOL)menu:(NSMenu *)menu updateItem:(NSMenuItem *)item atIndex:(NSInteger)index shouldCancel:(BOOL)shouldCancel
+- (BOOL)menu:(NSMenu *)menu
+  updateItem:(NSMenuItem *)item
+     atIndex:(NSInteger)index
+shouldCancel:(BOOL)shouldCancel
 {
 	
+    // we actually build the menu here!
+    
 	if (shouldCancel) {
+        // remove all items eventually present after the passed index, starting from bottom
 		for (NSInteger i = [menu numberOfItems]; i >= index; i--) {
 			[menu removeItemAtIndex:i];
 		}
+        // bail out
 		return NO;
 	}
 	
+    // init an integer to keep track of proper index in our arranged objects
 	NSInteger historyIndex = 0;
     
 	// HandleHistory menu
@@ -383,16 +408,19 @@
 			item = [[NSMenuItem alloc] init];
 			[menu insertItem:item atIndex:index];
 		}
+        // history menu index corresponds to our objects index
 		historyIndex = index;
 	}
 	
 	// Handle Back and Forward menus
 	if ([[menu title] isEqualToString:NSLocalizedString(@"Back", @"Back Title")]) {
-		historyIndex = self.selectedIndex - index - 1;
+        // back menu index plus 1 must be subtracted from the selected index
+		historyIndex = self.selectedIndex - (index + 1);
 	}
 	
 	if ([[menu title] isEqualToString:NSLocalizedString(@"Forward", @"Forward Title")]) {
-		historyIndex = self.selectedIndex + index + 1;
+		// forward menu index plus 1 must be added to the selected index
+        historyIndex = self.selectedIndex + (index + 1);
 	}
 	
 	[self updateItemInHistoryMenu:item atIndex:historyIndex];

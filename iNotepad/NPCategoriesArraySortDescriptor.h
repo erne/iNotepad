@@ -8,6 +8,9 @@
 
 #import <Foundation/Foundation.h>
 
+/*!
+ NSSortDescriptor subclass managing the order of the Category objects list.
+ */
 @interface NPCategoriesArraySortDescriptor : NSSortDescriptor
 
 @end

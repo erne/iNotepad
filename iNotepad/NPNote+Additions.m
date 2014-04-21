@@ -7,6 +7,7 @@
 //
 
 #import "NPNote+Additions.h"
+#import "NSAttributedString+Additions.h"
 
 @interface NPNote (Private)
 
@@ -76,9 +77,9 @@ NSString *emptyNoteName = nil;
                                                     inManagedObjectContext:context];
     
     // configure the new managed object
-    [[self class] blankNote:newNote
-                   withName:name
-              forCategories:categories];
+    [self blankNote:newNote
+           withName:name
+      forCategories:categories];
     
     return newNote;
     
@@ -127,9 +128,9 @@ NSString *emptyNoteName = nil;
 
             } else {
                 // nothing found, build a new one
-                emptyNote = [[self class] newNoteInManagedObjectContext:context
-                                                               withName:nil
-                                                          forCategories:nil];
+                emptyNote = [self newNoteInManagedObjectContext:context
+                                                       withName:nil
+                                                  forCategories:nil];
                 emptyNote.trashFlag = @(YES);
             }
         }
@@ -141,6 +142,27 @@ NSString *emptyNoteName = nil;
     
     return  emptyNote;
     
+}
+
++ (NPNote *)noteWithNote:(NPNote *)note
+  inManagedObjectContext:(NSManagedObjectContext *)context
+           forCategories:(NSSet *)categories;
+{
+    
+	if (!note) {
+		return nil;
+	}
+    
+    NPNote *newNote = [self newNoteInManagedObjectContext:context
+                                                 withName:note.noteName
+                                            forCategories:categories];
+    
+    newNote.noteTitle = note.noteTitle;
+    newNote.noteStyles = note.noteStyles;
+    newNote.noteText = note.noteText;
+    
+	return newNote;
+	
 }
 
 // reset last import flags
@@ -289,14 +311,7 @@ NSString *emptyNoteName = nil;
                                                           (self.noteTitle ? self.noteTitle : NSLocalizedString(@"Empty note", @"Empty note"))]];
 
 	// get the styled RTF data
-	NSData *rtfData;
-	if ([attributedString containsAttachments]) {
-		// get the styled RTFD data with image
-		rtfData = [attributedString RTFDFromRange:NSMakeRange(0, [attributedString length]) documentAttributes:NULL];
-	} else {
-		// get the styled RTF data
-		rtfData = [attributedString RTFFromRange:NSMakeRange(0, [attributedString length]) documentAttributes:NULL];
-	}
+	NSData *rtfData = [attributedString RTFData];
     
     // make it observable
     [self willChangeValueForKey:@"attributedString"];
@@ -319,29 +334,10 @@ NSString *emptyNoteName = nil;
 - (NSAttributedString *)textStyle
 {
     
-	// init var
-	NSAttributedString *attributedString = nil;
-    
     // get the styled data
-	NSData *rtfData = self.noteStyles;
+	NSData *RTFData = self.noteStyles;
     
-	if (rtfData) {
-		
-		// try to get the RTFD data
-		attributedString = [[NSAttributedString alloc]
-                            initWithRTFD:rtfData
-                            documentAttributes:NULL];
-		
-		if (!attributedString) {
-			// try to get the plain RTF data
-			attributedString = [[NSAttributedString alloc]
-                                initWithRTF:rtfData
-                                documentAttributes:NULL];
-		}
-        
-    }
-
-    return attributedString;
+    return [NSAttributedString attributedStringWithRTFData:RTFData];
     
 }
 
@@ -422,6 +418,35 @@ NSString *emptyNoteName = nil;
 {
     
     return [self noteName:self.noteText maxLength:150];
+    
+}
+
+- (NSString *)categoryNamesSeparatedBy:(NSString *)separator
+{
+    
+    // get the linked Category objects
+    NSArray *linkedCategories = self.categories.allObjects;
+    NSMutableArray *categoryNames = [NSMutableArray arrayWithCapacity:linkedCategories.count];
+    
+    for (NPCategory *category in linkedCategories) {
+        if ([category isMemberOfClass:[NPCategory class]]) {
+            [categoryNames addObject:category.categoryName];
+        }
+    }
+    
+    if (categoryNames.count > 0) {
+        // got some valid names
+        if (!separator) {
+            // make sure we got a separator, default to a comma
+            separator = @", ";
+        }
+        
+        return [categoryNames componentsJoinedByString:separator];
+
+    }
+    
+    // no valid names, return nil
+    return nil;
     
 }
 

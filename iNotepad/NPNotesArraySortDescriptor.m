@@ -7,35 +7,30 @@
 //
 
 #import "NPNotesArraySortDescriptor.h"
+#import "NPNote+Additions.h"
 
 @implementation NPNotesArraySortDescriptor
 
-//- (NSComparisonResult)compareObject:(id)object1 toObject:(id)object2
-//{
-//	
-//	// cast proper objects
-//	NSMutableDictionary *noteItem;
-//	NSNumber *noteID;
-//	
-//	noteItem = object1;
-//	noteID = [noteItem valueForKey:@"noteID"];
-//	
-//	if ([noteID intValue] == 0) {
-//		// represents empty note, always at bottom
-//		return NSOrderedDescending;
-//	}
-//	
-//	noteItem = object2;
-//	noteID = [noteItem valueForKey:@"noteID"];
-//	
-//	if ([noteID intValue] == 0) {
-//		// represents empty note, always at bottom
-//		return NSOrderedAscending;
-//	}
-//	
-//	// Perform default comparison
-//	return [super compareObject:object1 toObject:object2];
-//	
-//}
+- (NSComparisonResult)compareObject:(id)object1 toObject:(id)object2
+{
+	
+	// cast proper objects
+	NPNote *noteItem1 = object1;
+	NPNote *noteItem2 = object2;
+	
+	if (noteItem1.trashFlag.boolValue) {
+		// represents empty note, always at bottom
+		return NSOrderedDescending;
+	}
+	
+	if (noteItem2.trashFlag.boolValue) {
+		// represents empty note, always at bottom
+		return NSOrderedAscending;
+	}
+	
+	// Perform default comparison
+	return [super compareObject:object1 toObject:object2];
+	
+}
 
 @end

@@ -6,7 +6,6 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
 #import "validatereceipt.h"
 #import "RVNReceiptValidation.h"
 

@@ -17,9 +17,10 @@
     // Drawing code here.
 	[NSGraphicsContext saveGraphicsState];
 	
+    // build the gradient
 	NSGradient *capGradient = [[NSGradient alloc] initWithStartingColor:[[NSColor whiteColor] colorWithAlphaComponent:(self.bottomCap ? 1.0 : 0.0)]
                                                             endingColor:[[NSColor whiteColor] colorWithAlphaComponent:(self.bottomCap ? 0.0 : 1.0)]];
-	
+	// apply it to the view
 	[capGradient drawInRect:[self bounds] angle:90.0];
 	
 	[NSGraphicsContext restoreGraphicsState];

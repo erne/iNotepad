@@ -10,6 +10,14 @@
 
 @implementation NSArray (Utilities)
 
+- (BOOL)indexValid:(NSInteger)index
+{
+    
+    // return YES if index is within its bounds
+    return (index >= 0) && (index < [self count]);
+    
+}
+
 - (BOOL)containsObjects:(NSArray *)objects
 {
 

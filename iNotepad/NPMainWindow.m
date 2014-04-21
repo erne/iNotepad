@@ -13,34 +13,19 @@
 
 @dynamic delegate;
 
-//- (void)selectNextKeyView:(id)sender
-//{
-//    
-//    NSLog(@"selectNextKeyView called by %@", sender);
-//    
-//    [super selectNextKeyView:sender];
-//    
-//}
-//
-//- (void)selectKeyViewFollowingView:(NSView *)referenceView
-//{
-//    
-//    NSLog(@"selectKeyViewFollowingView called for %@", referenceView);
-//    
-//    [super selectKeyViewFollowingView:referenceView];
-//    
-//    
-//}
-
 - (void)dealloc
 {
     
+    // let go the editing object
     self.editingObject = nil;
     
 }
 
 - (void)flagsChanged:(NSEvent *)theEvent
 {
+	
+    // call super implementation
+    [super flagsChanged:theEvent];
 	
 	// monitor the option key stuatus
 	
@@ -60,7 +45,7 @@
 		}
 		
 	}
-	
+    
 }
 
 - (BOOL)makeFirstResponder:(NSResponder *)aResponder
@@ -71,10 +56,15 @@
     // this override, coupled with the edited object registering itself as the focused object when start editing, will try to ensure that the focus remains on the object being edited.
     
     if ([aResponder isEqualTo:self]) {
+        // we are the to be set as first responder
         
         if (self.editingObject) {
+            // got an object being edited, we want to restore focus on it
             
+            // store it in a temporary variable
             NSResponder *editingObject = self.editingObject;
+            
+            // clear our property
             self.editingObject = nil;
             
             // removed text view restoring logic since we removed bindings for our note text
@@ -95,18 +85,17 @@
 //
 //            }
             
+            // schedule the call to restore focus on the object being edited
             double delayInSeconds = .1;
             dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
             dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
                 
                 if ([self isVisible]) {
-                    
+                    // we're still on screen, restore focus on the editing object
                     [self makeFirstResponder:editingObject];
                     
 //                    if (textView) {
 //                        [textView resetSelection];
-//                        //                    [textView setSelectedRange:range];
-//                        //                    [textView scrollPoint:scrollPosition];
 //                    }
 
                 }
@@ -117,11 +106,14 @@
         }
         
     } else if (self.editingObject) {
+        // we are not bound to be set first responder but have an editing object set
         
+        // clear our editing object property
         self.editingObject = nil;
         
     }
     
+    // let super do its job
     return [super makeFirstResponder:aResponder];
     
 }

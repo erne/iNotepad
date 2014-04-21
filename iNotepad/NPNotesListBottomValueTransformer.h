@@ -8,6 +8,9 @@
 
 #import <Foundation/Foundation.h>
 
+/*!
+ NSValueTransformer subclass to bind status messages shown at the bottom of the Notes list.
+ */
 @interface NPNotesListBottomValueTransformer : NSValueTransformer
 
 @end

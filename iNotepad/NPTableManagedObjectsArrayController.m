@@ -9,92 +9,52 @@
 #import "NPTableManagedObjectsArrayController.h"
 #import "NPMainWindow.h"
 
-@interface NPTableManagedObjectsArrayController ()
-
-// Token properties
-@property (nonatomic) BOOL editing;
-@property (strong, nonatomic) NSTextField *editedField;
-
-
-@end
-
 @implementation NPTableManagedObjectsArrayController
-
-//- (void)dealloc
-//{
-//
-//    self.tableView.delegate = nil;
-//
-//}
 
 - (void)awakeFromNib
 {
     
+    // be sure to call super
+    [super awakeFromNib];
+
     @synchronized(self) {
         
         if (!_awaken) {
-            
-            [super awakeFromNib];
 
+            // set awaken flag
             _awaken = YES;
             
             // set up tab behaviour
             self.tableView.disableTabEditing = YES;
             
-        } else {
-            
-            [super awakeFromNib];
-
         }
         
     }
     
 }
 
-//- (void)rearrangeObjects
-//{
-//
-//    [super rearrangeObjects];
-//    
-//    if (self.editing) {
-//        
-//        self.editing = NO;
-//
-////        [self.editedField textDidEndEditing:nil];
-//        
-////        double delayInSeconds = .1;
-////        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-////        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-////            [self.tableView.window makeFirstResponder:self.tableView];
-////        });
-//        
-//        //        [self.window performSelector:@selector(makeFirstResponder:) withObject:self.editedView afterDelay:.1];
-//        
-//    }
-//
-//}
-
 - (BOOL)isTableEditing
 {
     
+    // get the first responder
     id firstResponder = [[self.tableView window] firstResponder];
+    // check its class
     if ([firstResponder isKindOfClass:[NSView class]]) {
+        // it's a view, check if it's contained in a row of our tableView
         NSInteger row = [self.tableView rowForView:firstResponder];
+        // returns YES if a row was found
         return [self indexValid:row];
     }
 
     return NO;
-
-    // method for cell based tableView
-    //	return [self indexValid:[self.tableView editedRow]];
 	
 }
 
 - (BOOL)endEditing
 {
 	
-    //	return [self commitEditing];
 	if ([self isTableEditing]) {
+        // user is editing a row in our tableView, end it by making the tableView the first responder
 		return [[self.tableView window] makeFirstResponder:self.tableView];
 	}
     
@@ -111,7 +71,7 @@
     }
     
     // make sure we got a valid row
-    if ([NPGlobalConstants indexValid:row inArray:self.arrangedObjects]) {
+    if ([self.arrangedObjects indexValid:row]) {
         // make sure we actually can set the new selection, maybe some editing in progress could prevent it
         if ([self setSelectionIndex:row]) {
             // scroll our table to show the selected row
@@ -172,6 +132,7 @@
     
 	NSTableColumn *tableColumn = [self.tableView tableColumnWithIdentifier:identifer];
 	if (tableColumn) {
+        // toggle visible state
 		[tableColumn setHidden:![tableColumn isHidden]];
 	}
 	
@@ -182,6 +143,7 @@
     
 	NSTableColumn *tableColumn = [self.tableView tableColumnWithIdentifier:identifer];
 	if (tableColumn) {
+        // get visible state by inverting the hidden value
 		return ![tableColumn isHidden];
 	}
 	
@@ -193,6 +155,7 @@
 {
 	NSTableColumn *tableColumn = [self.tableView tableColumnWithIdentifier:identifer];
 	if (tableColumn && [tableColumn isHidden] == value) {
+        // set visible state by inverting value and setting the hidden state
 		[tableColumn setHidden:!value];
 	}	
 	
@@ -227,25 +190,13 @@
 
 }
 
-//- (BOOL)commitEditing
-//{
-//    
-//    NPMainWindow *window = (NPMainWindow *)self.tableView.window;
-//    if (window.editingTableView == self.tableView) {
-//        return [window makeFirstResponder:self.tableView];
-//    }
-//    
-//    return [super commitEditing];
-//    
-//}
-
 #pragma mark - Text Field delegate
 
 - (void)controlTextDidBeginEditing:(NSNotification *)aNotification
 {
     
     // We're the delegate of a view based tableview's text field cell
-    // when edit begins we store our tablebiew into a custom window variable
+    // when edit begins we store our tablebiew into a variable in our custom window
     // then when the window's makeFirstResponder is called with that window as argument
     // it checks if it has a tableview stored in the editingTableView variable
     // and set it as firstResponder.
@@ -255,9 +206,6 @@
     
     NPMainWindow *window = (NPMainWindow *)self.tableView.window;
     window.editingObject = self.tableView;
-    
-    // try tell it to the document
-//    [[window.windowController document] objectDidBeginEditing:self];
     
 }
 
@@ -275,11 +223,11 @@
 {
     
     if (![self canRemove]) {
-        
+        // complain with a beep
         NSBeep();
         
     } else {
-        
+        // let's super do the job
         [self remove:self];
         
     }
@@ -291,15 +239,15 @@
 {
     
     if (![self canRemove]) {
-        
+        // complain with a beep
         NSBeep();
         
     } else {
-        
+        // get the clicked row
         NSInteger clickedRow = [self clickedRow];
         
-        if ([NPGlobalConstants indexValid:clickedRow inArray:self.arrangedObjects]) {
-            
+        if ([self.arrangedObjects indexValid:clickedRow]) {
+            // valid index, remove the object associated with it
             [self removeObjectAtArrangedObjectIndex:clickedRow];
             
         }

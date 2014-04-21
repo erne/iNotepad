@@ -6,10 +6,14 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
-
+/*!
+ NSDocumentController class extension with some useful functions.
+ */
 @interface NSDocumentController (Additions)
 
+/*!
+ Method to remove the passed URL from the recent documents list.
+ */
 - (void)forgetRecentDocumentURL:(NSURL*)URL;
 
 @end

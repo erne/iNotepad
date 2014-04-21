@@ -6,11 +6,19 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
-
+/*!
+ NSTableRowView subclass to allow the hilight of rows.
+ */
 @interface NPCategoriesTableRowView : NSTableRowView
 
+/*!
+ Flag to signal if the row should be highlited.
+ */
 @property (readwrite, nonatomic) BOOL hilite;
-@property (readwrite, nonatomic) BOOL ghostSelect;
+
+///*!
+// Flag to signal if the row should appear selected even if it's not. Disabled here.
+// */
+//@property (readwrite, nonatomic) BOOL ghostSelect;
 
 @end

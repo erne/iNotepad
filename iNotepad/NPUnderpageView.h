@@ -6,8 +6,9 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
-
+/*!
+ NSView subclass just to set the underPageBackgroundColor.
+ */
 @interface NPUnderpageView : NSView
 
 @end

@@ -12,52 +12,25 @@
 
 @dynamic delegate;
 
-- (id)initWithFrame:(NSRect)frame
-{
-    self = [super initWithFrame:frame];
-    if (self) {
-        // Initialization code here.
-    }
-    
-    return self;
-}
-
-- (id)initWithCoder:(NSCoder *)aDecoder
-{
-    self = [super initWithCoder:aDecoder];
-    if (self) {
-        // Initialization code here.
-    }
-    
-    return self;
-}
-
 - (void)dealloc
 {
     
+    // let go the views used for tab navigation
     self.nextTabView = nil;
     self.previousTabView = nil;
     
 }
-
-//- (void)selectRowIndexes:(NSIndexSet *)indexes byExtendingSelection:(BOOL)extend
-//{
-//    
-//    self.editing = NO;
-//    
-//    [super selectRowIndexes:indexes byExtendingSelection:extend];
-//    
-//}
 
 #pragma mark - Restoration methods
 
 - (NSString *)saveColumnsString
 {
 	
+    // create an empty string
 	NSString *saveString = @"";
 	
 	for (NSTableColumn *aColumn in self.tableColumns) {
-		
+		// for each colum make within curly brackets a comma separated string representing the identifier and the width of the column
 		saveString = [saveString stringByAppendingFormat:@"{%@, %f}", [aColumn identifier], [aColumn width]];
 		
 	}
@@ -70,14 +43,17 @@
 {
 	
 	if (!columnsSaveString) {
+        // make sure we have a string to play with
 		return;
 	}
 	
-	//NSLog(@"ColumnsSaveString: %@", columnsSaveString);
-	
+    // init a column
 	NSTableColumn *aColumn;
+    // init a string for the column identifier
 	NSString *colIdentifier;
-	float colWidth;
+    // init a CGfloat (aka double) for the column width
+	CGFloat colWidth;
+    // init two integers for the column position
 	NSInteger colPosition = 0, newPosition = 0;
 	
 	NSScanner *theScanner = [NSScanner scannerWithString:columnsSaveString];
@@ -87,7 +63,7 @@
 		if ([theScanner scanString:@"{" intoString:NULL] &&
 			[theScanner scanUpToString:@"," intoString:&colIdentifier] &&
 			[theScanner scanString:@"," intoString:NULL] &&
-			[theScanner scanFloat:&colWidth] &&
+			[theScanner scanDouble:&colWidth] &&
 			[theScanner scanString:@"}" intoString:NULL])
 		{
 			// get the column
@@ -95,7 +71,6 @@
             if (aColumn) {
                 // get current position
                 colPosition = [self columnWithIdentifier:colIdentifier];
-                //NSLog(@"Setting column: %@ with identfier: %@ to width: %f at position: %d", aColumn, colIdentifier, colWidth, newPosition);
                 // set the width
                 [aColumn setWidth:colWidth];
                 if (colPosition != newPosition  && newPosition < self.tableColumns.count) {
@@ -109,35 +84,14 @@
 	
 }
 
-//- (void)encodeRestorableStateWithCoder:(NSCoder *)coder
-//{
-//    
-//    NSLog(@"Skipping table state encoding");
-//    
-//    //    [super encodeRestorableStateWithCoder:coder];
-//    //
-//    //    NSLog(@"Window state: %@", [coder _blobForCurrentObject]);
-//
-//}
-
-//- (BOOL)acceptsFirstResponder
-//{
-//    
-//    if (self.disableTabEditing) {
-//        [self display];
-//        return YES;
-//    }
-//    
-//    return [super acceptsFirstResponder];
-//    
-//}
-
 - (void)keyDown:(NSEvent *)theEvent
 {
     
+    // get the characters in the event and ignore the modifiers
     NSString *characters = theEvent.charactersIgnoringModifiers;
     
     if (characters.length > 0) {
+        // make sure we have only one character passed by the event
         unichar key = [characters characterAtIndex:0];
         
         if (key == NSDeleteCharacter ||
@@ -151,12 +105,24 @@
             }
             
         } else if (self.disableTabEditing) {
-            
+            // we have to override the default tab editing behavior
             if (key == NSTabCharacter) {
-                [self.window makeFirstResponder:self.nextTabView];
+                if (self.nextTabView) {
+                    // we have a nextTabView set
+                    [self.window makeFirstResponder:self.nextTabView];
+                } else {
+                    // we have a nextTabView set
+                    [self.window makeFirstResponder:self.nextKeyView];
+                }
                 return;
             } else if (key == NSBackTabCharacter) {
-                [self.window makeFirstResponder:self.previousTabView];
+                if (self.previousTabView) {
+                    // we have a previousTabView set
+                    [self.window makeFirstResponder:self.previousTabView];
+                } else {
+                    // we have a nextTabView set
+                   [self.window makeFirstResponder:self.previousKeyView];
+                }
                 return;
             }
 
@@ -164,34 +130,19 @@
 
     }
 
+    // we didn't handle the event, let super handle it
     [super keyDown:theEvent];
 
 }
 
-//- (void)editColumn:(NSInteger)columnIndex row:(NSInteger)rowIndex withEvent:(NSEvent *)theEvent select:(BOOL)flag
-//{
-//    
-//	if (self.disableDoubleClickEditing && [theEvent type] == NSLeftMouseDown && [theEvent clickCount] > 1) {
-//		// we don't want to initiate an edit with double click
-//		if ([self.delegate respondsToSelector:@selector(doubleClickAtRow:column:)]) {
-//			// if our delegate handles the double click, tell him
-//			[self.delegate doubleClickAtRow:rowIndex column:columnIndex];
-//		}
-//		return;
-//	}
-//	
-//	[super editColumn:columnIndex row:rowIndex withEvent:theEvent select:flag];
-//	
-//}
-
 - (void)cancelOperation:(id)sender
 {
     
+    // let super do its job
     [super cancelOperation:sender];
-
-//    self.editing = NO;
     
     if (self.selectionHighlightStyle != NSTableViewSelectionHighlightStyleSourceList) {
+        // not a source list, all right
         return;
     }
     
@@ -201,103 +152,10 @@
     NSString *displayedValue = tableCellView.textField.stringValue;
     
     if (currentValue != displayedValue) {
+        // user canceled the edit but the diplayed value has not been correctly reverted to the object value
         tableCellView.textField.stringValue = currentValue;
     }
     
-    
 }
-
-//- (BOOL)validateProposedFirstResponder:(NSResponder *)responder forEvent:(NSEvent *)event
-//{
-//
-//    BOOL valid = [super validateProposedFirstResponder:responder forEvent:event];
-//    
-//    NSInteger row = [self rowForView:(NSView *)responder];
-//    if (valid && (row != self.selectedRow)) {
-//        NSResponder *firstResponder = self.window.firstResponder;
-//        if ([firstResponder isKindOfClass:[NSTextView class]]) {
-//            id delegate = [(NSTextView *)firstResponder delegate];
-//            if (delegate == responder) {
-//                [self.window makeFirstResponder:self];
-//            }
-//        }
-////        valid = NO;
-//    }
-//    
-//    return valid;
-//    
-//}
-
-//- (NSView *)nextKeyView
-//{
-//    
-////    NSView *view = [super nextKeyView];
-////    
-////    NSLog(@"Next key view for %@: %@", self, view);
-////    
-////    return view;
-//  
-////    if (!self.nextTabView) {
-////        return [super nextKeyView];
-////    }
-//
-//    // override with our settings
-//    return self.nextTabView;
-//    
-//}
-
-//- (NSView *)previousKeyView
-//{
-//    
-////    NSLog(@"Previous Key View: %@", [super previousKeyView]);
-////    
-////    if (!self.previousTabView) {
-////        return [super previousKeyView];
-////    }
-//
-//    // override with our settings
-//    return self.previousTabView;
-//    
-//}
-
-//- (void)_primitiveSetNextKeyView:(NSView *)next
-//{
-// 
-//    NSLog(@"Primitive Setting next key view for %@: %@", self, next);
-//    
-//    if ([next isKindOfClass:[NSScroller class]]) {
-//        NSLog(@"WARNING! SETTING A SCROLLER AS NEXT KEYVIEW");
-//    }
-//    
-//    [super performSelector:@selector(_primitiveSetNextKeyView:) withObject:next];
-//
-//}
-
-//- (void)setNextKeyView:(NSView *)next
-//{
-//    
-//    NSLog(@"Setting next key view for %@: %@", self, next);
-//    
-//    [super setNextKeyView:next];
-//
-////    NSLog(@"Next key view set for %@: %@", self, self.nextKeyView);
-//
-//}
-
-//- (void)insertBacktab:(id)sender
-//{
-//    
-//    NSLog(@"Backtab from: %@", sender);
-//
-//}
-
-#pragma mark - Text Field Delegate
-
-//- (void)textDidBeginEditing:(NSNotification *)notification
-//{
-//    
-//    self.editing = YES;
-//    
-//}
 
 @end

@@ -80,12 +80,12 @@
         
 		// get the representation of the image in the view
 		NSImageRep *image = [[self.sourceImageView image] bestRepresentationForRect:NSZeroRect
-																   context:nil
-																	 hints:nil];
+                                                                            context:nil
+                                                                              hints:nil];
 		if (image) {
 			float x = 0, y = 0;
 			NSSize imageSize = [image size];
-			// if image has different size from the view
+			// if image size differs from the view size
 			if (!NSEqualSizes(imageSize, sourceFrame.size)) {
 				// figure out the size of the image diplayed in the view
 				switch ([self.sourceImageView imageScaling]) {
@@ -181,7 +181,8 @@
 				  fraction:0.85];
         
 		if (self.welcomeString) {
-			
+			// got a string to draw beneath the image
+            // we draw it with bold system font at 30 size, a property for custom font and size could be implemented
 			NSDictionary *textAttributes = [NSDictionary dictionaryWithObjectsAndKeys: [NSFont boldSystemFontOfSize:30], NSFontAttributeName, nil];
 			
 			NSSize stringSize = [self.welcomeString sizeWithAttributes:textAttributes];
@@ -215,6 +216,7 @@
 			
 			[NSGraphicsContext restoreGraphicsState];
 			
+            // set a shadow for the text image we're about to draw
 			NSShadow *theShadow =[[NSShadow alloc] init];
 			[theShadow setShadowOffset:NSMakeSize(0.0, -2.0)];
 			[theShadow setShadowBlurRadius:2.0];
@@ -234,21 +236,22 @@
 			[NSGraphicsContext restoreGraphicsState];
 			
 			if (self.commentString) {
+                // got a comment string to be drawn beneath the main string
+                // we draw it with system font at system size, a property for custom font and size could be implemented
 				NSDictionary *versionAttributes = [NSDictionary dictionaryWithObjectsAndKeys:
                                                    [NSFont systemFontOfSize:[NSFont systemFontSize]], NSFontAttributeName,
                                                    [NSColor darkGrayColor], NSForegroundColorAttributeName, nil];
+                // draw it centered beneath the main string
 				NSSize versionSize = [self.commentString sizeWithAttributes:versionAttributes];
 				NSRect versionRect = NSMakeRect(NSMinX(stringRect) + NSWidth(stringRect)/2 - versionSize.width/2, NSMinY(stringRect) - versionSize.height, versionSize.width, versionSize.height);
 				
 				[self.commentString drawInRect:versionRect withAttributes:versionAttributes];
 			}
 			
-			//[welcomeString drawInRect:stringRect withAttributes:textAttributes];
-			
 		}
         
 	} else {
-		
+		// no image set, just draw the gradient
 		if (self.endingColor != nil && ![self.startingColor isEqual:self.endingColor]) {
             // Fill view with a top-down gradient
 			// from startingColor to endingColor

@@ -12,9 +12,24 @@
 
 @interface NPFlashingView ()
 
+/*!
+ Flag to signal we're working to flip the image.
+ */
 @property (readwrite) BOOL flipping;
+
+/*!
+ Store here the original image.
+ */
 @property (readwrite, copy) NSImage *baseImage;
+
+/*!
+ Store here the context data to be passed to the delegate calls.
+ */
 @property (readwrite, copy) id contextData;
+
+/*!
+ Our animation object.
+ */
 @property (strong) NSViewAnimation *myAnimation;
 
 @end
@@ -26,6 +41,7 @@
 {
     self = [super initWithCoder:aDecoder];
     if (self) {
+        // default an opacity of .75
         self.opacity = .75;
     }
     return self;
@@ -35,18 +51,22 @@
 {
     self = [super initWithFrame:frameRect];
     if (self) {
+        // default an opacity of .75
         self.opacity = .75;
     }
     return self;
 }
 
+// override the setImage method of NSImageView
 - (void)setImage:(NSImage *)newImage
 {
     
     if (!self.flipping) {
+        // we're not flipping, so store this as the original image to work with
         self.baseImage = newImage;
     }
     
+    // set the image to be shown
     [super setImage:newImage];
     
 }
@@ -55,36 +75,64 @@
 {
     
     if (!self.image) {
+        // no image to play with
         return;
     }
     
     if (!self.baseImage) {
+        // make sure we have an image stored as original
         self.baseImage = self.image;
     }
     
+    // set the signal flag
     self.flipping = YES;
     
+    // work with our base image
+    
+    // get the image size
     NSSize size = self.baseImage.size;
+    
+    // init an empty image of that size
     NSImage *flippedImage = [[NSImage alloc] initWithSize:size];
-    [flippedImage lockFocus];
     
-    if (flipped) {
-        NSAffineTransform *transform = [NSAffineTransform transform];
-        [transform translateXBy:0 yBy:size.height];
-        [transform scaleXBy:1 yBy:-1];
-        [transform concat];
+    // draw into it
+    @try {
+        [flippedImage lockFocus];
+        
+        if (flipped) {
+            // we want to flip it, build the appropriate transform
+            NSAffineTransform *transform = [NSAffineTransform transform];
+            [transform translateXBy:0 yBy:size.height];
+            [transform scaleXBy:1 yBy:-1];
+            
+            // add the transform to the graphic context
+            [transform concat];
+        }
+        
+        // draw the base image into the graphic context, that is our flipped image
+        [self.baseImage drawAtPoint:NSZeroPoint
+                           fromRect:NSMakeRect(0, 0, size.width, size.height)
+                          operation:NSCompositeDestinationOver
+                           fraction:1.0];
+        
+        // drawing done, reset the graphic context
+        [flippedImage unlockFocus];
+        
+        // set the image to be displayed
+        self.image = flippedImage;
+
     }
-    
-    [self.baseImage drawAtPoint:NSZeroPoint
-                       fromRect:NSMakeRect(0, 0, size.width, size.height)
-                      operation:NSCompositeDestinationOver
-                       fraction:1.0];
-    
-    [flippedImage unlockFocus];
-    
-    self.image = flippedImage;
-    
-    self.flipping = NO;
+    @catch (NSException *exception) {
+        
+        NSLog(@"setFlipped failed with exception: %@, %@", exception.name, exception.reason);
+        
+    }
+    @finally {
+        
+        // clear the signal flag
+        self.flipping = NO;
+
+    }
     
 }
 
@@ -108,7 +156,7 @@
     
 }
 
-- (void)flashWithCompletionHandler:(AnimationCompletionBlock)completionHandler
+- (void)flashWithCompletionHandler:(void(^)())completionHandler
 {
  
     BOOL hide = ([self isHidden] ? NO : YES);

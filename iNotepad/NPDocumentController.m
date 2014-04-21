@@ -196,9 +196,10 @@
 - (void)documentActivateNotification:(NSNotification *)notification
 {
     
-    // the delegate of the History menu must be the main window controller of the frontmost document
-    id delegate = [notification.object mainWindowController];
-    [self.historyMenu setDelegate:delegate];
+    if ([notification.object respondsToSelector:@selector(delegateForHistoryMenu)]) {
+        // the delegate of the History menu for the frontmost document
+        [self.historyMenu setDelegate:[notification.object delegateForHistoryMenu]];
+    }
 
 }
 

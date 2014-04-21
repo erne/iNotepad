@@ -12,9 +12,17 @@
 @class NPNote;
 
 /*!
+ @class NPCategory
+ 
  NPCategory is a subclass of the managed object class that mantains a relationship toward notes
  */
 @interface NPCategory : NSManagedObject
+{
+    
+    // flag to signal we're being refreshed
+    BOOL _refreshing;
+    
+}
 
 @property (nonatomic, retain) NSString * categoryID;
 @property (nonatomic, retain) NSString * categoryName;
@@ -28,5 +36,9 @@
 - (void)removeNotesObject:(NPNote *)value;
 - (void)addNotes:(NSSet *)values;
 - (void)removeNotes:(NSSet *)values;
+
+
+- (void)refresh;
+- (BOOL)isRefreshing;
 
 @end

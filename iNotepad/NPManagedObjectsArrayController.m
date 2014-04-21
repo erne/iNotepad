@@ -13,13 +13,15 @@
 - (BOOL)indexValid:(NSInteger)rowIndex
 {
 	
-	return [NPGlobalConstants indexValid:rowIndex inArray:[self arrangedObjects]];
+    // call generic global check
+	return [self.arrangedObjects indexValid:rowIndex];
 	
 }
 
 - (BOOL)canDelete
 {
     
+    // call super implementation
     return [super canRemove];
     
 }
@@ -27,9 +29,12 @@
 - (NSArray *)selectedObjectsIDs
 {
     
+    // get the selected objects array
     NSArray *selectedObjects = self.selectedObjects;
+    // init an array to hold the NSManagedObjectID objects
     NSMutableArray *IDs = [NSMutableArray arrayWithCapacity:selectedObjects.count];
     for (NSManagedObject *obj in selectedObjects) {
+        // add the ID
         [IDs addObject:obj.objectID];
     }
     
@@ -41,10 +46,12 @@
 - (NSArray *)selectedObjectsIDURIRepresentations
 {
     
+    // get the selected objects array
     NSArray *selectedObjects = self.selectedObjects;
+    // init an array to hold the NSURL objects
     NSMutableArray *IDURIs = [NSMutableArray arrayWithCapacity:selectedObjects.count];
     for (NSManagedObject *obj in selectedObjects) {
-//        [IDURIs addObject:[obj identifier]];
+        // add the URL
         [IDURIs addObject:obj.objectID.URIRepresentation];
     }
     
@@ -56,17 +63,9 @@
 - (void)deleteArrangedObjects
 {
 
+    // ask super to remove the objects
     [self removeObjects:self.arrangedObjects];
     
 }
-
-//- (void)rearrangeObjects
-//{
-//
-//    [super rearrangeObjects];
-//
-////    [[NSNotificationCenter defaultCenter] postNotificationName:@"objectsRearranged" object:self];
-//    
-//}
 
 @end

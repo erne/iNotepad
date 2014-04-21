@@ -11,6 +11,8 @@
 
 
 /*!
+ @class NPDocumentPreference
+ 
  NPDocumentPreference is a subclass of the managed object class that holds data needed to manage persistence on a document basis
  */
 @interface NPDocumentPreference : NSManagedObject

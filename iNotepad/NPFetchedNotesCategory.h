@@ -11,6 +11,8 @@
 #import "NPCategory.h"
 
 /*!
+ @class NPFetchedNotesCategory
+
  NPFetchedNotesCategory is a subclass of the NPCategory managed object class
  fetches the related notes using the predicate (transformable) attribute
  and stores them in the (transient undefined) fetchedNotes attribute

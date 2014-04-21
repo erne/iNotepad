@@ -17,17 +17,25 @@
 @dynamic position;
 @dynamic notes;
 
-
-/*
- Override the categoryName attribute setter, this way we're able to set a proper undo action name.
- */
-- (void)setCategoryName:(NSString *)categoryName
+- (void)refresh
 {
-        
-    [self willChangeValueForKey:@"categoryName"];
-    [self.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Change Category Name", @"Undo Change Category Name")];
-    [self setPrimitiveValue:categoryName forKey:@"categoryName"];
-    [self didChangeValueForKey:@"categoryName"];
+    
+    // avoid recursive refresh calls
+    if (!_refreshing) {
+        // set the signal flag
+        _refreshing = YES;
+        // tell the context to do the refresh
+        [self.managedObjectContext refreshObject:self mergeChanges:YES];
+        // clear the signal flag
+        _refreshing = NO;
+    }
+    
+}
+
+- (BOOL)isRefreshing
+{
+    
+    return _refreshing;
     
 }
 

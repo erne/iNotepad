@@ -11,25 +11,96 @@
 @interface NPScopeBar ()
 
 // utility methods
+/*!
+ This method will retrieve the requested layout constraint applied between the passed view and its the super view.
+ @param view
+ The view whose constraints we're interested to.
+ @param withAttribute
+ The constraint attribute we're interested to.
+ */
 - (NSLayoutConstraint *)superviewConstraintForView:(NSView *)view withAttribute:(NSLayoutAttribute)attribute;
+
+/*!
+ Private method to show the scope bar animating it if requested.
+ @param animate
+ YES if we want to animate the process.
+ */
+- (void)showAnimating:(BOOL)animate;
+
+/*!
+ Private method to hide the scope bar animating it if requested.
+ @param animate
+ YES if we want to animate the process.
+*/
+- (void)hideAnimating:(BOOL)animate;
+
+/*!
+ This method will apply the appropriate value to the constraint with passed attribute.
+ @param attribute
+ The constraint attribute we want to modify, could be top or bottom constraint.
+ @param hide
+ YES if we want to hide the scope bar, NO if we want to show it.
+ @param animate
+ YES if we want to animate the process.
+ */
 - (BOOL)applyConstraintForAttribute:(NSLayoutAttribute)attribute
                              hiding:(BOOL)hide
                           animating:(BOOL)animate;
+
+/*!
+ This method will try to remove as much disposable subview elements as needed to fit the scope bar size.
+ */
 - (void)shrinkView;
+
+/*!
+ This method will try to add as much disposable subview elements as fit the scope bar size.
+ */
 - (void)expandView;
+
+/*!
+ Returns the total width of all the visible subviews in the scope bar.
+ */
 - (NSUInteger)visibleSubviewsWidth;
 
+/*!
+ This flag will be YES if the scope bar should be hidden after the completion of the animation.
+ */
 @property BOOL shouldHide;
 
+/*!
+ This property will hold the computed minimum width required to display all the currently visible subviews.
+ */
 @property NSUInteger subviewsMinimumWidth;
+
+/*!
+ Used to keep track of how many subviews are currently hidden.
+ */
 @property NSUInteger hiddenCount;
+
+/*!
+ Used to hold the list of subviews that can be safely hidden, such as labels.
+ */
 @property NSMutableArray *disposableItems;
 
-@property NSViewAnimation *myAnimation;
+/*!
+ The animation that will hide/show the Scope bar.
+ */
+@property NSViewAnimation *scopebarAnimation;
+
+/*!
+ Flag signaling we got an animation in progress.
+ */
 @property BOOL animating;
 
+/*!
+ Some arbitrary data to be passed to the delegate once toggle has completed.
+ */
 @property (copy) id contextData;
-@property (copy, nonatomic) AnimationCompletionBlock completionBlock;
+
+/*!
+ A block to be executed once toggle has completed.
+ */
+@property (copy, nonatomic) void(^completionBlock)();
 
 @end
 
@@ -39,6 +110,7 @@
 
 - (id)initWithFrame:(NSRect)frameRect {
 	if ((self = [super initWithFrame:frameRect])) {
+        // default is a grey gradient
 		[self setStartingColor:[NSColor colorWithCalibratedWhite:0.75 alpha:1.0]];
 		[self setEndingColor:[NSColor colorWithCalibratedWhite:0.90 alpha:1.0]];
 		[self setBorderColor:[NSColor colorWithCalibratedWhite:0.69 alpha:1.0]];
@@ -57,16 +129,20 @@
 	
     [super awakeFromNib];
     
-	self.subviewsMinimumWidth = [self visibleSubviewsWidth];  //init minimum width
+    // init the minimum width
+	self.subviewsMinimumWidth = [self visibleSubviewsWidth];
+	
+    // start with the hidden state
+    [self hideAnimating:NO];
     
     if ([self.delegate respondsToSelector:@selector(viewDidLoad)]) {
+        // tell it to the delegate
         [self.delegate viewDidLoad];
     }
 	
-   [self hideAnimating:NO];
-	
 }
 
+// broken for some unknown reason
 //- (BOOL)mouseDownCanMoveWindow
 //{
 //    return self.allowWindowDrag;
@@ -89,6 +165,7 @@
 	lineRect.size.height = 1.0;
 	[self.borderColor set];
 	NSRectFill(lineRect);
+    
 }
 
 - (void)resizeSubviewsWithOldSize:(NSSize)oldSize
@@ -101,28 +178,10 @@
 		return;
 	}
 	
+    // try to optimize the resized bar
     [self adjustView];
     
     return;
-    
-	NSUInteger barWidth = self.frame.size.width;
-	if (oldSize.width > barWidth) {
-		// check to see if we need to hide something
-		if (barWidth < self.subviewsMinimumWidth) {
-			if (self.hiddenCount < self.disposableItems.count) {
-				// well something must be done
-				[self shrinkView];
-			}
-		}
-	} else if (oldSize.width < barWidth) {
-		if (barWidth >= self.subviewsMinimumWidth) {
-			if (self.hiddenCount > 0) {
-				// well something must be done
-				[self expandView];
-			}
-		}
-	}
-	
 	
 }
 
@@ -130,15 +189,19 @@
 - (NSLayoutConstraint *)superviewConstraintForView:(NSView *)view withAttribute:(NSLayoutAttribute)attribute
 {
     
-    // try to find it ourselves
+    // get the superview constraints
     NSArray *constraints = view.superview.constraints;
     for (NSLayoutConstraint *constraint in constraints) {
         if (constraint.firstItem == view) {
+            // this constraint refers to the passed view
             if (constraint.firstAttribute == attribute) {
+                // the attribute matches
                 return constraint;
             }
         } else if (constraint.secondItem == view) {
+            // this constraint refers to the passed view
             if (constraint.secondAttribute == attribute) {
+                // the attribute matches
                 return constraint;
             }
         }
@@ -148,15 +211,292 @@
     
 }
 
+- (void)showAnimating:(BOOL)animate
+{
+	
+	if (![self isHidden]) {
+        // we're already visible
+		return;
+	}
+    
+    if (self.isAnimating) {
+        // abort when animation is in progress
+        return;
+    }
+    
+    // first try the constraint animation
+    if ([self applyConstraintForAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)
+                                   hiding:NO
+                                animating:animate]) {
+        
+        // we're done
+        return;
+        
+    }
+	
+    // resort to old frame method
+    
+    self.shouldHide = NO;
+    
+    // get the bar frame
+	NSRect myFrame = self.frame;
+    CGFloat offset = myFrame.size.height;
+	if (self.hideSlidingToBottom) {
+        // slide up from bottom, add the frame height to the origin
+        if (self.isFlipped) {
+            // subtract if flipped
+            offset = -offset;
+        }
+	} else {
+        // slide down from top, subtract the frame height to the origin
+        if (!self.isFlipped) {
+            // subtract if not flipped
+            offset = -offset;
+        }
+	}
+    
+	myFrame.origin.y = myFrame.origin.y + offset;
+    
+	if (animate) {
+        // set up an animation dictionary
+		NSMutableDictionary *myDictionary = [NSMutableDictionary dictionaryWithCapacity:2];
+		myDictionary[NSViewAnimationTargetKey] = self;
+		// enlarge
+		myDictionary[NSViewAnimationEndFrameKey] = [NSValue valueWithRect:myFrame];
+		
+        //set up an animations array
+		NSArray *viewAnimations;
+		
+		if (self.attachedView) {
+			
+            // got an attached view to resize along with the bar, get its frame
+			NSRect otherFrame = self.attachedView.frame;
+            // subtract our height to its height
+			otherFrame.size.height = otherFrame.size.height - myFrame.size.height - 1;
+            
+            if ((self.hideSlidingToBottom && !self.attachedView.isFlipped) ||
+                (!self.hideSlidingToBottom && self.attachedView.isFlipped)) {
+                // we're sliding up from the bottom and attached view is not flipped, so push up the attached view's origin or we're sliding down from the top and attached view is flipped, so push down the attached view's origin
+                otherFrame.origin.y = otherFrame.origin.y + myFrame.size.height + 1;
+            }
+            
+			// set up another animation dictionary
+			NSMutableDictionary *otherDictionary = [NSMutableDictionary dictionaryWithCapacity:2];
+			[otherDictionary setObject:self.attachedView forKey:NSViewAnimationTargetKey];
+			// shrink
+			[otherDictionary setObject:[NSValue valueWithRect:otherFrame]
+								forKey:NSViewAnimationEndFrameKey];
+			
+            // fill the animations array
+			viewAnimations = @[myDictionary, otherDictionary];
+			
+		} else {
+			// fill the animations array
+			viewAnimations = @[myDictionary];
+			
+		}
+        
+		if ([self.scopebarAnimation isAnimating]) {
+			[self.scopebarAnimation stopAnimation];
+			while (self.scopebarAnimation) {
+				// loop wait for animation to be destroyed
+			}
+		}
+		
+		// create the animation
+		self.scopebarAnimation = [[NSViewAnimation alloc] initWithViewAnimations:viewAnimations];
+		[self.scopebarAnimation setDelegate:self];
+		
+		// add some attributes
+		[self.scopebarAnimation setDuration:0.25];
+		[self.scopebarAnimation setAnimationCurve:NSAnimationEaseIn];
+		
+        // let's show the bar
+		[self setHidden:NO];
+		
+        // set the animating flag
+        self.animating = YES;
+        
+        // run the animation
+		[self.scopebarAnimation startAnimation];
+		
+		
+	} else {
+		
+		// no animation required
+		if (self.attachedView) {
+			
+            // got an attached view to resize along with the bar, get its frame
+			NSRect otherFrame = self.attachedView.frame;
+            // subtract our height to its height
+			otherFrame.size.height = otherFrame.size.height - myFrame.size.height - 1;
+            
+            if ((self.hideSlidingToBottom && !self.attachedView.isFlipped) ||
+                (!self.hideSlidingToBottom && self.attachedView.isFlipped)) {
+                // we're sliding up from the bottom and attached view is not flipped, so push up the attached view's origin or we're sliding down from the top and attached view is flipped, so push down the attached view's origin
+                otherFrame.origin.y = otherFrame.origin.y + myFrame.size.height + 1;
+            }
+            
+            // set the frame of the attached view
+			[self.attachedView setFrame:otherFrame];
+			[self.attachedView setNeedsDisplay:YES];
+            
+		}
+		
+        // set our frame
+		[self setFrame:myFrame];
+		[self setHidden:NO];
+		[self setNeedsDisplay:YES];
+		
+	}
+	
+}
+
+- (void)hideAnimating:(BOOL)animate
+{
+	
+	if ([self isHidden]) {
+        // we're hidden already
+		return;
+	}
+    
+    if (self.isAnimating) {
+        // abort when animation is in progress
+        return;
+    }
+    
+    // first try the constraint animation
+    if ([self applyConstraintForAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)
+                                   hiding:YES
+                                animating:animate]) {
+        
+        // we're done
+        return;
+        
+    }
+    
+    // resort to old frame method
+	
+    // set the hide flag so bar will be hidden once the animation completes
+    self.shouldHide = YES;
+    
+	NSRect myFrame = self.frame;
+    CGFloat offset = myFrame.size.height;
+	if (self.hideSlidingToBottom) {
+        // slide down to bottom, subtract the frame height to the origin
+        if (!self.isFlipped) {
+            // subtract if not flipped
+            offset = -offset;
+        }
+	} else {
+        // slide up to top, add the frame height to the origin
+        if (self.isFlipped) {
+            // subtract if flipped
+            offset = -offset;
+        }
+	}
+    
+	myFrame.origin.y = myFrame.origin.y + offset;
+	
+	if (animate) {
+		NSMutableDictionary *myDictionary = [NSMutableDictionary dictionaryWithCapacity:2];
+		myDictionary[NSViewAnimationTargetKey] =self;
+		// shrink
+		myDictionary[NSViewAnimationEndFrameKey] =[NSValue valueWithRect:myFrame];
+		
+		NSArray *viewAnimations;
+		
+		if (self.attachedView) {
+			
+            // got an attached view to resize along with the bar, get its frame
+			NSRect otherFrame = self.attachedView.frame;
+            // add our height to its height
+			otherFrame.size.height = otherFrame.size.height + myFrame.size.height + 1;
+			
+            if ((self.hideSlidingToBottom && !self.attachedView.isFlipped) ||
+                (!self.hideSlidingToBottom && self.attachedView.isFlipped)) {
+                // we're sliding down to the bottom and attached view is not flipped, so pull down the attached view's origin or we're sliding down from the top and attached view is flipped, so pull up the attached view's origin
+                otherFrame.origin.y = otherFrame.origin.y - myFrame.size.height - 1;
+            }
+			
+			// set up another animation dictionary
+			NSMutableDictionary *otherDictionary = [NSMutableDictionary dictionaryWithCapacity:2];
+			otherDictionary[NSViewAnimationTargetKey] = self.attachedView;
+			// enlarge
+			otherDictionary[NSViewAnimationEndFrameKey] = [NSValue valueWithRect:otherFrame];
+			
+            // fill the animations array
+			viewAnimations = @[myDictionary, otherDictionary];
+			
+		} else {
+			
+            // fill the animations array
+			viewAnimations = @[myDictionary];
+			
+		}
+        
+		if ([self.scopebarAnimation isAnimating]) {
+			[self.scopebarAnimation stopAnimation];
+			while (self.scopebarAnimation) {
+				// loop wait for the delegate to do its job
+			}
+		}
+		
+		// create the animation
+		self.scopebarAnimation = [[NSViewAnimation alloc] initWithViewAnimations:viewAnimations];
+		[self.scopebarAnimation setDelegate:self];
+		
+		// add some attributes
+		[self.scopebarAnimation setDuration:0.25];
+		[self.scopebarAnimation setAnimationCurve:NSAnimationEaseIn];
+		
+        // set the animating flag
+        self.animating = YES;
+		
+        // run the animation
+		[self.scopebarAnimation startAnimation];
+		
+	} else {
+        
+		// no animation required
+		if (self.attachedView) {
+			
+            // got an attached view to resize along with the bar, get its frame
+			NSRect otherFrame = [self.attachedView frame];
+            // add our height to its height
+			otherFrame.size.height = otherFrame.size.height + myFrame.size.height + 1;
+			
+            if ((self.hideSlidingToBottom && !self.attachedView.isFlipped) ||
+                (!self.hideSlidingToBottom && self.attachedView.isFlipped)) {
+                // we're sliding down to the bottom and attached view is not flipped, so pull down the attached view's origin or we're sliding down from the top and attached view is flipped, so pull up the attached view's origin
+                otherFrame.origin.y = otherFrame.origin.y - myFrame.size.height - 1;
+            }
+            
+            // set the frame of the attached view
+			[self.attachedView setFrame:otherFrame];
+			[self.attachedView setNeedsDisplay:YES];
+			
+		}
+		
+        // set our frame
+		[self setHidden:YES];
+		[self setFrame:myFrame];
+		[self setNeedsDisplay:YES];
+		
+	}
+	
+}
+
 - (BOOL)applyConstraintForAttribute:(NSLayoutAttribute)attribute
                              hiding:(BOOL)hide
                           animating:(BOOL)animate
 {
     
-    // ScopeBar constraints
+    // ScopeBar constraint
     NSLayoutConstraint *scopeBarConstraint;
     
     if ([self.delegate respondsToSelector:@selector(scopeBarConstraint)]) {
+        // get it from the delegate
         scopeBarConstraint = self.delegate.scopeBarConstraint;
     } else {
         // try to find it ourselves
@@ -170,44 +510,53 @@
         NSLayoutConstraint *attachedViewConstraint;
         
         if ([self.delegate respondsToSelector:@selector(attachedViewConstraint)]) {
+            // get it from the delegate
             attachedViewConstraint = self.delegate.attachedViewConstraint;
         } else {
             // try to find it ourselves
             if (self.attachedView) {
                 attachedViewConstraint = [self superviewConstraintForView:self.attachedView
-                                                            withAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)];
+                                                            withAttribute:attribute];
             }
         }
         
         if (attachedViewConstraint) {
             // we're all set, let's go
             
+            // the offset is the height of the scope bar
             CGFloat offset = self.bounds.size.height;
             if (hide) {
+                // hiding means negative offset
                 offset = -offset;
             }
             
             if (animate) {
+                // aniation required, perform it on group block
                 [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
                     
+                    // set the signal flag
                     self.animating = YES;
                     
                     if (!hide) {
+                        // make the scope bar visible
                         [self setHidden:NO];
                     }
+                    // tell the constraints animator to add the offset value to the constants
                     [scopeBarConstraint.animator setConstant:scopeBarConstraint.constant + offset];
                     [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant + offset];
                     
                 } completionHandler:^{
                     
                     if (hide) {
+                        // time to hide the scope bar
                         [self setHidden:YES];
                     }
+                    // we're done, tell it to the world
                     [self animationDidEnd:nil];
                     
                 }];
             } else {
-                
+                // no animation required, just set the appropriate values
                 [self setHidden:hide];
                 [scopeBarConstraint setConstant:scopeBarConstraint.constant + offset];
                 [attachedViewConstraint setConstant:attachedViewConstraint.constant + offset];
@@ -247,27 +596,18 @@
     
 	// try to fit all items inside the bar
 	NSUInteger barWidth = [self frame].size.width;
-//	NSUInteger lastX = 0;
 	for (NSView *view in [self subviews]) {
 		if ((barWidth < self.subviewsMinimumWidth) && [self.disposableItems containsObject:view]) {
 			// we are short of space so get rid of disposable items
 			if (![view isHidden]) {
 				// we can hide this view
 				NSRect frame = [view frame];
-//				lastX = frame.origin.x;
+                // update the required minimum width
 				self.subviewsMinimumWidth = self.subviewsMinimumWidth - (frame.size.width + ITEMS_PADDING);
 				[view setHidden:YES];
+                // update count of hidden items
 				self.hiddenCount++;
 			}
-//		} else if (lastX > 0) {
-//			if ([view autoresizingMask] & NSViewMaxXMargin) {
-//				// need to relocate this item
-//				NSRect newFrame = [view frame];
-//				newFrame.origin.x = lastX;  // + ITEMS_PADDING;
-//				[view setFrame:newFrame];
-//				[view setNeedsDisplay:YES];
-//				lastX = newFrame.origin.x + newFrame.size.width + ITEMS_PADDING;				
-//			}
 		}
 	}
 	
@@ -277,7 +617,6 @@
 {
 	
 	// we got room to spare
-//	NSUInteger lastX = 0;
 	NSUInteger count = self.disposableItems.count;
 	for (NSInteger i = count; i > 0; i--) {
 		NSView *disposableView = self.disposableItems[i - 1];
@@ -288,21 +627,14 @@
 				for (NSView *view in [self subviews]) {
 					if (view == disposableView) {
 						NSRect frame = view.frame;
-//						lastX = frame.origin.x + frame.size.width + ITEMS_PADDING;
+                        // update the required minimum width
 						self.subviewsMinimumWidth = self.subviewsMinimumWidth + frame.size.width + ITEMS_PADDING;
+                        // show the view
 						[view setHidden:NO];
+                        // update count of hidden items
 						self.hiddenCount--;
-//					} else if (lastX > 0) {
-//						if (view.autoresizingMask & NSViewMaxXMargin) {
-//							NSRect frame = view.frame;
-//							frame.origin.x = lastX;
-//							[view setFrame:frame];
-//							[view setNeedsDisplay:YES];
-//							lastX = lastX + frame.size.width + ITEMS_PADDING;
-//						}
 					}
 				}
-				
 			}
 			break;
 		}
@@ -315,7 +647,8 @@
 - (void)adjustView
 {
 		
-	self.subviewsMinimumWidth = [self visibleSubviewsWidth];
+	// update the required minimum width
+    self.subviewsMinimumWidth = [self visibleSubviewsWidth];
 
 	NSUInteger barWidth = self.frame.size.width;
 	// check to see if we need to hide something
@@ -333,354 +666,6 @@
 	
 }
 
-- (void)showAnimating:(BOOL)animate
-{
-	
-	if (![self isHidden]) {
-		return;
-	}
-    
-    if ([self applyConstraintForAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)
-                                   hiding:NO
-                                animating:animate]) {
-        
-        // we're done
-        return;
-        
-    }
-    
-//    // ScopeBar constraints
-//    NSLayoutConstraint *scopeBarConstraint;
-//
-//    if ([self.delegate respondsToSelector:@selector(scopeBarConstraint)]) {
-//        scopeBarConstraint = self.delegate.scopeBarConstraint;
-//    } else {
-//        // try to find it ourselves
-//        scopeBarConstraint = [self superviewConstraintForView:self
-//                                                   withAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)];
-//    }
-//    
-//    if (scopeBarConstraint) {
-//                
-//        // attached view constraints
-//        NSLayoutConstraint *attachedViewConstraint;
-//        
-//        if ([self.delegate respondsToSelector:@selector(attachedViewConstraint)]) {
-//            attachedViewConstraint = self.delegate.attachedViewConstraint;
-//        } else {
-//            // try to find it ourselves
-//            if (self.attachedView) {
-//                attachedViewConstraint = [self superviewConstraintForView:self.attachedView
-//                                                            withAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)];
-//            }
-//        }
-//
-//        if (attachedViewConstraint) {
-//            CGFloat offset = self.bounds.size.height;
-//            //        if (self.hideSlidingToBottom) {
-//            //            offset = - offset;
-//            //        }
-//            if (animate) {
-//                [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
-//                    
-//                    [self setHidden:NO];
-//                    [scopeBarConstraint.animator setConstant:scopeBarConstraint.constant + offset];
-//                    [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant + offset];
-//                    
-//                } completionHandler:^{
-//                    
-//                    [self animationDidEnd:nil];
-//                    
-//                }];
-//            } else {
-//                
-//                [self setHidden:NO];
-//                [scopeBarConstraint setConstant:scopeBarConstraint.constant + offset];
-//                [attachedViewConstraint setConstant:attachedViewConstraint.constant + offset];
-//                
-//            }
-//            
-//            // we're done!
-//            return;
-//
-//        }
-//        
-//        
-//    }
-	
-    // resort to old frame method
-
-    self.shouldHide = NO;
-    
-	NSRect myFrame = self.frame;
-	if (self.hideSlidingToBottom) {
-		myFrame.origin.y = myFrame.origin.y + myFrame.size.height;
-	} else {
-		myFrame.origin.y = myFrame.origin.y - myFrame.size.height;
-	}
-//	if (myFrame.origin.y > 0) {
-//		myFrame.origin.y = myFrame.origin.y - myFrame.size.height;
-//	} else {
-//		myFrame.origin.y = myFrame.origin.y + myFrame.size.height;
-//	}
-	
-	if (animate) {
-		NSMutableDictionary *myDictionary = [NSMutableDictionary dictionaryWithCapacity:2];
-		myDictionary[NSViewAnimationTargetKey] = self;
-		// enlarge
-		myDictionary[NSViewAnimationEndFrameKey] = [NSValue valueWithRect:myFrame];
-		
-		NSArray *viewAnimations;
-		
-		if (self.attachedView) {
-			
-			NSRect otherFrame = self.attachedView.frame;
-			otherFrame.size.height = otherFrame.size.height - myFrame.size.height - 1;
-
-            if (self.hideSlidingToBottom && !self.isFlipped) {
-                otherFrame.origin.y = otherFrame.origin.y + myFrame.size.height + 1;
-            }
-//			if (myFrame.origin.y <= 0) {
-//				otherFrame.origin.y = otherFrame.origin.y + myFrame.size.height + 1;
-//			}
-
-			
-			NSMutableDictionary *otherDictionary = [NSMutableDictionary dictionaryWithCapacity:2];
-			[otherDictionary setObject:self.attachedView forKey:NSViewAnimationTargetKey];
-			// shrink
-			[otherDictionary setObject:[NSValue valueWithRect:otherFrame]
-								forKey:NSViewAnimationEndFrameKey];
-			
-			viewAnimations = @[myDictionary, otherDictionary];
-			
-		} else {
-			
-			viewAnimations = @[myDictionary];
-			
-		}
-
-		if ([self.myAnimation isAnimating]) {
-			[self.myAnimation stopAnimation];
-			while (self.myAnimation) {
-				// loop wait for animation to be destroyed
-			}
-		}
-		
-		// create the animation
-		self.myAnimation = [[NSViewAnimation alloc] initWithViewAnimations:viewAnimations];
-		[self.myAnimation setDelegate:self];
-		
-		// add some attributes
-		[self.myAnimation setDuration:0.25];
-		[self.myAnimation setAnimationCurve:NSAnimationEaseIn];
-		
-		[self setHidden:NO];
-		
-        self.animating = YES;
-        
-		[self.myAnimation startAnimation];
-		
-		
-	} else {
-		
-		// no animation required
-		if (self.attachedView) {
-			
-			NSRect otherFrame = [self.attachedView frame];
-			otherFrame.size.height = otherFrame.size.height - myFrame.size.height - 1;
-
-            
-            if (self.hideSlidingToBottom && !self.isFlipped) {
-                otherFrame.origin.y = otherFrame.origin.y + myFrame.size.height + 1;
-            }
-//            if (myFrame.origin.y <= 0) {
-//				otherFrame.origin.y = otherFrame.origin.y + myFrame.size.height + 1;
-//			}
-
-			[self.attachedView setFrame:otherFrame];
-			[self.attachedView setNeedsDisplay:YES];
-									
-		}
-		
-		[self setFrame:myFrame];
-		[self setHidden:NO];
-		[self setNeedsDisplay:YES];
-		
-	}
-	
-}
-
-- (void)hideAnimating:(BOOL)animate
-{
-	
-	if ([self isHidden]) {
-		return;
-	}
-    
-    if ([self applyConstraintForAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)
-                                   hiding:YES
-                                animating:animate]) {
-        
-        // we're done
-        return;
-        
-    }
-    
-//    // ScopeBar constraints
-//    NSLayoutConstraint *scopeBarConstraint;
-//    
-//    if ([self.delegate respondsToSelector:@selector(scopeBarConstraint)]) {
-//        scopeBarConstraint = self.delegate.scopeBarConstraint;
-//    } else {
-//        // try to find it ourselves
-//        scopeBarConstraint = [self superviewConstraintForView:self
-//                                                withAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)];
-//    }
-//    
-//    if (scopeBarConstraint) {
-//        
-//        // attached view constraints
-//        NSLayoutConstraint *attachedViewConstraint;
-//        
-//        if ([self.delegate respondsToSelector:@selector(attachedViewConstraint)]) {
-//            attachedViewConstraint = self.delegate.attachedViewConstraint;
-//        } else {
-//            // try to find it ourselves
-//            if (self.attachedView) {
-//                attachedViewConstraint = [self superviewConstraintForView:self.attachedView
-//                                                            withAttribute:(self.hideSlidingToBottom ? NSLayoutAttributeBottom : NSLayoutAttributeTop)];
-//            }
-//        }
-//
-//        if (attachedViewConstraint) {
-//            
-//            CGFloat offset = self.bounds.size.height;
-//            //        if (self.hideSlidingToBottom) {
-//            //            offset = - offset;
-//            //        }
-//            if (animate) {
-//                [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
-//                    
-//                    [scopeBarConstraint.animator setConstant:scopeBarConstraint.constant - offset];
-//                    [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant - offset];
-//                    
-//                } completionHandler:^{
-//                    
-//                    [self setHidden:YES];
-//                    [self animationDidEnd:nil];
-//                    
-//                }];
-//            } else {
-//                
-//                [scopeBarConstraint setConstant:scopeBarConstraint.constant - offset];
-//                [attachedViewConstraint setConstant:attachedViewConstraint.constant - offset];
-//                [self setHidden:YES];
-//                
-//            }
-//            
-//            // we're done!
-//            return;
-//
-//        }
-//        
-//    }
-    
-    // resort to old frame method
-	
-    self.shouldHide = YES;
-
-	NSRect myFrame = self.frame;
-	if (self.hideSlidingToBottom) {
-		myFrame.origin.y = myFrame.origin.y - myFrame.size.height;
-	} else {
-		myFrame.origin.y = myFrame.origin.y + myFrame.size.height;
-	}
-//	if (myFrame.origin.y > 0) {
-//		myFrame.origin.y = myFrame.origin.y + myFrame.size.height;
-//	} else {
-//		myFrame.origin.y = myFrame.origin.y - myFrame.size.height;
-//	}
-	
-	if (animate) {
-		NSMutableDictionary *myDictionary = [NSMutableDictionary dictionaryWithCapacity:2];
-		myDictionary[NSViewAnimationTargetKey] =self;
-		// shrink
-		myDictionary[NSViewAnimationEndFrameKey] =[NSValue valueWithRect:myFrame];
-		
-		NSArray *viewAnimations;
-		
-		if (self.attachedView) {
-			
-			NSRect otherFrame = self.attachedView.frame;
-			otherFrame.size.height = otherFrame.size.height + myFrame.size.height + 1;
-			
-            if (self.hideSlidingToBottom && !self.isFlipped) {
-                otherFrame.origin.y = otherFrame.origin.y - myFrame.size.height - 1;
-            }
-//			if (myFrame.origin.y <= 0) {
-//				otherFrame.origin.y = otherFrame.origin.y - myFrame.size.height - 1;
-//			}
-			
-			NSMutableDictionary *otherDictionary = [NSMutableDictionary dictionaryWithCapacity:2];
-			otherDictionary[NSViewAnimationTargetKey] = self.attachedView;
-			// enlarge
-			otherDictionary[NSViewAnimationEndFrameKey] = [NSValue valueWithRect:otherFrame];
-			
-			viewAnimations = @[myDictionary, otherDictionary];
-			
-		} else {
-			
-			viewAnimations = @[myDictionary];
-			
-		}
-				
-		if ([self.myAnimation isAnimating]) {
-			[self.myAnimation stopAnimation];
-			while (self.myAnimation) {
-				// loop wait for the delegate to do its job
-			}
-		}
-		
-		// create the animation
-		self.myAnimation = [[NSViewAnimation alloc] initWithViewAnimations:viewAnimations];
-		[self.myAnimation setDelegate:self];
-		
-		// add some attributes
-		[self.myAnimation setDuration:0.25];
-		[self.myAnimation setAnimationCurve:NSAnimationEaseIn];
-		
-        self.animating = YES;
-		
-		[self.myAnimation startAnimation];
-		
-	} else {
-
-		// no animation required
-		if (self.attachedView) {
-			
-			NSRect otherFrame = [self.attachedView frame];
-			otherFrame.size.height = otherFrame.size.height + myFrame.size.height + 1;
-
-            if (self.hideSlidingToBottom && !self.isFlipped) {
-                otherFrame.origin.y = otherFrame.origin.y - myFrame.size.height - 1;
-            }
-//			if (myFrame.origin.y <= 0) {
-//				otherFrame.origin.y = otherFrame.origin.y - myFrame.size.height - 1;
-//			}
-
-			[self.attachedView setFrame:otherFrame];
-			[self.attachedView setNeedsDisplay:YES];
-			
-		}
-		
-		[self setHidden:YES];
-		[self setFrame:myFrame];
-		[self setNeedsDisplay:YES];
-		
-	}
-	
-}
-
 - (BOOL)isAnimating
 {
 
@@ -688,44 +673,79 @@
     
 }
 
-- (void)toggleWithContext:(id)context
+- (void)hideAnimating:(BOOL)animate WithContext:(id)context
+{
+	
+    self.contextData = context;
+	
+    [self hideAnimating:animate];
+	
+}
+
+- (void)hideAnimating:(BOOL)animate withCompletionHandler:(void (^)())completionHandler
+{
+    
+    self.completionBlock = completionHandler;
+    
+    [self hideAnimating:animate];
+    
+}
+
+- (void)showAnimating:(BOOL)animate withContext:(id)context
+{
+	
+    self.contextData = context;
+	
+    [self showAnimating:animate];
+	
+}
+
+- (void)showAnimating:(BOOL)animate withCompletionHandler:(void (^)())completionHandler
+{
+    
+    self.completionBlock = completionHandler;
+    
+    [self showAnimating:animate];
+    
+}
+
+- (void)toggleAnimating:(BOOL)animate withContext:(id)context
 {
 	
     self.contextData = context;
 	
 	if ([self isHidden]) {
-		[self showAnimating:YES];
+		[self showAnimating:animate];
 	} else {
-		[self hideAnimating:YES];
+		[self hideAnimating:animate];
 	}
 	
 }
 
-- (void)toggleWithCompletionHandler:(AnimationCompletionBlock)completionHandler
+- (void)toggleAnimating:(BOOL)animate withCompletionHandler:(void (^)())completionHandler
 {
     
     self.completionBlock = completionHandler;
     
     if ([self isHidden]) {
-		[self showAnimating:YES];
+		[self showAnimating:animate];
 	} else {
-		[self hideAnimating:YES];
+		[self hideAnimating:animate];
 	}
     
-}
-
-- (IBAction)toggle:(id)sender
-{
-	
-	[self toggleWithContext:nil];
-		
 }
 
 - (void)addDisposableItem:(id)item
 {
 	
+    if (!item) {
+        // item can't be nil
+        return;
+    }
+    
 	// keep a list of items that can be removed without much hassle
 	if (!self.disposableItems) {
+        // create the array if it doesn't exist
 		self.disposableItems = [NSMutableArray arrayWithCapacity:1];
 	}
 	
@@ -745,35 +765,49 @@
 - (void)animationDidStop:(NSAnimation *)animation
 {
 	
+    // make sure to complete the animation
 	[animation setCurrentProgress:1.0];
 
+    // call the cleanup method
 	[self animationDidEnd:animation];
 
 }
 
 - (void)animationDidEnd:(NSAnimation *)animation
 {
-
+    
 	if (self.shouldHide) {
+        // bar must be hidden after completing the animation
 		[self setHidden:YES];
 	}	
 	
     if ([self.delegate respondsToSelector:@selector(scopebarAnimationDidEnd:context:)]) {
+        // tell it to the delegate
         [self.delegate scopebarAnimationDidEnd:self context:self.contextData];
     }
 	
     if (self.completionBlock) {
+        // execute the completion block
         self.completionBlock();
         self.completionBlock = nil;
     }
     
 	// clean up
-	self.myAnimation = nil;
+	self.scopebarAnimation = nil;
 	
 	self.contextData = nil;
     
     self.animating = NO;
 	
+}
+
+#pragma mark actions
+
+- (IBAction)toggle:(id)sender
+{
+	
+	[self toggleAnimating:YES withContext:nil];
+		
 }
 
 @end

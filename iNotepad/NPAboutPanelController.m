@@ -11,14 +11,44 @@
 
 @interface NPAboutPanelController ()
 
+/*!
+ Private utility method to set up the text to be scrolled, this implementation will format the version string and add as much blank lines as fit the text view.
+ */
 - (void)adjustTextToScroll;
+
+/*!
+ Private utility method to start the scrolling animation.
+ */
 - (void)startScrollingAnimation;
+
+/*!
+ Private utility method to stop the scrolling animation.
+ */
 - (void)stopScrollingAnimation;
+
+/*!
+ Private utility method to scroll one step.
+ */
 - (void)scrollOneUnit;
+
+/*!
+ Private utility method to scroll the passed amount.
+ */
 - (void)setScrollAmount:(float)newAmount;
 
+/*!
+ Private property holding the timer used to animate the scroll.
+ */
 @property (strong) NSTimer *scrollingTimer;
+
+/*!
+ Private property holding the current scroll position.
+ */
 @property CGFloat currentScrollAmount;
+
+/*!
+ Private property holding the maximum scroll available.
+ */
 @property CGFloat maxScrollAmount;
 
 @end
@@ -34,15 +64,6 @@
     
     return @"NPAboutPanel";
     
-}
-
-- (id)initWithWindow:(NSWindow *)window
-{
-    self = [super initWithWindow:window];
-    if (self) {
-        // Initialization code here.
-    }
-    return self;
 }
 
 - (void)windowDidLoad
@@ -113,8 +134,6 @@
 	
 	// divide the height of the scroll view by the new lines height to calculate the lines to add
 	NSInteger blankLinesCount = ceilf([self.textScrollView bounds].size.height/lineHeight);
-    
-    //	NSLog(@"Scroll View height: %f\rLine height: %f\rBlank Lines: %d", [textScrollView bounds].size.height, lineHeight, blankLinesCount);
 	
 	// add new lines at the top
 	for (NSInteger i = 0; i < blankLinesCount; i++)
@@ -133,9 +152,11 @@
 {
 	
 	if (self.scrollingTimer) {
+        // timer already set
 		return;
 	}
     
+    // set up the scrolling timer
 	self.scrollingTimer = [NSTimer scheduledTimerWithTimeInterval:SCROLL_DELAY_SECONDS
                                                            target:self
                                                          selector:@selector(scrollOneUnit)

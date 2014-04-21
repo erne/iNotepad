@@ -39,8 +39,6 @@
 	<string>iNotepad.Help</string>
 	<key>CFBundleHelpBookName</key>
 	<string>com.apimac.iNotepad.Help</string>
-	<key>CFBundleIconFile</key>
-	<string>iNotepadApp</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.apimac.${PRODUCT_NAME:rfc1034identifier}Mac</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -54,7 +52,7 @@
 	<key>CFBundleSignature</key>
 	<string>NP1c</string>
 	<key>CFBundleVersion</key>
-	<string>5</string>
+	<string>9</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>LSHasLocalizedDisplayName</key>

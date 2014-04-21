@@ -13,7 +13,9 @@
 - (void)forgetRecentDocumentURL:(NSURL*)URL
 {
     if (URL) {
-        NSArray* recentDocumentURLs = [self recentDocumentURLs] ;
+        // store the recent documents list into an arry
+        NSArray* recentDocumentURLs = [self recentDocumentURLs];
+        // empty the recent documents list
         [self clearRecentDocuments:self] ;
         // Because noteNewRecentDocumentURL: adds to the top
         // of the list, I need a reverse enumeration to avoid

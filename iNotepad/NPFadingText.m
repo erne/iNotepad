@@ -10,23 +10,31 @@
 
 @interface NPFadingText ()
 
-@property (strong, nonatomic) id contextData;
-@property (strong, nonatomic) NSViewAnimation *myAnimation;
+/*!
+ Store here the context data to be passed to the delegate calls.
+ */
+@property (copy, nonatomic) id<NSCopying> contextData;
+
+/*!
+ Our animation object.
+ */
+@property (strong, nonatomic) NSViewAnimation *fadingTextAnimation;
 
 @end
 
 @implementation NPFadingText
 
-- (void)toggleWithContext:(id)context
+- (void)toggleWithContext:(id<NSCopying>)context
 {
 	
-	if (self.contextData != context) {
-		self.contextData = [context copy];
-	}
+    // store copy of context into our property
+    self.contextData = context;
 	
 	if ([self isHidden]) {
+        // show
 		[self setHidden:NO];
 	} else {
+        // hide
 		[self setHidden:YES];
 	}
 	
@@ -35,11 +43,11 @@
 - (void)setHidden:(BOOL)flag
 {
 	
-	if ([self.myAnimation isAnimating]) {
+	if ([self.fadingTextAnimation isAnimating]) {
 		// complete and stop animation in progress
-		[self.myAnimation setCurrentProgress:1.0f];
-		[self.myAnimation stopAnimation];
-		self.myAnimation = nil;
+		[self.fadingTextAnimation setCurrentProgress:1.0f];
+		[self.fadingTextAnimation stopAnimation];
+		self.fadingTextAnimation = nil;
 	}
 	
 	if ([self isHidden] == flag) {
@@ -48,26 +56,27 @@
 	}
 	
 	NSMutableDictionary *myDictionary = [NSMutableDictionary dictionaryWithCapacity:2];
-	[myDictionary setObject:self forKey:NSViewAnimationTargetKey];
+	myDictionary[NSViewAnimationTargetKey] = self;
 	// we must be visible to perform the animation
 	[super setHidden:NO];
     
-	// fade
-	[myDictionary setObject:(flag ? NSViewAnimationFadeOutEffect : NSViewAnimationFadeInEffect)
-					 forKey:NSViewAnimationEffectKey];
+	// fade in or out
+	myDictionary[NSViewAnimationEffectKey] = (flag ? NSViewAnimationFadeOutEffect : NSViewAnimationFadeInEffect);
 	
-	NSArray *viewAnimations = [NSArray arrayWithObject:myDictionary];
+    // create the animations array
+	NSArray *viewAnimations = @[myDictionary];
 	
-	// create the animation
-	self.myAnimation = [[NSViewAnimation alloc] initWithViewAnimations:viewAnimations];
-	[self.myAnimation setDelegate:self];
+	// create the animation object and store it into our var
+	self.fadingTextAnimation = [[NSViewAnimation alloc] initWithViewAnimations:viewAnimations];
+    // make ourselves the animation delegate
+	[self.fadingTextAnimation setDelegate:self];
 	
 	// add some attributes
-	[self.myAnimation setDuration:(flag ? 0.25 : 0.5)]; // disappear in half the time of appearance
-	[self.myAnimation setAnimationCurve:NSAnimationEaseIn];
+	[self.fadingTextAnimation setDuration:(flag ? 0.25 : 0.5)]; // disappear in half the time of appearance
+	[self.fadingTextAnimation setAnimationCurve:NSAnimationEaseIn];
 	
 	// let's go
-	[self.myAnimation startAnimation];
+	[self.fadingTextAnimation startAnimation];
 	
 }
 
@@ -77,10 +86,14 @@
 {
 	
 	if (self.fadingTextDelegate) {
+        // got a delegate
 		if ([self.fadingTextDelegate respondsToSelector:@selector(fadingTextAnimationShouldStart:context:)]) {
+            // ask it what to do
 			if ([self.fadingTextDelegate fadingTextAnimationShouldStart:self context:self.contextData]) {
+                // allowed
 				return YES;
 			} else {
+                // not allowed, make sure to clear our contextData variable
 				self.contextData = nil;
 				return NO;
 			}
@@ -96,13 +109,15 @@
 {
 	
 	if (self.fadingTextDelegate) {
+        // got a delegate
 		if ([self.fadingTextDelegate respondsToSelector:@selector(fadingTextAnimationDidEnd:context:)]) {
+            // tell it that animation has ended
 			[self.fadingTextDelegate fadingTextAnimationDidEnd:self context:self.contextData];
 		}
 	}
 	
 	// clean up
-	self.myAnimation = nil;
+	self.fadingTextAnimation = nil;
 	
 	self.contextData = nil;
     

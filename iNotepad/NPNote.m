@@ -7,7 +7,6 @@
 //
 
 #import "NPNote.h"
-#import "NPCategory.h"
 #import "NPNote+Additions.h"
 
 

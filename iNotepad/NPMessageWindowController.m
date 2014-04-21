@@ -49,6 +49,7 @@
 - (void)windowWillClose:(NSNotification *)notification
 {
     
+    // tell the delegate our window is about to close
     [self.delegate controllerWillCloseWindow:self];
 	
 }

@@ -6,8 +6,9 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
-
+/*!
+ NSToolbarItem subclass to handle a segmented control in the toolbar.
+ */
 @interface NPSegmentedToolbarItem : NSToolbarItem
 
 @end

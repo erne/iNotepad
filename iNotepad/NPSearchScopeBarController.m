@@ -8,62 +8,69 @@
 
 #import "NPSearchScopeBarController.h"
 
-#import "NPCategoriesArrayController.h"
 #import "NPCategory+Additions.h"
-
-@interface NPSearchScopeBarController ()
-
-@end
 
 @implementation NPSearchScopeBarController
 
 // override view prop
 @dynamic view;
 
-- (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
-{
-    self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
-    if (self) {
-        // Initialization code here.
-    }
-    
-    return self;
-}
-
 - (void)updateSearchScopeBarForCategories:(NSArray *)categories
 {
     
+    // get the matrix cell representing the All Notes search, it's tag is 1
     NSCell *allNotesCell = [self.scopeMatrix cellWithTag:1];
-    if (!allNotesCell.representedObject) {
-        [allNotesCell setRepresentedObject:@[self.categoriesController.allNotesCategory]];
-    }
+    // removed the represented object approach
+//    if (!allNotesCell.representedObject) {
+//        [allNotesCell setRepresentedObject:@[self.allNotesCategory]];
+//    }
     
- 	if ([categories containsObject:self.categoriesController.allNotesCategory]) {
+ 	if ([categories containsObject:self.allNotesCategory]) {
 		// all notes have no other scope options
+        
+        // remove second button to matrix if exists
 		if ([self.scopeMatrix numberOfColumns] > 1) {
+            // the matrix has more than 1 column, remove the one at index 1
 			[self.scopeMatrix removeColumn:1];
+            // adjust the size of the matrix
 			[self.scopeMatrix sizeToCells];
 		}
+        
+        // make sure to select the All Notes cell
 		[self.scopeMatrix selectCell:allNotesCell];
+        
 	} else {
-		// add new button to matrix if needed
+        // some category selected to filter the search
+        
+		// add second button to matrix if needed
 		if ([self.scopeMatrix numberOfColumns] < 2) {
+            // the matrix has less than 2 columns, add one
 			[self.scopeMatrix addColumn];
+            // set the selected categories cell tag to 0
 			[[self.scopeMatrix cellAtRow:0 column:1] setTag:0];
+            // adjust the size of the matrix
 			[self.scopeMatrix sizeToCells];
 		}
+        
 		// set the title to current category name and select it
         NSString *cellTitle;
         if (categories.count == 1) {
             NPCategory *category = categories[0];
             cellTitle = category.categoryName;
         } else {
+            // more than one category selected, use a localized placeholder
             cellTitle = NSLocalizedString(@"Selected Categories", @"Selected Categories");
         }
+        // get the matrix cell representing the selected categories
         NSCell *cell = [self.scopeMatrix cellWithTag:0];
-        [cell setRepresentedObject:categories];
+        // removed the represented object approach
+//        [cell setRepresentedObject:categories];
+        // set the appropriate cell title
 		[cell setTitle:cellTitle];
+        
+        // make sure to select the selected categories cell
 		[self.scopeMatrix selectCell:cell];
+        
 	}
     
     // new property in 10.8 SDK should take care of this
@@ -86,9 +93,9 @@
         // some fine tuning performed by the ScopeBar class
         [self.view adjustView];
 
+        [self.scopeMatrix setNeedsDisplay:![self.view isHidden]];
+        
     }
-	
-	[self.scopeMatrix setNeedsDisplay:![self.view isHidden]];
    
 }
 
@@ -112,7 +119,9 @@
 - (void)viewDidLoad
 {
     
+    // tell the scopebar that we can rid of the label if room is needed
     [self.view addDisposableItem:self.searchLabel];
+    // tell the scopebar which matrix cell must be used as prototype when creating new cells
     [self.scopeMatrix setPrototype:[self.scopeMatrix cellWithTag:1]];
     
 }

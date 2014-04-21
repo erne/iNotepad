@@ -11,40 +11,81 @@
 #import "NPDocument.h"
 #import "NPNote+Additions.h"
 #import "NPImageViewController.h"
-#import "NPEditor.h"
+#import "NSAttributedString+Additions.h"
 
 @interface NPNoteWindowController ()
 
+/*!
+ Private method to update the text storage used to display the Note object contents, useful to keep it in sync with the main window display.
+ @param textStorage
+ The text storage to be displayed in the Note text view.
+ @param infoDictionary
+ A dictionary containing info about previous selection.
+ */
 - (void)setTextStorage:(NSTextStorage *)textStorage infoDictionary:(NSDictionary *)infoDictionary;
+
+/*!
+ Private method to select the passed text range.
+ */
 - (void)selectRange:(NSRange)range;
 
+/*!
+ Private method to save the state of the window into the Note object itself so that it can be remembered on next open.
+ */
 - (void)saveNoteWindowState;
-//- (void)saveSelectionRange;
-//- (void)saveWindowFrame;
 
 // events handling
+/*!
+ Private method called by the observation engine when another Note object is about to be selected in the Main window notes list.
+ */
 - (void)willSelectNote;
-- (void)noteSelected:(id)note syncSelection:(BOOL)syncSelection;
-- (void)handleRulerUnitsChange:(NSNotification *)aNotification;
-- (void)undoManagerWillUndo:(NSNotification *)aNotification;
-- (void)undoManagerWillRedo:(NSNotification *)aNotification;
-- (void)undoManagerDidUndo:(NSNotification *)aNotification;
-@property BOOL undoing;
 
+/*!
+ Private method called by the observation engine when another Note object has been selected in the Main window notes list.
+ */
+- (void)noteSelected:(id)note syncSelection:(BOOL)syncSelection;
+
+/*!
+ Private method to handle the notification sent by the prefs window to advertise ruler units change.
+ */
+- (void)handleRulerUnitsChange:(NSNotification *)aNotification;
+
+/*!
+ Private method to bring the Main document window to front.
+ */
 - (void)showMainWindow:(id)sender;
+
+/*!
+ Private method to delete the Note object we're displaying. This implementation will defer the job to the document.
+ */
 - (void)deleteNote;
 
-//@property (strong, nonatomic) NSDictionary *bindingInfo;
+/*!
+ Our text storage back-up. It is the storage that will be displayed when our Note object is not the same as the one selected in the Main document window.
+ */
 @property (strong, nonatomic) NSTextStorage *noteTextStorage;
+
+/*!
+ Editor support, store here any object that is being edited.
+ */
 @property (strong, nonatomic) NSMutableArray *registeredEditors;
-@property (strong, nonatomic) NPEditor *editor;
 
 @end
 
+/*!
+ Observation context constant to signal a change in the core data style storage of our Note object.
+ */
 static void* const KVO_CONTEXT_NOTE_STYLES_CHANGED = (void *)@"KVO_CONTEXT_NOTE_STYLES_CHANGED";
+
+/*!
+ Observation context constant to signal a selection change in the Notes list of the main document window.
+ */
 static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_NOTES_SELECTION_CHANGED";
+
+/*!
+ Observation context constant to signal a new text view option setting.
+ */
 static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT_OPTIONS_CHANGED";
-static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT_STORAGE_CHANGED";
 
 @implementation NPNoteWindowController
 
@@ -55,55 +96,28 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
-//- (id)initWithWindow:(NSWindow *)window
-//{
-//    self = [super initWithWindow:window];
-//    if (self) {
-//        // Initialization code here.
-//    }
-//    
-//    return self;
-//}
-
 // the designated initializer
 - (id)initWithNote:(NPNote *)note
 {
     
     if (note) {
+        // a Note object is required
+        
         self = [super init];
+        
         if (self) {
+            // store our note
             self.noteItem = note;
+            
+            // init an empty array for editors
             self.registeredEditors = [NSMutableArray array];
+            
+            // observe changes in the Note object core data stored styled text, will come in handy when we must keep our display in sync with data that may be changed by the undo/redo system
             [note addObserver:self
                    forKeyPath:@"noteStyles"
                       options:NSKeyValueObservingOptionNew
                       context:KVO_CONTEXT_NOTE_STYLES_CHANGED];
-            
-            NSUndoManager *undoManager = self.document.managedObjectContext.undoManager;
-            
-            [[NSNotificationCenter defaultCenter] addObserver:self
-                                                     selector:@selector(undoManagerWillUndo:)
-                                                         name:NSUndoManagerWillUndoChangeNotification
-                                                       object:undoManager];
 
-            [[NSNotificationCenter defaultCenter] addObserver:self
-                                                     selector:@selector(undoManagerWillRedo:)
-                                                         name:NSUndoManagerWillRedoChangeNotification
-                                                       object:undoManager];
-
-            [[NSNotificationCenter defaultCenter] addObserver:self
-                                                     selector:@selector(undoManagerDidUndo:)
-                                                         name:NSUndoManagerDidUndoChangeNotification
-                                                       object:undoManager];
-
-            [[NSNotificationCenter defaultCenter] addObserver:self
-                                                     selector:@selector(undoManagerDidUndo:)
-                                                         name:NSUndoManagerDidRedoChangeNotification
-                                                       object:undoManager];
-
-//            self.noteController = [[NSObjectController alloc] initWithContent:note];
-//            self.noteController.entityName = [[note entity] name];
-//            self.noteController.managedObjectContext = [note managedObjectContext];
         }
     }
     
@@ -126,9 +140,12 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     if (context == KVO_CONTEXT_TEXT_OPTIONS_CHANGED) {
+        // some text view option has been changed
         
+        // get the bool value of the change
         BOOL value = [change[NSKeyValueChangeNewKey] boolValue];
         
+        // apply it to the proper option
         if ([keyPath isEqualToString:@"smartCopyPaste"]) {
             
             [self.noteTextView setSmartInsertDeleteEnabled:value];
@@ -164,41 +181,38 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         }
         
     } else if (context == KVO_CONTEXT_NOTES_SELECTION_CHANGED) {
+        // selection changed in the Notes list of the main document window
         
-//        NSLog(@"New selection: %@", change[NSKeyValueChangeNewKey]);
-        
+        // get the prior key value
         BOOL selectionWillChange = [change[NSKeyValueChangeNotificationIsPriorKey] boolValue];
         
         if (selectionWillChange) {
 
+            // another Note object is about to be selected in the Main window notes list
             [self willSelectNote];
 
         } else {
             
+            // another Note object has been selected in the Main window notes list
             [self noteSelected:change[NSKeyValueChangeNewKey] syncSelection:NO];
             
         }
 
     } else if (context == KVO_CONTEXT_NOTE_STYLES_CHANGED) {
+        // the core data styled text store of our Note object has been changed
         
-//        NSData *styleData = change[NSKeyValueChangeNewKey];
-        
-        if (self.undoing) {
+        if (self.document.undoingNoteChanges) {
+            // this was due to an undo/redo operation
+            
+            // get the new updated style data
             id newValue = change[NSKeyValueChangeNewKey];
             
             if (newValue != [NSNull null]) {
-                NSAttributedString *selectedNoteAttributedString = [[NSAttributedString alloc] initWithRTFD:newValue documentAttributes:NULL];
-                
-                if (!selectedNoteAttributedString) {
-                    selectedNoteAttributedString = [[NSAttributedString alloc] initWithRTF:newValue documentAttributes:NULL];
-                }
-                
-                //            NSAttributedString *selectedNoteAttributedString = newValue; //[[self selectedNote] attributedString];
-                
-                // not comparable since attachment ids will always differ…
-                //            if (selectedNoteAttributedString && ![self.noteText.attributedString isEqualToAttributedString:selectedNoteAttributedString]) {
+                // try to use them as RTFD data to build a new attributed string
+                NSAttributedString *selectedNoteAttributedString = [NSAttributedString attributedStringWithRTFData:newValue];
                 
                 if (selectedNoteAttributedString) {
+                    // got a new string, display it into our view, attempting to mantain current selection
                     [self.noteTextView saveSelection];
                     [self.noteTextView setAttributedString:selectedNoteAttributedString];
                     [self.noteTextView loadSelection];
@@ -206,24 +220,8 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                 
             }
         }
-
-//        NSAttributedString *noteItemAttributedString = change[NSKeyValueChangeNewKey]; //self.noteItem.attributedString;
-//        
-//        if (![self.noteText.attributedString isEqualToAttributedString:noteItemAttributedString]) {
-//            [self.noteText setAttributedString:noteItemAttributedString];
-//        }
         
     }
-    
-//    } else if (context == KVO_CONTEXT_TEXT_STORAGE_CHANGED) {
-//        
-//        NSLog(@"Text Storage changed");
-//        
-//        [object removeObserver:self
-//                    forKeyPath:@"mutableString"
-//                       context:KVO_CONTEXT_TEXT_STORAGE_CHANGED];
-//        
-//    }
     
 }
 
@@ -234,10 +232,9 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
     
-//    self.noteTextView.editorController = self;
+    // set up our back-up text storage
     self.noteTextStorage = self.noteTextView.textStorage;
     [self.noteTextStorage setAttributedString:self.noteItem.attributedString];
-//    self.bindingInfo = [self.noteText infoForBinding:@"data"];
     
     // be sure to be in sync with main
     [self noteSelected:[[self document] selectedNote] syncSelection:YES];
@@ -284,7 +281,7 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                       options:NSKeyValueObservingOptionNew
                       context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
 
-    // observe for further selections
+    // observe for selections in the Notes list of the Main document window
     [self.document addObserver:self
                     forKeyPath:@"selectedNote"
                        options:NSKeyValueObservingOptionPrior | NSKeyValueObservingOptionNew
@@ -295,44 +292,6 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 											 selector:@selector(handleRulerUnitsChange:)
 												 name:kRulerUnitsChangeNotification
 											   object:nil];
-
-	// get our document controller
-//	NPDocument *document = [self document];
-//	
-//    // let's utilize the same text storage
-//    id<NPNoteDataProvider> provider = [document noteDataProviderMatchingProvider:self];
-//
-//    if (provider) {
-//        [[self.noteText layoutManager] replaceTextStorage:provider.noteText.textStorage];
-//    }
-    
-//	if (self.noteItem == [document selectedNote]) {
-		// our note is currently being edited in main window
-//		// let's utilize the same text storage
-//        id<NPNoteDataProvider> provider = [document noteDataProviderMatchingProvider:self];
-        
-//		[[self.noteText layoutManager] replaceTextStorage:[document noteTextStorage]];
-		// get the current dirty status of the note
-		//[self setNoteDirty:[document noteDirty]];
-//    }
-    
-//	} else {
-//        
-//		// get the note data
-//		id noteTextData = [document noteTextDataForNoteID:noteID];
-//		
-//		if ([noteTextData isKindOfClass:[NSAttributedString class]]) {
-//			// we got a full formed attributed string, pass it to our text storage
-//			[[noteText textStorage] setAttributedString:noteTextData];
-//			// put the blink cursor at top
-//			[noteText setSelectedRange:NSMakeRange(0, 0)];
-//		} else {
-//			// we got a simple text string, pass it to out text view
-//			[noteText setString:noteTextData];
-//			// make sure to use default style attributes
-//			[noteText setTypingAttributes:[document defaultStringAttributes]];
-//		}
-//	}
 	
     // text indent
 	
@@ -340,7 +299,6 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	[self.noteTextView setTextContainerInset:NSMakeSize(5, 8)];
     
     // text options
-//    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
 	[self.noteTextView setSmartInsertDeleteEnabled:[userDefaults boolForKey:@"smartCopyPaste"]];
 	[self.noteTextView setAutomaticQuoteSubstitutionEnabled:[userDefaults boolForKey:@"smartQuotes"]];
 	[self.noteTextView setAutomaticLinkDetectionEnabled:[userDefaults boolForKey:@"smartLinks"]];
@@ -350,6 +308,7 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	[self.noteTextView setAutomaticDashSubstitutionEnabled:[userDefaults boolForKey:@"smartDashes"]];
 	[self.noteTextView setAutomaticSpellingCorrectionEnabled:[userDefaults boolForKey:@"autoCorrectSpelling"]];
     
+    // we stored the visible state of the ruler into our Note object
     [self.noteTextView setRulerVisible:[self.noteItem.windowRulerVisible boolValue]];
 		
 	// get the close widget
@@ -359,7 +318,7 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	[closeButton setAction:@selector(closeByWidget)];
 	[closeButton setTarget:self];
 
-    // restore last window frame
+    // restore last window frame from our Note object store
     NSRect windowFrame = self.noteItem.windowFrame;
     if (!NSEqualRects(windowFrame, NSZeroRect)) {
         [self.window setFrame:windowFrame display:YES];
@@ -380,12 +339,12 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		// if nil it may be a new note, give it a temporary name
 		noteName = NSLocalizedString(@"<New note>", @"<New note>");
 	}
-	// delete the path extension from the default display name passed (that of our notepad DB document file)
-	// add an hyphen and our note name
+	// delete the path extension from the default display name passed (that of our notepad DB document file), add an hyphen and our note name
 	return [[displayName stringByDeletingPathExtension] stringByAppendingFormat:@" - %@", noteName];
     
 }
 
+// obsolete with autosaving documents
 //- (void)setDocumentEdited:(BOOL)flag
 //{
 //    
@@ -395,59 +354,34 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 //	
 //}
 
+#pragma mark Editor support
+
 - (void)objectDidBeginEditing:(id)editor
 {
 
-    NSLog(@"Window start editing");
+    // tell our document we're about to edit the note
     [self.document objectDidBeginEditing:editor];
+    // add the editor to our own editors list
     [self.registeredEditors addObject:editor];
-
-//    id object = [editor object];
-//    if (object == self.noteText) {
-//        self.noteText.isEditing = YES;
-//    }
-////    NPTextView *textView = (NPTextView *)[editor object];
-////    textView.isEditing = YES;
-//    self.noteDirty = YES;
-////    [self.document objectDidBeginEditing:editor];
     
 }
 
 - (void)objectDidEndEditing:(id)editor
 {
     
-    NSLog(@"Window end editing");
+    // tell our document we ended edit of the note
     [self.document objectDidEndEditing:editor];
-    
-//    [editor commitEditing];
-
+    // remove the editor to our own editors list
     [self.registeredEditors removeObject:editor];
-
-//    id object = [editor object];
-//    if (object == self.noteText) {
-//        self.noteText.isEditing = NO;
-//    }
-////    NPTextView *textView = (NPTextView *)[editor object];
-////    textView.isEditing = NO;
-//    self.noteDirty = NO;
-////    [self.document objectDidEndEditing:editor];
-////    self.selectedRange = self.noteText.selectedRange;
     
 }
 
 #pragma mark Methods
 
-//- (NPNote *)noteItem
-//{
-//    
-//    return (NPNote *)self.noteController.content;
-//    
-//}
-
 - (NPDocument *)document
 {
     
-	// get custom controller
+	// get custom document
 	return (NPDocument *)[super document];
 	
 }
@@ -455,16 +389,13 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)setTextStorage:(NSTextStorage *)textStorage infoDictionary:(NSDictionary *)infoDictionary
 {
     
-    NSRange selectedRange;
-//    NSPoint scrollPoint;
+    // init a range var with an invalid range
+    NSRange selectedRange = NSNotFoundRange;
+
     if (infoDictionary) {
         // get selection from info
         selectedRange = NSRangeFromString(infoDictionary[@"selectedRange"]);
-//        scrollPoint = NSPointFromString(infoDictionary[@"scrollPoint"]);
-    } //else {
-//        // save the current text selection
-//        [self.noteText saveSelection];
-//    }
+    }
     
     // zero the text selection to avoid mismatch with new storage (likely temporarily holding different text)
     [self.noteTextView setSelectedRange:NSMakeRange(0, 0)];
@@ -473,27 +404,15 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // stick the passed text storage into our layout manager
     [[self.noteTextView layoutManager] replaceTextStorage:textStorage];
     
-    // adopt same binding as provider
-    //            NSDictionary *bindingInfo = [provider.noteText infoForBinding:@"data"];
-    //
-    //            [self.noteText bind:@"data"
-    //                       toObject:bindingInfo[NSObservedObjectKey]
-    //                    withKeyPath:bindingInfo[NSObservedKeyPathKey]
-    //                        options:bindingInfo[NSOptionsKey]];
-    
     // wait a moment so the text contents will be set
     double delayInSeconds = .15;
     dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
     dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
     
-        if (infoDictionary) {
-            // restore the current text selection
+        if (!NSEqualRanges(selectedRange, NSNotFoundRange)) {
+            // set the text selection passed with dictionary
             @try {
-                //                        [provider.noteText setSelectedRange:selectedRange];
-                //                        [provider.noteText scrollPoint:scrollPoint];
                 [self selectRange:selectedRange];
-//                [self.noteTextView setSelectedRange:selectedRange];
-//                [self.noteTextView scrollRangeToVisible:selectedRange];
             }
             @catch (NSException *exception) {
                 NSLog(@"error setting selection: %@", exception.reason);
@@ -530,7 +449,7 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             
         }
         @catch (NSException *e) {
-            // something wrong, just put selection on top
+            // something wrong, just put cursor on top
             if ([e.name isEqualToString:NSRangeException]) {
                 self.noteTextView.selectedRange = NSMakeRange(0, 0);
             }
@@ -542,73 +461,31 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)saveNoteWindowState
 {
     
+    // get our Note object
     NPNote *note = self.noteItem;
 
+    // get our managed object context
     NSManagedObjectContext *managedObjectContext = self.document.managedObjectContext;
+    
     // we don't want this actions to be registered by the undo system
     [managedObjectContext processPendingChanges];
     [managedObjectContext.undoManager disableUndoRegistration];
 
+    // store our window frame into the Note object
     note.windowFrame = self.window.frame;
     
+    // store the visible state of the ruler into the Note object
     note.windowRulerVisible = @(self.noteTextView.isRulerVisible);
 
     // save right away
     [managedObjectContext save:nil];
     
+    // re-enable the undo registration
     [managedObjectContext processPendingChanges];
     [managedObjectContext.undoManager enableUndoRegistration];
 
 
 }
-
-//- (void)saveSelectionRange
-//{
-//    
-//    NSRange selectedRange = self.noteTextView.selectedRange;
-//    NPNote *note = self.noteItem;
-//    
-//    if (!NSEqualRanges(selectedRange, note.selectedRange)) {
-//        
-//        NSManagedObjectContext *managedObjectContext = self.document.managedObjectContext;
-//        // we don't want this action to be registered by the undo system
-//        [managedObjectContext processPendingChanges];
-//        [managedObjectContext.undoManager disableUndoRegistration];
-//        
-//        note.windowSelectedRange = selectedRange;
-//        // save right away
-//        [managedObjectContext save:nil];
-//        
-//        [managedObjectContext processPendingChanges];
-//        [managedObjectContext.undoManager enableUndoRegistration];
-//        
-//    }
-//    
-//}
-//
-//- (void)saveWindowFrame
-//{
-//    
-//    NSRect windowFrame = self.window.frame;
-//    NPNote *note = self.noteItem;
-//    
-//    if (!NSEqualRects(windowFrame, note.windowFrame)) {
-//        
-//        NSManagedObjectContext *managedObjectContext = self.document.managedObjectContext;
-//        // we don't want this action to be registered by the undo system
-//        [managedObjectContext processPendingChanges];
-//        [managedObjectContext.undoManager disableUndoRegistration];
-//        
-//        note.windowFrame = windowFrame;
-//        // save right away
-//        [managedObjectContext save:nil];
-//        
-//        [managedObjectContext processPendingChanges];
-//        [managedObjectContext.undoManager enableUndoRegistration];
-//        
-//    }
-//    
-//}
 
 - (void)closeByWidget
 {
@@ -634,24 +511,10 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 #pragma mark - Events handling
 
-- (void)providerTextDidChange:(NSNotification *)notification
-{
-    
-    NSLog(@"Text did change");
-    
-    // first remove the observing
-    [[NSNotificationCenter defaultCenter] removeObserver:self
-                                                    name:NSTextDidChangeNotification
-                                                  object:notification.object];
-    
-    // time to set the storage
-    [self setTextStorage:[notification.object textStorage] infoDictionary:nil];
-    
-}
-
 - (void)willSelectNote
 {
     
+    // time to save our text selection range
     [self.noteTextView saveSelection];
     
 }
@@ -672,147 +535,33 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         if (self.noteTextView.textStorage != providerTextStorage) {
             // we're not currently synced, let's do it
             
-            // first check that the provider's text storage is up to date
-//            if (![providerTextStorage isEqualToAttributedString:self.noteItem.attributedString]) {
-//                
-//                // not yet in sync, let's wait for the notification
-//                [[NSNotificationCenter defaultCenter] addObserver:self
-//                                                         selector:@selector(providerTextDidChange:)
-//                                                             name:NSTextDidChangeNotification
-//                                                           object:provider.noteText];
-//                
-////                [providerTextStorage addObserver:self
-////                                      forKeyPath:@"mutableString"
-////                                         options:NSKeyValueObservingOptionNew
-////                                         context:KVO_CONTEXT_TEXT_STORAGE_CHANGED];
-//            
-//            } else {
-            
             NSDictionary *infoDictionary = nil;
             
             if (syncSelection) {
-                // get the text selection saved for the window
+                // we want our selection to match with the main window's one
+                
+                // get the text selection range of the Note text view in the Main window
                 NSRange selectedRange = provider.noteTextView.selectedRange;
-//                NSPoint scrollPoint = provider.noteText.visibleRect.origin;
-//                NSPoint scrollPoint = [provider.noteTextView convertPoint:provider.noteTextView.visibleRect.origin toView:provider.noteTextView.superview];
+
+                // store it in a keyed dictionary to be passed to the setTextStorage method
                 infoDictionary = @{@"selectedRange": NSStringFromRange(selectedRange)};
-//                , @"scrollPoint": NSStringFromPoint(scrollPoint)};
             }
             
+            // sync the storages
             [self setTextStorage:providerTextStorage infoDictionary:infoDictionary];
-            
-//            }
-
-//            NSRange selectedRange;
-//            NSPoint scrollPoint;
-//            if (syncSelection) {
-//                // save the current text selection
-//                selectedRange = provider.noteText.selectedRange;
-//                scrollPoint = provider.noteText.visibleRect.origin;
-//            } else {
-////                [self.noteText saveSelection];
-//            }
-//            
-//            // unbind current storage
-////            [self.noteText unbind:@"data"];
-//            
-//            // zero the text selection to avoid mismatch with new storage (likely temporarily holding different text)
-//            [self.noteText setSelectedRange:NSMakeRange(0, 0)];
-//            // split text storage from layout manager
-//            [self.noteTextStorage removeLayoutManager:self.noteText.layoutManager];
-//            // stick the main window text storage into our layout manager
-//            [[self.noteText layoutManager] replaceTextStorage:provider.noteText.textStorage];
-//            
-//            // adopt same binding as provider
-////            NSDictionary *bindingInfo = [provider.noteText infoForBinding:@"data"];
-////
-////            [self.noteText bind:@"data"
-////                       toObject:bindingInfo[NSObservedObjectKey]
-////                    withKeyPath:bindingInfo[NSObservedKeyPathKey]
-////                        options:bindingInfo[NSOptionsKey]];
-//            
-//            // wait a moment so the text contents will be set
-//            double delayInSeconds = .1;
-//            dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-//            dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-//
-//                if (syncSelection) {
-//                    // restore the current text selection
-//                    @try {
-////                        [provider.noteText setSelectedRange:selectedRange];
-////                        [provider.noteText scrollPoint:scrollPoint];
-//                        [self.noteText setSelectedRange:selectedRange];
-//                        [self.noteText scrollRangeToVisible:selectedRange];
-//                    }
-//                    @catch (NSException *exception) {
-//                        NSLog(@"error setting selection: %@", exception.reason);
-//                    }
-//                    
-//                } else {
-//                    
-//                    // restore previous text selection
-//                    [self.noteText loadSelection];
-//                    
-//                }
-//
-////                @try {
-////                    [self.noteText setSelectedRange:selectedRange];
-////                    [self.noteText scrollPoint:scrollPoint];
-////                }
-////                @catch (NSException *exception) {
-////                    NSLog(@"error setting selection: %@", exception.reason);
-////                }
-//            });
             
         }
      
     } else {
-                
         // editing a different note in main
+        
         if (self.noteTextView.textStorage != self.noteTextStorage) {
-            // we were synced, let's split
+            // not currently using our backed-up text storage meaning we were synced with main, let's split
             
-            // save the current text selection, this could be have been set to bottom by data bindings mechanism if note has been edited on main
-//            [self.noteText saveSelection];
-//            NSRange selectedRange = self.noteText.selectedRange;
-//            NSPoint scrollPoint = self.noteText.visibleRect.origin;
-
-            // unbind current storage
-//            [self.noteText unbind:@"data"];
-            
-            // make sure our text storage is up to date
+            // make sure our backed-up text storage is up to date
             [self.noteTextStorage setAttributedString:self.noteItem.attributedString];
             // set the storage
             [self setTextStorage:self.noteTextStorage infoDictionary:nil];
-        
-//            // zero the text selection to avoid mismatch with new storage (likely temporarily holding different text)
-//            [self.noteText setSelectedRange:NSMakeRange(0, 0)];
-//            // split text storage from layout manager
-//           [self.noteText.textStorage removeLayoutManager:self.noteText.layoutManager];
-//            // make sure our text storage is up to date
-//            [self.noteTextStorage setAttributedString:self.noteItem.attributedString];
-//            // stick our own text storage into our layout manager
-//            [[self.noteText layoutManager] replaceTextStorage:self.noteTextStorage];
-//            
-//            // restore our local binding
-////            [self.noteText bind:@"data"
-////                       toObject:self.bindingInfo[NSObservedObjectKey]
-////                    withKeyPath:self.bindingInfo[NSObservedKeyPathKey]
-////                        options:self.bindingInfo[NSOptionsKey]];
-//            
-//            double delayInSeconds = .1;
-//            dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-//            dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-//                // restore previous text selection
-//                [self.noteText loadSelection];
-////                @try {
-////                    [self.noteText setSelectedRange:selectedRange];
-////                    [self.noteText scrollPoint:scrollPoint];
-////                }
-////                @catch (NSException *exception) {
-////                    NSLog(@"error setting selection: %@", exception.reason);
-////                }
-//            });
             
         }
         
@@ -829,45 +578,12 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	
 }
 
-- (void)undoManagerWillUndo:(NSNotification *)aNotification
-{
-    
-    // try to identify undo action target by name
-    NSUndoManager *undoManager = [aNotification object];
-    NSString *undoActionName = [undoManager undoActionName];
-    NSString *undoPrefix = NSLocalizedString(@"Changes in Note", @"Undo Changes in Note");
-    if (!NSEqualRanges([undoActionName rangeOfString:undoPrefix], NSNotFoundRange)) {
-        self.undoing = YES;
-    }
-    
-}
-
-- (void)undoManagerWillRedo:(NSNotification *)aNotification
-{
-    
-    // try to identify undo action target by name
-    NSUndoManager *undoManager = [aNotification object];
-    NSString *undoActionName = [undoManager redoActionName];
-    NSString *undoPrefix = NSLocalizedString(@"Changes in Note", @"Undo Changes in Note");
-    if (!NSEqualRanges([undoActionName rangeOfString:undoPrefix], NSNotFoundRange)) {
-        self.undoing = YES;
-    }
-    
-}
-
-- (void)undoManagerDidUndo:(NSNotification *)aNotification
-{
-    
-    self.undoing = NO;
-    
-}
-
 #pragma mark - Note Data Provider Protocol
 
 - (NSArray *)selectedNotes
 {
     
-    return @[self.noteItem]; //[self.noteController selectedObjects];
+    return @[self.noteItem];
     
 }
 
@@ -909,8 +625,6 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)textView:(NSTextView *)aTextView doubleClickedOnCell:(id < NSTextAttachmentCell >)cell inRect:(NSRect)cellFrame atIndex:(NSUInteger)charIndex
 {
     
-//    NSLog(@"attachment: %@", cell.attachment);
-    
     if ([cell isKindOfClass:[NSTextAttachmentCell class]]) {
         NSImage *image = [(NSTextAttachmentCell *)cell image];
         if (image) {
@@ -934,7 +648,6 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     self.noteItem.attributedString = textView.attributedString;
-//    self.noteItem.selectedRange = textView.selectedRange;
     
     return YES;
     
@@ -944,130 +657,37 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     [textView.textStorage setAttributedString:self.noteItem.attributedString];
-//    self.selectedNote.selectedRange = textView.selectedRange;
-    
-}
 
-- (NPEditor *)editor
-{
-    
-    if (!_editor) {
-        NPEditor *editor = [[NPEditor alloc] init];
-        editor.object = self.noteTextView;
-        editor.objectPath = @"attributedString";
-        editor.controller = self;
-        editor.controllerPath = @"noteItem.attributedString";
-        self.editor = editor;
-    }
-    
-    return _editor;
-    
 }
 
 - (void)textDidBeginEditing:(NSNotification *)aNotification
 {
     
-////    NPEditor *editor = [[NPEditor alloc] init];
-////    editor.object = self.noteText;
-////    editor.objectPath = @"attributedString";
-////    editor.controller = self;
-////    editor.controllerPath = @"noteItem.attributedString";
-//    
-//    NPEditor *editor = self.editor;
-//    
-//    editor.isEditing = YES;
-//    editor.isCommitted = NO;
-
-//    self.noteTextView.isEditing = YES;
-//    self.noteTextView.isCommitted = NO;
-    
-    [self objectDidBeginEditing:self.noteTextView]; //editor]; //[aNotification object]];
-    
-//    NPMainWindow *window = (NPMainWindow *)self.window;
-//    window.editingObject = self.noteText;
-    
-    //    self.noteBeingEdited = [self selectedNote];
-    //    [self.notesController.notesToIncludeInFilter addObject:self.noteBeingEdited];
+    [self objectDidBeginEditing:self.noteTextView];
     
 }
 
 - (void)textDidEndEditing:(NSNotification *)aNotification
 {
     
-//    NSLog(@"ended editing");
-    
-//    NPEditor *editor = [[NPEditor alloc] init];
-//    editor.object = self.noteText;
-//    editor.objectPath = @"attributedString";
-//    editor.controller = self;
-//    editor.controllerPath = @"noteItem.attributedString";
-    
-    if ([self.registeredEditors containsObject:self.noteTextView]) { //self.editor]) {
-        
-//        NPEditor *editor = self.editor;
+    if ([self.registeredEditors containsObject:self.noteTextView]) {
         
         [self.noteTextView commitEditing];
         
-//        [self objectDidEndEditing:self.noteTextView]; //editor]; //[aNotification object]];
-        
-//        self.noteTextView.isEditing = NO;
-//        editor.isEditing = NO;
-        
     }
-    
-    //    [self.notesController.notesToIncludeInFilter removeObject:self.noteBeingEdited];
-    //    self.noteBeingEdited = nil;
-    
-    //    if (aNotification.object == self.noteText) {
-    //
-    //        [self.managedObjectContext processPendingChanges];
-    //        [self.managedObjectContext.undoManager disableUndoRegistration];
-    //        self.lastEditedNote.selectedRange = self.noteText.selectedRange;
-    //        [self.managedObjectContext processPendingChanges];
-    //        [self.managedObjectContext.undoManager enableUndoRegistration];
-    //        
-    //    }
     
 }
 
-//- (BOOL)textShouldEndEditing:(NSText *)textObject
-//{
-//    
-//    NSRange selectedRange = self.noteText.selectedRange;
-//    
-//    self.noteText.lastSelectedRange = selectedRange;
-//    self.noteText.lastScrollPoint = textObject.visibleRect.origin; //[textObject convertPointToBacking:textObject.visibleRect.origin];
-//    
-////    if (!NSEqualRanges(selectedRange, [self selectedNote].selectedRange)) {
-////        
-////        [self.managedObjectContext processPendingChanges];
-////        [self.managedObjectContext.undoManager disableUndoRegistration];
-////        [self selectedNote].selectedRange = selectedRange;
-////        [self.managedObjectContext processPendingChanges];
-////        [self.managedObjectContext.undoManager enableUndoRegistration];
-////        
-////    }
-//    
-//    return YES;
-//    
-//}
-
-//- (NSRange)textView:(NSTextView *)textView willChangeSelectionFromCharacterRange:(NSRange)oldSelectedCharRange toCharacterRange:(NSRange)newSelectedCharRange
-//{
-//    
-//    return newSelectedCharRange;
-//    
-//}
-
-//- (void)textDidChange:(NSNotification *)aNotification
-//{
-//	
-////	// set the dirty flag
-////    self.noteDirty = YES;
-//    [self.document updateNoteInfoForNotes:self.selectedNotes
-//                             withProvider:self];
-//	
-//}
+- (void)textDidChange:(NSNotification *)aNotification
+{
+	
+//	// set the dirty flag
+//    self.noteDirty = YES;
+    
+    // tell the document it's time to update info
+    [self.document updateSelectionForProvider:self];
+	
+}
 
 // NPTextViewDelegate method
 - (NSString *)currentNoteName
@@ -1076,22 +696,6 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     return [self noteItem].noteTitle;
     
 }
-
-//- (BOOL)resignFirstResponder:(NSResponder *)responder
-//{
-//    
-//    if (responder == self.noteText) {
-//        
-//        NSRange selectedRange = self.noteText.selectedRange;
-//        
-//        self.noteText.lastSelectedRange = selectedRange;
-//        self.noteText.lastScrollPoint = self.noteText.visibleRect.origin; //[textObject convertPointToBacking:textObject.visibleRect.origin];
-//
-//    }
-//    
-//    return YES;
-//    
-//}
 
 #pragma mark - Font Manager protocol
 
@@ -1119,80 +723,13 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
-//- (void)windowDidBecomeKey:(NSNotification *)notification
-//{
-//    
-//    [self.document updateNoteInfoForNotes:self.selectedNotes
-//                             withProvider:self];
-//    
-//}
-
-//- (void)editor:(id)editor didCommit:(BOOL)didCommit contextInfo:(void  *)contextInfo
-//{
-//    
-//    NSLog(@"Editor: %@ did commit: %@ with context: %@", editor, (didCommit ? @"YES" : @"NO"), contextInfo);
-//    
-//}
-
 - (void)windowDidResignKey:(NSNotification *)notification
 {
-  
-//    if (self.noteDirty) {
-//        [self objectDidEndEditing:self];
-//    }
-    
-//    [self.noteText.textStorage endEditing];
-    
-    [self.window makeFirstResponder:self.window];
-    [self.window makeFirstResponder:self.noteTextView];
-    
-//    for (NPEditor *editor in self.registeredEditors) {
-//        [editor commitEditing];
-//        //        if (shouldSaveSelectionRange && (editor.object == self.noteText)) {
-//        //            shouldSaveSelectionRange = NO;
-//        //        }
-//    }
 
-//    if (self.noteText.isEditing) {
-//        //   make sure here changes get saved
-//        [self.window makeFirstResponder:self.window];
-//
-//    }
-    
-    // try to restore main window selection
-//    id<NPNoteDataProvider> provider = [self.document noteDataProviderMatchingProvider:self];
-//    if (provider) {
-//        
-//        [provider.noteText resetSelection];
-//        
-//    }
-    
-//    [self.window makeFirstResponder:self.noteText];
-    
-//    if (self.noteDirty) {
-//        
-//        [self.window makeFirstResponder:self.window];
-////        NSDictionary *bindingInfo = [self.noteText infoForBinding:@"data"];
-////        NSString *keyPath = bindingInfo[NSObservedKeyPathKey];
-////        NSString __autoreleasing *key;
-////        [[NSScanner scannerWithString:keyPath] scanUpToString:@"." intoString:&key];
-////        NSController *controller = [bindingInfo[NSObservedObjectKey] valueForKey:key];
-////        
-////        [controller objectDidBeginEditing:self.noteText];
-////        
-////        [controller commitEditingWithDelegate:self
-////                            didCommitSelector:@selector(editor:didCommit:contextInfo:)
-////                                  contextInfo:@"NOTE_WINDOW_RESIGN"];
-//
-//    }
-    
-    
-//    BOOL success = [controller commitEditing];
-//    if (!success) {
-//        NSBeep();
-//    }
-    
-//    [self.document saveDocument:self];
+    // trigger the end editing mechanism by removing focus from the Note text view
+    [self.window makeFirstResponder:self.window];
+    // restore focus to the Note text view
+    [self.window makeFirstResponder:self.noteTextView];
     
 }
 
@@ -1283,23 +820,13 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     for (id editor in self.registeredEditors) {
+        // make sure to commit changes when closing the window
         [editor commitEditing];
-//        if (shouldSaveSelectionRange && (editor.object == self.noteText)) {
-//            shouldSaveSelectionRange = NO;
-//        }
     }
 
     [self saveNoteWindowState];
-//    [self saveSelectionRange];
-//    [self saveWindowFrame];
     
 	NPDocument *document = [self document];
-//	if ([self noteDirty]) {
-//		// save edited notes on close
-//		[document saveDocument:self];
-//	}
-	
-//    [self.window makeFirstResponder:self.window];
     
 	if ([document selectedNote] != self.noteItem) {
 		// if main window is not showing our note, remove all undos referring to it
@@ -1339,13 +866,14 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     [self.document removeObserver:self
                        forKeyPath:@"selectedNote"];
-    
-    [[NSNotificationCenter defaultCenter] removeObserver:self];
-    
+
+    // get the text storage in use by the Note text view
     NSTextStorage *textStorage = self.noteTextView.textStorage;
     if (self.noteTextStorage == textStorage) {
+        // it's our backed-up storage, just nil our back-up and it will be freed on dealloc
         self.noteTextStorage = nil;
     } else {
+        // it's a storage shared with the main window, remove our layout manager from it
         [textStorage removeLayoutManager:self.noteTextView.layoutManager];
     }
     
@@ -1355,8 +883,9 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (NSUndoManager *)windowWillReturnUndoManager:(NSWindow *)window
 {
     
-    if (self.noteTextView.imageViewController.popoverVisible) {
-        return self.noteTextView.imageViewController.undoManager;
+    if (self.noteTextView.editingViewController.popoverVisible) {
+        // return the undo manager of the editing view
+        return self.noteTextView.editingViewController.undoManager;
     }
     
     return self.undoManager;
@@ -1374,6 +903,7 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)deleteNote
 {
 
+    // set undo name for the action
     [self.document.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Delete Note", @"Delete Note Undo")];
 	
 	// ask the document controller to do the delete
@@ -1419,8 +949,13 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (IBAction)showNoteInMainWindow:(id)sender {
 	
+    // safety check
+    if (!self.noteItem) {
+        return;
+    }
+    
 	// ask our custom document controller to select our note
-	[[self document] showNoteInMainWindowList:self.noteItem];
+	[[self document] showNotesInMainWindowList:@[self.noteItem]];
 	
 	// shift click prevents to bring main to front
 	if (([[NSApp currentEvent] modifierFlags] & NSShiftKeyMask) == NO) {
@@ -1438,8 +973,7 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
 	// our custom document controller will do the export
-	NPDocument *document = [self document];
-	[document exportNotes:[NSArray arrayWithObject:[self noteItem]]];
+	[[self document] exportNotes:[NSArray arrayWithObject:[self noteItem]]];
 	
 }
 
@@ -1450,14 +984,4 @@ static void* const KVO_CONTEXT_TEXT_STORAGE_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
-- (IBAction)resizeText:(id)sender {
-    
-	// use the standard tag for resizing text
-	// to simulate this create a dummy control, set its tag appropriately and pass it as sender to the shared font manager
-	NPTagMessenger *resizeMessenger = [[NPTagMessenger alloc] init];
-	NSInteger clickedSegment = [sender selectedSegment];
-	resizeMessenger.tag = [[sender cell] tagForSegment:clickedSegment];
-	[[NSFontManager sharedFontManager] modifyFont:resizeMessenger];
-	
-}
 @end

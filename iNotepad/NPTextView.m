@@ -7,11 +7,38 @@
 //
 
 #import "NPTextView.h"
+#import "NSFileManager+Additions.h"
 
 @interface NPTextView ()
 
+// selection persistence handling
+/*!
+ Private property that keeps track of the range selected before a data refresh in the text view to try to restore it later.
+ */
+@property (nonatomic) NSRange lastSelectedRange;
+
+/*!
+ Private property that keeps track of the scroll position before a data refresh in the text view to try to restore it later.
+ */
+@property (nonatomic) NSPoint lastScrollPoint;
+
+/*!
+ Private flag to signal that we're in the process of restoring a saved selection range.
+ */
+//@property (nonatomic) BOOL loadingSelection;
+
+/*!
+ Private method to store an image into the text attachment cell at the passed index.
+ @param image
+ The image to store.
+ @param charIndex
+ The index position inside the text of the text attachment cell that will hold the image.
+ */
 - (void)setImage:(NSImage *)image forCellAtIndex:(NSUInteger)charIndex;
 
+/*!
+ A controller to handle the editing of images attached to the text.
+ */
 @property (strong, nonatomic) NPImageViewController *imageViewController;
 
 @end
@@ -24,9 +51,11 @@
 - (BOOL)becomeFirstResponder
 {
     
+    // call super implementation
     BOOL result = [super becomeFirstResponder];
     
 	if (result) {
+        // super allowed focus, check if delegate wants its say
 		if ([self.delegate respondsToSelector:@selector(becomeFirstResponder:)]) {
 			result = [self.delegate becomeFirstResponder:self];
 		}		
@@ -39,12 +68,11 @@
 - (BOOL)resignFirstResponder
 {
     
-//    self.lastSelectedRange = self.selectedRange;
-//    self.lastScrollPoint = [self convertPoint:self.visibleRect.origin toView:self.superview];
-    
+    // call super implementation
     BOOL result = [super resignFirstResponder];
 	
 	if (result) {
+        // super allowed losing focus, check if delegate wants its say
 		if ([self.delegate respondsToSelector:@selector(resignFirstResponder:)]) {
 			result = [self.delegate resignFirstResponder:self];
 		}
@@ -67,24 +95,32 @@
     
     if (!NSEqualRanges(self.selectedRange, self.lastSelectedRange)) {
         
-        self.loadingSelection = YES;
+        // set the loading selection flag
+//        self.loadingSelection = YES;
         
         @try {
+            // try to restore last saved selection
             [self setSelectedRange:self.lastSelectedRange];
             [self scrollPoint:self.lastScrollPoint];
         }
         @catch (NSException *exception) {
             if ([exception.name isEqualToString:NSRangeException]) {
-                NSLog(@"error setting selection: %@", exception.reason);
+                // stored range is no more valid
+//                NSLog(@"error setting selection: %@", exception.reason);
+
+                // update the stored values to set cursor at top
                 self.lastSelectedRange = NSMakeRange(0, 0);
                 self.lastScrollPoint = NSMakePoint(0, 0);
-                self.selectedRange = self.lastSelectedRange;
+                
+                // apply
+                [self setSelectedRange:self.lastSelectedRange];
                 [self scrollPoint:self.lastScrollPoint];
             }
         }
-        @finally {
-            self.loadingSelection = NO;
-        }
+//        @finally {
+//            // clear the loading selection flag
+//            self.loadingSelection = NO;
+//        }
         
     }
 
@@ -103,7 +139,7 @@
 {
     
     if ([self.delegate commitTextViewEditing:self]) {
-        
+        // the delegate did commit changes, tell it that editing has ended
         [(id)self.delegate objectDidEndEditing:self];
         
         return YES;
@@ -112,37 +148,15 @@
     
     return NO;
     
-//    BOOL result = NO;
-//    
-//    if (!self.isCommitted) {
-//        
-//        NSLog(@"Committing %@ to %@", self, self.delegate);
-//        
-//        result = [self.delegate commitTextViewEditing:self];
-//        
-//        self.isCommitted = YES;
-//        
-//    }
-//    
-//    if (self.isEditing) {
-//        
-//        self.isEditing = NO;
-//        
-//        [(id)self.delegate objectDidEndEditing:self];
-//        
-//    }
-//    
-//    //    self.isCommitting = NO;
-//    
-//    return result;
-    
 }
 
 - (BOOL)commitEditingAndReturnError:(NSError *__autoreleasing *)error
 {
     
     if (![self commitEditing]) {
+        // commit failed
         if (error != NULL) {
+            // fill error object
             *error = [NSError errorWithDomain:NSOSStatusErrorDomain
                                          code:1
                                      userInfo:@{NSLocalizedFailureReasonErrorKey: NSLocalizedString(@"Couldn't commit the note", @"Couldn't commit the note")}];
@@ -159,16 +173,108 @@
 - (void)discardEditing
 {
     
+    // ask the delegate to discard the changes
     [self.delegate discardTextViewEditing:self];
+    // tell the delegate that editing has ended
+    [(id)self.delegate objectDidEndEditing:self];
     
 }
 
-// image editing support
+#pragma mark - Image Editing
+
+// public
+
+- (NPImageViewController *) editingViewController
+{
+    
+    return self.imageViewController;
+    
+}
+
+- (void)editImage:(NSImage *)image
+          forCell:(NSTextAttachmentCell *)cell
+           inRect:(NSRect)cellFrame
+          atIndex:(NSUInteger)charIndex
+{
+    
+    if ([self.delegate respondsToSelector:@selector(textShouldBeginEditing:)]) {
+        // ask the delegate if we can proceed
+        if (![self.delegate textShouldBeginEditing:self]) {
+            return;
+        }
+    }
+    
+    if (!self.imageViewController) {
+        // create the image view controller
+        self.imageViewController = [[NPImageViewController alloc] init];
+        // set ourselves as its delegate
+        self.imageViewController.delegate = self;
+    }
+    
+    // start the image editing
+    [self.imageViewController editImage:image
+                               fromView:self
+                                inFrame:cellFrame
+                            contextInfo:@{@"cell": cell, @"charIndex" : @(charIndex)}];
+    
+}
+
+// private
+
+- (void)setImage:(NSImage *)image forCellAtIndex:(NSUInteger)charIndex
+{
+    
+    if ([self.delegate respondsToSelector:@selector(textDidBeginEditing:)]) {
+        // send the delegate a notification that we're about to apply changes
+        NSNotification *notification = [NSNotification notificationWithName:NSTextDidBeginEditingNotification
+                                                                     object:self userInfo:NULL];
+        [self.delegate textDidBeginEditing:notification];
+    }
+
+    // get the tiff representation of the image
+    NSData *data = image.TIFFRepresentation;
+    // create a file wrapper containing the image tiff data
+    NSFileWrapper *fileWrapper = [[NSFileWrapper alloc] initRegularFileWithContents:data];
+    
+    // get the attributes at the passed index inside the text
+    NSDictionary *attributes = [self.textStorage attributesAtIndex:charIndex effectiveRange:NULL];
+    // get the attachment attribute
+    NSTextAttachment *textAttachment = attributes[@"NSAttachment"];
+    if (textAttachment) {
+        // got it, get its current wrapper file name and assign it to our new file wrapper
+        fileWrapper.preferredFilename = textAttachment.fileWrapper.preferredFilename;
+        // store our new file wrapper into the attachment
+        [textAttachment setFileWrapper:fileWrapper];
+        // make sure to display the new image into the attachment cell
+        [(NSCell *)textAttachment.attachmentCell setImage:image];
+        // now store these modified attributes at the passed index inside the text
+        [self.textStorage setAttributes:attributes range:NSMakeRange(charIndex, 1)];
+        // notify ourselves about the change
+        [self didChangeText];
+    }
+    
+    if ([self.delegate respondsToSelector:@selector(textShouldEndEditing:)]) {
+        // ask the delegate if we're allowed to end the editing
+        if (![self.delegate textShouldEndEditing:self]) {
+            return;
+        }
+    }
+
+    if ([self.delegate respondsToSelector:@selector(textDidEndEditing:)]) {
+        // send the delegate a notification that we're done with changes
+        NSNotification *notification = [NSNotification notificationWithName:NSTextDidEndEditingNotification
+                                                                     object:self userInfo:NULL];
+        [self.delegate textDidEndEditing:notification];
+    }
+
+}
+
 #pragma mark - Image View delegate
 
 - (void)imageViewControllerDidClose:(NPImageViewController *)controller
 {
     
+    // kill our image view controller
     self.imageViewController = nil;
     
 }
@@ -178,83 +284,32 @@
                 contextInfo:(NSDictionary *)contextInfo
 {
     
+    // the image view controller has edited an image and is passing its attachment index in the contextInfo dictionary
     [self setImage:image
     forCellAtIndex:[contextInfo[@"charIndex"] integerValue]];
     
 }
 
-- (void)editImage:(NSImage *)image forCell:(NSTextAttachmentCell *)cell inRect:(NSRect)cellFrame atIndex:(NSUInteger)charIndex
-{
-    
-    if ([self.delegate respondsToSelector:@selector(textShouldBeginEditing:)]) {
-        if (![self.delegate textShouldBeginEditing:self]) {
-            return;
-        }
-    }
-    
-    if (!self.imageViewController) {
-        self.imageViewController = [[NPImageViewController alloc] init];
-    }
-    
-    self.imageViewController.delegate = self;
-    
-    [self.imageViewController editImage:image
-                               fromView:self
-                                inFrame:cellFrame
-                            contextInfo:@{@"cell": cell, @"charIndex" : @(charIndex)}];
-    
-}
+#pragma mark - Print
 
-- (void)setImage:(NSImage *)image forCellAtIndex:(NSUInteger)charIndex
-{
-    
-    if ([self.delegate respondsToSelector:@selector(textDidBeginEditing:)]) {
-        NSNotification *notification = [NSNotification notificationWithName:NSTextDidBeginEditingNotification
-                                                                     object:self userInfo:NULL];
-        [self.delegate textDidBeginEditing:notification];
-    }
-
-    NSData *data = image.TIFFRepresentation;
-    NSFileWrapper *fileWrapper = [[NSFileWrapper alloc] initRegularFileWithContents:data];
-    
-    // try to get the attachment at index
-    NSDictionary *attributes = [self.textStorage attributesAtIndex:charIndex effectiveRange:NULL];
-    NSTextAttachment *textAttachment = attributes[@"NSAttachment"];
-    if (textAttachment) {
-        fileWrapper.preferredFilename = textAttachment.fileWrapper.preferredFilename;
-        [textAttachment setFileWrapper:fileWrapper];
-        [(NSCell *)textAttachment.attachmentCell setImage:image];
-        [self.textStorage setAttributes:attributes range:NSMakeRange(charIndex, 1)];
-        [self didChangeText];
-    }
-    
-    if ([self.delegate respondsToSelector:@selector(textShouldEndEditing:)]) {
-        if (![self.delegate textShouldEndEditing:self]) {
-            return;
-        }
-    }
-
-    if ([self.delegate respondsToSelector:@selector(textDidEndEditing:)]) {
-        NSNotification *notification = [NSNotification notificationWithName:NSTextDidEndEditingNotification
-                                                                     object:self userInfo:NULL];
-        [self.delegate textDidEndEditing:notification];
-    }
-
-}
-
-// Print support
 - (NSAttributedString *)pageHeader
 {
     
 	// provide a properly formatted page header for print
+    
+    // get header from super
 	NSAttributedString *header = [super pageHeader];
     
 	if ([[self delegate] respondsToSelector:@selector(currentNoteName)]) {
+        // our delegate has useful info, let's create our own header
+        // create a long date string for today
 		NSDateFormatter *dateFormatter = [[NSDateFormatter alloc] init];
 		[dateFormatter setTimeStyle:NSDateFormatterNoStyle];
 		[dateFormatter setDateStyle:NSDateFormatterLongStyle];
 		[dateFormatter setLocale:[NSLocale currentLocale]];
 		NSString *dateString = [dateFormatter stringFromDate:[NSDate date]];
+        
+        // make an header string with the note name and current date using the default header attributes
 		header = [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@\t\t%@", [self.delegate currentNoteName], dateString]
                                                  attributes:[header attributesAtIndex:0 effectiveRange:NULL]];
 	}
@@ -263,13 +318,14 @@
 	
 }
 
-// drag overrides
+#pragma mark - drag and drop
+
 - (NSArray *)writablePasteboardTypes
 {
     
 	NSMutableArray *types = [[super writablePasteboardTypes] mutableCopy];
     
-	// make a file from attachment if selected alone
+	// make a file from attachment if individually selected
 	NSRange selectedRange = [self selectedRange];
 	if (selectedRange.length == 1) {
 		
@@ -317,52 +373,96 @@
 	
 	// let's handle it ourselves
 	NSRange selectedRange = [self selectedRange];
-	if (selectedRange.length == 1) {
-		// our selection is only 1 char long
-		if ([[self textStorage] containsAttachments]) {
-			// we got attachments, check if one is currently selected
-			NSTextAttachment *attachment = [[self textStorage] attribute:NSAttachmentAttributeName
-																 atIndex:selectedRange.location
-														  effectiveRange:NULL];
+	if (selectedRange.length != 1) {
+        return NO;
+    }
+    
+    // our selection is only 1 char long
+
+    if (![[self textStorage] containsAttachments]) {
+        return  NO;
+    }
 			
-			if (attachment) {
-				
-				if ([type isEqualToString:NSTIFFPboardType]) {
-					
-					id <NSTextAttachmentCell> cell = [attachment attachmentCell];
-					
-					if ([cell isKindOfClass:[NSCell class]]) {
-						if ([(NSCell *)cell image]) {
-							// get the attachment image
-							NSImage *image = [(NSCell *)cell image];
-							if (image) {
-								[pboard setData:[image TIFFRepresentation] forType:NSTIFFPboardType];
-								return YES;
-							}
-						}
-					}
-				}
-				
-				if ([type isEqualToString:NSFilesPromisePboardType]) {
-					NSFileWrapper *fileWrapper = [attachment fileWrapper];
-					if (fileWrapper) {
-						// get the file wrapper
-						NSString *ext = [[[attachment fileWrapper] preferredFilename] pathExtension];
-						if ([ext length] > 0) {
-							CFStringRef promisedTypeRef = UTTypeCreatePreferredIdentifierForTag(kUTTagClassFilenameExtension, (__bridge CFStringRef)ext, NULL);
-							[pboard setPropertyList:[NSArray arrayWithObject:(__bridge NSString *)promisedTypeRef]
-											forType:NSFilesPromisePboardType];
-							CFRelease(promisedTypeRef);
-							return YES;
-						}
-					}
-				}
-				
-			}
-			
-		}
-		
-	}
+    // we got attachments, check if one is currently selected
+    NSTextAttachment *attachment = [[self textStorage] attribute:NSAttachmentAttributeName
+                                                         atIndex:selectedRange.location
+                                                  effectiveRange:NULL];
+    
+    if (!attachment) {
+        return NO;
+    }
+    
+    // got the right one
+                
+    if ([type isEqualToString:NSTIFFPboardType]) {
+        // we must provide an image
+        
+        id <NSTextAttachmentCell> cell = [attachment attachmentCell];
+        
+        if ([cell isKindOfClass:[NSCell class]]) {
+            // get the image cell
+            if ([(NSCell *)cell image]) {
+                // get the attachment image
+                NSImage *image = [(NSCell *)cell image];
+                if (image) {
+                    // store the tiff data into the pasteboard
+                    [pboard setData:[image TIFFRepresentation] forType:NSTIFFPboardType];
+                    // done
+                    return YES;
+                }
+            }
+        }
+    }
+    
+    if ([type isEqualToString:NSFilesPromisePboardType]) {
+        // must provide a file promise
+        
+        // get the file wrapper
+        NSFileWrapper *fileWrapper = [attachment fileWrapper];
+        
+        if (fileWrapper) {
+            // get the extension of the wrapper filename
+            NSString *ext = [[[attachment fileWrapper] preferredFilename] pathExtension];
+            if ([ext length] > 0) {
+                // use the extension to get the appropriate UTI
+                CFStringRef promisedTypeRef = UTTypeCreatePreferredIdentifierForTag(kUTTagClassFilenameExtension, (__bridge CFStringRef)ext, NULL);
+                // store the promise into the pasteboard property list
+                [pboard setPropertyList:@[(__bridge NSString *)promisedTypeRef]
+                                forType:NSFilesPromisePboardType];
+                // make sure to release the CF object
+                CFRelease(promisedTypeRef);
+                // done
+                return YES;
+            }
+            
+            // try to use the HFS file type to get the appropriate UTI
+            NSNumber *HFSType = fileWrapper.fileAttributes[NSFileHFSTypeCode];
+            if (HFSType) {
+                CFStringRef promisedTypeRef = UTTypeCreatePreferredIdentifierForTag(kUTTagClassOSType, UTCreateStringForOSType(HFSType.unsignedIntValue), NULL);
+                // store the promise into the pasteboard property list
+                [pboard setPropertyList:@[(__bridge NSString *)promisedTypeRef]
+                                forType:NSFilesPromisePboardType];
+                // make sure to release the CF object
+                CFRelease(promisedTypeRef);
+                // done
+                return YES;
+                
+            }
+            
+            // try to use the file type
+            NSString *fileType = fileWrapper.fileAttributes[NSFileType];
+            if (fileType) {
+                // store the promise into the pasteboard property list
+                [pboard setPropertyList:@[fileType]
+                                forType:NSFilesPromisePboardType];
+                // done
+                return YES;
+            }
+            
+        }
+        
+    }
+    
 	
 	// nobody handled it
 	return NO;
@@ -376,69 +476,56 @@
     NSArray *namesArray = nil;
     
 	NSRange selectedRange = [self selectedRange];
-	if (selectedRange.length == 1) {
+	if (selectedRange.length != 1) {
+        return nil;
+    }
 		
-		if ([[self textStorage] containsAttachments]) {
+    // selected range is 1 character
+    
+    if (![[self textStorage] containsAttachments]) {
+        return nil;
+    }
 			
-			NSTextAttachment *attachment = [[self textStorage] attribute:NSAttachmentAttributeName
-																 atIndex:selectedRange.location
-														  effectiveRange:NULL];
-			
-			if (attachment) {
-				NSFileWrapper *fileWrapper = [attachment fileWrapper];
-				if (fileWrapper) {
-					NSString *fileName = [[fileWrapper preferredFilename] stringByDeletingPathExtension];
-					NSString *ext = [[fileWrapper preferredFilename] pathExtension];
-					
-					if (fileName) {
-						// try to avoid overwrite existing files
-						NSFileManager *fileManager = [[NSFileManager alloc] init];
-						
-						if ([fileManager fileExistsAtPath:[[dropDestination path] stringByAppendingPathComponent:(ext ? [fileName stringByAppendingPathExtension:ext] : fileName)]]) {
-							NSString *tempName;
-							NSInteger i = 0;
-							do {
-								i++;
-								tempName = [NSString stringWithFormat:@"%@ %ld", fileName, (long)i];
-							} while ([fileManager fileExistsAtPath:[[dropDestination path] stringByAppendingPathComponent:(ext ? [tempName stringByAppendingPathExtension:ext] : tempName)]]);
-							fileName = tempName;
-						}
-												
-						if (ext) {
-							// add the extension if we got one
-							fileName = [fileName stringByAppendingPathExtension:ext];
-						}
-						
-						// in 10.6 replaced with write To URL
-                        // we want to escape "?" so we do it if CF function
-                        CFStringRef escapedURL = CFURLCreateStringByAddingPercentEscapes(kCFAllocatorDefault,
-                                                                                         (CFStringRef)fileName,
-                                                                                         NULL,
-                                                                                         CFSTR("?"),
-                                                                                         kCFStringEncodingUTF8);
-                        
-						if ([fileWrapper writeToURL:[NSURL URLWithString:(__bridge NSString *)escapedURL
-														   relativeToURL:dropDestination]
-											options:NSFileWrapperWritingAtomic
-								originalContentsURL:nil
-											  error:NULL]) {
-                            
-							namesArray = [NSArray arrayWithObject:fileName];
-							
-						}
-                        
-                        // release the escapedURL
-                        CFRelease(escapedURL);
-                        
-					}
-				}
-				
-			}
-			
-		}
-		
-	}
-	
+    // we got attachments, check if one is currently selected
+    NSTextAttachment *attachment = [[self textStorage] attribute:NSAttachmentAttributeName
+                                                         atIndex:selectedRange.location
+                                                  effectiveRange:NULL];
+    if (!attachment) {
+        return nil;
+    }
+
+    // got the selected attachment, get the file wrapper of the attachment
+    NSFileWrapper *fileWrapper = [attachment fileWrapper];
+    if (!fileWrapper) {
+        return nil;
+    }
+    
+    // got the file wrapper, get its file name
+    NSString *fileName = [fileWrapper preferredFilename];
+    if (!fileName) {
+        return nil;
+    }
+    
+    // try to avoid overwrite existing files
+    NSFileManager *fileManager = [[NSFileManager alloc] init];
+    
+    // get an unique name for the file
+    fileName = [fileManager uniqueFileName:fileName forPath:[dropDestination path]];
+    
+    // build an URL for the file
+    NSString *filePath = [[dropDestination path] stringByAppendingPathComponent:fileName];
+    NSURL *exportedFileURL = [NSURL fileURLWithPath:filePath isDirectory:fileWrapper.isDirectory];
+    
+    // ask the wrapper to write the file
+    if ([fileWrapper writeToURL:exportedFileURL
+                        options:NSFileWrapperWritingAtomic
+            originalContentsURL:nil
+                          error:NULL]) {
+        
+        namesArray = [NSArray arrayWithObject:fileName];
+        
+    }
+    
 	return namesArray;
 	
 }

@@ -6,7 +6,6 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
 #import "NPTextView.h"
 #import "NPPageController.h"
 #import "NPMainWindow.h"
@@ -24,7 +23,7 @@
 @class NPFlashingView;
 
 /*!
- @category NPMainWindowController
+ @class NPMainWindowController
  
  A subclass of NSWindowController that will handle the core of iNotepad interaction between UI and data.
  */
@@ -197,6 +196,11 @@
  */
 - (NPDocument *)document;
 
+/*!
+ Public method used to end any editing currently in progress in the Main Window.
+ */
+- (BOOL)endEditing;
+
 // Categories handling
 /*!
  Returns an array of the currently selected category objects.
@@ -226,6 +230,11 @@
 - (BOOL)selectCategories:(NSArray *)categories scrollingToSelection:(BOOL)scrollToSelection;
 
 // a bunch of utility status checker methods useful for interface handling
+/*!
+ Utility method to update the Note text view with the attributed string of current selected Note object.
+ */
+- (void)refreshNoteText;
+
 /*!
  Return YES if the notes list displays at least 1 note, useful for fine tuning menus in bindings.
  */

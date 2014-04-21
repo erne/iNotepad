@@ -14,8 +14,10 @@
 
 @interface NPWelcomeWindowController ()
 
+/*!
+ Private property holding a file watcher instance.
+ */
 @property (strong, nonatomic) UKKQueue *kQueue;
-//@property (strong, nonatomic) NPFileWatcher *fileWatcher;
 
 @end
 
@@ -34,8 +36,6 @@
     if (self) {
         // instantiate the file watcher
 		self.kQueue = [[UKKQueue alloc] init];
-//        self.fileWatcher = [[NPFileWatcher alloc] init];
-//        self.fileWatcher.delegate = self;
 
     }
     return self;
@@ -48,16 +48,22 @@
 	// center the window
 	[[self window] center];
 
+    // set colors for the gradient view
     [self.gradientView setStartingColor:[NSColor colorWithCalibratedWhite:1.00 alpha:0.0]];
 	[self.gradientView setEndingColor:[NSColor colorWithCalibratedWhite:0.75 alpha:0.6]];
+    
+    // set the strings for the gradient view
 	[self.gradientView setWelcomeString:[NSString stringWithFormat:NSLocalizedString(@"Welcome to %@", @"Welcome message"), [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"]]];
 	[self.gradientView setCommentString:[NSString stringWithFormat:NSLocalizedString(@"Version %@", "Version"),
 									[[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"]]];
+    
+    // refresh the gradient view
 	[self.gradientView setNeedsDisplay:YES];
     
 	// the new file button
 	[(NPBigButtonCell *)[self.fileNewButton cell] setInset:20.0];
 	
+    // create an attributed string to set the title of the new file button
 	NSString *mainTitle = NSLocalizedString(@"Create a new notepad", @"Create a new notepad");
 	NSString *descriptionTitle = [NSString stringWithFormat:NSLocalizedString(@"Create a new %@ document with your preferred name and location.", @"Create a new notepad message"), [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"]];
 	
@@ -80,6 +86,7 @@
 	// the help button
 	[(NPBigButtonCell *)[self.helpButton cell] setInset:20.0];
 	
+    // create an attributed string to set the title of the new file button
 	mainTitle = NSLocalizedString(@"Working with notes", @"Working with notes");
 	descriptionTitle = [NSString stringWithFormat:NSLocalizedString(@"New to %@? Start here.", @"New to Notepad message"), [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"]];
 	
@@ -99,6 +106,7 @@
 	[self.helpButton setAttributedTitle:attributedTitle];
 	[self.helpButton setShowsBorderOnlyWhileMouseInside:YES];
     
+    // create the recents list
 	[self updateRecentsList];
     
 }
@@ -106,31 +114,40 @@
 - (void)updateRecentsList
 {
     
+    // get the recent files in an array
     NSArray *recentsArray = [[NSDocumentController sharedDocumentController] recentDocumentURLs];
 	
+    // init an array to hold the files description dictionaries
 	NSMutableArray *tempArray = [[NSMutableArray alloc] initWithCapacity:[recentsArray count]];
 	
+    // get the shared file manager
 	NSFileManager *fileManager = [[NSFileManager alloc] init];
 	
+    // clear all watched paths from the file watcher
 	[self.kQueue removeAllPaths];
     
-//    [self.fileWatcher watchURLs:recentsArray];
-
+    // init a modification date
     NSDate *modificationDate = nil;
+    // iterate the recents array
 	for (NSURL *fileURL in recentsArray) {
 		
 		if ([fileManager fileExistsAtPath:[fileURL path]]) {
-			
+			// the file exists, add it the the file watcher list
 			[self.kQueue addPath:[fileURL path]];
 			
+            // get the file attributes
 			NSDictionary *fileAttributes = [fileManager attributesOfItemAtPath:[fileURL path] error:NULL];
 			if (fileAttributes) {
+                // set the modification date
 				modificationDate = fileAttributes[NSFileModificationDate];
 			} else {
+                // null date placeholder
 				modificationDate = (id)[NSNull null];
 			}
 			
+            // get the file path with tilde shortcut
             NSString *filePath = [NPGlobalConstants stringByAbbreviatingWithTildeInPath:fileURL.path];
+            // add to the array a dictionary representing the notepad file
 			[tempArray addObject:@{@"URL" : fileURL,
                                    @"name" : [fileManager displayNameAtPath:[fileURL path]],
                                    @"where" : [filePath stringByDeletingLastPathComponent],
@@ -141,6 +158,7 @@
 		
 	}
     
+    // observe the rename and delete notifications from the file watcher
     [[[NSWorkspace sharedWorkspace] notificationCenter] addObserver:self
                                                            selector:@selector(fileChanged:)
                                                                name:UKFileWatcherRenameNotification
@@ -151,46 +169,33 @@
                                                                name:UKFileWatcherDeleteNotification
                                                              object:nil];
     
+    // store the recents list in the controller bound to the recents table view
     [self.recentsArrayController setContent:tempArray];
    
 }
 
-- (void)openSelectedNoteFiles:(NSArray *)selectedDocuments
+- (void)openNoteFiles:(NSArray *)noteDictionaries
 {
 	
-//	NSError *error = nil;
-	for (NSDictionary *recentDictionary in selectedDocuments) {
+	for (NSDictionary *recentDictionary in noteDictionaries) {
 		
+        // get the file URL
 		NSURL *documentURL = [recentDictionary objectForKey:@"URL"];
+        // try to open it
         [[NSDocumentController sharedDocumentController] openDocumentWithContentsOfURL:documentURL
                                                                                display:YES
                                                                      completionHandler:^(NSDocument *document, BOOL documentWasAlreadyOpen, NSError *error) {
-//                                                                         if (error) {
-//                                                                             NSRunAlertPanel(NSLocalizedString(@"Can't open this notes file.", @"Can't open file"), [error localizedFailureReason], NSLocalizedString(@"OK", @"OK"), nil, nil);
-////                                                                         } else {
-////                                                                             [self close];
-//                                                                         }
                                                                      }];
-//		[[NSDocumentController sharedDocumentController] openDocumentWithContentsOfURL:documentURL display:YES error:&error];
-//		
-//		if (error) {
-//			break;
-//		}
-		
 	}
-	
-//	if (error) {
-//		NSRunAlertPanel(NSLocalizedString(@"Can't open this notes file.", @"Can't open file"), [error localizedFailureReason], NSLocalizedString(@"OK", @"OK"), nil, nil);
-//	}
-	
-//    [self close];
     
 }
 
 - (void)showRecentNote:(NSDictionary *)recentDictionary
 {
     
+    // get the file URL
     NSURL *documentURL = [recentDictionary objectForKey:@"URL"];
+    // show in Finder
 	[[NSWorkspace sharedWorkspace] selectFile:[documentURL path] inFileViewerRootedAtPath:nil];
 
 }
@@ -198,18 +203,21 @@
 - (void)removeRecentNote:(NSDictionary *)recentDictionary
 {
 
+    // get the file URL
 	NSURL *documentURL = [recentDictionary objectForKey:@"URL"];
+    // remove from the recents list
 	[[NSDocumentController sharedDocumentController] forgetRecentDocumentURL:documentURL];
+    // refresh the list
 	[self updateRecentsList];
     
 }
 
 #pragma mark - NPFileWatcherDelegate
 
-- (void) fileChanged:(NSNotification *)notification
+- (void)fileChanged:(NSNotification *)notification
 {
     
-	//NSLog(@"%@", notification);
+    // something changed, refresh the list
 	[self updateRecentsList];
 	
 }
@@ -223,29 +231,26 @@
     
 }
 
-//#pragma mark - NPFileWatcherDelegate
-//
-//- (void)itemChanged:(id)item
-//{
-//    
-//    [self updateRecentsList];
-//    
-//}
-
 #pragma mark Actions
 
 - (IBAction)showRecent:(id)sender {
     
+    // get the clicked row
     NSInteger clickedRow = [self.RecentsTableView rowForView:sender];
+    // get the object at the clicked row
     NSDictionary *recentDictionary = [[self.recentsArrayController arrangedObjects] objectAtIndex:clickedRow];
+    // call the show method
     [self showRecentNote:recentDictionary];
     
 }
 
 - (IBAction)removeRecent:(id)sender {
 	
+    // get the clicked row
     NSInteger clickedRow = [self.RecentsTableView rowForView:sender];
+    // get the object at the clicked row
     NSDictionary *recentDictionary = [[self.recentsArrayController arrangedObjects] objectAtIndex:clickedRow];
+    // call the remove method
     [self removeRecentNote:recentDictionary];
 	
 }
@@ -253,7 +258,8 @@
 - (IBAction)openSelection:(id)sender
 {
 
-    [self openSelectedNoteFiles:[self.recentsArrayController selectedObjects]];
+    // call the open method on the selected objects
+    [self openNoteFiles:[self.recentsArrayController selectedObjects]];
 
 }
 

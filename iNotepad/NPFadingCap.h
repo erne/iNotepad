@@ -6,10 +6,14 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
-
+/*!
+ NSView subclass used to draw an alpha gradient that when applied over another view will result in a fading image effect.
+ */
 @interface NPFadingCap : NSView
 
+/*!
+ Flag indicating if the fading zone is at the bottom of the underlying view.
+ */
 @property BOOL bottomCap;
 
 @end

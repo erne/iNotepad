@@ -6,26 +6,55 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
 #import "NPScopeBar.h"
 
-@class NPCategoriesArrayController;
-
+/*!
+ NSViewController subclass handling the search scope bar in the document's main window.
+ */
 @interface NPSearchScopeBarController : NSViewController <NPScopebarDelegate>
 
-// override view prop
+/*! 
+ Overridden view property to get a properly cast NPScopeBar object.
+ */
 @property (weak) IBOutlet NPScopeBar *view;
 
+/*!
+ The label that describes the search.
+ */
 @property (weak) IBOutlet NSTextField *searchLabel;
-@property (weak) IBOutlet NSMatrix *scopeMatrix;
-@property (weak) IBOutlet NSSegmentedControl *continueSearchSegmentedControl;
-@property (weak) IBOutlet NPCategoriesArrayController *categoriesController;
 
+/*!
+ The matrix managing the search scope.
+ */
+@property (weak) IBOutlet NSMatrix *scopeMatrix;
+
+/*!
+ The segmented control managing the next/previous search feature.
+ */
+@property (weak) IBOutlet NSSegmentedControl *continueSearchSegmentedControl;
+
+/*!
+ The allNotesCategory object, needed to correctly update the scope matrix.
+ */
+@property (strong) id allNotesCategory;
+
+/*!
+ Public method, crucial for correct display of search scopebar matrix.
+ */
 - (void)updateSearchScopeBarForCategories:(NSArray *)categories;
+
+/*!
+ Public method to query the hidden status of the search scopebar.
+ */
 - (BOOL)scopeBarHidden;
+
+/*!
+ Public method to query the animating status of the search scopebar.
+ */
 - (BOOL)scopeBarAnimating;
 
 // NPScopeBar delegate
+// the scopebar will ask its delegate for these constraints to perform show/hide animations
 @property (weak) IBOutlet NSLayoutConstraint *scopeBarConstraint;
 @property (weak) IBOutlet NSLayoutConstraint *attachedViewConstraint;
 

@@ -8,6 +8,9 @@
 
 #import <Foundation/Foundation.h>
 
+/*!
+ NSValueTransformer subclass to return a positive BOOL when the passed value is exactly equal to 1, used for single selection check in bindings.
+ */
 @interface NPSingleSelectionValueTransformer : NSValueTransformer
 
 @end

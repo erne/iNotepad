@@ -6,8 +6,9 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
-
+/*!
+ NSView subclass to draw a rounded frame with a gradient header 15 points high.
+ */
 @interface NPRoundedView : NSView
 
 @end

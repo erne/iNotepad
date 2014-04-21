@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="4514" systemVersion="12F45" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="5056" systemVersion="13C64" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment defaultVersion="1080" identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="4514"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="5056"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NPAccessoryOwner">
@@ -33,7 +33,7 @@
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <popUpButtonCell key="cell" type="push" title="RTF" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="LZB-fe-9SZ" id="2et-QR-rfr">
                         <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="system"/>
+                        <font key="font" metaFont="menu"/>
                         <menu key="menu" title="OtherViews" id="kn5-yN-WMi">
                             <items>
                                 <menuItem title="RTF" state="on" id="LZB-fe-9SZ"/>
@@ -42,6 +42,9 @@
                             </items>
                         </menu>
                     </popUpButtonCell>
+                    <connections>
+                        <action selector="fileFormatsPopupSelected:" target="-2" id="rSl-Xp-L3B"/>
+                    </connections>
                 </popUpButton>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="zhC-o0-GZa">
                     <rect key="frame" x="17" y="57" width="79" height="17"/>
@@ -57,13 +60,17 @@
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <popUpButtonCell key="cell" type="push" title="ASCII" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="elq-sL-pyQ" id="Fu0-vS-wOo" customClass="EncodingsPopUpButtonCell">
                         <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="system"/>
+                        <font key="font" metaFont="menu"/>
                         <menu key="menu" title="OtherViews" id="hsW-6L-FTr">
                             <items>
                                 <menuItem title="ASCII" state="on" id="elq-sL-pyQ"/>
                             </items>
                         </menu>
                     </popUpButtonCell>
+                    <connections>
+                        <action selector="fileEncodingsPopupSelected:" target="-2" id="WlA-6T-wJX"/>
+                        <binding destination="-2" name="enabled" keyPath="showSaveEncodingsPopup" id="fAQ-mB-Bym"/>
+                    </connections>
                 </popUpButton>
                 <button toolTip="Always require an extension" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="p4Z-1b-yoL">
                     <rect key="frame" x="56" y="18" width="262" height="18"/>
@@ -72,8 +79,12 @@
                         <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                         <font key="font" metaFont="system"/>
                     </buttonCell>
+                    <connections>
+                        <binding destination="-2" name="enabled" keyPath="showExtensionCheckBox" id="uug-B3-l1A"/>
+                    </connections>
                 </button>
             </subviews>
         </customView>
+        <userDefaultsController representsSharedInstance="YES" id="2tu-Qk-sb2"/>
     </objects>
 </document>

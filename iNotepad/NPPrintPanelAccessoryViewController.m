@@ -10,12 +10,26 @@
 
 @interface NPPrintPanelAccessoryViewController ()
 
+/*!
+ Private property to store the view to be printed.
+ */
 @property (unsafe_unretained) NSView *printView;
 
 @end
 
+/*!
+ Observation context constant to signal a change in the page numbering setting.
+ */
 static void* const KVO_CONTEXT_PAGE_NUMBERING_CHANGED = (void *)@"KVO_CONTEXT_PAGE_NUMBERING_CHANGED";
+
+/*!
+ Observation context constant to signal a change in the top/bottom margins setting.
+ */
 static void* const KVO_CONTEXT_TOP_BOTTOM_MARGIN_CHANGED = (void *)@"KVO_CONTEXT_TOP_BOTTOM_MARGIN_CHANGED";
+
+/*!
+ Observation context constant to signal a change in the left/right margins setting.
+ */
 static void* const KVO_CONTEXT_LEFT_RIGHT_MARGIN_CHANGED = (void *)@"KVO_CONTEXT_LEFT_RIGHT_MARGIN_CHANGED";
 
 @implementation NPPrintPanelAccessoryViewController
@@ -32,9 +46,13 @@ static void* const KVO_CONTEXT_LEFT_RIGHT_MARGIN_CHANGED = (void *)@"KVO_CONTEXT
 
     self = [super init];
     if (self) {
+        // store the view to be printed
         self.printView = aView;
         
+        // get the user defaults
         NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+        
+        // observe them for changes in the print settings
         [defaults addObserver:self
                    forKeyPath:kNumberPagesWhenPrinting
                       options:NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew
@@ -59,7 +77,10 @@ static void* const KVO_CONTEXT_LEFT_RIGHT_MARGIN_CHANGED = (void *)@"KVO_CONTEXT
 - (void)dealloc
 {
     
+    // get the user defaults
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+
+    // remove the observations for changes in the print settings
     [defaults removeObserver:self
                   forKeyPath:kNumberPagesWhenPrinting
                      context:KVO_CONTEXT_PAGE_NUMBERING_CHANGED];
@@ -84,62 +105,77 @@ static void* const KVO_CONTEXT_LEFT_RIGHT_MARGIN_CHANGED = (void *)@"KVO_CONTEXT
 {
     
     if (context == KVO_CONTEXT_PAGE_NUMBERING_CHANGED) {
+        // page numbering setting changed, update it in our print info
         [self setPageNumbering:[change[NSKeyValueChangeNewKey] boolValue]];
     }
     
     if (context == KVO_CONTEXT_TOP_BOTTOM_MARGIN_CHANGED) {
+        // top/bottom margins setting changed, update it in our print info
         [self setTopBottomMargins:[change[NSKeyValueChangeNewKey] floatValue]];
     }
     
     if (context == KVO_CONTEXT_LEFT_RIGHT_MARGIN_CHANGED) {
+        // left/right margins setting changed, update it in our print info
         [self setLeftRightMargins:[change[NSKeyValueChangeNewKey] floatValue]];
     }
     
 }
 
 - (void)setPageNumbering:(BOOL)flag {
+    // our represented object has been set to the print info when we added the accessory view to the print panel
+    // get it
     NSPrintInfo *printInfo = [self representedObject];
+    // set its header and footer option
     [[printInfo dictionary] setObject:@(flag) forKey:NSPrintHeaderAndFooter];
-	// a ugly hack to force previrew update, seems to respond correctly only after setting the left and right margins
-//	float margin = [printInfo leftMargin];
-//	[self setLeftRightMargins:margin + 10];
-//	[self setLeftRightMargins:margin];
 }
 
 - (BOOL)pageNumbering {
+    // our represented object has been set to the print info when we added the accessory view to the print panel
+    // get it
     NSPrintInfo *printInfo = [self representedObject];
+    // get its header and footer option
     return [[[printInfo dictionary] objectForKey:NSPrintHeaderAndFooter] boolValue];
 }
 
 - (void)setTopBottomMargins:(CGFloat)value
 {
+    // our represented object has been set to the print info when we added the accessory view to the print panel
+    // get it
     NSPrintInfo *printInfo = [self representedObject];
+    // set its top and bottom margin values
     [printInfo setTopMargin:value];
 	[printInfo setBottomMargin:value];
-	// a ugly hack to force previrew update, seems to respond correctly only after setting the left and right margins
-//	float margin = [printInfo leftMargin];
-//	[self setLeftRightMargins:margin + 10];
-//	[self setLeftRightMargins:margin];
+
+    // get a frame representing the area to be printed
 	NSRect frameRect = NSRectFromCGRect(CGRectInset(NSRectToCGRect([printInfo imageablePageBounds]),
 													[printInfo leftMargin],
 													[printInfo topMargin]));
     
 	// this change will affect the printview frame, also needed for preview
 	[self.printView setFrame:frameRect];
+    
 }
 
 - (CGFloat)TopBottomMargins
 {
+    // our represented object has been set to the print info when we added the accessory view to the print panel
+    // get it
 	NSPrintInfo *printInfo = [self representedObject];
+    // get its top margin value, it should be equal to the bottom margin
 	return [printInfo topMargin];
 }
 
 - (void)setLeftRightMargins:(CGFloat)value
 {
+    // our represented object has been set to the print info when we added the accessory view to the print panel
+    // get it
     NSPrintInfo *printInfo = [self representedObject];
+    // set its left and right margin values
     [printInfo setLeftMargin:value];
 	[printInfo setRightMargin:value];
-	NSRect frameRect = NSRectFromCGRect(CGRectInset(NSRectToCGRect([printInfo imageablePageBounds]),
+
+    // get a frame representing the area to be printed
+    NSRect frameRect = NSRectFromCGRect(CGRectInset(NSRectToCGRect([printInfo imageablePageBounds]),
 													[printInfo leftMargin],
 													[printInfo topMargin]));
     
@@ -149,7 +185,10 @@ static void* const KVO_CONTEXT_LEFT_RIGHT_MARGIN_CHANGED = (void *)@"KVO_CONTEXT
 
 - (CGFloat)LeftRightMargins
 {
+    // our represented object has been set to the print info when we added the accessory view to the print panel
+    // get it
 	NSPrintInfo *printInfo = [self representedObject];
+    // get its left margin value, it should be equal to the right margin
 	return [printInfo leftMargin];
 }
 
@@ -163,20 +202,15 @@ static void* const KVO_CONTEXT_LEFT_RIGHT_MARGIN_CHANGED = (void *)@"KVO_CONTEXT
 /* This enables Notepad-specific settings to be displayed in the Summary pane of the print panel
  */
 - (NSArray *)localizedSummaryItems {
-    return [NSArray arrayWithObjects:
-			[NSDictionary dictionaryWithObjectsAndKeys:
-			 NSLocalizedStringFromTable(@"Header and Footer", @"PrintPanelAccessory", @"Print panel summary item title for whether header and footer (page number, date, document title) should be printed"), NSPrintPanelAccessorySummaryItemNameKey,
-			 [self pageNumbering] ? NSLocalizedStringFromTable(@"On", @"PrintPanelAccessory", @"Print panel summary value when header and footer printing is on") : NSLocalizedStringFromTable(@"Off", @"PrintPanelAccessory", @"Print panel summary value when header and footer printing is off"), NSPrintPanelAccessorySummaryItemDescriptionKey,
-			 nil],
-			[NSDictionary dictionaryWithObjectsAndKeys:
-			 NSLocalizedStringFromTable(@"Top and Bottom margins", @"PrintPanelAccessory", @"Print panel summary item title for Top and Bottom margins value"), NSPrintPanelAccessorySummaryItemNameKey,
-			 [NSNumber numberWithInteger:[self TopBottomMargins]], NSPrintPanelAccessorySummaryItemDescriptionKey, // convert floats to integer for user display purpose
-			 nil],
-            [NSDictionary dictionaryWithObjectsAndKeys:
-             NSLocalizedStringFromTable(@"Left and Right margins", @"PrintPanelAccessory", @"Print panel summary item title for Left and Right margins value"), NSPrintPanelAccessorySummaryItemNameKey,
-             [NSNumber numberWithInteger:[self LeftRightMargins]], NSPrintPanelAccessorySummaryItemDescriptionKey, // convert floats to integer for user display purpose
-             nil],
-            nil];
+    // the array of dictionary objects used to display a print settings summary
+    
+    return @[@{NSPrintPanelAccessorySummaryItemNameKey: NSLocalizedStringFromTable(@"Header and Footer", @"PrintPanelAccessory", @"Print panel summary item title for whether header and footer (page number, date, document title) should be printed"),
+               NSPrintPanelAccessorySummaryItemDescriptionKey: [self pageNumbering] ? NSLocalizedStringFromTable(@"On", @"PrintPanelAccessory", @"Print panel summary value when header and footer printing is on") : NSLocalizedStringFromTable(@"Off", @"PrintPanelAccessory", @"Print panel summary value when header and footer printing is off")},
+             @{NSPrintPanelAccessorySummaryItemNameKey: NSLocalizedStringFromTable(@"Top and Bottom margins", @"PrintPanelAccessory", @"Print panel summary item title for Top and Bottom margins value"),
+               NSPrintPanelAccessorySummaryItemDescriptionKey: [NSNumber numberWithInteger:[self TopBottomMargins]]},
+             @{NSPrintPanelAccessorySummaryItemNameKey: NSLocalizedStringFromTable(@"Left and Right margins", @"PrintPanelAccessory", @"Print panel summary item title for Left and Right margins value"),
+               NSPrintPanelAccessorySummaryItemDescriptionKey: [NSNumber numberWithInteger:[self LeftRightMargins]]}];
+    
 }
 
 

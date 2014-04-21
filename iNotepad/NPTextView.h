@@ -6,45 +6,90 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
 #import "NPImageViewController.h"
 
 // expand delegate protocol
+/*!
+ Delegate protocol for the NPTextView class expanding the NSTextViewDelegate protocol.
+ */
 @protocol NPTextViewDelegate <NSTextViewDelegate>
 
+/*!
+ Required delegate method asking for the name of the note whose content is being displayed in the text view, useful to print a page header.
+ */
 - (NSString *)currentNoteName;
+
+/*!
+ Required delegate method to commit user changes.
+ @result
+ YES if the delegate was able to commit the changes
+ */
 - (BOOL)commitTextViewEditing:(NSTextView *)textView;
+
+/*!
+ Required delegate method to discard user changes.
+ */
 - (void)discardTextViewEditing:(NSTextView *)textView;
 
 @optional
+/*!
+ Optional method to inform the delegate that the text view has got the focus.
+ */
 - (BOOL)becomeFirstResponder:(NSResponder *)responder;
+
+/*!
+ Optional method to inform the delegate that the text view has lost the focus.
+ */
 - (BOOL)resignFirstResponder:(NSResponder *)responder;
 
 @end
 
+/*!
+ NSTextView subclass to display and edit the text contents of a Note object.
+ */
 @interface NPTextView : NSTextView <NPImageViewControllerDelegate>
 
+/*!
+ A delegate object conforming to the NPTextViewDelegate protocol.
+ */
 @property (weak) id<NPTextViewDelegate> delegate;
 
-@property (nonatomic) NSRange lastSelectedRange;
-@property (nonatomic) NSPoint lastScrollPoint;
-@property (nonatomic) BOOL loadingSelection;
-
-// editor support
-//@property (nonatomic) BOOL isEditing;
-//@property BOOL isCommitted;
-//@property (strong, nonatomic) id editorController;
-//@property (strong, nonatomic) NSString *controllerPath;
-
-@property (readonly) NPImageViewController *imageViewController;
-
 // image editing support
-- (void)editImage:(NSImage *)image forCell:(NSTextAttachmentCell *)cell inRect:(NSRect)cellFrame atIndex:(NSUInteger)charIndex;
+/*!
+ Returns the controller handling the editing of images attached to the text, if any.
+ */
+- (NPImageViewController *)editingViewController;
+
+/*!
+ Method to handle the editing of images attached to the text.
+ @param image
+ The image we want to edit.
+ @param cell
+ The text attachment cell that is displaying the image.
+ @param cellFrame
+ The rect used to display the image.
+ @param charIndex
+ The index position of the image inside the text.
+ */
+- (void)editImage:(NSImage *)image
+          forCell:(NSTextAttachmentCell *)cell
+           inRect:(NSRect)cellFrame
+          atIndex:(NSUInteger)charIndex;
 
 // selection persistence support
+/*!
+ Save the current selection range and scroll position internally so they can be restored later.
+ */
 - (void)saveSelection;
+
+/*!
+ Restore the previously saved selection range and scroll position.
+ */
 - (void)loadSelection;
 
+/*!
+ Utility method to set the attributed string of our text storage.
+ */
 - (void)setAttributedString:(NSAttributedString *)attributedString;
 
 @end

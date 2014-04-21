@@ -6,8 +6,9 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
-
+/*!
+ NSTableCellView subclass that shows the invisible buttons set into it in the IB only when the mouse is over the table row.
+ */
 @interface NPInvisibleButtonsTableCellView : NSTableCellView
 
 @end

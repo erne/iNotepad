@@ -22,7 +22,6 @@
 #import "NPNote+Additions.h"
 #import "NPCategory+Additions.h"
 #import "NSToolbar+Additions.h"
-#import "NPEditor.h"
 
 //#import "NPImageViewController.h"
 
@@ -96,6 +95,9 @@
  */
 - (void)noteSelectionChanged;
 
+/*!
+ Event signaling a change in the attributed string of the current selected Note object, used to refresh the Note text view.
+ */
 - (void)noteStylesChanged;
 
 /*!
@@ -130,7 +132,12 @@
 - (void)updateNoteText:(NPNote *)note;
 
 /*!
- Upadate the message to display on top of the Note text field if required.
+ Private method to store the attributed string contents of the passed Note object into the text storage of the Note text view.
+ */
+- (void)setNoteText:(NPNote *)note;
+
+/*!
+ Update the message to display on top of the Note text field if required.
  */
 - (void)updateNoteMessage;
 
@@ -244,6 +251,10 @@
  Private method to make duplicates of the Note objects at the given index in the Notes controller.
  */
 - (void)duplicateNotesAtIndexes:(NSIndexSet *)notesIndexes;
+
+/*!
+ Private method called by the noteSelectionChanged event handler. It will return YES if the selected Note object is indeed different from the previous one. It will also set us as observer of the noteStyles property of the currently selectd Note object while removing the observation from the previous one. 
+ */
 - (BOOL)selectedNoteChanged;
 
 // Search Handling
@@ -337,11 +348,6 @@
 - (void)renameItemInController:(NPTableManagedObjectsArrayController *)controller;
 
 /*!
- Private method used to end any editing currently in progress in the Main Window.
- */
-- (BOOL)endEditing;
-
-/*!
  @var registeredEditors
  
  An array storing the current editors in window, the Note Text View will register here whenever user is editing it.
@@ -433,7 +439,6 @@ static void* const KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED = (void *)@"KVO_CONTEXT_
 static void* const KVO_CONTEXT_NOTE_STYLES_CHANGED = (void *)@"KVO_CONTEXT_NOTE_STYLES_CHANGED";
 static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_NOTES_SELECTION_CHANGED";
 static void* const KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED";
-static void* const KVO_CONTEXT_SEARCH_SCOPE_CHANGED = (void *)@"KVO_CONTEXT_SEARCH_SCOPE_CHANGED";
 static void* const KVO_CONTEXT_SHOW_NOTE_CREATED_COLUMN_CHANGED = (void *)@"KVO_CONTEXT_SHOW_NOTE_CREATED_COLUMN_CHANGED";
 static void* const KVO_CONTEXT_SHOW_NOTE_MODIFIED_COLUMN_CHANGED = (void *)@"KVO_CONTEXT_SHOW_NOTE_MODIFIED_COLUMN_CHANGED";
 static void* const KVO_CONTEXT_SHOW_RECENT_CATEGORY_CHANGED = (void *)@"KVO_CONTEXT_SHOW_RECENT_CATEGORY_CHANGED";
@@ -537,11 +542,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     [userDefaults removeObserver:self
                       forKeyPath:@"smartDashes"];
 
-    // remove observation of last selected note
-    [self.lastSelectedNote removeObserver:self
-                               forKeyPath:@"noteStyles"
-                                  context:KVO_CONTEXT_NOTE_STYLES_CHANGED];
-
     // lists selection
     [self.notesController removeObserver:self
                               forKeyPath:@"selectionIndexes"
@@ -617,6 +617,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	[item setSubmenu:textSizeMenu];
     
 	[self.textSizeTool setMenuFormRepresentation:item];
+    
+    // search scope stuff
+    // set the allNotesCategory property of the scopebar controller
+    self.searchScopeBarController.allNotesCategory = self.categoriesController.allNotesCategory;
     
     // time to load our saved status
     [self loadPreferences];
@@ -1082,6 +1086,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
         @try {
             array = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+            // make sure we have proper custom sort descriptor
+            for (id descriptor in array) {
+                if (![descriptor isKindOfClass:[NPNotesArraySortDescriptor class]]) {
+                    // invalidate the array
+                    array = nil;
+                    break;
+                }
+            }
         }
         @catch (NSException *exception) {
             if ([exception.name isEqualToString:NSInvalidArchiveOperationException]) {
@@ -1093,11 +1105,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	}
 	
 	if (!array || [array count] == 0) {
-		// create a default descriptor
-		NPNotesArraySortDescriptor *defaultSort = [[NPNotesArraySortDescriptor alloc] initWithKey:@"noteTitle"
-                                                                                        ascending:YES
-                                                                                         selector:@selector(localizedCaseInsensitiveCompare:)];
-		array = [NSArray arrayWithObject:defaultSort];
+		// create the default descriptors here, this will ensure automatic sort will use our descriptor subclass
+		NPNotesArraySortDescriptor *sort1 = [[NPNotesArraySortDescriptor alloc] initWithKey:kNoteTitleColumnIdentifier
+                                                                                         ascending:YES
+                                                                                          selector:@selector(localizedCaseInsensitiveCompare:)];
+		NPNotesArraySortDescriptor *sort2 = [[NPNotesArraySortDescriptor alloc] initWithKey:kNoteCreatedColumnIdentifier
+                                                                                         ascending:YES
+                                                                                          selector:@selector(compare:)];
+		NPNotesArraySortDescriptor *sort3 = [[NPNotesArraySortDescriptor alloc] initWithKey:kNoteModifiedColumnIdentifier
+                                                                                         ascending:YES
+                                                                                          selector:@selector(compare:)];
+		array = @[sort1, sort2, sort3];
 	}
 	
     self.notesController.sortDescriptors = array;
@@ -1376,9 +1394,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // take care to trigger the observation notification in our document
     [self.document willChangeValueForKey:@"selectedNote"];
     
-    if (self.noteTextView.imageViewController.popoverVisible) {
+    if (self.noteTextView.editingViewController.popoverVisible) {
         // close the image editor if it's in use
-        [self.noteTextView.imageViewController cancelEdit];
+        [self.noteTextView.editingViewController cancelEdit];
     }
 
     if (!self.swipeNavigating) {
@@ -1399,12 +1417,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)noteStylesChanged
 {
     
-    NPNote *note = [self selectedNote];
-    
-    if (note) {
-        // refresh the Note text view, this will reset the text selection range
-        [self.noteTextView.textStorage setAttributedString:note.attributedString];
-    }
+    [self refreshNoteText];
     
 }
 
@@ -1510,7 +1523,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     // if we have at least 1 note and selected some category, useful for fine tuning menus in bindings
-	return [self hasAvailableNotes] && [self.categoriesController categorySelected];
+	return [self hasAvailableNotes] && [self.categoriesController plainCategorySelected];
     
 }
 
@@ -1534,7 +1547,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
 	
 	// if we have clicked some note and selected some category, useful for fine tuning menus in bindings
-	return [self isNoteClicked] && [self.categoriesController categorySelected];
+	return [self isNoteClicked] && [self.categoriesController plainCategorySelected];
 	
 }
 
@@ -1545,14 +1558,23 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
-// private
-
-- (void)updateNoteText:(NPNote *)note
+- (void)refreshNoteText
 {
     
-    // at first, update the message displayed on top of the Note text field
-    [self updateNoteMessage];
+    // get the current selected Note object
+    NPNote *note = [self selectedNote];
     
+    // refresh the Note text view with contents of the Note object
+    [self setNoteText:note];
+    
+    
+}
+
+// private
+
+- (void)setNoteText:(NPNote *)note
+{
+
     if (note) {
         
         // make sure to provide a clean slate for undos
@@ -1562,35 +1584,37 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         [self.noteTextView.textStorage setAttributedString:note.attributedString];
         
         if (self.noteTextView.string.length == 0) {
-//            id focusedControl = self.window.firstResponder;
             // set default style for empty string
             NSDictionary *styleAttributes = self.document.defaultStringAttributes;
             [self.noteTextView setFont:styleAttributes[NSFontAttributeName]];
             [self.noteTextView setTextColor:styleAttributes[NSForegroundColorAttributeName]];
-            
-//            [self setDefaultStyle:self];
-//            if ([self.noteTextView isEqual:focusedControl]) {
-//                // set default style for empty string right away
-//                NSDictionary *styleAttributes = self.document.defaultStringAttributes;
-//                [self.noteTextView setFont:styleAttributes[NSFontAttributeName]];
-//                [self setDefaultStyle:self];
-//             } else {
-//                 // need to have focus on Note text for this to work, wait for next iteration
-//                 double delayInSeconds = .0;
-//                 dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-//                 dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-//                     // set the fous on the Note text
-//                     [self.window makeFirstResponder:self.noteTextView];
-//                     // set default style for empty string
-//                     [self setDefaultStyle:self];
-//                 });
-//                 // wait another iteration to set focus where it belongs
-//                 dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-//                     [self.window makeFirstResponder:focusedControl];
-//                 });
-//
-//            }
+
         }
+
+        // wait a cycle to give time for loading the text into the view
+        double delayInSeconds = 0.1;
+        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+            
+            // take care to update the Note info window if visible
+            [self.document updateSelectionForProvider:self];
+            
+            // Update the text selection according to the value stored in the Note object
+            [self updateSelectionInNote:(NPNote *)note];
+            
+        });
+        
+    }
+
+}
+
+- (void)updateNoteText:(NPNote *)note
+{
+    
+    // at first, update the message displayed on top of the Note text field
+    [self updateNoteMessage];
+    
+    if (note) {
         
         if (!self.swipeNavigating) {
             // we're not swiping, so take care of page controller here
@@ -1608,27 +1632,24 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             }
             
             if (navigate) {
-                // record this note in the page controller
+                // record this note in the page controller, before updating the note text
                 [self.pageController navigateForwardToObject:note];
             }
             
         }
         
+        // put the note contents on display
+        [self setNoteText:note];
+        
+    } else {
+        // no note selected
+        
+        // handle the scope bar
+        [self handleScopeBarWithRange:NSNotFoundRange];
+        // update the Note info window if visible
+        [self.document updateSelectionForProvider:self];
+        
     }
-    
-    // wait a cycle to give time for loading the text into the view
-    double delayInSeconds = 0.1;
-    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-    dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-        
-        // take care to update the Note info window if visible
-        [self.document updateNoteInfoForNotes:self.selectedNotes
-                                 withProvider:self];
-        
-        // Update the text selection according to the value stored in the Note object
-        [self updateSelectionInNote:(NPNote *)note];
-        
-    });
 
 }
 
@@ -1761,17 +1782,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             if (![self.searchScopeBarController scopeBarAnimating]) {
                 
                 // show the scopebar and hilite the match with some delay after its animation is performed
-                [self.searchScopeBarController.view toggleWithCompletionHandler:^{
-                    
-                    double delayInSeconds = 0.1;
-                    dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-                    dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-                        
-                        [self selectRange:matchedRange hilite:YES];
-                        
-                    });
-                    
-                }];
+                [self.searchScopeBarController.view toggleAnimating:YES
+                                              withCompletionHandler:^{
+                                                  double delayInSeconds = 0.1;
+                                                  dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+                                                  dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+                                                      
+                                                      [self selectRange:matchedRange hilite:YES];
+                                                      
+                                                  });
+                                                  
+                                              }];
 
             }
         } else {
@@ -1791,11 +1812,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         if (![self.searchScopeBarController scopeBarAnimating]) {
             
             // hide the scopebar and hilite the match with some delay after its animation is performed
-            [self.searchScopeBarController.view toggleWithCompletionHandler:^{
-                
-                [self selectRange:matchedRange hilite:NO];
-                
-            }];
+            [self.searchScopeBarController.view toggleAnimating:YES
+                                          withCompletionHandler:^{
+                                              
+                                              [self selectRange:matchedRange hilite:NO];
+                                              
+                                          }];
             
         }
         
@@ -1988,6 +2010,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		[menuItem setState:([menuItem tag] == tag ? NSOnState : NSOffState)];
 		
 	}
+    
+    if ([menuItem action] == @selector(setDefaultStyle:)) {
+        // flag the focus status of the Note text
+        BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
+        // enable style menu if Note text has focus
+        return focusOnNoteText;
+    }
 
     return YES;
     
@@ -2009,7 +2038,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		return focusOnNoteText;
 	}
 	
-    // never called here since we're not his target
+    // never called here since we're not its target
 //	if ([[theItem itemIdentifier] isEqualToString:kSpellCheckToolIdentifier]) {
 //		return focusOnNoteText;
 //	}
@@ -2081,20 +2110,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)setSearchScope:(searchScope)value
 {
     
-//    if (self.preferencesInited) {
-//        
-//        NSCell *cell = [self.searchScopeBarController.scopeMatrix cellWithTag:value];
-//        NSArray *categories = cell.representedObject;
-//        
-//        [self selectCategories:categories scrollingToSelection:NO];
-    
     if (self.searchString.length > 0) {
         // some string being searched, we want to remember this value
         self.storedSearchScope = value;
         
     }
-    
-//    }
     
     [self willChangeValueForKey:@"searchScope"];
     
@@ -2317,7 +2337,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // keep track of current index position in the Notes controller
     NSInteger currentNoteIndex = self.notesController.selectionIndex;
     
-	if ([NPGlobalConstants indexValid:currentNoteIndex inArray:self.notesController.arrangedObjects]) {
+	if ([self.notesController.arrangedObjects indexValid:currentNoteIndex]) {
         // we're in a valid start index position
         
 		// flag to avoid redundant finds when note selection changes
@@ -2378,7 +2398,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                             // boundary limit encountered
 							if (wrapAround) {
 								// wrap around required, let's start over
-								startIndex = (backwardSearch ? count - currentNoteIndex : currentNoteIndex - count);
+								startIndex = (backwardSearch ? (count - 1) + i : -i);
 								index = (backwardSearch ? startIndex - i : startIndex + i);
                                 // signal that we've turned around
 								turnAround = YES;
@@ -2620,7 +2640,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // will return nil if no note matches the passed row index
     NPNote *note = nil;
     
-    if ([NPGlobalConstants indexValid:row inArray:self.notesController.arrangedObjects]) {
+    if ([self.notesController.arrangedObjects indexValid:row]) {
         
         note = self.notesController.arrangedObjects[row];
         
@@ -2659,6 +2679,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	// get an array of selected items
 	NSArray *selectedNotes = [[self.notesController arrangedObjects] objectsAtIndexes:notesIndexes];
     
+    // begin our undo grouping since the adding could be performed in a thread
+    [self.managedObjectContext.undoManager beginUndoGrouping];
+    
 	// call the document method
 	[self.document addNotes:selectedNotes
              intoCategories:nil
@@ -2676,8 +2699,30 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
               }
               [self.managedObjectContext.undoManager setActionName:actionName];
               
+              // we're done, so end here our undo grouping
+              [self.managedObjectContext.undoManager endUndoGrouping];
+
           }];
 	
+}
+
+- (BOOL)selectedNoteChanged
+{
+    
+    // get the selected Note object
+    NPNote *selectedNote = [self selectedNote];
+    
+    if ([self.lastSelectedNote isEqualTo:selectedNote]) {
+        // the selected Note object didn't change but is not nil
+        return NO;
+    }
+    
+    // update our var
+    self.lastSelectedNote = selectedNote;
+    
+    // the selected Note object did change
+    return YES;
+    
 }
 
 // public
@@ -2697,36 +2742,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // ask the controller
     return [self selectedURIsInController:self.notesController];
     
-}
-
-- (BOOL)selectedNoteChanged
-{
-    
-    // get the selected Note object
-    NPNote *selectedNote = [self selectedNote];
-    
-    if (self.lastSelectedNote == selectedNote) {
-        // the selected Note object didn't change
-        return NO;
-    }
-    
-    // remove observation of last selected note
-    [self.lastSelectedNote removeObserver:self
-                               forKeyPath:@"noteStyles"
-                                  context:KVO_CONTEXT_NOTE_STYLES_CHANGED];
-    
-    // update our var
-    self.lastSelectedNote = selectedNote;
-    
-    // observe the selected note for data changes that must be reflected in the interface
-    [selectedNote addObserver:self
-                   forKeyPath:@"noteStyles"
-                      options:0
-                      context:KVO_CONTEXT_NOTE_STYLES_CHANGED];
-
-    // the selected Note object did change
-    return YES;
-
 }
 
 - (NPNote *)selectedNote
@@ -2930,12 +2945,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (NSUndoManager *)windowWillReturnUndoManager:(NSWindow *)window
 {
     
-    if (self.noteTextView.imageViewController.popoverVisible) {
+    if (self.noteTextView.editingViewController.popoverVisible) {
         // we're editing some image, use the undo manager of the Image view controller
-        return self.noteTextView.imageViewController.undoManager;
+        return self.noteTextView.editingViewController.undoManager;
     }
     
-    // use our managed object contect undo
+    // use our managed object context undo
     return self.managedObjectContext.undoManager;
     
 }
@@ -2958,6 +2973,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	if ([[item itemIdentifier] isEqualToString:kLockToolIdentifier]) {
         // it's the Lock tool, update its image appropriately
         [self setLockImage:self.document.requirePassword forToolbarItem:item];
+        // we're done
+        return;
 	}
 	
 }
@@ -2968,18 +2985,24 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
 	
 	// will return the splitter handle at the bottom of the list
+    
+    // check if the lists pane is collapsed
 	if ([[[splitView subviews] objectAtIndex:0] isHidden]) {
+        // lists collapsed, no rect needed
 		return NSZeroRect;
 	}
 	
 	NSRect splitRect, subViewRect;
 	CGFloat x, y;
 	
+    // get the frame of the affected view
 	subViewRect = [[[splitView subviews] objectAtIndex:dividerIndex] frame];
 	
+    // get coordinates of additional divider rect origin at the bottom right of the affected view
 	x = subViewRect.size.width - 15.00;
 	y = subViewRect.size.height - 23;
 	
+    // create the additional divider rect
 	splitRect = NSMakeRect(x, y, 15.00, 23.00);
 	
 	return splitRect;
@@ -3038,8 +3061,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if (self.listsCollapsed != listsCollapsed) {
         // our flag needs update
         self.listsCollapsed = listsCollapsed;
-        // show or hide the bottom bar as appropriate
-        [self.bottomBarController.view toggle:self];
+        // show or hide the bottom bar as appropriate, don't use toggle because user may mave handlers fast so make sure bar is always in sync
+        if (listsCollapsed) {
+            [self.bottomBarController.view showAnimating:YES withContext:nil];
+        } else {
+            [self.bottomBarController.view hideAnimating:YES WithContext:nil];
+        }
+//        [self.bottomBarController.view toggle:self];
         // this simple call will enable dragging by bottom bar - seems broken
 //        [self.window setMovableByWindowBackground:self.listsCollapsed];
     }
@@ -3052,6 +3080,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)toggleLists
 {
+    
+    if ([self.bottomBarController.view isAnimating]) {
+        // disable action while animating
+        return;
+    }
     
     // we want to collapse the lists pane if it's not
     BOOL collapsePane = ![self.splitView isSubviewCollapsed:self.splitView.subviews[0]];
@@ -3081,6 +3114,19 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     [self.document importNotesAtURLs:URLs
                       intoCategories:categories
                    completionHandler:completionHandler];
+    
+}
+
+- (void)tableArrayController:(NPTableManagedObjectsArrayController *)controller
+                 importNotes:(NSArray *)notes
+              intoCategories:(NSArray *)categories
+           completionHandler:(void (^)(NSArray *importedNotes))completionHandler
+{
+    
+    // call the document method
+	[self.document addNotes:notes
+             intoCategories:categories
+          completionHandler:completionHandler];
     
 }
 
@@ -3132,8 +3178,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     // update info, maybe depleting performance
-    [self.document updateNoteInfoForNotes:self.selectedNotes
-                             withProvider:self];
+    [self.document updateSelectionForProvider:self];
     
 }
 
@@ -3226,11 +3271,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // cast the item to a Note object
     NPNote *note = item;
     if (![note objectAvailable]) {
-        // ask the object if it's available and bail out if it is
+        // ask the object if it's available and bail out if it isn't
         return NO;
     }
 
+    // check if the Note object is flagged as temporary
     if ([note.trashFlag isEqualToNumber:[NSNumber numberWithBool:YES]]) {
+        // Note object is flagged as temporary, allow access to it only if currently included in listed notes
         return [self.notesController containsObjects:@[note]];
     }
     
@@ -3241,16 +3288,25 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (NSString *)itemTitle:(id)item
 {
  
+    // cast the item to a Note object
     NPNote *note = item;
+    
+    // get the title of the note
     NSString *itemTitle = note.noteTitle;
+    
     if (!itemTitle) {
-        itemTitle = kEmptyNoteName;
+        // no title,
         if ([note.trashFlag isEqualToNumber:[NSNumber numberWithBool:YES]]) {
+            // it's a new note so assign it the new note localized placeholder
             itemTitle = NSLocalizedString(@"New Note", @"New Note Title");
+        } else {
+            // it's an empty note so assign it the empty note placeholder constant
+            itemTitle = kEmptyNoteName;
         }
     }
     
     if (![note objectAvailable]) {
+        // note not available, mark it as deleted
         itemTitle = [itemTitle stringByAppendingString:NSLocalizedString(@" (deleted)", @"deleted note token")];
     }
     
@@ -3261,6 +3317,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)pageControllerWillStartLiveTransition:(NSPageController *)pageController
 {
     
+    // set first responder status flag
     self.noteTextWasFirstResponderWhileNavigating = [self.noteTextView isFirstResponder];
     // set swiping flag
     self.swipeNavigating = YES;
@@ -3290,15 +3347,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)pageControllerDidEndLiveTransition:(NSPageController *)pageController
 {
     
-    // lets complete the animation
+    // let's complete the animation
     [pageController completeTransition];
     
     if (self.swipeTransitionConfirmed) {
-        // there's some UI job to do, reset the flag
+        // there's some UI job to do, first reset the flag
         self.swipeTransitionConfirmed = NO;
         // want the selection to be visible in table, but only after transition is complete avoiding to block the animation
         [self.notesController.tableView scrollRowToVisible:self.notesController.tableView.selectedRow];
-//        if ([self selectedNoteChanged]) {
+
         // perform text selection and hilite when needed
         double delayInSeconds = 0.0;
         dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
@@ -3307,13 +3364,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             // reset swiping flag
             self.swipeNavigating = NO;
         });
-//        }
+
     } else {
-        // reset swiping flag
+        // no UI job required, just reset the swiping flag
         self.swipeNavigating = NO;
     }
     
     if (self.noteTextWasFirstResponderWhileNavigating) {
+        // restore the first responder status of the Note text view
         [self.window makeFirstResponder:self.noteTextView];
     }
     
@@ -3369,7 +3427,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     NSInteger clickedRow = [self.notesController clickedRow];
  	
 	// make sure we select only the wanted row
-	if ([NPGlobalConstants indexValid:clickedRow inArray:self.notesController.arrangedObjects]) {
+	if ([self.notesController.arrangedObjects indexValid:clickedRow]) {
         [self duplicateNotesAtIndexes:[NSIndexSet indexSetWithIndex:clickedRow]];
     }
 	
@@ -3404,7 +3462,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (IBAction)unlinkClickedNote:(id)sender
 {
     
-    [self.notesController UnlinkSelectedNotes:sender];
+    [self.notesController unlinkClickedNote:sender];
     
 }
 
@@ -3435,7 +3493,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     NSInteger clickedRow = [self.notesController clickedRow];
     
     NSArray *notes = self.notesController.arrangedObjects;
-    if ([NPGlobalConstants indexValid:clickedRow inArray:notes]) {
+    if ([notes indexValid:clickedRow]) {
         [self openNoteWindowsForNotes:[notes objectsAtIndexes:[NSIndexSet indexSetWithIndex:clickedRow]]];
     }
     
@@ -3447,11 +3505,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	NSString *columnIdentifier = nil;
 	
 	if ([sender tag] == 0) {
-		columnIdentifier = @"noteName";
+		columnIdentifier = kNoteTitleColumnIdentifier;
 	} else if ([sender tag] == 1) {
-		columnIdentifier = @"noteCreated";
+		columnIdentifier = kNoteCreatedColumnIdentifier;
 	} else {
-		columnIdentifier = @"noteModified";
+		columnIdentifier = kNoteModifiedColumnIdentifier;
 	}
 	
 	[self.notesController setSortColumn:columnIdentifier toKey:columnIdentifier];
@@ -3510,6 +3568,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         return;
     }
     
+    // set the backward search bool according to the tag value
     BOOL backwardSearch = (tag == 0 ? YES : NO);
     
     // init bools from searchstyle options
@@ -3517,7 +3576,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	BOOL wrapAround = (self.searchStyle & searchStyleWrapAround);
 	[self findStringInNotes:self.searchString
 					upStart:NO
-			 backwardSearch:backwardSearch //([(NSSegmentedControl *)sender selectedSegment] == 0 ? YES : NO)
+			 backwardSearch:backwardSearch
 		   searchFoundNotes:searchFoundNotes
 				 wrapAround:wrapAround
 					  quiet:NO];
@@ -3578,7 +3637,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     NSInteger clickedRow = [self.notesController clickedRow];
  	
 	// make sure we select only the wanted row
-	if ([NPGlobalConstants indexValid:clickedRow inArray:self.notesController.arrangedObjects]) {
+	if ([self.notesController.arrangedObjects indexValid:clickedRow]) {
         [self.document exportNotes:[[self.notesController arrangedObjects] objectsAtIndexes:[NSIndexSet indexSetWithIndex:clickedRow]]];
     }
 	
@@ -3639,31 +3698,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (IBAction)resizeText:(id)sender {
     
-	// use the standard tag for resizing text
-	// to simulate this create a dummy control, set its tag appropriately and pass it as sender to the shared font manager
-	NPTagMessenger *resizeMessenger = [[NPTagMessenger alloc] init];
-	NSInteger clickedSegment = [sender selectedSegment];
-	resizeMessenger.tag = [[sender cell] tagForSegment:clickedSegment];
-	[[NSFontManager sharedFontManager] modifyFont:resizeMessenger];
+	// use the standard tag for resizing text, we get the proper tag from a NSSegmentedControl category returning the tag of the clicked segment
+    [[NSFontManager sharedFontManager] modifyFont:sender];
 	
 }
-
-
-//- (IBAction)toggleLock:(id)sender {
-//	
-//	if (self.document.requirePassword) {
-//		[self setRequirePassword:NO withPassword:nil];
-//	} else {
-//		if (!passController) {
-//			passController = [[PasswordController alloc] init];
-//		}
-//		
-//		[passController setPasswordForWindow:[self mainWindow]
-//									delegate:self
-//									selector:@selector(activatePassword:)];
-//	}
-//    
-//}
-
 
 @end

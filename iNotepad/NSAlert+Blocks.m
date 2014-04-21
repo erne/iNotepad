@@ -1,8 +1,17 @@
 
 #import "NSAlert+Blocks.h"
 
+/*!
+ Static ivar to store the block to be executed when the user dismisses the alert.
+ */
 static DismissBlock _dismissBlock;
+/*!
+ Static ivar to store the block to be executed when the user cancels the alert.
+ */
 static CancelBlock _cancelBlock;
+/*!
+ Static ivar to store a flag to signal that the alert has a Cancel button.
+ */
 static BOOL _hasCancelButton;
 
 @implementation NSAlert (Blocks)
@@ -17,36 +26,52 @@ static BOOL _hasCancelButton;
                       onDismiss:(DismissBlock)dismissed
                        onCancel:(CancelBlock)cancelled {
 	
+    // store a copy of the passed cancel and dismiss blocks
 	_cancelBlock  = [cancelled copy];
 	_dismissBlock  = [dismissed copy];
 	
+    // init an alert instance
 	NSAlert *alert = [[NSAlert alloc] init];
+    
     if (message) {
+        // got a message to display in the alert
         [alert setMessageText:message];
     }
     if (text) {
+        // got an info to display in the alert
         [alert setInformativeText:text];
     }
+    
+    // set the alert style
 	[alert setAlertStyle:style];
 	
 	for(NSString *buttonTitle in otherButtons)
+        // add a button for each title in the array
 		[alert addButtonWithTitle:buttonTitle];
 	
 	if (cancelButtonTitle) {
+        // set the flag telling the alert has a Cancel button
 		_hasCancelButton = YES;
+        // add the Cancel button
 		[alert addButtonWithTitle:cancelButtonTitle];
 	}
 	else
+        // clear the flag telling the alert has a Cancel button
 		_hasCancelButton = NO;
 	
     if (suppressionButton) {
+        // show the suppression check box
         [alert setShowsSuppressionButton:YES];
+        // set its title
         [[alert suppressionButton] setTitle:suppressionButton];
     }
     
-	[alert beginSheetModalForWindow:window modalDelegate:self didEndSelector:@selector(alertDidEnd:returnCode:contextInfo:) contextInfo:nil];
-	
-//	return alert;
+    // display the sheet in the passed window
+	[alert beginSheetModalForWindow:window
+                      modalDelegate:self
+                     didEndSelector:@selector(alertDidEnd:returnCode:contextInfo:)
+                        contextInfo:nil];
+
 }
 
 + (void)alertDidEnd:(NSAlert *)alert returnCode:(NSInteger)returnCode contextInfo:(void *)contextInfo {
@@ -58,12 +83,14 @@ static BOOL _hasCancelButton;
 	if(_hasCancelButton && buttonIndex == count-1)
 	{
         if (_cancelBlock) {
+            // call the cancel block, if any
             _cancelBlock();
         }
 	}
 	else
 	{
         if (_dismissBlock) {
+            // call the dismiss block, if any
             _dismissBlock(buttonIndex, suppress);
         }
 	}

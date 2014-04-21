@@ -6,10 +6,14 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
-#import <Cocoa/Cocoa.h>
-
+/*!
+ NSToolbar class extension with some useful functions.
+ */
 @interface NSView (Additions)
 
+/*!
+ Return YES if the receiver has the first responder status.
+ */
 - (BOOL)isFirstResponder;
 
 @end

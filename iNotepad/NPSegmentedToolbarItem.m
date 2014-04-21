@@ -13,11 +13,10 @@
 - (void)validate
 {
 	
-	NSSegmentedControl *control = (NSSegmentedControl *)[self view];
-	if ([[control target] respondsToSelector:@selector(validateToolbarItem:)]) {
-		BOOL enabled = [[control target] validateToolbarItem:self];
-		//NSLog(@"item %@ enabled: %d", [self itemIdentifier], enabled);
-		[self setEnabled:enabled];
+	if ([[self target] respondsToSelector:@selector(validateToolbarItem:)]) {
+        // if our target implements the validateToolbarItem method
+        // call it ourselves since it is called automatically by toolbar only for image items
+		[self setEnabled:[[self target] validateToolbarItem:self]];
 	}
 	
 }

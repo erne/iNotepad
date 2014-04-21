@@ -8,6 +8,9 @@
 
 #import <Cocoa/Cocoa.h>
 
+/*!
+ NSTextField subclass to handle a segmented control in the toolbar.
+ */
 @interface NPTextField : NSTextField
 
 @end

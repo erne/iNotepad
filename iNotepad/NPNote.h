@@ -8,10 +8,13 @@
 
 #import <Foundation/Foundation.h>
 #import <CoreData/CoreData.h>
+#import "NPCategory.h"
 
-@class NPCategory;
+//@class NPCategory;
 
 /*!
+ @class NPNote
+ 
  NPNote is a subclass of the managed object class that holds all data needed to represent a note and mantains a relationship toward categories
  */
 @interface NPNote : NSManagedObject
