@@ -159,7 +159,7 @@
             // fill error object
             *error = [NSError errorWithDomain:NSOSStatusErrorDomain
                                          code:1
-                                     userInfo:@{NSLocalizedFailureReasonErrorKey: NSLocalizedString(@"Couldn't commit the note", @"Couldn't commit the note")}];
+                                     userInfo:@{NSLocalizedFailureReasonErrorKey: NSLocalizedString(@"Couldn't commit the note", @"Commit Note Error")}];
         }
         
         return NO;

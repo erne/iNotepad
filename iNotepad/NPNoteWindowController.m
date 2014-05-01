@@ -307,6 +307,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	[self.noteTextView setAutomaticTextReplacementEnabled:[userDefaults boolForKey:@"textReplacement"]];
 	[self.noteTextView setAutomaticDashSubstitutionEnabled:[userDefaults boolForKey:@"smartDashes"]];
 	[self.noteTextView setAutomaticSpellingCorrectionEnabled:[userDefaults boolForKey:@"autoCorrectSpelling"]];
+    // ruler options stored on application wide basis, make ruler visible to create one
+    [self.noteTextView setRulerVisible:YES];
+    // set the ruler units
+	[[[self.noteTextView enclosingScrollView] horizontalRulerView] setMeasurementUnits:[userDefaults stringForKey:kRulerUnitsKey]];
     
     // we stored the visible state of the ruler into our Note object
     [self.noteTextView setRulerVisible:[self.noteItem.windowRulerVisible boolValue]];
@@ -337,7 +341,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	NSString *noteName = self.noteItem.noteTitle;
 	if (!noteName) {
 		// if nil it may be a new note, give it a temporary name
-		noteName = NSLocalizedString(@"<New note>", @"<New note>");
+		noteName = NSLocalizedString(@"<New note>", @"New Note Placeholder");
 	}
 	// delete the path extension from the default display name passed (that of our notepad DB document file), add an hyphen and our note name
 	return [[displayName stringByDeletingPathExtension] stringByAppendingFormat:@" - %@", noteName];
@@ -923,7 +927,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                          informativeText:nil
                               alertStyle:NSWarningAlertStyle
                        cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
-                       otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete Notes")]
+                       otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete")]
                   suppressionButtonTitle:nil
                                onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
 //                                  NSLog(@"button pressed %li", (long)buttonIndex);

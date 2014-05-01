@@ -450,8 +450,8 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         // set the identifier
         self.allNotesCategory.categoryID = kAllNotesCategoryIdentifier;
         
-        // this will be overridden by Calculated Category subclass
-        self.allNotesCategory.categoryName = NSLocalizedString(@"All Notes", @"All Notes");
+        // this will be overridden by Calculated Category subclass for localization, so use only english name here
+        self.allNotesCategory.categoryName = @"All Notes";
         
     } else {
         // "All Notes" fetched category found, just store it into our property
@@ -472,8 +472,8 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         // set the identifier
         self.recentNotesCategory.categoryID = kRecentNotesCategoryIdentifier;
 
-        // this will be overridden by Calculated Category subclass
-        self.recentNotesCategory.categoryName = NSLocalizedString(@"Recent Notes", @"Recent Notes");
+        // this will be overridden by Calculated Category subclass for localization, so use only english name here
+        self.recentNotesCategory.categoryName = @"Recent Notes";
         
         // the predicate to be used to fetch the related notes
         self.recentNotesCategory.predicate = [NSPredicate predicateWithFormat:@"noteModified >= $dateBeforeNow"];
@@ -497,8 +497,8 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         // set the identifier
         self.noCategory.categoryID = kNoCategoryIdentifier;
 
-        // this will be overridden by Calculated Category subclass
-        self.noCategory.categoryName = NSLocalizedString(@"No Category", @"No Category");
+        // this will be overridden by Calculated Category subclass for localization, so use only english name here
+        self.noCategory.categoryName = @"No Category";
         
         // we accomplish this with a subquery
         self.noCategory.predicate = [NSPredicate predicateWithFormat:@"SUBQUERY(categories, $var, $var.categoryID = nil).@count = 0"];
@@ -733,9 +733,9 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         // can't delete default categories, ask user if he wants to delete the other selected ones
         NSString *message;
         if (defaultCategories.count == 1) {
-            message = [NSString stringWithFormat:NSLocalizedString(@"Cannot delete the default category “%@”.\r Do you want to delete the other selected categories?",@"Cannot Delete All Notes Category Message"), [defaultCategories componentsJoinedByString:@", "]];
+            message = [NSString stringWithFormat:NSLocalizedString(@"Cannot delete the default category “%@”.\r Do you want to delete the other selected categories?",@"Cannot Delete Default Category Message"), [defaultCategories componentsJoinedByString:@", "]];
         } else {
-            message = [NSString stringWithFormat:NSLocalizedString(@"Cannot delete these default categories: %@.\r Do you want to delete the other selected categories?",@"Cannot Delete All Notes Category Message"), [defaultCategories componentsJoinedByString:@", "]];
+            message = [NSString stringWithFormat:NSLocalizedString(@"Cannot delete these default categories: %@.\r Do you want to delete the other selected categories?",@"Cannot Delete Default Categories Message"), [defaultCategories componentsJoinedByString:@", "]];
         }
 
         NSString *selectedCategories = [NSString stringWithFormat:NSLocalizedString(@"Selected categories are: %@", @"Selected categories are"), [self selectedCategoryNames]];
@@ -866,7 +866,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
                          informativeText:nil
                               alertStyle:NSInformationalAlertStyle
                        cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
-                       otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete Categories")]
+                       otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete")]
                   suppressionButtonTitle:NSLocalizedString(@"Delete also all contained notes", @"Delete also all contained notes")
                                onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
                                    // do it
@@ -1710,12 +1710,12 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 	
 	if ([selectedRows containsIndex:clickedRow]) {
 		item = [menu itemWithTag:kCategoriesListContextMenuDeleteTag];
-		[item setTitle:NSLocalizedString(@"Delete Selected Categories…", @"Delete Selected Categories")];
+		[item setTitle:NSLocalizedString(@"Delete Selected Categories…", @"Delete Selected Categories Menu")];
 		[item setAction:@selector(deleteSelectedCategories:)];
 		
 	} else {
 		item = [menu itemWithTag:kCategoriesListContextMenuDeleteTag];
-		[item setTitle:NSLocalizedString(@"Delete Category…", @"Delete Category")];
+		[item setTitle:NSLocalizedString(@"Delete Category…", @"Delete Category Menu")];
 		[item setAction:@selector(deleteClickedCategory:)];
 	}
 	

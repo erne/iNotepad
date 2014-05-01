@@ -308,6 +308,11 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  */
 @property (readwrite, nonatomic) BOOL sheetForPrinting;
 
+// status handling
+/*! Bool keeping track of clean status, to be used when cleaning up.
+ */
+@property (readwrite, nonatomic) BOOL clean;
+
 @end
 
 // text types
@@ -444,6 +449,15 @@ const NSInteger BATCH_COUNT = 15;
         
     }
 
+}
+
+- (void)close
+{
+
+    // we're about to close this document but we have to do some housekeeping
+    [self cleanup];
+    [super close];
+    
 }
 
 - (void)canCloseDocumentWithDelegate:(id)delegate shouldCloseSelector:(SEL)shouldCloseSelector contextInfo:(void *)contextInfo
@@ -601,7 +615,10 @@ const NSInteger BATCH_COUNT = 15;
 - (void)cleanup;
 {
 
-    [self savePreferences];
+    if (!self.clean) {
+        [self savePreferences];
+        self.clean = YES;
+    }
     
 }
 
@@ -1047,7 +1064,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	if (progressPanel) {
 		// we have a progress panel to handle
 		//[progressPanel setWindowTitle:NSLocalizedString(@"Import", @"Import")];
-		[progressPanel setMessage:NSLocalizedString(@"Adding note:", @"Adding note:")];
+		[progressPanel setMessage:NSLocalizedString(@"Adding note:", @"Adding Note Message")];
 	}
 	
     //#ifndef XSTORE
@@ -1383,10 +1400,10 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	
 	if (progressPanel) {
 		// we have a progress panel to handle
-		[progressPanel setWindowTitle:NSLocalizedString(@"Import", @"Import")];
+		[progressPanel setWindowTitle:NSLocalizedString(@"Import", @"Import Window Title")];
 		// show the barber pole while reading the files
 		[progressPanel setProgressBarValue:-1];
-		[progressPanel setMessage:NSLocalizedString(@"Importing file:", @"Importing file:")];
+		[progressPanel setMessage:NSLocalizedString(@"Importing file:", @"Importing File Message")];
 	}
     
 	// vars needed to handle the progress panel
@@ -1766,8 +1783,8 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     
 	if (progressPanel) {
 		// we have a progress panel to handle
-		[progressPanel setWindowTitle:NSLocalizedString(@"Export", @"Export")];
-		[progressPanel setMessage:NSLocalizedString(@"Exporting to file:", @"Exporting to file:")];
+		[progressPanel setWindowTitle:NSLocalizedString(@"Export", @"Export Window Title")];
+		[progressPanel setMessage:NSLocalizedString(@"Exporting to file:", @"Exporting to File Message")];
 	}
 	
 	// vars needed to handle the progress panel
@@ -1831,9 +1848,8 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 		NPNote *note = [notesToExport objectAtIndex:0];
 		NSString *preferredType = [self preferredExportTypeForNote:note];
 		NSSavePanel *savePanel = [NSSavePanel savePanel];
-		[savePanel setTitle:NSLocalizedString(@"Export Note", @"Export Note")];
+		[savePanel setTitle:NSLocalizedString(@"Export Note", @"Export Note Panel Title")];
 		[savePanel setNameFieldLabel:NSLocalizedString(@"Save as:", @"Save as")];
-		//[savePanel setPrompt:NSLocalizedString(@"Export", "Export note button")];
 		[savePanel setCanSelectHiddenExtension:YES];
         
 		BOOL addExtension = [[NSUserDefaults standardUserDefaults] boolForKey:kExportAddExtensionKey];
@@ -1896,7 +1912,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 		[saveDirectoryPanel setCanChooseFiles:NO];
 		[saveDirectoryPanel setCanChooseDirectories:YES];
 		[saveDirectoryPanel setCanCreateDirectories:YES];
-		[saveDirectoryPanel setPrompt:NSLocalizedString(@"Export", "Export folder button")];
+		[saveDirectoryPanel setPrompt:NSLocalizedString(@"Export", "Export Folder Button")];
 		[saveDirectoryPanel setMessage:NSLocalizedString(@"Choose a folder destination for the exported notes.", @"Choose a folder destination for the exported notes")];
 		
 		[saveDirectoryPanel setAccessoryView:[NPSavePanelController saveAccessoryView:self.formatForExport
@@ -2309,7 +2325,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 		// no selection makes up for an empty info
 		NSFont *infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
 		NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
-		NSString *noteName = [NSString stringWithFormat:NSLocalizedString(@"no note selected", @"no note selected"), selectionCount];
+		NSString *noteName = [NSString stringWithFormat:NSLocalizedString(@"no note selected", @"No Note Selected Message"), selectionCount];
 		NSAttributedString *headInfo = [[NSAttributedString alloc] initWithString:noteName
                                                                        attributes:attributes];
 		self.noteInfo = @{@"headInfo": headInfo};
@@ -2414,7 +2430,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
         NSString *noteName = noteItem.noteTitle;
         if (!noteName) {
             // if name not yet assigned use a placeholder
-            noteName = NSLocalizedString(@"<New note>", @"<New note>");
+            noteName = NSLocalizedString(@"<New note>", @"New Note Placeholder");
         }
         
         // create the attributed string for info header
@@ -2476,8 +2492,8 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	if ([anItem action] == @selector(toggleInfoPanel:)) {
 		// Toggle info menu needs title update
 		[anItem setTitle:(self.noteInfoNeeded ?
-		 NSLocalizedString(@"Hide Info", @"Hide Info Title") :
-		 NSLocalizedString(@"Show Info", @"Show Info Title"))];
+		 NSLocalizedString(@"Hide Info", @"Hide Info Menu Title") :
+		 NSLocalizedString(@"Show Info", @"Show Info Menu Title"))];
     }
     
 	return [super validateMenuItem:anItem];
@@ -2541,7 +2557,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     // we're importing, no folder creation required
 	[openPanel setCanCreateDirectories:NO];
 	[openPanel setPrompt:NSLocalizedString(@"Import", "Import button")];
-	[openPanel setMessage:NSLocalizedString(@"Select files and folders to import.", @"Select files and folders to import")];
+	[openPanel setMessage:NSLocalizedString(@"Select files and folders to import.", @"Import Prompt")];
 	
     [openPanel beginSheetModalForWindow:[self mainWindow]
                       completionHandler:^(NSInteger result) {

@@ -207,7 +207,6 @@ static int encodingCompare(const void *firstPtr, const void *secondPtr) {
     if ([popup numberOfItems] > 0) {
         [[popup menu] addItem:[NSMenuItem separatorItem]];
     }
-//    [popup addItemWithTitle:NSLocalizedString(@"Customize Encodings List\\U2026", @"Encoding popup entry for bringing up the Customize Encodings List panel (this also occurs as the title of the panel itself, they should have the same localization)")];
     [popup addItemWithTitle:NSLocalizedString([NSString stringWithUTF8String:"Customize Encodings List…"], @"Encoding popup entry for bringing up the Customize Encodings List panel (this also occurs as the title of the panel itself, they should have the same localization)")];
     [[popup lastItem] setAction:@selector(showPanel:)];
     [[popup lastItem] setTarget:self];

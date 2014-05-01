@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="5056" systemVersion="13C64" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="5056" systemVersion="12F45" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment defaultVersion="1080" identifier="macosx"/>
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="5056"/>
@@ -22,7 +22,7 @@
             <windowCollectionBehavior key="collectionBehavior" fullScreenAuxiliary="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
             <rect key="contentRect" x="561" y="396" width="821" height="502"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1418"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1178"/>
             <view key="contentView" id="fTM-W3-dZ8">
                 <rect key="frame" x="0.0" y="0.0" width="821" height="502"/>
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -31,10 +31,10 @@
                         <rect key="frame" x="0.0" y="50" width="821" height="452"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                         <subviews>
-                            <textField hidden="YES" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0XK-ML-d29">
+                            <textField hidden="YES" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="0XK-ML-d29">
                                 <rect key="frame" x="19" y="260" width="449" height="36"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="Welcome to iNotepad" id="Ldb-mA-D5P">
+                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="Benvenuto in iNotepad" id="Ldb-mA-D5P">
                                     <font key="font" size="30" name="LucidaGrande-Bold"/>
                                     <color key="textColor" name="textColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
@@ -53,22 +53,22 @@
                                 <rect key="frame" x="492" y="12" width="309" height="428"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                 <subviews>
-                                    <textField verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="V8p-k7-79Z">
+                                    <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="V8p-k7-79Z">
                                         <rect key="frame" x="8" y="410" width="94" height="14"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <constraints>
                                             <constraint firstAttribute="width" constant="88" id="GMC-rp-XOB"/>
                                         </constraints>
-                                        <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Recents" id="sKn-8Q-m7I">
+                                        <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Recenti" id="sKn-8Q-m7I">
                                             <font key="font" metaFont="smallSystem"/>
                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                         </textFieldCell>
                                     </textField>
-                                    <textField verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pPH-pu-yau">
-                                        <rect key="frame" x="81" y="3" width="196" height="14"/>
+                                    <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pPH-pu-yau">
+                                        <rect key="frame" x="95" y="3" width="187" height="14"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                        <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" allowsUndo="NO" sendsActionOnEndEditing="YES" alignment="left" title="Modification Date" id="LvJ-iA-Hy6">
+                                        <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" allowsUndo="NO" sendsActionOnEndEditing="YES" alignment="left" title="Data modifica" id="LvJ-iA-Hy6">
                                             <dateFormatter key="formatter" dateStyle="long" timeStyle="short" doesRelativeDateFormatting="YES" id="HAJ-Lb-LQ4"/>
                                             <font key="font" metaFont="smallSystem"/>
                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -78,13 +78,10 @@
                                             <binding destination="jSl-By-J6e" name="value" keyPath="selection.when" id="jZG-7W-psT"/>
                                         </connections>
                                     </textField>
-                                    <textField verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0p3-Un-liQ">
-                                        <rect key="frame" x="8" y="3" width="79" height="14"/>
+                                    <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="0p3-Un-liQ">
+                                        <rect key="frame" x="8" y="3" width="88" height="14"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                        <constraints>
-                                            <constraint firstAttribute="width" constant="73" id="qys-b7-4Bm"/>
-                                        </constraints>
-                                        <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Last opened" id="lGl-Cj-da8">
+                                        <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Ultima apertura" id="lGl-Cj-da8">
                                             <font key="font" metaFont="smallSystem"/>
                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
@@ -167,7 +164,7 @@
                                                                         <button hidden="YES" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AOQ-n8-BLh">
                                                                             <rect key="frame" x="286" y="4" width="15" height="14"/>
                                                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                                            <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="RemoveTemplate" imagePosition="only" alignment="left" alternateImage="NSStopProgressFreestandingTemplate" imageScaling="proportionallyDown" id="PtX-Y1-Qqd">
+                                                                            <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="RemoveTemplate" imagePosition="only" alignment="left" alternateImage="NSStopProgressFreestandingTemplate" imageScaling="proportionallyUpOrDown" id="PtX-Y1-Qqd">
                                                                                 <behavior key="behavior" lightByContents="YES"/>
                                                                                 <font key="font" metaFont="system"/>
                                                                             </buttonCell>
@@ -215,12 +212,9 @@
                                 </subviews>
                                 <constraints>
                                     <constraint firstAttribute="bottom" secondItem="rHK-zk-2DL" secondAttribute="bottom" constant="20" symbolic="YES" id="0bY-aP-u2u"/>
-                                    <constraint firstItem="0p3-Un-liQ" firstAttribute="baseline" secondItem="pPH-pu-yau" secondAttribute="baseline" id="1K7-AV-eg5"/>
                                     <constraint firstItem="0p3-Un-liQ" firstAttribute="leading" secondItem="V8p-k7-79Z" secondAttribute="leading" id="5F2-3r-Kc3"/>
                                     <constraint firstItem="0p3-Un-liQ" firstAttribute="top" secondItem="rHK-zk-2DL" secondAttribute="bottom" constant="3" id="60j-DA-eiW"/>
-                                    <constraint firstItem="pPH-pu-yau" firstAttribute="leading" secondItem="0p3-Un-liQ" secondAttribute="trailing" id="Efa-f9-E4i"/>
                                     <constraint firstItem="rHK-zk-2DL" firstAttribute="top" secondItem="V8p-k7-79Z" secondAttribute="bottom" constant="2" id="Zmd-f9-BdG"/>
-                                    <constraint firstAttribute="trailing" secondItem="pPH-pu-yau" secondAttribute="trailing" constant="35" id="ewu-Ce-bqx"/>
                                     <constraint firstItem="V8p-k7-79Z" firstAttribute="leading" secondItem="ih6-Xd-2UN" secondAttribute="leading" constant="11" id="fOp-cB-gyH"/>
                                     <constraint firstItem="rHK-zk-2DL" firstAttribute="top" secondItem="ih6-Xd-2UN" secondAttribute="top" constant="20" symbolic="YES" id="k8z-pW-4gA"/>
                                     <constraint firstItem="rHK-zk-2DL" firstAttribute="leading" secondItem="ih6-Xd-2UN" secondAttribute="leading" constant="2" id="r1O-T0-gMP"/>
@@ -228,9 +222,9 @@
                                 </constraints>
                             </customView>
                             <button verticalHuggingPriority="750" horizontalCompressionResistancePriority="125" translatesAutoresizingMaskIntoConstraints="NO" id="k63-5w-DfJ">
-                                <rect key="frame" x="50" y="128" width="386" height="83"/>
+                                <rect key="frame" x="50" y="128.00000000000003" width="386" height="83"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <buttonCell key="cell" type="smallSquare" title="Create a new notepad" bezelStyle="smallSquare" image="BigAddNote" imagePosition="left" alignment="left" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="cDi-6S-Aaw" customClass="NPBigButtonCell">
+                                <buttonCell key="cell" type="smallSquare" title="Crea un nuovo blocco note" bezelStyle="smallSquare" image="BigAddNote" imagePosition="left" alignment="left" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="cDi-6S-Aaw" customClass="NPBigButtonCell">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="systemBold"/>
                                 </buttonCell>
@@ -239,9 +233,9 @@
                                 </connections>
                             </button>
                             <button verticalHuggingPriority="750" horizontalCompressionResistancePriority="125" translatesAutoresizingMaskIntoConstraints="NO" id="xWE-kt-BDy">
-                                <rect key="frame" x="50" y="39" width="386" height="83"/>
+                                <rect key="frame" x="50" y="39.000000000000028" width="386" height="83"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <buttonCell key="cell" type="smallSquare" title="New to iNotepad?" bezelStyle="smallSquare" image="BigHelp" imagePosition="left" alignment="left" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="cU0-jW-Kz3" customClass="NPBigButtonCell">
+                                <buttonCell key="cell" type="smallSquare" title="Primo utilizzo di iNotepad?" bezelStyle="smallSquare" image="BigHelp" imagePosition="left" alignment="left" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="cU0-jW-Kz3" customClass="NPBigButtonCell">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="systemBold"/>
                                 </buttonCell>
@@ -305,10 +299,10 @@ Gw
                             <action selector="performClose:" target="-1" id="IEN-Od-9h3"/>
                         </connections>
                     </button>
-                    <button toolTip="You can always access this window from the Help menu" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Bi4-2a-ihQ">
-                        <rect key="frame" x="153" y="21" width="341" height="18"/>
+                    <button toolTip="You can always access this window from the Help menu" translatesAutoresizingMaskIntoConstraints="NO" id="Bi4-2a-ihQ">
+                        <rect key="frame" x="153" y="21" width="295" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                        <buttonCell key="cell" type="check" title="Show this window when Apimac Notepad launches" bezelStyle="regularSquare" imagePosition="left" alignment="left" state="on" inset="2" id="zgc-6o-J2r">
+                        <buttonCell key="cell" type="check" title="Mostra questa finestra all'avvio di iNotepad" bezelStyle="regularSquare" imagePosition="left" alignment="left" state="on" inset="2" id="zgc-6o-J2r">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                             <font key="font" metaFont="system"/>
                         </buttonCell>
@@ -322,7 +316,7 @@ Gw
                         <constraints>
                             <constraint firstAttribute="width" constant="119" id="iHu-BW-cSd"/>
                         </constraints>
-                        <buttonCell key="cell" type="push" title="Open Other…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="7Hx-PG-I2m">
+                        <buttonCell key="cell" type="push" title="Apri altro…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="7Hx-PG-I2m">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                             <font key="font" metaFont="system"/>
                         </buttonCell>

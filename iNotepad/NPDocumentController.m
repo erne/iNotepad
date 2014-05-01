@@ -413,9 +413,11 @@
     
 	if (!self.licenseAgreementController) {
 		// get the correct agreement file path in main bundle
-		NSString *licenseAgreementPath = [[NSBundle mainBundle] pathForResource:@"LicenseAgreement" ofType:@"rtf"];
-		// init the agreement controller  by getting the correct agrement file path in main bundle
-		self.licenseAgreementController = [[NPMessageWindowController alloc] initWithMessageURL:[NSURL fileURLWithPath:[licenseAgreementPath stringByAddingPercentEscapesUsingEncoding:NSUTF8StringEncoding]]];
+//		NSString *licenseAgreementPath = [[NSBundle mainBundle] pathForResource:@"LicenseAgreement" ofType:@"rtf"];
+		// init the agreement controller  by getting the correct agreement file path in main bundle
+        NSURL *licenseAgreementURL = [[NSBundle mainBundle] URLForResource:@"LicenseAgreement" withExtension:@"rtf"];
+        self.licenseAgreementController = [[NPMessageWindowController alloc] initWithMessageURL:licenseAgreementURL];
+//                                      [NSURL fileURLWithPath:[licenseAgreementPath stringByAddingPercentEscapesUsingEncoding:NSUTF8StringEncoding]]];
         self.licenseAgreementController.delegate = self;
 		[[self.licenseAgreementController window] setTitle:NSLocalizedString(@"License Agreement", @"License Agreement Window Title")];
 	}
@@ -434,11 +436,13 @@
 //#ifdef XSTORE
 //		NSString *acknowledgmentsPath = [[NSBundle mainBundle] pathForResource:@"Acknowledgments_XStore" ofType:@"rtf"];
 //#else
-		NSString *acknowledgmentsPath = [[NSBundle mainBundle] pathForResource:@"Acknowledgments" ofType:@"rtf"];
+//		NSString *acknowledgmentsPath = [[NSBundle mainBundle] pathForResource:@"Acknowledgments" ofType:@"rtf"];
 //#endif
 		
 		// init the acknowledgment controller
-		self.acknowledgmentsController = [[NPMessageWindowController alloc] initWithMessageURL:[NSURL fileURLWithPath:[acknowledgmentsPath stringByAddingPercentEscapesUsingEncoding:NSUTF8StringEncoding]]];
+        NSURL *acknowledgmentsURL = [[NSBundle mainBundle] URLForResource:@"Acknowledgments" withExtension:@"rtf"];
+		self.acknowledgmentsController = [[NPMessageWindowController alloc] initWithMessageURL:acknowledgmentsURL];
+//        [NSURL fileURLWithPath:[acknowledgmentsPath stringByAddingPercentEscapesUsingEncoding:NSUTF8StringEncoding]]];
         self.acknowledgmentsController.delegate = self;
 		[[self.acknowledgmentsController window] setTitle:NSLocalizedString(@"Acknowledgments", @"Acknowledgments Window Title")];
 	}

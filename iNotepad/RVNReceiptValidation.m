@@ -465,6 +465,7 @@ int RVNValidateAndRunApplication(int argc, char *argv[])
         RVNCheckReceiptHash(receiptInfo);
         
         return NSApplicationMain(argc, (const char **)argv);
+        
     } @catch (NSException *e) {
         NSLog(@"%@", e.reason);
         exit(173);

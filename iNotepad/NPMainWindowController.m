@@ -1131,6 +1131,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	[self.noteTextView setAutomaticTextReplacementEnabled:[userDefaults boolForKey:@"textReplacement"]];
 	[self.noteTextView setAutomaticDashSubstitutionEnabled:[userDefaults boolForKey:@"smartDashes"]];
 	[self.noteTextView setAutomaticSpellingCorrectionEnabled:[userDefaults boolForKey:@"autoCorrectSpelling"]];
+    // ruler options stored on application wide basis, make ruler visible to create one
+    [self.noteTextView setRulerVisible:YES];
+    // set the ruler units
+	[[[self.noteTextView enclosingScrollView] horizontalRulerView] setMeasurementUnits:[userDefaults stringForKey:kRulerUnitsKey]];
+    // start with a hidden ruler
+    [self.noteTextView setRulerVisible:NO];
+
     
     // ruler options stored on a document specific basis
     BOOL showRuler = [NPDocumentPreference prefBooleanForType:@"Notes"
@@ -1389,6 +1396,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // ignore the event if the new selection relates to the same note object selected before
         // but don't ignore it if there's some search in progress since we may need to change the selected text range and give a visual feedback
         return;
+    }
+    
+    if (([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
+        
+        // if Option key pressed update the notes to check for hilite in the Categories controller
+        self.categoriesController.notesToCheckIfContained = self.notesController.selectedObjects;
+        
     }
     
     // take care to trigger the observation notification in our document
@@ -2179,11 +2193,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             invalidValue = [invalidValue stringByTrimmingCharactersInSet:[NSCharacterSet punctuationCharacterSet]];
         } else {
             // no invalid value, use a default one
-            invalidValue = NSLocalizedString(@"search value", @"search value");
+            invalidValue = NSLocalizedString(@"String I'm looking for", @"Search Value Example");
         }
         
         // format a message with error description and an easy regex pattern example
-        NSString *messageString = [NSString stringWithFormat:NSLocalizedString(@"Regex search error: %@\nExample: “.*%@.*”.", @"Regex search error"), error.localizedDescription, invalidValue];
+        NSString *messageString = [NSString stringWithFormat:NSLocalizedString(@"Regex search error: %@\nExample: “.*%@.*”.", @"Regex Search Error"), error.localizedDescription, invalidValue];
         
         // ask our globals to show the message in a popover
         [NPGlobalConstants showMessagePopover:messageString
@@ -2893,6 +2907,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)windowDidResignMain:(NSNotification *)notification
 {
     
+    // tell the Categories controller that it can stop checking
+    self.categoriesController.notesToCheckIfContained = nil;
+
     // tell it to the document
     [self.document noteDataProviderDidResignMain:self];
 
@@ -3216,7 +3233,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if (notesCount > 1) {
         // we got more than one and want to calculate a custom title for that
         NSString *documentName = [self.document.fileURL.lastPathComponent stringByDeletingPathExtension];
-        return [NSString stringWithFormat:NSLocalizedString(@"%ld selected notes in ‘%@’ notepad", @"selected notes in notepad print header"), notesCount, documentName];
+        return [NSString stringWithFormat:NSLocalizedString(@"%ld selected notes in ‘%@’ notepad", @"Selected Notes Print Header"), notesCount, documentName];
     }
     
     // only one note selected, just return its title
@@ -3307,7 +3324,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     if (![note objectAvailable]) {
         // note not available, mark it as deleted
-        itemTitle = [itemTitle stringByAppendingString:NSLocalizedString(@" (deleted)", @"deleted note token")];
+        itemTitle = [itemTitle stringByAppendingString:NSLocalizedString(@" (deleted)", @"Deleted Note Token")];
     }
     
     return itemTitle;

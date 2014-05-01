@@ -3,12 +3,12 @@
 	<data>
 		<int key="IBDocument.SystemTarget">1080</int>
 		<string key="IBDocument.SystemVersion">12F45</string>
-		<string key="IBDocument.InterfaceBuilderVersion">4514</string>
+		<string key="IBDocument.InterfaceBuilderVersion">5056</string>
 		<string key="IBDocument.AppKitVersion">1187.40</string>
 		<string key="IBDocument.HIToolboxVersion">626.00</string>
 		<object class="NSMutableDictionary" key="IBDocument.PluginVersions">
 			<string key="NS.key.0">com.apple.InterfaceBuilder.CocoaPlugin</string>
-			<string key="NS.object.0">4514</string>
+			<string key="NS.object.0">5056</string>
 		</object>
 		<array key="IBDocument.IntegratedClassDependencies">
 			<string>NSCustomObject</string>
@@ -56,7 +56,7 @@
 							<array class="NSMutableArray" key="NSMenuItems">
 								<object class="NSMenuItem" id="238522557">
 									<reference key="NSMenu" ref="110575045"/>
-									<string key="NSTitle">About iNotepad</string>
+									<string key="NSTitle">Informazioni su iNotepad</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -75,7 +75,7 @@
 								</object>
 								<object class="NSMenuItem" id="609285721">
 									<reference key="NSMenu" ref="110575045"/>
-									<string key="NSTitle">Preferences…</string>
+									<string key="NSTitle">Preferenze…</string>
 									<string key="NSKeyEquiv">,</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -95,7 +95,7 @@
 								</object>
 								<object class="NSMenuItem" id="1046388886">
 									<reference key="NSMenu" ref="110575045"/>
-									<string key="NSTitle">Services</string>
+									<string key="NSTitle">Servizi</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -103,7 +103,7 @@
 									<reference key="NSMixedImage" ref="310636482"/>
 									<string key="NSAction">submenuAction:</string>
 									<object class="NSMenu" key="NSSubmenu" id="752062318">
-										<string key="NSTitle">Services</string>
+										<string key="NSTitle">Servizi</string>
 										<array class="NSMutableArray" key="NSMenuItems"/>
 										<string key="NSName">_NSServicesMenu</string>
 									</object>
@@ -121,7 +121,7 @@
 								</object>
 								<object class="NSMenuItem" id="755159360">
 									<reference key="NSMenu" ref="110575045"/>
-									<string key="NSTitle">Hide iNotepad</string>
+									<string key="NSTitle">Nascondi iNotepad</string>
 									<string key="NSKeyEquiv">h</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -130,7 +130,7 @@
 								</object>
 								<object class="NSMenuItem" id="342932134">
 									<reference key="NSMenu" ref="110575045"/>
-									<string key="NSTitle">Hide Others</string>
+									<string key="NSTitle">Nascondi altri</string>
 									<string key="NSKeyEquiv">h</string>
 									<int key="NSKeyEquivModMask">1572864</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -139,7 +139,7 @@
 								</object>
 								<object class="NSMenuItem" id="908899353">
 									<reference key="NSMenu" ref="110575045"/>
-									<string key="NSTitle">Show All</string>
+									<string key="NSTitle">Mostra tutte</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -159,7 +159,7 @@
 								</object>
 								<object class="NSMenuItem" id="632727374">
 									<reference key="NSMenu" ref="110575045"/>
-									<string key="NSTitle">Quit iNotepad</string>
+									<string key="NSTitle">Esci da iNotepad</string>
 									<string key="NSKeyEquiv">q</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -172,7 +172,7 @@
 					</object>
 					<object class="NSMenuItem" id="379814623">
 						<reference key="NSMenu" ref="649796088"/>
-						<string key="NSTitle">File</string>
+						<string key="NSTitle">Archivio</string>
 						<string key="NSKeyEquiv"/>
 						<int key="NSKeyEquivModMask">1048576</int>
 						<int key="NSMnemonicLoc">2147483647</int>
@@ -180,11 +180,11 @@
 						<reference key="NSMixedImage" ref="310636482"/>
 						<string key="NSAction">submenuAction:</string>
 						<object class="NSMenu" key="NSSubmenu" id="720053764">
-							<string key="NSTitle">File</string>
+							<string key="NSTitle">Archivio</string>
 							<array class="NSMutableArray" key="NSMenuItems">
 								<object class="NSMenuItem" id="705341025">
 									<reference key="NSMenu" ref="720053764"/>
-									<string key="NSTitle">New</string>
+									<string key="NSTitle">Nuovo</string>
 									<string key="NSKeyEquiv">n</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -193,7 +193,7 @@
 								</object>
 								<object class="NSMenuItem" id="722745758">
 									<reference key="NSMenu" ref="720053764"/>
-									<string key="NSTitle">Open…</string>
+									<string key="NSTitle">Apri…</string>
 									<string key="NSKeyEquiv">o</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -202,7 +202,7 @@
 								</object>
 								<object class="NSMenuItem" id="1025936716">
 									<reference key="NSMenu" ref="720053764"/>
-									<string key="NSTitle">Open Recent</string>
+									<string key="NSTitle">Apri recente</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -210,7 +210,7 @@
 									<reference key="NSMixedImage" ref="310636482"/>
 									<string key="NSAction">submenuAction:</string>
 									<object class="NSMenu" key="NSSubmenu" id="1065607017">
-										<string key="NSTitle">Open Recent</string>
+										<string key="NSTitle">Apri recente</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="759406840">
 												<reference key="NSMenu" ref="1065607017"/>
@@ -238,7 +238,7 @@
 								</object>
 								<object class="NSMenuItem" id="776162233">
 									<reference key="NSMenu" ref="720053764"/>
-									<string key="NSTitle">Close</string>
+									<string key="NSTitle">Chiudi</string>
 									<string key="NSKeyEquiv">w</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -275,7 +275,7 @@
 								</object>
 								<object class="NSMenuItem" id="120468339">
 									<reference key="NSMenu" ref="720053764"/>
-									<string key="NSTitle">Require Password…</string>
+									<string key="NSTitle">Richiedi password…</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -293,7 +293,7 @@
 								</object>
 								<object class="NSMenuItem" id="364889008">
 									<reference key="NSMenu" ref="720053764"/>
-									<string key="NSTitle">Import…</string>
+									<string key="NSTitle">Importa…</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -301,18 +301,18 @@
 								</object>
 								<object class="NSMenuItem" id="842832250">
 									<reference key="NSMenu" ref="720053764"/>
-									<string key="NSTitle">Export</string>
+									<string key="NSTitle">Esporta</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
 									<reference key="NSMixedImage" ref="310636482"/>
 									<string key="NSAction">submenuAction:</string>
 									<object class="NSMenu" key="NSSubmenu" id="736747067">
-										<string key="NSTitle"/>
+										<string key="NSTitle">Esporta</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="461426038">
 												<reference key="NSMenu" ref="736747067"/>
-												<string key="NSTitle">Export Selected Notes…</string>
+												<string key="NSTitle">Esporta le note selezionate…</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -320,7 +320,7 @@
 											</object>
 											<object class="NSMenuItem" id="419394206">
 												<reference key="NSMenu" ref="736747067"/>
-												<string key="NSTitle">Export Found Notes…</string>
+												<string key="NSTitle">Esporta le note trovate…</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -328,7 +328,7 @@
 											</object>
 											<object class="NSMenuItem" id="1070286989">
 												<reference key="NSMenu" ref="736747067"/>
-												<string key="NSTitle">Export the Note Contained in This Window…</string>
+												<string key="NSTitle">Esporta la nota contenuta in questa finestra…</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -349,7 +349,7 @@
 								</object>
 								<object class="NSMenuItem" id="294629803">
 									<reference key="NSMenu" ref="720053764"/>
-									<string key="NSTitle">Page Setup...</string>
+									<string key="NSTitle">Formato di stampa...</string>
 									<string key="NSKeyEquiv">P</string>
 									<int key="NSKeyEquivModMask">1179648</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -359,7 +359,7 @@
 								</object>
 								<object class="NSMenuItem" id="49223823">
 									<reference key="NSMenu" ref="720053764"/>
-									<string key="NSTitle">Print…</string>
+									<string key="NSTitle">Stampa…</string>
 									<string key="NSKeyEquiv">p</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -371,7 +371,7 @@
 					</object>
 					<object class="NSMenuItem" id="952259628">
 						<reference key="NSMenu" ref="649796088"/>
-						<string key="NSTitle">Edit</string>
+						<string key="NSTitle">Composizione</string>
 						<string key="NSKeyEquiv"/>
 						<int key="NSKeyEquivModMask">1048576</int>
 						<int key="NSMnemonicLoc">2147483647</int>
@@ -379,7 +379,7 @@
 						<reference key="NSMixedImage" ref="310636482"/>
 						<string key="NSAction">submenuAction:</string>
 						<object class="NSMenu" key="NSSubmenu" id="789758025">
-							<string key="NSTitle">Edit</string>
+							<string key="NSTitle">Composizione</string>
 							<array class="NSMutableArray" key="NSMenuItems">
 								<object class="NSMenuItem" id="1058277027">
 									<reference key="NSMenu" ref="789758025"/>
@@ -412,7 +412,7 @@
 								</object>
 								<object class="NSMenuItem" id="296257095">
 									<reference key="NSMenu" ref="789758025"/>
-									<string key="NSTitle">Cut</string>
+									<string key="NSTitle">Taglia</string>
 									<string key="NSKeyEquiv">x</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -421,7 +421,7 @@
 								</object>
 								<object class="NSMenuItem" id="860595796">
 									<reference key="NSMenu" ref="789758025"/>
-									<string key="NSTitle">Copy</string>
+									<string key="NSTitle">Copia</string>
 									<string key="NSKeyEquiv">c</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -430,7 +430,7 @@
 								</object>
 								<object class="NSMenuItem" id="29853731">
 									<reference key="NSMenu" ref="789758025"/>
-									<string key="NSTitle">Paste</string>
+									<string key="NSTitle">Incolla</string>
 									<string key="NSKeyEquiv">v</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -439,7 +439,7 @@
 								</object>
 								<object class="NSMenuItem" id="763435172">
 									<reference key="NSMenu" ref="789758025"/>
-									<string key="NSTitle">Paste and Match Style</string>
+									<string key="NSTitle">Incolla e mantieni lo stile</string>
 									<string key="NSKeyEquiv">V</string>
 									<int key="NSKeyEquivModMask">1572864</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -448,7 +448,7 @@
 								</object>
 								<object class="NSMenuItem" id="437104165">
 									<reference key="NSMenu" ref="789758025"/>
-									<string key="NSTitle">Delete</string>
+									<string key="NSTitle">Elimina</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -457,7 +457,7 @@
 								</object>
 								<object class="NSMenuItem" id="583158037">
 									<reference key="NSMenu" ref="789758025"/>
-									<string key="NSTitle">Select All</string>
+									<string key="NSTitle">Seleziona tutto</string>
 									<string key="NSKeyEquiv">a</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -477,7 +477,7 @@
 								</object>
 								<object class="NSMenuItem" id="892235320">
 									<reference key="NSMenu" ref="789758025"/>
-									<string key="NSTitle">Find</string>
+									<string key="NSTitle">Cerca</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -485,11 +485,11 @@
 									<reference key="NSMixedImage" ref="310636482"/>
 									<string key="NSAction">submenuAction:</string>
 									<object class="NSMenu" key="NSSubmenu" id="963351320">
-										<string key="NSTitle">Find</string>
+										<string key="NSTitle">Cerca</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="447796847">
 												<reference key="NSMenu" ref="963351320"/>
-												<string key="NSTitle">Find…</string>
+												<string key="NSTitle">Cerca…</string>
 												<string key="NSKeyEquiv">f</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -499,7 +499,7 @@
 											</object>
 											<object class="NSMenuItem" id="607107047">
 												<reference key="NSMenu" ref="963351320"/>
-												<string key="NSTitle">Find and Replace…</string>
+												<string key="NSTitle">Trova e sostituisci…</string>
 												<string key="NSKeyEquiv">f</string>
 												<int key="NSKeyEquivModMask">1572864</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -509,7 +509,7 @@
 											</object>
 											<object class="NSMenuItem" id="326711663">
 												<reference key="NSMenu" ref="963351320"/>
-												<string key="NSTitle">Find Next</string>
+												<string key="NSTitle">Cerca successivo</string>
 												<string key="NSKeyEquiv">g</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -519,7 +519,7 @@
 											</object>
 											<object class="NSMenuItem" id="270902937">
 												<reference key="NSMenu" ref="963351320"/>
-												<string key="NSTitle">Find Previous</string>
+												<string key="NSTitle">Cerca precedente</string>
 												<string key="NSKeyEquiv">G</string>
 												<int key="NSKeyEquivModMask">1179648</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -529,7 +529,7 @@
 											</object>
 											<object class="NSMenuItem" id="159080638">
 												<reference key="NSMenu" ref="963351320"/>
-												<string key="NSTitle">Use Selection for Find</string>
+												<string key="NSTitle">Cerca precedente</string>
 												<string key="NSKeyEquiv">e</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -539,7 +539,7 @@
 											</object>
 											<object class="NSMenuItem" id="88285865">
 												<reference key="NSMenu" ref="963351320"/>
-												<string key="NSTitle">Jump to Selection</string>
+												<string key="NSTitle">Vai fino alla selezione</string>
 												<string key="NSKeyEquiv">j</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -551,7 +551,7 @@
 								</object>
 								<object class="NSMenuItem" id="972420730">
 									<reference key="NSMenu" ref="789758025"/>
-									<string key="NSTitle">Spelling and Grammar</string>
+									<string key="NSTitle">Grammatica e ortografia</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -559,7 +559,7 @@
 									<reference key="NSMixedImage" ref="310636482"/>
 									<string key="NSAction">submenuAction:</string>
 									<object class="NSMenu" key="NSSubmenu" id="769623530">
-										<string key="NSTitle">Spelling and Grammar</string>
+										<string key="NSTitle">Grammatica e ortografia</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="679648819">
 												<reference key="NSMenu" ref="769623530"/>
@@ -572,7 +572,7 @@
 											</object>
 											<object class="NSMenuItem" id="96193923">
 												<reference key="NSMenu" ref="769623530"/>
-												<string key="NSTitle">Check Document Now</string>
+												<string key="NSTitle">Controlla il documento adesso</string>
 												<string key="NSKeyEquiv">;</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -591,7 +591,7 @@
 											</object>
 											<object class="NSMenuItem" id="948374510">
 												<reference key="NSMenu" ref="769623530"/>
-												<string key="NSTitle">Check Spelling While Typing</string>
+												<string key="NSTitle">Controlla ortografia durante l'inserimento</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -600,7 +600,7 @@
 											</object>
 											<object class="NSMenuItem" id="967646866">
 												<reference key="NSMenu" ref="769623530"/>
-												<string key="NSTitle">Check Grammar With Spelling</string>
+												<string key="NSTitle">Controlla grammatica insieme all'ortografia</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -609,7 +609,7 @@
 											</object>
 											<object class="NSMenuItem" id="817901857">
 												<reference key="NSMenu" ref="769623530"/>
-												<string key="NSTitle">Correct Spelling Automatically</string>
+												<string key="NSTitle">Correggi automaticamente l'ortografia</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -620,7 +620,7 @@
 								</object>
 								<object class="NSMenuItem" id="507821607">
 									<reference key="NSMenu" ref="789758025"/>
-									<string key="NSTitle">Substitutions</string>
+									<string key="NSTitle">Sostituzioni</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -628,7 +628,7 @@
 									<reference key="NSMixedImage" ref="310636482"/>
 									<string key="NSAction">submenuAction:</string>
 									<object class="NSMenu" key="NSSubmenu" id="698887838">
-										<string key="NSTitle">Substitutions</string>
+										<string key="NSTitle">Sostituzioni</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="63225254">
 												<reference key="NSMenu" ref="698887838"/>
@@ -650,7 +650,7 @@
 											</object>
 											<object class="NSMenuItem" id="605118523">
 												<reference key="NSMenu" ref="698887838"/>
-												<string key="NSTitle">Smart Copy/Paste</string>
+												<string key="NSTitle">Copia/Incolla smart</string>
 												<string key="NSKeyEquiv">f</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -660,7 +660,7 @@
 											</object>
 											<object class="NSMenuItem" id="197661976">
 												<reference key="NSMenu" ref="698887838"/>
-												<string key="NSTitle">Smart Quotes</string>
+												<string key="NSTitle">Virgolette curve</string>
 												<string key="NSKeyEquiv">g</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -670,7 +670,7 @@
 											</object>
 											<object class="NSMenuItem" id="618524225">
 												<reference key="NSMenu" ref="698887838"/>
-												<string key="NSTitle">Smart Dashes</string>
+												<string key="NSTitle">Trattini smart</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -678,7 +678,7 @@
 											</object>
 											<object class="NSMenuItem" id="708854459">
 												<reference key="NSMenu" ref="698887838"/>
-												<string key="NSTitle">Smart Links</string>
+												<string key="NSTitle">Link smart</string>
 												<string key="NSKeyEquiv">G</string>
 												<int key="NSKeyEquivModMask">1179648</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -688,7 +688,7 @@
 											</object>
 											<object class="NSMenuItem" id="511468581">
 												<reference key="NSMenu" ref="698887838"/>
-												<string key="NSTitle">Text Replacement</string>
+												<string key="NSTitle">Sostituzione testo</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -699,18 +699,18 @@
 								</object>
 								<object class="NSMenuItem" id="981774355">
 									<reference key="NSMenu" ref="789758025"/>
-									<string key="NSTitle">Transformations</string>
+									<string key="NSTitle">Transformazioni</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
 									<reference key="NSMixedImage" ref="310636482"/>
 									<string key="NSAction">submenuAction:</string>
 									<object class="NSMenu" key="NSSubmenu" id="769264466">
-										<string key="NSTitle">Transformations</string>
+										<string key="NSTitle">Transformazioni</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="372238911">
 												<reference key="NSMenu" ref="769264466"/>
-												<string key="NSTitle">Make Upper Case</string>
+												<string key="NSTitle">Scrivi in lettere maiuscole</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -718,7 +718,7 @@
 											</object>
 											<object class="NSMenuItem" id="740446531">
 												<reference key="NSMenu" ref="769264466"/>
-												<string key="NSTitle">Make Lower Case</string>
+												<string key="NSTitle">Scrivi in lettere minuscole</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -726,7 +726,7 @@
 											</object>
 											<object class="NSMenuItem" id="1063332286">
 												<reference key="NSMenu" ref="769264466"/>
-												<string key="NSTitle">Capitalize</string>
+												<string key="NSTitle">Usa iniziali maiuscole</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -737,7 +737,7 @@
 								</object>
 								<object class="NSMenuItem" id="676164635">
 									<reference key="NSMenu" ref="789758025"/>
-									<string key="NSTitle">Speech</string>
+									<string key="NSTitle">Voce</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -745,11 +745,11 @@
 									<reference key="NSMixedImage" ref="310636482"/>
 									<string key="NSAction">submenuAction:</string>
 									<object class="NSMenu" key="NSSubmenu" id="785027613">
-										<string key="NSTitle">Speech</string>
+										<string key="NSTitle">Voce</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="731782645">
 												<reference key="NSMenu" ref="785027613"/>
-												<string key="NSTitle">Start Speaking</string>
+												<string key="NSTitle">Inizia riproduzione</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -758,7 +758,7 @@
 											</object>
 											<object class="NSMenuItem" id="680220178">
 												<reference key="NSMenu" ref="785027613"/>
-												<string key="NSTitle">Stop Speaking</string>
+												<string key="NSTitle">Interrompi riproduzione</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -773,7 +773,7 @@
 					</object>
 					<object class="NSMenuItem" id="812853648">
 						<reference key="NSMenu" ref="649796088"/>
-						<string key="NSTitle">Notes</string>
+						<string key="NSTitle">Note</string>
 						<string key="NSKeyEquiv"/>
 						<int key="NSMnemonicLoc">2147483647</int>
 						<reference key="NSOnImage" ref="1033313550"/>
@@ -781,11 +781,11 @@
 						<string key="NSAction">submenuAction:</string>
 						<reference key="NSTarget" ref="208205492"/>
 						<object class="NSMenu" key="NSSubmenu" id="208205492">
-							<string key="NSTitle">Notes</string>
+							<string key="NSTitle">Note</string>
 							<array class="NSMutableArray" key="NSMenuItems">
 								<object class="NSMenuItem" id="353339496">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">New Note</string>
+									<string key="NSTitle">Nuova nota</string>
 									<string key="NSKeyEquiv">n</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -794,7 +794,7 @@
 								</object>
 								<object class="NSMenuItem" id="162660543">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">Duplicate Selected Notes</string>
+									<string key="NSTitle">Duplica le note selezionate</string>
 									<string key="NSKeyEquiv">d</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -803,7 +803,7 @@
 								</object>
 								<object class="NSMenuItem" id="779690339">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">Rename Note…</string>
+									<string key="NSTitle">Rinomina nota…</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -811,7 +811,7 @@
 								</object>
 								<object class="NSMenuItem" id="298987568">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">Open Selected Notes in Separate Window</string>
+									<string key="NSTitle">Apri le note selezionate in una finestra separata</string>
 									<string key="NSKeyEquiv">O</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -820,7 +820,7 @@
 								</object>
 								<object class="NSMenuItem" id="194723102">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">Show Note in Main Window List</string>
+									<string key="NSTitle">Mostra la nota nella lista della finestra principale</string>
 									<string key="NSKeyEquiv">S</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -829,7 +829,7 @@
 								</object>
 								<object class="NSMenuItem" id="426862227">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">Share…</string>
+									<string key="NSTitle">Condividi…</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -847,7 +847,7 @@
 								</object>
 								<object class="NSMenuItem" id="565086271">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">Delete Selected Notes…</string>
+									<string key="NSTitle">Elimina le note selezionate…</string>
 									<string type="base64-UTF8" key="NSKeyEquiv">CA</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -857,7 +857,7 @@
 								<object class="NSMenuItem" id="847339051">
 									<reference key="NSMenu" ref="208205492"/>
 									<bool key="NSIsAlternate">YES</bool>
-									<string key="NSTitle">Delete All Found Notes…</string>
+									<string key="NSTitle">Elimina tutte le note trovate…</string>
 									<string type="base64-UTF8" key="NSKeyEquiv">CA</string>
 									<int key="NSKeyEquivModMask">1572864</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -866,7 +866,7 @@
 								</object>
 								<object class="NSMenuItem" id="221212267">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">Delete the Note Contained in This Window</string>
+									<string key="NSTitle">Elimina la nota contenuta in questa finestra</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -874,7 +874,7 @@
 								</object>
 								<object class="NSMenuItem" id="760668309">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">Remove Selected Notes From Category</string>
+									<string key="NSTitle">Rimuovi la nota selezionata dalla categoria</string>
 									<string type="base64-UTF8" key="NSKeyEquiv">CA</string>
 									<int key="NSKeyEquivModMask">1310720</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -884,7 +884,7 @@
 								<object class="NSMenuItem" id="514754331">
 									<reference key="NSMenu" ref="208205492"/>
 									<bool key="NSIsAlternate">YES</bool>
-									<string key="NSTitle">Remove All Found Notes From Category</string>
+									<string key="NSTitle">Rimuovi tutte le note trovate dalla categoria</string>
 									<string type="base64-UTF8" key="NSKeyEquiv">CA</string>
 									<int key="NSKeyEquivModMask">1835008</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -903,7 +903,7 @@
 								</object>
 								<object class="NSMenuItem" id="37792275">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">Filter</string>
+									<string key="NSTitle">Filtro</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -911,11 +911,11 @@
 									<string key="NSAction">submenuAction:</string>
 									<reference key="NSTarget" ref="362816598"/>
 									<object class="NSMenu" key="NSSubmenu" id="362816598">
-										<string key="NSTitle">Filter</string>
+										<string key="NSTitle">Filtro</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="997547142">
 												<reference key="NSMenu" ref="362816598"/>
-												<string key="NSTitle">Search</string>
+												<string key="NSTitle">Ricerca</string>
 												<string key="NSKeyEquiv">F</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -924,7 +924,7 @@
 											</object>
 											<object class="NSMenuItem" id="584324224">
 												<reference key="NSMenu" ref="362816598"/>
-												<string key="NSTitle">Next</string>
+												<string key="NSTitle">Prossimo</string>
 												<string key="NSKeyEquiv">g</string>
 												<int key="NSKeyEquivModMask">1572864</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -934,7 +934,7 @@
 											</object>
 											<object class="NSMenuItem" id="1073006716">
 												<reference key="NSMenu" ref="362816598"/>
-												<string key="NSTitle">Previous</string>
+												<string key="NSTitle">Precedente</string>
 												<string key="NSKeyEquiv">G</string>
 												<int key="NSKeyEquivModMask">1572864</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -946,7 +946,7 @@
 								</object>
 								<object class="NSMenuItem" id="283053699">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">Navigate Back</string>
+									<string key="NSTitle">Indietro</string>
 									<string key="NSKeyEquiv">[</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -956,7 +956,7 @@
 								</object>
 								<object class="NSMenuItem" id="950577097">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">Navigate Forward</string>
+									<string key="NSTitle">Avanti</string>
 									<string key="NSKeyEquiv">]</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -966,7 +966,7 @@
 								</object>
 								<object class="NSMenuItem" id="515024831">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">History</string>
+									<string key="NSTitle">Cronologia</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -974,7 +974,7 @@
 									<string key="NSAction">submenuAction:</string>
 									<reference key="NSTarget" ref="185160602"/>
 									<object class="NSMenu" key="NSSubmenu" id="185160602">
-										<string key="NSTitle">History</string>
+										<string key="NSTitle">Cronologia</string>
 										<array class="NSMutableArray" key="NSMenuItems"/>
 									</object>
 								</object>
@@ -990,7 +990,7 @@
 								</object>
 								<object class="NSMenuItem" id="227420999">
 									<reference key="NSMenu" ref="208205492"/>
-									<string key="NSTitle">Categories</string>
+									<string key="NSTitle">Categorie</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -998,11 +998,11 @@
 									<string key="NSAction">submenuAction:</string>
 									<reference key="NSTarget" ref="159551326"/>
 									<object class="NSMenu" key="NSSubmenu" id="159551326">
-										<string key="NSTitle">Categories</string>
+										<string key="NSTitle">Categorie</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="544787425">
 												<reference key="NSMenu" ref="159551326"/>
-												<string key="NSTitle">New Category</string>
+												<string key="NSTitle">Nuova categoria</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1010,7 +1010,7 @@
 											</object>
 											<object class="NSMenuItem" id="75068170">
 												<reference key="NSMenu" ref="159551326"/>
-												<string key="NSTitle">Rename Category…</string>
+												<string key="NSTitle">Rinomina categoria…</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1018,7 +1018,7 @@
 											</object>
 											<object class="NSMenuItem" id="708345266">
 												<reference key="NSMenu" ref="159551326"/>
-												<string key="NSTitle">Delete Selected Categories…</string>
+												<string key="NSTitle">Elimina categorie selezionate…</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1032,14 +1032,14 @@
 					</object>
 					<object class="NSMenuItem" id="470804886">
 						<reference key="NSMenu" ref="649796088"/>
-						<string key="NSTitle">Format</string>
+						<string key="NSTitle">Formato</string>
 						<string key="NSKeyEquiv"/>
 						<int key="NSMnemonicLoc">2147483647</int>
 						<reference key="NSOnImage" ref="1033313550"/>
 						<reference key="NSMixedImage" ref="310636482"/>
 						<string key="NSAction">submenuAction:</string>
 						<object class="NSMenu" key="NSSubmenu" id="892078337">
-							<string key="NSTitle">Format</string>
+							<string key="NSTitle">Formato</string>
 							<array class="NSMutableArray" key="NSMenuItems">
 								<object class="NSMenuItem" id="417081885">
 									<reference key="NSMenu" ref="892078337"/>
@@ -1054,7 +1054,7 @@
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="174638318">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Show Fonts</string>
+												<string key="NSTitle">Mostra Font</string>
 												<string key="NSKeyEquiv">t</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1063,7 +1063,7 @@
 											</object>
 											<object class="NSMenuItem" id="481459203">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Bold</string>
+												<string key="NSTitle">Grassetto</string>
 												<string key="NSKeyEquiv">b</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1073,7 +1073,7 @@
 											</object>
 											<object class="NSMenuItem" id="275470842">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Italic</string>
+												<string key="NSTitle">Corsivo</string>
 												<string key="NSKeyEquiv">i</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1083,7 +1083,7 @@
 											</object>
 											<object class="NSMenuItem" id="319949941">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Underline</string>
+												<string key="NSTitle">Sottolinea</string>
 												<string key="NSKeyEquiv">u</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1092,7 +1092,7 @@
 											</object>
 											<object class="NSMenuItem" id="418219724">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Default Style</string>
+												<string key="NSTitle">Stile predefinito</string>
 												<string key="NSKeyEquiv">D</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1111,7 +1111,7 @@
 											</object>
 											<object class="NSMenuItem" id="410574898">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Bigger</string>
+												<string key="NSTitle">Più grande</string>
 												<string key="NSKeyEquiv">+</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1121,7 +1121,7 @@
 											</object>
 											<object class="NSMenuItem" id="234445462">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Smaller</string>
+												<string key="NSTitle">Più piccolo</string>
 												<string key="NSKeyEquiv">-</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1141,18 +1141,18 @@
 											</object>
 											<object class="NSMenuItem" id="53157584">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Kern</string>
+												<string key="NSTitle">Crenatura</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
 												<reference key="NSMixedImage" ref="310636482"/>
 												<string key="NSAction">submenuAction:</string>
 												<object class="NSMenu" key="NSSubmenu" id="249492784">
-													<string key="NSTitle">Kern</string>
+													<string key="NSTitle">Crenatura</string>
 													<array class="NSMutableArray" key="NSMenuItems">
 														<object class="NSMenuItem" id="621871957">
 															<reference key="NSMenu" ref="249492784"/>
-															<string key="NSTitle">Use Default</string>
+															<string key="NSTitle">Utilizza predefinita</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1160,7 +1160,7 @@
 														</object>
 														<object class="NSMenuItem" id="287782986">
 															<reference key="NSMenu" ref="249492784"/>
-															<string key="NSTitle">Use None</string>
+															<string key="NSTitle">Non utilizzarne alcuna</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1168,7 +1168,7 @@
 														</object>
 														<object class="NSMenuItem" id="1054746601">
 															<reference key="NSMenu" ref="249492784"/>
-															<string key="NSTitle">Tighten</string>
+															<string key="NSTitle">Stringi</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1176,7 +1176,7 @@
 														</object>
 														<object class="NSMenuItem" id="927944004">
 															<reference key="NSMenu" ref="249492784"/>
-															<string key="NSTitle">Loosen</string>
+															<string key="NSTitle">Allarga</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1187,18 +1187,18 @@
 											</object>
 											<object class="NSMenuItem" id="29382803">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Ligatures</string>
+												<string key="NSTitle">Legatura</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
 												<reference key="NSMixedImage" ref="310636482"/>
 												<string key="NSAction">submenuAction:</string>
 												<object class="NSMenu" key="NSSubmenu" id="481842979">
-													<string key="NSTitle">Ligatures</string>
+													<string key="NSTitle">Legatura</string>
 													<array class="NSMutableArray" key="NSMenuItems">
 														<object class="NSMenuItem" id="1023090053">
 															<reference key="NSMenu" ref="481842979"/>
-															<string key="NSTitle">Use Default</string>
+															<string key="NSTitle">Utilizza predefinita</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1206,7 +1206,7 @@
 														</object>
 														<object class="NSMenuItem" id="592961422">
 															<reference key="NSMenu" ref="481842979"/>
-															<string key="NSTitle">Use None</string>
+															<string key="NSTitle">Non utilizzarne alcuna</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1214,7 +1214,7 @@
 														</object>
 														<object class="NSMenuItem" id="1070261725">
 															<reference key="NSMenu" ref="481842979"/>
-															<string key="NSTitle">Use All</string>
+															<string key="NSTitle">Utilizzale tutte</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1225,18 +1225,18 @@
 											</object>
 											<object class="NSMenuItem" id="1035117790">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Baseline</string>
+												<string key="NSTitle">Linea di base</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
 												<reference key="NSMixedImage" ref="310636482"/>
 												<string key="NSAction">submenuAction:</string>
 												<object class="NSMenu" key="NSSubmenu" id="228490898">
-													<string key="NSTitle">Baseline</string>
+													<string key="NSTitle">Linea di base</string>
 													<array class="NSMutableArray" key="NSMenuItems">
 														<object class="NSMenuItem" id="897580362">
 															<reference key="NSMenu" ref="228490898"/>
-															<string key="NSTitle">Use Default</string>
+															<string key="NSTitle">Utilizza predefinita</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1244,7 +1244,7 @@
 														</object>
 														<object class="NSMenuItem" id="78871505">
 															<reference key="NSMenu" ref="228490898"/>
-															<string key="NSTitle">Superscript</string>
+															<string key="NSTitle">Apice</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1252,7 +1252,7 @@
 														</object>
 														<object class="NSMenuItem" id="17354335">
 															<reference key="NSMenu" ref="228490898"/>
-															<string key="NSTitle">Subscript</string>
+															<string key="NSTitle">Pedice</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1260,7 +1260,7 @@
 														</object>
 														<object class="NSMenuItem" id="670533225">
 															<reference key="NSMenu" ref="228490898"/>
-															<string key="NSTitle">Raise</string>
+															<string key="NSTitle">Incrementa</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1268,7 +1268,7 @@
 														</object>
 														<object class="NSMenuItem" id="654494087">
 															<reference key="NSMenu" ref="228490898"/>
-															<string key="NSTitle">Lower</string>
+															<string key="NSTitle">Riduci</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1289,7 +1289,7 @@
 											</object>
 											<object class="NSMenuItem" id="871758183">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Show Colors</string>
+												<string key="NSTitle">Mostra Colori</string>
 												<string key="NSKeyEquiv">C</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1308,7 +1308,7 @@
 											</object>
 											<object class="NSMenuItem" id="721121421">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Copy Style</string>
+												<string key="NSTitle">Copia stile</string>
 												<string key="NSKeyEquiv">c</string>
 												<int key="NSKeyEquivModMask">1572864</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1317,7 +1317,7 @@
 											</object>
 											<object class="NSMenuItem" id="331522238">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Paste Style</string>
+												<string key="NSTitle">Incolla stile</string>
 												<string key="NSKeyEquiv">v</string>
 												<int key="NSKeyEquivModMask">1572864</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1326,7 +1326,7 @@
 											</object>
 											<object class="NSMenuItem" id="11531196">
 												<reference key="NSMenu" ref="1063883570"/>
-												<string key="NSTitle">Styles…</string>
+												<string key="NSTitle">Stili…</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1338,18 +1338,18 @@
 								</object>
 								<object class="NSMenuItem" id="236885983">
 									<reference key="NSMenu" ref="892078337"/>
-									<string key="NSTitle">Text</string>
+									<string key="NSTitle">Testo</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
 									<reference key="NSMixedImage" ref="310636482"/>
 									<string key="NSAction">submenuAction:</string>
 									<object class="NSMenu" key="NSSubmenu" id="832896799">
-										<string key="NSTitle">Text</string>
+										<string key="NSTitle">Testo</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="322518776">
 												<reference key="NSMenu" ref="832896799"/>
-												<string key="NSTitle">Align Left</string>
+												<string key="NSTitle">Allinea a sinistra</string>
 												<string key="NSKeyEquiv">{</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1358,7 +1358,7 @@
 											</object>
 											<object class="NSMenuItem" id="184724819">
 												<reference key="NSMenu" ref="832896799"/>
-												<string key="NSTitle">Center</string>
+												<string key="NSTitle">Centra</string>
 												<string key="NSKeyEquiv">|</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1367,7 +1367,7 @@
 											</object>
 											<object class="NSMenuItem" id="8380150">
 												<reference key="NSMenu" ref="832896799"/>
-												<string key="NSTitle">Justify</string>
+												<string key="NSTitle">Giustifica</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1375,7 +1375,7 @@
 											</object>
 											<object class="NSMenuItem" id="631715353">
 												<reference key="NSMenu" ref="832896799"/>
-												<string key="NSTitle">Align Right</string>
+												<string key="NSTitle">Allinea a destra</string>
 												<string key="NSKeyEquiv">}</string>
 												<int key="NSKeyEquivModMask">1048576</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1394,19 +1394,19 @@
 											</object>
 											<object class="NSMenuItem" id="14288410">
 												<reference key="NSMenu" ref="832896799"/>
-												<string key="NSTitle">Writing Direction</string>
+												<string key="NSTitle">Direzione scrittura</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
 												<reference key="NSMixedImage" ref="310636482"/>
 												<string key="NSAction">submenuAction:</string>
 												<object class="NSMenu" key="NSSubmenu" id="546157535">
-													<string key="NSTitle">Writing Direction</string>
+													<string key="NSTitle">Direzione scrittura</string>
 													<array class="NSMutableArray" key="NSMenuItems">
 														<object class="NSMenuItem" id="982064965">
 															<reference key="NSMenu" ref="546157535"/>
 															<bool key="NSIsDisabled">YES</bool>
-															<string key="NSTitle">Paragraph</string>
+															<string key="NSTitle">Paragrafo</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1414,7 +1414,7 @@
 														</object>
 														<object class="NSMenuItem" id="996409883">
 															<reference key="NSMenu" ref="546157535"/>
-															<string type="base64-UTF8" key="NSTitle">CURlZmF1bHQ</string>
+															<string type="base64-UTF8" key="NSTitle">CVByZWRlZmluaXRhA</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1422,7 +1422,7 @@
 														</object>
 														<object class="NSMenuItem" id="891995539">
 															<reference key="NSMenu" ref="546157535"/>
-															<string type="base64-UTF8" key="NSTitle">CUxlZnQgdG8gUmlnaHQ</string>
+															<string type="base64-UTF8" key="NSTitle">CURhIHNpbmlzdHJhIGEgZGVzdHJhA</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1430,7 +1430,7 @@
 														</object>
 														<object class="NSMenuItem" id="966562699">
 															<reference key="NSMenu" ref="546157535"/>
-															<string type="base64-UTF8" key="NSTitle">CVJpZ2h0IHRvIExlZnQ</string>
+															<string type="base64-UTF8" key="NSTitle">CURhIGRlc3RyYSBhIHNpbmlzdHJhA</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1449,7 +1449,7 @@
 														<object class="NSMenuItem" id="330651237">
 															<reference key="NSMenu" ref="546157535"/>
 															<bool key="NSIsDisabled">YES</bool>
-															<string key="NSTitle">Selection</string>
+															<string key="NSTitle">Selezione</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1457,7 +1457,7 @@
 														</object>
 														<object class="NSMenuItem" id="435535051">
 															<reference key="NSMenu" ref="546157535"/>
-															<string type="base64-UTF8" key="NSTitle">CURlZmF1bHQ</string>
+															<string type="base64-UTF8" key="NSTitle">CVByZWRlZmluaXRhA</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1465,7 +1465,7 @@
 														</object>
 														<object class="NSMenuItem" id="50065340">
 															<reference key="NSMenu" ref="546157535"/>
-															<string type="base64-UTF8" key="NSTitle">CUxlZnQgdG8gUmlnaHQ</string>
+															<string type="base64-UTF8" key="NSTitle">CURhIHNpbmlzdHJhIGEgZGVzdHJhA</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1473,7 +1473,7 @@
 														</object>
 														<object class="NSMenuItem" id="838497762">
 															<reference key="NSMenu" ref="546157535"/>
-															<string type="base64-UTF8" key="NSTitle">CVJpZ2h0IHRvIExlZnQ</string>
+															<string type="base64-UTF8" key="NSTitle">CURhIGRlc3RyYSBhIHNpbmlzdHJhA</string>
 															<string key="NSKeyEquiv"/>
 															<int key="NSMnemonicLoc">2147483647</int>
 															<reference key="NSOnImage" ref="1033313550"/>
@@ -1494,7 +1494,7 @@
 											</object>
 											<object class="NSMenuItem" id="905923487">
 												<reference key="NSMenu" ref="832896799"/>
-												<string key="NSTitle">Show Ruler</string>
+												<string key="NSTitle">Mostra righello</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1502,7 +1502,7 @@
 											</object>
 											<object class="NSMenuItem" id="366255619">
 												<reference key="NSMenu" ref="832896799"/>
-												<string key="NSTitle">Copy Ruler</string>
+												<string key="NSTitle">Copia righello</string>
 												<string key="NSKeyEquiv">c</string>
 												<int key="NSKeyEquivModMask">1310720</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1511,7 +1511,7 @@
 											</object>
 											<object class="NSMenuItem" id="483902452">
 												<reference key="NSMenu" ref="832896799"/>
-												<string key="NSTitle">Paste Ruler</string>
+												<string key="NSTitle">Incolla righello</string>
 												<string key="NSKeyEquiv">v</string>
 												<int key="NSKeyEquivModMask">1310720</int>
 												<int key="NSMnemonicLoc">2147483647</int>
@@ -1530,7 +1530,7 @@
 											</object>
 											<object class="NSMenuItem" id="628608281">
 												<reference key="NSMenu" ref="832896799"/>
-												<string key="NSTitle">Table…</string>
+												<string key="NSTitle">Tabella…</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1538,7 +1538,7 @@
 											</object>
 											<object class="NSMenuItem" id="871487779">
 												<reference key="NSMenu" ref="832896799"/>
-												<string key="NSTitle">List…</string>
+												<string key="NSTitle">Elenco…</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1546,7 +1546,7 @@
 											</object>
 											<object class="NSMenuItem" id="162072600">
 												<reference key="NSMenu" ref="832896799"/>
-												<string key="NSTitle">Spacing…</string>
+												<string key="NSTitle">Spaziatura…</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1560,7 +1560,7 @@
 					</object>
 					<object class="NSMenuItem" id="586577488">
 						<reference key="NSMenu" ref="649796088"/>
-						<string key="NSTitle">View</string>
+						<string key="NSTitle">Vista</string>
 						<string key="NSKeyEquiv"/>
 						<int key="NSKeyEquivModMask">1048576</int>
 						<int key="NSMnemonicLoc">2147483647</int>
@@ -1568,11 +1568,11 @@
 						<reference key="NSMixedImage" ref="310636482"/>
 						<string key="NSAction">submenuAction:</string>
 						<object class="NSMenu" key="NSSubmenu" id="466310130">
-							<string key="NSTitle">View</string>
+							<string key="NSTitle">Vista</string>
 							<array class="NSMutableArray" key="NSMenuItems">
 								<object class="NSMenuItem" id="165494733">
 									<reference key="NSMenu" ref="466310130"/>
-									<string key="NSTitle">Hide Sidebar</string>
+									<string key="NSTitle">Nascondi barra laterale</string>
 									<string key="NSKeyEquiv">B</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -1591,7 +1591,7 @@
 								</object>
 								<object class="NSMenuItem" id="131891863">
 									<reference key="NSMenu" ref="466310130"/>
-									<string key="NSTitle">Notes List Columns</string>
+									<string key="NSTitle">Colonne della lista note</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -1599,11 +1599,11 @@
 									<string key="NSAction">submenuAction:</string>
 									<reference key="NSTarget" ref="712209011"/>
 									<object class="NSMenu" key="NSSubmenu" id="712209011">
-										<string key="NSTitle">Notes List Columns</string>
+										<string key="NSTitle">Colonne della lista note</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="910961870">
 												<reference key="NSMenu" ref="712209011"/>
-												<string key="NSTitle">Date Created</string>
+												<string key="NSTitle">Data di ceazione</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1611,7 +1611,7 @@
 											</object>
 											<object class="NSMenuItem" id="478522000">
 												<reference key="NSMenu" ref="712209011"/>
-												<string key="NSTitle">Date Modified</string>
+												<string key="NSTitle">Data di modifica</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1622,7 +1622,7 @@
 								</object>
 								<object class="NSMenuItem" id="420555145">
 									<reference key="NSMenu" ref="466310130"/>
-									<string key="NSTitle">Sort By</string>
+									<string key="NSTitle">Ordinamento</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -1630,11 +1630,11 @@
 									<string key="NSAction">submenuAction:</string>
 									<reference key="NSTarget" ref="497427325"/>
 									<object class="NSMenu" key="NSSubmenu" id="497427325">
-										<string key="NSTitle">Sort By</string>
+										<string key="NSTitle">Ordinamento</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="22213757">
 												<reference key="NSMenu" ref="497427325"/>
-												<string key="NSTitle">Note Name</string>
+												<string key="NSTitle">Nome della nota</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1642,7 +1642,7 @@
 											</object>
 											<object class="NSMenuItem" id="45642240">
 												<reference key="NSMenu" ref="497427325"/>
-												<string key="NSTitle">Date Created</string>
+												<string key="NSTitle">Data di creazione</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1651,7 +1651,7 @@
 											</object>
 											<object class="NSMenuItem" id="12201399">
 												<reference key="NSMenu" ref="497427325"/>
-												<string key="NSTitle">Date Modified</string>
+												<string key="NSTitle">Data di modifica</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1673,7 +1673,7 @@
 								</object>
 								<object class="NSMenuItem" id="790424418">
 									<reference key="NSMenu" ref="466310130"/>
-									<string key="NSTitle">Category Sidebar</string>
+									<string key="NSTitle">Lista categorie</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -1681,11 +1681,11 @@
 									<string key="NSAction">submenuAction:</string>
 									<reference key="NSTarget" ref="823373356"/>
 									<object class="NSMenu" key="NSSubmenu" id="823373356">
-										<string key="NSTitle">Category Sidebar</string>
+										<string key="NSTitle">Lista categorie</string>
 										<array class="NSMutableArray" key="NSMenuItems">
 											<object class="NSMenuItem" id="516753630">
 												<reference key="NSMenu" ref="823373356"/>
-												<string key="NSTitle">Show Recent Notes Item</string>
+												<string key="NSTitle">Mostra elemento “Note recenti”</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1693,7 +1693,7 @@
 											</object>
 											<object class="NSMenuItem" id="667780788">
 												<reference key="NSMenu" ref="823373356"/>
-												<string key="NSTitle">Show “No Category” Item</string>
+												<string key="NSTitle">Mostra elemento “Nessuna categoria”</string>
 												<string key="NSKeyEquiv"/>
 												<int key="NSMnemonicLoc">2147483647</int>
 												<reference key="NSOnImage" ref="1033313550"/>
@@ -1714,7 +1714,7 @@
 								</object>
 								<object class="NSMenuItem" id="89557024">
 									<reference key="NSMenu" ref="466310130"/>
-									<string key="NSTitle">Show Info</string>
+									<string key="NSTitle">Mostra informazioni</string>
 									<string key="NSKeyEquiv">I</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -1723,7 +1723,7 @@
 								</object>
 								<object class="NSMenuItem" id="102151532">
 									<reference key="NSMenu" ref="466310130"/>
-									<string key="NSTitle">Show Toolbar</string>
+									<string key="NSTitle">Mostra la barra degli strumenti</string>
 									<string key="NSKeyEquiv">t</string>
 									<int key="NSKeyEquivModMask">1572864</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -1732,7 +1732,7 @@
 								</object>
 								<object class="NSMenuItem" id="237841660">
 									<reference key="NSMenu" ref="466310130"/>
-									<string key="NSTitle">Customize Toolbar…</string>
+									<string key="NSTitle">Personalizza barra strumenti…</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -1751,7 +1751,7 @@
 								</object>
 								<object class="NSMenuItem" id="72013190">
 									<reference key="NSMenu" ref="466310130"/>
-									<string key="NSTitle">Enter Full Screen</string>
+									<string key="NSTitle">Attiva modalità a tutto schermo</string>
 									<string key="NSKeyEquiv">f</string>
 									<int key="NSKeyEquivModMask">1310720</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -1763,7 +1763,7 @@
 					</object>
 					<object class="NSMenuItem" id="713487014">
 						<reference key="NSMenu" ref="649796088"/>
-						<string key="NSTitle">Window</string>
+						<string key="NSTitle">Finestra</string>
 						<string key="NSKeyEquiv"/>
 						<int key="NSKeyEquivModMask">1048576</int>
 						<int key="NSMnemonicLoc">2147483647</int>
@@ -1771,11 +1771,11 @@
 						<reference key="NSMixedImage" ref="310636482"/>
 						<string key="NSAction">submenuAction:</string>
 						<object class="NSMenu" key="NSSubmenu" id="835318025">
-							<string key="NSTitle">Window</string>
+							<string key="NSTitle">Finestra</string>
 							<array class="NSMutableArray" key="NSMenuItems">
 								<object class="NSMenuItem" id="1011231497">
 									<reference key="NSMenu" ref="835318025"/>
-									<string key="NSTitle">Minimize</string>
+									<string key="NSTitle">Contrai</string>
 									<string key="NSKeyEquiv">m</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -1784,7 +1784,7 @@
 								</object>
 								<object class="NSMenuItem" id="575023229">
 									<reference key="NSMenu" ref="835318025"/>
-									<string key="NSTitle">Zoom</string>
+									<string key="NSTitle">Ridimensiona</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -1803,7 +1803,7 @@
 								</object>
 								<object class="NSMenuItem" id="491549652">
 									<reference key="NSMenu" ref="835318025"/>
-									<string key="NSTitle">Welcome Window</string>
+									<string key="NSTitle">Finestra di benvenuto</string>
 									<string key="NSKeyEquiv">1</string>
 									<int key="NSKeyEquivModMask">1179648</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -1823,7 +1823,7 @@
 								</object>
 								<object class="NSMenuItem" id="625202149">
 									<reference key="NSMenu" ref="835318025"/>
-									<string key="NSTitle">Bring All to Front</string>
+									<string key="NSTitle">Porta tutto in primo piano</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -1836,18 +1836,18 @@
 					</object>
 					<object class="NSMenuItem" id="1050483726">
 						<reference key="NSMenu" ref="649796088"/>
-						<string key="NSTitle">Help</string>
+						<string key="NSTitle">Aiuto</string>
 						<string key="NSKeyEquiv"/>
 						<int key="NSMnemonicLoc">2147483647</int>
 						<reference key="NSOnImage" ref="1033313550"/>
 						<reference key="NSMixedImage" ref="310636482"/>
 						<string key="NSAction">submenuAction:</string>
 						<object class="NSMenu" key="NSSubmenu" id="388842427">
-							<string key="NSTitle">Help</string>
+							<string key="NSTitle">Aiuto</string>
 							<array class="NSMutableArray" key="NSMenuItems">
 								<object class="NSMenuItem" id="253952766">
 									<reference key="NSMenu" ref="388842427"/>
-									<string key="NSTitle">iNotepad Help</string>
+									<string key="NSTitle">Aiuto di iNotepad</string>
 									<string key="NSKeyEquiv">?</string>
 									<int key="NSKeyEquivModMask">1048576</int>
 									<int key="NSMnemonicLoc">2147483647</int>
@@ -1866,7 +1866,7 @@
 								</object>
 								<object class="NSMenuItem" id="439988262">
 									<reference key="NSMenu" ref="388842427"/>
-									<string key="NSTitle">Acknowledgments</string>
+									<string key="NSTitle">Riconoscimenti</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -1874,7 +1874,7 @@
 								</object>
 								<object class="NSMenuItem" id="391780449">
 									<reference key="NSMenu" ref="388842427"/>
-									<string key="NSTitle">License Agreement</string>
+									<string key="NSTitle">Accordo di licenza</string>
 									<string key="NSKeyEquiv"/>
 									<int key="NSMnemonicLoc">2147483647</int>
 									<reference key="NSOnImage" ref="1033313550"/>
@@ -4890,10 +4890,58 @@
 			<nil key="activeLocalization"/>
 			<dictionary class="NSMutableDictionary" key="localizations"/>
 			<nil key="sourceID"/>
-			<int key="maxID">818</int>
+			<int key="maxID">838</int>
 		</object>
 		<object class="IBClassDescriber" key="IBDocument.Classes">
 			<array class="NSMutableArray" key="referencedPartialClassDescriptions">
+				<object class="IBPartialClassDescription">
+					<string key="className">EncodingManager</string>
+					<string key="superclassName">NSObject</string>
+					<dictionary class="NSMutableDictionary" key="actions">
+						<string key="clearAll:">id</string>
+						<string key="encodingListChanged:">id</string>
+						<string key="revertToDefault:">id</string>
+						<string key="selectAll:">id</string>
+						<string key="showPanel:">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="actionInfosByName">
+						<object class="IBActionInfo" key="clearAll:">
+							<string key="name">clearAll:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="encodingListChanged:">
+							<string key="name">encodingListChanged:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="revertToDefault:">
+							<string key="name">revertToDefault:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="selectAll:">
+							<string key="name">selectAll:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="showPanel:">
+							<string key="name">showPanel:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</dictionary>
+					<object class="NSMutableDictionary" key="outlets">
+						<string key="NS.key.0">encodingMatrix</string>
+						<string key="NS.object.0">NSMatrix</string>
+					</object>
+					<object class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<string key="NS.key.0">encodingMatrix</string>
+						<object class="IBToOneOutletInfo" key="NS.object.0">
+							<string key="name">encodingMatrix</string>
+							<string key="candidateClassName">NSMatrix</string>
+						</object>
+					</object>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/EncodingManager.h</string>
+					</object>
+				</object>
 				<object class="IBPartialClassDescription">
 					<string key="className">FirstResponder</string>
 					<dictionary class="NSMutableDictionary" key="actions">
@@ -4923,6 +4971,842 @@
 					<object class="IBClassDescriptionSource" key="sourceIdentifier">
 						<string key="majorKey">IBUserSource</string>
 						<string key="minorKey"/>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPBottomBarController</string>
+					<string key="superclassName">NSViewController</string>
+					<dictionary class="NSMutableDictionary" key="outlets">
+						<string key="attachedViewConstraint">NSLayoutConstraint</string>
+						<string key="scopeBarConstraint">NSLayoutConstraint</string>
+						<string key="view">NPScopeBar</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<object class="IBToOneOutletInfo" key="attachedViewConstraint">
+							<string key="name">attachedViewConstraint</string>
+							<string key="candidateClassName">NSLayoutConstraint</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="scopeBarConstraint">
+							<string key="name">scopeBarConstraint</string>
+							<string key="candidateClassName">NSLayoutConstraint</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="view">
+							<string key="name">view</string>
+							<string key="candidateClassName">NPScopeBar</string>
+						</object>
+					</dictionary>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPBottomBarController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPCategoriesArrayController</string>
+					<string key="superclassName">NPTableManagedObjectsArrayController</string>
+					<dictionary class="NSMutableDictionary" key="actions">
+						<string key="deleteClicked:">id</string>
+						<string key="deleteSelection:">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="actionInfosByName">
+						<object class="IBActionInfo" key="deleteClicked:">
+							<string key="name">deleteClicked:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="deleteSelection:">
+							<string key="name">deleteSelection:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</dictionary>
+					<object class="NSMutableDictionary" key="outlets">
+						<string key="NS.key.0">notesArrayController</string>
+						<string key="NS.object.0">NPNotesArrayController</string>
+					</object>
+					<object class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<string key="NS.key.0">notesArrayController</string>
+						<object class="IBToOneOutletInfo" key="NS.object.0">
+							<string key="name">notesArrayController</string>
+							<string key="candidateClassName">NPNotesArrayController</string>
+						</object>
+					</object>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPCategoriesArrayController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPDocument</string>
+					<string key="superclassName">NPWrappedPersistentDocument</string>
+					<dictionary class="NSMutableDictionary" key="actions">
+						<string key="importNotes:">id</string>
+						<string key="toggleInfoPanel:">id</string>
+						<string key="toggleLock:">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="actionInfosByName">
+						<object class="IBActionInfo" key="importNotes:">
+							<string key="name">importNotes:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="toggleInfoPanel:">
+							<string key="name">toggleInfoPanel:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="toggleLock:">
+							<string key="name">toggleLock:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</dictionary>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPDocument.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPDocumentController</string>
+					<string key="superclassName">NSDocumentController</string>
+					<dictionary class="NSMutableDictionary" key="actions">
+						<string key="showAboutPanel:">id</string>
+						<string key="showAcknowledgments:">id</string>
+						<string key="showLicenseAgreement:">id</string>
+						<string key="showPreferencesPanel:">id</string>
+						<string key="showWelcome:">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="actionInfosByName">
+						<object class="IBActionInfo" key="showAboutPanel:">
+							<string key="name">showAboutPanel:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="showAcknowledgments:">
+							<string key="name">showAcknowledgments:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="showLicenseAgreement:">
+							<string key="name">showLicenseAgreement:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="showPreferencesPanel:">
+							<string key="name">showPreferencesPanel:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="showWelcome:">
+							<string key="name">showWelcome:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</dictionary>
+					<object class="NSMutableDictionary" key="outlets">
+						<string key="NS.key.0">historyMenu</string>
+						<string key="NS.object.0">NSMenu</string>
+					</object>
+					<object class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<string key="NS.key.0">historyMenu</string>
+						<object class="IBToOneOutletInfo" key="NS.object.0">
+							<string key="name">historyMenu</string>
+							<string key="candidateClassName">NSMenu</string>
+						</object>
+					</object>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPDocumentController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPFadingText</string>
+					<string key="superclassName">NSTextField</string>
+					<object class="NSMutableDictionary" key="outlets">
+						<string key="NS.key.0">fadingTextDelegate</string>
+						<string key="NS.object.0">id</string>
+					</object>
+					<object class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<string key="NS.key.0">fadingTextDelegate</string>
+						<object class="IBToOneOutletInfo" key="NS.object.0">
+							<string key="name">fadingTextDelegate</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</object>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPFadingText.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPFlashingView</string>
+					<string key="superclassName">NSImageView</string>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPFlashingView.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPMainWindowController</string>
+					<string key="superclassName">NSWindowController</string>
+					<dictionary class="NSMutableDictionary" key="actions">
+						<string key="addCategory:">id</string>
+						<string key="addNote:">id</string>
+						<string key="changeSearchMode:">id</string>
+						<string key="continueSearch:">id</string>
+						<string key="deleteClickedCategory:">id</string>
+						<string key="deleteClickedNote:">id</string>
+						<string key="deleteFoundNotes:">id</string>
+						<string key="deleteSelectedCategories:">id</string>
+						<string key="deleteSelectedNotes:">id</string>
+						<string key="duplicateClickedNote:">id</string>
+						<string key="duplicateSelectedNotes:">id</string>
+						<string key="exportClickedNote:">id</string>
+						<string key="exportFoundNotes:">id</string>
+						<string key="exportSelectedNotes:">id</string>
+						<string key="navigate:">id</string>
+						<string key="openClickedNoteInSeparateWindow:">id</string>
+						<string key="openSelectedNotesInSeparateWindow:">id</string>
+						<string key="renameCategory:">id</string>
+						<string key="renameNote:">id</string>
+						<string key="resizeText:">id</string>
+						<string key="search:">id</string>
+						<string key="searchNotes:">id</string>
+						<string key="setDefaultStyle:">id</string>
+						<string key="setNotesSortDescriptors:">id</string>
+						<string key="toggleLists:">id</string>
+						<string key="toggleShowNoCategory:">id</string>
+						<string key="toggleShowNoteCreatedColumn:">id</string>
+						<string key="toggleShowNoteModifiedColumn:">id</string>
+						<string key="toggleShowRecentNotesCategory:">id</string>
+						<string key="unlinkClickedNote:">id</string>
+						<string key="unlinkFoundNotes:">id</string>
+						<string key="unlinkSelectedNotes:">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="actionInfosByName">
+						<object class="IBActionInfo" key="addCategory:">
+							<string key="name">addCategory:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="addNote:">
+							<string key="name">addNote:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="changeSearchMode:">
+							<string key="name">changeSearchMode:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="continueSearch:">
+							<string key="name">continueSearch:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="deleteClickedCategory:">
+							<string key="name">deleteClickedCategory:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="deleteClickedNote:">
+							<string key="name">deleteClickedNote:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="deleteFoundNotes:">
+							<string key="name">deleteFoundNotes:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="deleteSelectedCategories:">
+							<string key="name">deleteSelectedCategories:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="deleteSelectedNotes:">
+							<string key="name">deleteSelectedNotes:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="duplicateClickedNote:">
+							<string key="name">duplicateClickedNote:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="duplicateSelectedNotes:">
+							<string key="name">duplicateSelectedNotes:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="exportClickedNote:">
+							<string key="name">exportClickedNote:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="exportFoundNotes:">
+							<string key="name">exportFoundNotes:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="exportSelectedNotes:">
+							<string key="name">exportSelectedNotes:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="navigate:">
+							<string key="name">navigate:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="openClickedNoteInSeparateWindow:">
+							<string key="name">openClickedNoteInSeparateWindow:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="openSelectedNotesInSeparateWindow:">
+							<string key="name">openSelectedNotesInSeparateWindow:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="renameCategory:">
+							<string key="name">renameCategory:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="renameNote:">
+							<string key="name">renameNote:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="resizeText:">
+							<string key="name">resizeText:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="search:">
+							<string key="name">search:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="searchNotes:">
+							<string key="name">searchNotes:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="setDefaultStyle:">
+							<string key="name">setDefaultStyle:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="setNotesSortDescriptors:">
+							<string key="name">setNotesSortDescriptors:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="toggleLists:">
+							<string key="name">toggleLists:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="toggleShowNoCategory:">
+							<string key="name">toggleShowNoCategory:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="toggleShowNoteCreatedColumn:">
+							<string key="name">toggleShowNoteCreatedColumn:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="toggleShowNoteModifiedColumn:">
+							<string key="name">toggleShowNoteModifiedColumn:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="toggleShowRecentNotesCategory:">
+							<string key="name">toggleShowRecentNotesCategory:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="unlinkClickedNote:">
+							<string key="name">unlinkClickedNote:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="unlinkFoundNotes:">
+							<string key="name">unlinkFoundNotes:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="unlinkSelectedNotes:">
+							<string key="name">unlinkSelectedNotes:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="outlets">
+						<string key="bottomBarController">NPBottomBarController</string>
+						<string key="categoriesController">NPCategoriesArrayController</string>
+						<string key="listsSplitView">NSSplitView</string>
+						<string key="listsSplitViewConstraint">NSLayoutConstraint</string>
+						<string key="messageView">NPFadingText</string>
+						<string key="noteTextView">NPTextView</string>
+						<string key="notesController">NPNotesArrayController</string>
+						<string key="pageController">NPPageController</string>
+						<string key="searchField">NSSearchField</string>
+						<string key="searchScopeBarController">NPSearchScopeBarController</string>
+						<string key="splitView">NSSplitView</string>
+						<string key="textSizeTool">NSToolbarItem</string>
+						<string key="turnaroundView">NPFlashingView</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<object class="IBToOneOutletInfo" key="bottomBarController">
+							<string key="name">bottomBarController</string>
+							<string key="candidateClassName">NPBottomBarController</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="categoriesController">
+							<string key="name">categoriesController</string>
+							<string key="candidateClassName">NPCategoriesArrayController</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="listsSplitView">
+							<string key="name">listsSplitView</string>
+							<string key="candidateClassName">NSSplitView</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="listsSplitViewConstraint">
+							<string key="name">listsSplitViewConstraint</string>
+							<string key="candidateClassName">NSLayoutConstraint</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="messageView">
+							<string key="name">messageView</string>
+							<string key="candidateClassName">NPFadingText</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="noteTextView">
+							<string key="name">noteTextView</string>
+							<string key="candidateClassName">NPTextView</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="notesController">
+							<string key="name">notesController</string>
+							<string key="candidateClassName">NPNotesArrayController</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="pageController">
+							<string key="name">pageController</string>
+							<string key="candidateClassName">NPPageController</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="searchField">
+							<string key="name">searchField</string>
+							<string key="candidateClassName">NSSearchField</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="searchScopeBarController">
+							<string key="name">searchScopeBarController</string>
+							<string key="candidateClassName">NPSearchScopeBarController</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="splitView">
+							<string key="name">splitView</string>
+							<string key="candidateClassName">NSSplitView</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="textSizeTool">
+							<string key="name">textSizeTool</string>
+							<string key="candidateClassName">NSToolbarItem</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="turnaroundView">
+							<string key="name">turnaroundView</string>
+							<string key="candidateClassName">NPFlashingView</string>
+						</object>
+					</dictionary>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPMainWindowController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPManagedObjectsArrayController</string>
+					<string key="superclassName">NSArrayController</string>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPManagedObjectsArrayController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPNoteWindowController</string>
+					<string key="superclassName">NSWindowController</string>
+					<dictionary class="NSMutableDictionary" key="actions">
+						<string key="deleteCurrentNote:">id</string>
+						<string key="exportCurrentNote:">id</string>
+						<string key="setDefaultStyle:">id</string>
+						<string key="showNoteInMainWindow:">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="actionInfosByName">
+						<object class="IBActionInfo" key="deleteCurrentNote:">
+							<string key="name">deleteCurrentNote:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="exportCurrentNote:">
+							<string key="name">exportCurrentNote:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="setDefaultStyle:">
+							<string key="name">setDefaultStyle:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="showNoteInMainWindow:">
+							<string key="name">showNoteInMainWindow:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</dictionary>
+					<object class="NSMutableDictionary" key="outlets">
+						<string key="NS.key.0">noteTextView</string>
+						<string key="NS.object.0">NPTextView</string>
+					</object>
+					<object class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<string key="NS.key.0">noteTextView</string>
+						<object class="IBToOneOutletInfo" key="NS.object.0">
+							<string key="name">noteTextView</string>
+							<string key="candidateClassName">NPTextView</string>
+						</object>
+					</object>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPNoteWindowController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPNotesArrayController</string>
+					<string key="superclassName">NPTableManagedObjectsArrayController</string>
+					<dictionary class="NSMutableDictionary" key="actions">
+						<string key="UnlinkSelectedNotes:">id</string>
+						<string key="deleteClicked:">id</string>
+						<string key="deleteSelection:">id</string>
+						<string key="remove:">id</string>
+						<string key="unlinkAllNotes:">id</string>
+						<string key="unlinkClickedNote:">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="actionInfosByName">
+						<object class="IBActionInfo" key="UnlinkSelectedNotes:">
+							<string key="name">UnlinkSelectedNotes:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="deleteClicked:">
+							<string key="name">deleteClicked:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="deleteSelection:">
+							<string key="name">deleteSelection:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="remove:">
+							<string key="name">remove:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="unlinkAllNotes:">
+							<string key="name">unlinkAllNotes:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="unlinkClickedNote:">
+							<string key="name">unlinkClickedNote:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="outlets">
+						<string key="categoriesController">NPCategoriesArrayController</string>
+						<string key="createdDateFormatter">NSDateFormatter</string>
+						<string key="modifiedDateFormatter">NSDateFormatter</string>
+						<string key="pageController">NSPageController</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<object class="IBToOneOutletInfo" key="categoriesController">
+							<string key="name">categoriesController</string>
+							<string key="candidateClassName">NPCategoriesArrayController</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="createdDateFormatter">
+							<string key="name">createdDateFormatter</string>
+							<string key="candidateClassName">NSDateFormatter</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="modifiedDateFormatter">
+							<string key="name">modifiedDateFormatter</string>
+							<string key="candidateClassName">NSDateFormatter</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="pageController">
+							<string key="name">pageController</string>
+							<string key="candidateClassName">NSPageController</string>
+						</object>
+					</dictionary>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPNotesArrayController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPPageController</string>
+					<string key="superclassName">NSPageController</string>
+					<object class="NSMutableDictionary" key="actions">
+						<string key="NS.key.0">navigate:</string>
+						<string key="NS.object.0">id</string>
+					</object>
+					<object class="NSMutableDictionary" key="actionInfosByName">
+						<string key="NS.key.0">navigate:</string>
+						<object class="IBActionInfo" key="NS.object.0">
+							<string key="name">navigate:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</object>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPPageController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPScopeBar</string>
+					<string key="superclassName">NSView</string>
+					<object class="NSMutableDictionary" key="actions">
+						<string key="NS.key.0">toggle:</string>
+						<string key="NS.object.0">id</string>
+					</object>
+					<object class="NSMutableDictionary" key="actionInfosByName">
+						<string key="NS.key.0">toggle:</string>
+						<object class="IBActionInfo" key="NS.object.0">
+							<string key="name">toggle:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</object>
+					<dictionary class="NSMutableDictionary" key="outlets">
+						<string key="attachedView">NSView</string>
+						<string key="delegate">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<object class="IBToOneOutletInfo" key="attachedView">
+							<string key="name">attachedView</string>
+							<string key="candidateClassName">NSView</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="delegate">
+							<string key="name">delegate</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</dictionary>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPScopeBar.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPSearchScopeBarController</string>
+					<string key="superclassName">NSViewController</string>
+					<dictionary class="NSMutableDictionary" key="outlets">
+						<string key="attachedViewConstraint">NSLayoutConstraint</string>
+						<string key="continueSearchSegmentedControl">NSSegmentedControl</string>
+						<string key="scopeBarConstraint">NSLayoutConstraint</string>
+						<string key="scopeMatrix">NSMatrix</string>
+						<string key="searchLabel">NSTextField</string>
+						<string key="view">NPScopeBar</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<object class="IBToOneOutletInfo" key="attachedViewConstraint">
+							<string key="name">attachedViewConstraint</string>
+							<string key="candidateClassName">NSLayoutConstraint</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="continueSearchSegmentedControl">
+							<string key="name">continueSearchSegmentedControl</string>
+							<string key="candidateClassName">NSSegmentedControl</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="scopeBarConstraint">
+							<string key="name">scopeBarConstraint</string>
+							<string key="candidateClassName">NSLayoutConstraint</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="scopeMatrix">
+							<string key="name">scopeMatrix</string>
+							<string key="candidateClassName">NSMatrix</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="searchLabel">
+							<string key="name">searchLabel</string>
+							<string key="candidateClassName">NSTextField</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="view">
+							<string key="name">view</string>
+							<string key="candidateClassName">NPScopeBar</string>
+						</object>
+					</dictionary>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPSearchScopeBarController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPTableManagedObjectsArrayController</string>
+					<string key="superclassName">NPManagedObjectsArrayController</string>
+					<dictionary class="NSMutableDictionary" key="actions">
+						<string key="deleteClicked:">id</string>
+						<string key="deleteSelection:">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="actionInfosByName">
+						<object class="IBActionInfo" key="deleteClicked:">
+							<string key="name">deleteClicked:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="deleteSelection:">
+							<string key="name">deleteSelection:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="outlets">
+						<string key="delegate">id</string>
+						<string key="tableView">NPTableView</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<object class="IBToOneOutletInfo" key="delegate">
+							<string key="name">delegate</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="tableView">
+							<string key="name">tableView</string>
+							<string key="candidateClassName">NPTableView</string>
+						</object>
+					</dictionary>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPTableManagedObjectsArrayController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPTableView</string>
+					<string key="superclassName">NSTableView</string>
+					<dictionary class="NSMutableDictionary" key="outlets">
+						<string key="nextTabView">NSView</string>
+						<string key="previousTabView">NSView</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<object class="IBToOneOutletInfo" key="nextTabView">
+							<string key="name">nextTabView</string>
+							<string key="candidateClassName">NSView</string>
+						</object>
+						<object class="IBToOneOutletInfo" key="previousTabView">
+							<string key="name">previousTabView</string>
+							<string key="candidateClassName">NSView</string>
+						</object>
+					</dictionary>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPTableView.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPTextView</string>
+					<string key="superclassName">NSTextView</string>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPTextView.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPWrappedPersistentDocument</string>
+					<string key="superclassName">NSPersistentDocument</string>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPWrappedPersistentDocument.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NSDocument</string>
+					<dictionary class="NSMutableDictionary" key="actions">
+						<string key="browseDocumentVersions:">id</string>
+						<string key="duplicateDocument:">id</string>
+						<string key="lockDocument:">id</string>
+						<string key="moveDocument:">id</string>
+						<string key="moveDocumentToUbiquityContainer:">id</string>
+						<string key="printDocument:">id</string>
+						<string key="renameDocument:">id</string>
+						<string key="revertDocumentToSaved:">id</string>
+						<string key="runPageLayout:">id</string>
+						<string key="saveDocument:">id</string>
+						<string key="saveDocumentAs:">id</string>
+						<string key="saveDocumentTo:">id</string>
+						<string key="saveDocumentToPDF:">id</string>
+						<string key="unlockDocument:">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="actionInfosByName">
+						<object class="IBActionInfo" key="browseDocumentVersions:">
+							<string key="name">browseDocumentVersions:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="duplicateDocument:">
+							<string key="name">duplicateDocument:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="lockDocument:">
+							<string key="name">lockDocument:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="moveDocument:">
+							<string key="name">moveDocument:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="moveDocumentToUbiquityContainer:">
+							<string key="name">moveDocumentToUbiquityContainer:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="printDocument:">
+							<string key="name">printDocument:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="renameDocument:">
+							<string key="name">renameDocument:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="revertDocumentToSaved:">
+							<string key="name">revertDocumentToSaved:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="runPageLayout:">
+							<string key="name">runPageLayout:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="saveDocument:">
+							<string key="name">saveDocument:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="saveDocumentAs:">
+							<string key="name">saveDocumentAs:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="saveDocumentTo:">
+							<string key="name">saveDocumentTo:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="saveDocumentToPDF:">
+							<string key="name">saveDocumentToPDF:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="unlockDocument:">
+							<string key="name">unlockDocument:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</dictionary>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NSDocument.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NSLayoutConstraint</string>
+					<string key="superclassName">NSObject</string>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NSLayoutConstraint.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NSPageController</string>
+					<string key="superclassName">NSViewController</string>
+					<dictionary class="NSMutableDictionary" key="actions">
+						<string key="navigateBack:">id</string>
+						<string key="navigateForward:">id</string>
+						<string key="takeSelectedIndexFrom:">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="actionInfosByName">
+						<object class="IBActionInfo" key="navigateBack:">
+							<string key="name">navigateBack:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="navigateForward:">
+							<string key="name">navigateForward:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="takeSelectedIndexFrom:">
+							<string key="name">takeSelectedIndexFrom:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</dictionary>
+					<object class="NSMutableDictionary" key="outlets">
+						<string key="NS.key.0">delegate</string>
+						<string key="NS.object.0">id</string>
+					</object>
+					<object class="NSMutableDictionary" key="toOneOutletInfosByName">
+						<string key="NS.key.0">delegate</string>
+						<object class="IBToOneOutletInfo" key="NS.object.0">
+							<string key="name">delegate</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</object>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NSPageController.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NSTextView</string>
+					<dictionary class="NSMutableDictionary" key="actions">
+						<string key="orderFrontSharingServicePicker:">id</string>
+						<string key="toggleQuickLookPreviewPanel:">id</string>
+					</dictionary>
+					<dictionary class="NSMutableDictionary" key="actionInfosByName">
+						<object class="IBActionInfo" key="orderFrontSharingServicePicker:">
+							<string key="name">orderFrontSharingServicePicker:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+						<object class="IBActionInfo" key="toggleQuickLookPreviewPanel:">
+							<string key="name">toggleQuickLookPreviewPanel:</string>
+							<string key="candidateClassName">id</string>
+						</object>
+					</dictionary>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NSTextView.h</string>
 					</object>
 				</object>
 			</array>

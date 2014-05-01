@@ -169,9 +169,12 @@
     // get the user defaults
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
     
-	// the selected units
-	NSString *selectedUnits = [userDefaults stringForKey:kRulerUnitsKey];
-	[self.unitsPopup selectItemWithTitle:selectedUnits];
+	// the selected units (now selected via bindings to user defaults) 
+//	NSString *selectedUnits = [userDefaults stringForKey:kRulerUnitsKey];
+//    NSUInteger index = [self.unitsArray indexOfObjectPassingTest:^BOOL(id obj, NSUInteger idx, BOOL *stop) {
+//        return [selectedUnits isEqualToString:[obj objectForKey:@"object"]];
+//    }];
+//	[self.unitsPopup selectItemAtIndex:index];
 	
 	// the selected font
 	NSFont *defaultFont = [NSKeyedUnarchiver unarchiveObjectWithData:[userDefaults objectForKey:kDefaultFontKey]];

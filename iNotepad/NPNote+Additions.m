@@ -308,7 +308,7 @@ NSString *emptyNoteName = nil;
     [self.managedObjectContext.undoManager beginUndoGrouping];
     [self.managedObjectContext.undoManager setActionName:[NSString stringWithFormat:@"%@  “%@”",
                                                           NSLocalizedString(@"Changes in Note", @"Undo Changes in Note"),
-                                                          (self.noteTitle ? self.noteTitle : NSLocalizedString(@"Empty note", @"Empty note"))]];
+                                                          (self.noteTitle ? self.noteTitle : NSLocalizedString(@"Empty Note Title", @"Empty Note Title"))]];
 
 	// get the styled RTF data
 	NSData *rtfData = [attributedString RTFData];

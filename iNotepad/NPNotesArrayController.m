@@ -328,9 +328,9 @@ const NSInteger kBatchCount = 15;
     // Undo
     NSString *actionName;
     if (self.selectedObjects.count == 1) {
-        actionName = NSLocalizedString(@"Remove note from Category", @"Remove note from Category Undo");
+        actionName = NSLocalizedString(@"Remove note from Category", @"Remove Note from Category Undo");
     } else {
-        actionName = NSLocalizedString(@"Remove notes from Category", @"Remove notes from Category Undo");
+        actionName = NSLocalizedString(@"Remove notes from Category", @"Remove Notes from Category Undo");
     }
     [self.managedObjectContext.undoManager setActionName:actionName];
     
@@ -691,7 +691,7 @@ const NSInteger kBatchCount = 15;
                              informativeText:NSLocalizedString(@"Select only one category and try again", @"Select only one category and try again")
                                   alertStyle:NSInformationalAlertStyle
                            cancelButtonTitle:nil
-                           otherButtonTitles:@[NSLocalizedString(@"Ok", @"Ok")]
+                           otherButtonTitles:@[NSLocalizedString(@"OK", @"OK")]
                       suppressionButtonTitle:nil
                                    onDismiss:nil
                                     onCancel:nil];
@@ -729,7 +729,7 @@ const NSInteger kBatchCount = 15;
                          informativeText:selectedCategories
                               alertStyle:NSWarningAlertStyle
                        cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
-                       otherButtonTitles:@[NSLocalizedString(@"Remove from Category", @"Remove Notes from Category"), NSLocalizedString(@"Delete", @"Delete Notes")]
+                       otherButtonTitles:@[NSLocalizedString(@"Remove from Category", @"Remove Notes from Category"), NSLocalizedString(@"Delete", @"Delete")]
                   suppressionButtonTitle:nil
                                onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
                                    
@@ -775,7 +775,7 @@ const NSInteger kBatchCount = 15;
                              informativeText:nil
                                   alertStyle:NSWarningAlertStyle
                            cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
-                           otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete Notes")]
+                           otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete")]
                       suppressionButtonTitle:nil
                                    onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
                                        
@@ -839,9 +839,9 @@ const NSInteger kBatchCount = 15;
     // Undo
     NSString *actionName;
     if (notes.count == 1) {
-        actionName = NSLocalizedString(@"Remove note from Category", @"Remove note from Category Undo");
+        actionName = NSLocalizedString(@"Remove Note from Category", @"Remove Note from Category Undo");
     } else {
-        actionName = NSLocalizedString(@"Remove notes from Category", @"Remove notes from Category Undo");
+        actionName = NSLocalizedString(@"Remove Notes from Category", @"Remove Notes from Category Undo");
     }
     [self.managedObjectContext.undoManager setActionName:actionName];
     
@@ -860,9 +860,9 @@ const NSInteger kBatchCount = 15;
     // handle the undo name
     NSString *actionName;
     if (self.selectedObjects.count == 1) {
-        actionName = NSLocalizedString(@"Remove note from Category", @"Remove note from Category Undo");
+        actionName = NSLocalizedString(@"Remove Note from Category", @"Remove Note from Category Undo");
     } else {
-        actionName = NSLocalizedString(@"Remove notes from Category", @"Remove notes from Category Undo");
+        actionName = NSLocalizedString(@"Remove Notes from Category", @"Remove Notes from Category Undo");
     }
     [self.managedObjectContext.undoManager setActionName:actionName];
 
@@ -991,7 +991,7 @@ const NSInteger kBatchCount = 15;
 	
 	if (progressPanel) {
 		// we have a progress panel to handle
-		[progressPanel setMessage:NSLocalizedString(@"Importing note:", @"Importing note:")];
+		[progressPanel setMessage:NSLocalizedString(@"Importing note:", @"Importing Note Message")];
 	}
     
     // init an array ready to hold the added note items

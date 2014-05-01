@@ -112,7 +112,7 @@ enum passMode {
 	
 	// start with an open lock icon and an empty pass field
 	[self.lockIconView setImage:[NSImage imageNamed:@"OpenedPadlockIcon"]];
-	[self.passwordCaption setStringValue:NSLocalizedString(@"Please enter the new password:", @"Enter new password")];
+	[self.passwordCaption setStringValue:NSLocalizedString(@"Please enter the new password:", @"Enter New Password Caption")];
 	[self.passwordField setStringValue:@""];
 	
     // set our delegate
@@ -189,7 +189,7 @@ enum passMode {
 		[self.lockIconView setImage:[NSImage imageNamed:@"ClosedPadlockIcon"]];
         
 		// ask again for password confirmation
-		[self.passwordCaption setStringValue:NSLocalizedString(@"Please re-enter the password:", @"Re-enter password")];
+		[self.passwordCaption setStringValue:NSLocalizedString(@"Please re-enter the password:", @"Re-enter Password Caption")];
         
 	} else {
         // second step completed, user entered again the password for confirmation

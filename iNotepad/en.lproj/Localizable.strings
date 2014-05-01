@@ -1,0 +1,446 @@
+/* 
+  Localizable.strings
+  iNotepad
+
+  Created by Ernesto Giannotta on 21-04-14.
+  Copyright (c) 2014 Ernesto Giannotta. All rights reserved.
+*/
+
+/* Standard locales */
+
+/* OK */
+"OK" = "OK";
+
+/* Cancel */
+"Cancel" = "Cancel";
+
+/* "Delete" */
+"Delete" = "Delete";
+
+/* Save as */
+"Save as:" = "Save as:";
+
+/* License Agreement Window Title */
+"License Agreement" = "License Agreement";
+
+/* Acknowledgments Window Title */
+"Acknowledgments" = "Acknowledgments";
+
+/* --------------------------------- */
+
+/* File access locales */
+
+/* Can't open file */
+"Can't open this notes file." = "Can't open this notes file.";
+
+/* Incorrect password */
+"Sorry, the password you entered is incorrect." = "Sorry, the password you entered is incorrect.";
+
+/* Notes Protected */
+"Notes Protected" = "Notes Protected";
+
+/* Protect Notes */
+"Protect Notes" = "Protect Notes";
+
+/* Enter New Password Caption */
+"Please enter the new password:"= "Please enter the new password:";
+
+/* Re-enter Password Caption */
+"Please re-enter the password:" = "Please re-enter the password:";
+
+/* --------------------------------------------------------------------------- */
+
+/* Notes locales */
+
+/* No Notes String */
+"no notes" = "no notes";
+
+/* Note String */
+"%@ note" = "%@ note";
+
+/* notes String */
+"%@ notes" = "%@ notes";
+
+/* New Note Title */
+"New Note" = "New Note";
+
+/* Empty Note Title */
+"Empty Note" = "Empty Note";
+
+/* Deleted Note Token */
+" (deleted)" = " (deleted)";
+
+/* Undo Changes in Note */
+"Changes in Note" = "Changes in Note";
+
+/* Undo Change Note Title */
+"Change Note Title" = "Change Note Title";
+
+/* Add Note Undo */
+"Add Note" = "Add Note";
+
+/* Delete Note Undo */
+"Delete Note" = "Delete Note";
+
+/* Delete Notes Undo */
+"Delete Notes" = "Delete Notes";
+
+/* Delete Note in Window Message */
+"Do you want to delete the note contained in this window?" = "Do you want to delete the note contained in this window?";
+
+/* Remove Note from Category Undo */
+"Remove Note from Category" = "Remove Note from Category";
+
+/* Remove Notes from Category Undo */
+"Remove Notes from Category" = "Remove Notes from Category";
+
+/* Duplicate Note Undo */
+"Duplicate Note" = "Duplicate Note";
+
+/* Duplicate Notes Undo */
+"Duplicate Notes" = "Duplicate Notes";
+
+/* Copy Note Undo */
+"Copy Note"= "Copy Note";
+
+/* Copy Notes Undo */
+"Copy Notes" = "Copy Notes";
+
+/* Copy Category Contents Undo */
+"Copy Category Contents" = "Copy Category Contents";
+
+/* Copy Categories Contents Undo */
+"Copy Categories Contents" = "Copy Categories Contents";
+
+/* Remove Note from Category Undo */
+"Remove note from Category" = "Remove note from Category";
+
+/* Remove Notes from Category Undo */
+"Remove notes from Category" = "Remove notes from Category";
+
+/* Can't remove notes when more than one category is selected */
+"Can't remove notes when more than one category is selected" = "Can't remove notes when more than one category is selected";
+
+/* Select only one category and try again */
+"Select only one category and try again" = "Select only one category and try again";
+
+/* Adding Note Message */
+"Adding note:" = "Adding note:";
+
+/* Import Window Title */
+"Import" = "Import";
+
+/* Importing File Message */
+"Importing file:" = "Importing file:";
+
+/* Importing Note Message */
+"Importing note:" = "Importing note:";
+
+/* Export Window Title */
+"Export" = "Export";
+
+/* Exporting to File Message */
+"Exporting to file:" = "Exporting to file:";
+
+/* Export Note Panel Title */
+"Export Note" = "Export Note";
+
+/* Hide extension */
+"Hide extension" = "Hide extension";
+
+/* Choose a folder destination for the exported notes */
+"Choose a folder destination for the exported notes." = "Choose a folder destination for the exported notes.";
+
+/* Import button */
+"Import" = "Import";
+
+/* Import Prompt */
+"Select files and folders to import." = "Select files and folders to import.";
+
+/* Notes Selected Message */
+"%d notes selected" = "%d notes selected";
+
+/* No Note Selected Message */
+"no note selected" = "no note selected";
+
+/* Created Label */
+"Created:" = "Created:";
+
+/* Modified Label */
+"Modified:" = "Modified:";
+
+/* Characters Label */
+"Characters:" = "Characters:";
+
+/* Words Label */
+"Words:" = "Words:";
+
+/* Paragraphs Label */
+"Paragraphs:" = "Paragraphs:";
+
+/* New Note Placeholder */
+"<New Note>" = "<New Note>";
+
+/* Hide Info Menu Title */
+"Hide Info" = "Hide Info";
+
+/* Show Info Menu Title */
+"Show Info" = "Show Info";
+
+/* Remove found from Category Message */
+"Do you want to delete ALL the found notes or remove them from the selected category?" = "Do you want to delete ALL the found notes or remove them from the selected category?";
+
+/* Remove Note from Category Message */
+"Do you want to delete the note “%@” or remove it from the selected category?" = "Do you want to delete the note “%@” or remove it from the selected category?";
+
+/* Remove Selected from Category Message */
+"Do you want to delete the selected notes or remove them from the selected category?" = "Do you want to delete the selected notes or remove them from the selected category?";
+
+/* Remove Notes from Category */
+"Remove from Category" = "Remove from Category";
+
+/* Delete Found Notes Message */
+"Do you want to delete ALL the found notes?" = "Do you want to delete ALL the found notes?";
+
+/* Delete Note Message */
+"Do you want to delete the note “%@”?" = "Do you want to delete the note “%@”?";
+
+/* Delete Selected Notes Message */
+"Do you want to delete the selected notes?" = "Do you want to delete the selected notes?";
+
+/* Duplicate Selected Notes */
+"Duplicate Selected Notes" = "Duplicate Selected Notes";
+
+/* Duplicate Note */
+"Duplicate Note" = "Duplicate Note";
+
+/* Open Selected Notes in Separate Window */
+"Open Selected Notes in Separate Window" = "Open Selected Notes in Separate Window";
+
+/* Open Note in Separate Window */
+"Open Note in Separate Window" = "Open Note in Separate Window";
+
+/* Delete Selected Notes */
+"Delete Selected Notes…" = "Delete Selected Notes…";
+
+/* Delete Note */
+"Delete Note…" = "Delete Note…";
+
+/* Remove Selected Notes */
+"Remove Selected Notes From Category" = "Remove Selected Notes From Category";
+
+/* Remove Note */
+"Remove Note From Category" = "Remove Note From Category";
+
+/* Export Selected Notes */
+"Export Selected Notes…" = "Export Selected Notes…";
+
+/* Export Note */
+"Export Note…" = "Export Note…";
+
+/* Commit Note Error */
+"Couldn't commit the note" = "Couldn't commit the note";
+
+/* --------------------------------------------------------------------------- */
+
+/* Categories locales */
+
+/* Undo Change Category Name */
+"Change Category Name" = "Change Category Name";
+
+/* All Notes */
+"All Notes" = "All Notes";
+
+/* Recent Notes */
+"Recent Notes" = "Recent Notes";
+
+/* No Category */
+"No Category" = "No Category";
+
+/* New Category Name */
+"New Category" = "New Category";
+
+/* Add Category Undo */
+"Add Category" = "Add Category";
+
+/* Add Categories Undo */
+"Add Categories" = "Add Categories";
+
+/* Delete Category Undo */
+"Delete Category" = "Delete Category";
+
+/* Delete Categories Undo */
+"Delete Categories" = "Delete Categories";
+
+/* Cannot Delete Default Category Message */
+"Cannot delete the default category “%@”.\r Do you want to delete the other selected categories?" = "Cannot delete the default category “%@”.\r Do you want to delete the other selected categories?";
+
+/* Cannot Delete Default Categories Message */
+"Cannot delete these default categories: %@.\r Do you want to delete the other selected categories?" = "Cannot delete these default categories: %@.\r Do you want to delete the other selected categories?";
+
+/* Selected Categories */
+"Selected Categories" = "Selected Categories";
+
+/* Selected categories are */
+"Selected categories are: %@" = "Selected categories are: %@";
+
+/* Delete Other Selected Categories */
+"Delete Others" = "Delete Others";
+
+/* Delete Selected Categories Message */
+"Do you want to delete the %@ categories?" = "Do you want to delete the %@ categories?";
+
+/* Delete Selected Category Message */
+"Do you want to delete the %@ category?" = "Do you want to delete the %@ category?";
+
+/* Delete also all contained notes */
+"Delete also all contained notes" = "Delete also all contained notes";
+
+/* Delete Selected Categories Menu */
+"Delete Selected Categories…" = "Delete Selected Categories…";
+
+/* Delete Category Menu */
+"Delete Category…" = "Delete Category…";
+
+/* Copy Category Undo */
+"Copy Category" = "Copy Category";
+
+/* Copy Categories Undo */
+"Copy Categories" = "Copy Categories";
+
+/* Copy Category Contents Undo */
+"Copy Category Contents" = "Copy Category Contents";
+
+/* Copy Categories Contents Undo */
+"Copy Categories Contents" = "Copy Categories Contents";
+
+/* Copy Note into Category Undo */
+"Copy Note into Category" = "Copy Note into Category";
+
+/* Copy Notes into Category Undo */
+"Copy Notes into Category" = "Copy Notes into Category";
+
+/* Add Note to Category Undo */
+"Add Note to Category" = "Add Note to Category";
+
+/* Add Notes to Category Undo */
+"Add Notes to Category" = "Add Notes to Category";
+
+/* Selected category is */
+"Selected category is" = "Selected category is";
+
+/* Selected categories are */
+"Selected categories are" = "Selected categories are";
+
+/* --------------------------------------------------------------------------- */
+
+/* Formatting locales */
+
+/* Text Size Title */
+"Text Size" = "Text Size";
+
+/* Bigger Size Title */
+"Bigger" = "Bigger";
+
+/* Smaller Size Title */
+"Smaller" = "Smaller";
+
+/* Inches */
+"Inches" = "Inches";
+
+/* Centimeters */
+"Centimeters" = "Centimeters";
+
+/* Points */
+"Points" = "Points";
+
+/* Picas */
+"Picas" = "Picas";
+
+/* Automatic format - encoding */
+"Automatic" = "Automatic";
+
+/* Encoding popup entry for bringing up the Customize Encodings List panel (this also occurs as the title of the panel itself, they should have the same localization) */
+"Customize Encodings List…" = "Customize Encodings List…";
+
+/* --------------------------------------------------------------------------- */
+
+/* Search locales */
+
+/* Search Value Example */
+"String I'm looking for" = "String I'm looking for";
+
+/* Regex Search Error */
+"Regex search error: %@\nExample: “.*%@.*”." = "Regex search error: %@\nExample: “.*%@.*”.";
+
+/* --------------------------------------------------------------------------- */
+
+/* Print locales */
+
+
+/* Selected Notes Print Header */
+"%ld selected notes in ‘%@’ notepad" = "%ld selected notes in ‘%@’ notepad";
+
+/* --------------------------------------------------------------------------- */
+
+/* Sidebar locales */
+
+/* Show Sidebar Title */
+"Show Sidebar" = "Show Sidebar";
+
+/* Hide Sidebar Title */
+"Hide Sidebar" = "Hide Sidebar";
+
+/* --------------------------------------------------------------------------- */
+
+/* Navigation locales */
+
+/* Back Title */
+"Back" = "Back";
+
+/* Forward Title */
+"Forward" = "Forward";
+
+/* Back/Forward Title */
+"Back/Forward" = "Back/Forward";
+
+/* Clear History Item */
+"Clear History" = "Clear History";
+
+/* History Title */
+"History" = "History";
+
+/* --------------------------------------------------------------------------- */
+
+/* Welcome locales */
+
+/* Welcome message */
+"Welcome to %@" = "Welcome to %@";
+
+/* Version */
+"Version %@" = "Version %@";
+
+/* Create a new notepad */
+"Create a new notepad" = "Create a new notepad";
+
+/* Create a new notepad message */
+"Create a new %@ document with your preferred name and location." = "Create a new %@ document with your preferred name and location.";
+
+/* Working with notes */
+"Working with notes" = "Working with notes";
+
+/* New to Notepad message */
+"New to %@? Start here." = "New to %@? Start here.";
+
+/* Show in Finder Tooltip */
+"Show in Finder" = "Show in Finder";
+
+/* Remove from Recents Tooltip */
+"Remove from Recents" = "Remove from Recents";
+
+/* --------------------------------------------------------------------------- */
+
+/* About locales */
+
+/* About iNotepad Title */
+"About iNotepad" = "About iNotepad";
