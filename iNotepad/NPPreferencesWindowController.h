@@ -29,6 +29,16 @@
 @property (strong) IBOutlet NSView *generalPane;
 
 /*!
+ Hook to the view containing the Updates Prefs pane controls.
+ */
+@property (strong) IBOutlet NSView *updatesPane;
+
+/*!
+ Hook to the view containing the Registration Prefs pane controls.
+ */
+@property (strong) IBOutlet NSView *registrationPane;
+
+/*!
  Hook to the view displaying the font to be used as default on any new note.
  */
 @property (weak) IBOutlet NSTextField *defaultFontText;
@@ -49,6 +59,34 @@
 @property (weak) IBOutlet NSPopUpButton *formatsPopup;
 
 /*!
+ Public method to select a toolbar item having the passed identifier.
+ @param paneIdentifier
+ A string to identify which toobar item must be selected, will default to first item if no matching identifier is found.
+ */
+- (void)selectPane:(NSString *)paneIdentifier;
+
+// updates pane
+
+@property (strong, nonatomic) NSString *updateDetails;
+
+// registration pane
+
+/*!
+ Hook to the field where the user name is typed.
+ */
+@property (weak) IBOutlet NSTextField *nameTextField;
+
+/*!
+ Hook to the field where the registration code is typed.
+ */
+@property (weak) IBOutlet NSTextField *codeTextField;
+
+///*!
+// Hook to the button used to register or unregister the app.
+// */
+//@property (weak) IBOutlet NSButton *registrationButton;
+
+/*!
  Action method to handle the selection of a different preferences panel.
  */
 - (IBAction)panelSelected:(id)sender;
@@ -67,4 +105,47 @@
  Action method to handle changes in the ruler units popup.
  */
 - (IBAction)unitsPopupAction:(id)sender;
+
+// registration pane methods
+
+- (NSString *)appName;
+
+/*!
+ Property observed by the registration tab pane to set the tab index.
+ */
+@property (readwrite) NSUInteger registrationTabIndex;
+
+/*!
+ Property observed by the registration pane to set the register button availability.
+ */
+@property (readonly) BOOL registrationButtonEnabled;
+
+/*!
+ Property observed by the registration pane to set the register button title.
+ */
+@property (readonly) NSString *registrationButtonTitle;
+
+/*!
+ Property observed by the registration pane to set the register button title.
+ */
+@property (readonly) NSString *registrationButtonTip;
+
+#ifndef XSTORE
+
+/*!
+ Action method to open the Apimac Store Web page in the default browser.
+ */
+- (IBAction)buy:(id)sender;
+
+/*!
+ Action method to register/unregister the app.
+ */
+- (IBAction)toggleCool:(id)sender;
+
+// updates pane methods
+
+//- (IBAction)checkVersion:(id)sender;
+
+#endif // !XStore
+
 @end

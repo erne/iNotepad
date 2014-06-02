@@ -22,6 +22,8 @@
  */
 @property (weak) IBOutlet NSMenu *historyMenu;
 
+- (IBAction)openURL:(id)sender;
+
 /*!
  @var defaultStringAttributes
  
@@ -34,5 +36,21 @@
 - (IBAction)showAboutPanel:(id)sender;
 - (IBAction)showLicenseAgreement:(id)sender;
 - (IBAction)showAcknowledgments:(id)sender;
+
+/*!
+ Exposed for bindings in Prefs panel
+ */
+@property (strong, nonatomic) NSString *userName;
+
+#ifndef XSTORE
+
+// registration
+@property (readwrite) BOOL isCool;
+- (IBAction)unCool:(id)sender;
+- (IBAction)checkVersion:(id)sender;
+
+- (BOOL)coolWithDictionary:(NSDictionary *)coolDictionary;
+
+#endif // !XSTORE
 
 @end

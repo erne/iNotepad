@@ -398,7 +398,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
                     [self.managedObjectContext processPendingChanges];
                     if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
                         if (![self.managedObjectContext save:&error]) {
-                            NSLog(@"save failed in fetched notes: %@", error.localizedDescription);
+                            NSLog(@"save failed in categories controller: %@\n%@", error.localizedDescription, error.localizedFailureReason);
                             
                         }
                     }
@@ -483,7 +483,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         self.recentNotesCategory = fetchResult[0];
         
     }
-
+    
     // check for the existence of the default "No Category" fetched category
     fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"FetchedNotesCategory"];
     [fetchRequest setPredicate:[NSPredicate predicateWithFormat:@"categoryID = %@", kNoCategoryIdentifier]];
@@ -909,7 +909,11 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 - (BOOL)isCalculatedCategoryAtIndex:(NSInteger)index
 {
     
-    return [self isCalculatedCategory:self.arrangedObjects[index]];
+    if ([self.arrangedObjects indexValid:index]) {
+        return [self isCalculatedCategory:self.arrangedObjects[index]];
+    }
+    
+    return NO;
     
 }
 
@@ -1109,36 +1113,37 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     NSURL *exportedCategoryURL = nil;
     // get the file manager
     NSFileManager *fileManager = [[NSFileManager alloc] init];
+
     // init a bool to be filled by reference
-    BOOL isDirectory = NO;
+//    BOOL isDirectory = NO;
 
-    if ([fileManager fileExistsAtPath:categoryURL.path isDirectory:&isDirectory] && isDirectory) {
-        // the passed URL points to a valid existing folder
+//    if ([fileManager fileExistsAtPath:categoryURL.path isDirectory:&isDirectory] && isDirectory) {
+//        // the passed URL points to a valid existing folder - check removed since the createDirectoryAtURL will gracefully handle the creation of intermediate folders if they don't exist
+    
+    // get an unique name for the folder
+    categoryFolderName = [fileManager uniqueFileName:category.categoryName forPath:categoryURL.path];
+    
+    // build an URL for the folder
+    exportedCategoryURL = [NSURL fileURLWithPath:[categoryURL.path stringByAppendingPathComponent:categoryFolderName]];
+    
+    // create the folder
+    NSError * __autoreleasing error;
+    if ([fileManager createDirectoryAtURL:exportedCategoryURL
+              withIntermediateDirectories:YES
+                               attributes:nil
+                                    error:&error]) {
+        // create a text file for each related note
+        [self exportNotes:category.notes.allObjects
+                    toURL:exportedCategoryURL
+       exportedFilesNames:nil];
         
-        // get an unique name for the folder
-        categoryFolderName = [fileManager uniqueFileName:category.categoryName forPath:categoryURL.path];
+    } else {
         
-        // build an URL for the folder
-        exportedCategoryURL = [NSURL fileURLWithPath:[categoryURL.path stringByAppendingPathComponent:categoryFolderName]];
-        
-        // create the folder
-        NSError * __autoreleasing error;
-        if ([fileManager createDirectoryAtURL:exportedCategoryURL
-                  withIntermediateDirectories:NO
-                                   attributes:nil
-                                        error:&error]) {
-            // create a text file for each related note
-            [self exportNotes:category.notes.allObjects
-                        toURL:exportedCategoryURL
-           exportedFilesNames:nil];
-
-        } else {
-            
-            NSLog(@"Couldn't create folder “%@” for export, error: %@", categoryFolderName, error.localizedDescription);
-            
-        }
+        NSLog(@"Couldn't create folder “%@” for export, error: %@", categoryFolderName, error.localizedDescription);
         
     }
+    
+//    }
     
     // return the name of the created folder
     return categoryFolderName;
@@ -1306,7 +1311,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
                 
                 if ([[NSURL fileURLWithPath:obj] getResourceValue:&value
                                                            forKey:NSURLIsAliasFileKey
-                                                            error:NULL]) {
+                                                            error:nil]) {
                     if (value.boolValue) {
                         // it's an alias, needs to be resolved but sandbox doesn't like it
                         // so ignore this item

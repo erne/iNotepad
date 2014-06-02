@@ -7,12 +7,16 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NPPreferencesWindowController">
             <connections>
+                <outlet property="codeTextField" destination="p2l-cT-ds2" id="dCd-iM-Hpn"/>
                 <outlet property="contentBox" destination="tYU-rs-gyl" id="bJx-c1-p9W"/>
                 <outlet property="defaultFontColorWell" destination="BeG-iB-bHX" id="8Ki-K1-uTi"/>
                 <outlet property="defaultFontText" destination="nD1-f5-hde" id="OYJ-eV-fWk"/>
                 <outlet property="formatsPopup" destination="Kdg-bq-KTX" id="SmZ-Kj-6pG"/>
                 <outlet property="generalPane" destination="dRq-cn-acP" id="KPe-lR-4vz"/>
+                <outlet property="nameTextField" destination="KZ0-SA-hii" id="lJC-kv-8N7"/>
+                <outlet property="registrationPane" destination="9Au-Pw-wy6" id="9tN-cm-nCR"/>
                 <outlet property="unitsPopup" destination="vc3-LI-C5G" id="SXt-09-J8H"/>
+                <outlet property="updatesPane" destination="MaZ-qk-5xK" id="xFE-of-mAb"/>
                 <outlet property="window" destination="SpZ-Ss-u9V" id="ojE-X8-WyE"/>
             </connections>
         </customObject>
@@ -35,9 +39,21 @@
                             <action selector="panelSelected:" target="-2" id="h67-Ob-QeX"/>
                         </connections>
                     </toolbarItem>
+                    <toolbarItem implicitItemIdentifier="43BDAEEB-2E5D-4023-97EB-57C5AC1A85C9" explicitItemIdentifier="UpdatesPane" label="Aggiornamenti" paletteLabel="Aggiornamenti" tag="-1" image="UpdatesIcon" selectable="YES" id="hW9-01-ZwA">
+                        <connections>
+                            <action selector="panelSelected:" target="-2" id="toZ-ks-jIr"/>
+                        </connections>
+                    </toolbarItem>
+                    <toolbarItem implicitItemIdentifier="1549E3F9-A507-42FE-9217-F0B4A73AEAC6" explicitItemIdentifier="RegistrationPane" label="Registrazione" paletteLabel="Registrazione" tag="1" image="icon_license" selectable="YES" id="cdL-Gd-j8q">
+                        <connections>
+                            <action selector="panelSelected:" target="-2" id="d6H-IQ-o4K"/>
+                        </connections>
+                    </toolbarItem>
                 </allowedToolbarItems>
                 <defaultToolbarItems>
                     <toolbarItem reference="ljQ-Wf-dij"/>
+                    <toolbarItem reference="hW9-01-ZwA"/>
+                    <toolbarItem reference="cdL-Gd-j8q"/>
                 </defaultToolbarItems>
             </toolbar>
             <connections>
@@ -195,9 +211,237 @@
                 <binding destination="-2" name="contentArray" keyPath="unitsArray" id="AZf-6N-UjT"/>
             </connections>
         </arrayController>
+        <customView id="MaZ-qk-5xK" userLabel="Updates Pane">
+            <rect key="frame" x="0.0" y="0.0" width="540" height="182"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+            <subviews>
+                <imageView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="3gS-XB-Ibf">
+                    <rect key="frame" x="20" y="31" width="143" height="122"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="BigUpdatesIcon" id="OD7-Fg-nee"/>
+                </imageView>
+                <button toolTip="Abilita la verifica automatica per nuove versioni di iNotepad" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Uvf-u1-IrB">
+                    <rect key="frame" x="169" y="137" width="279" height="18"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <buttonCell key="cell" type="check" title="Verifica aggiornamenti automaticamente" bezelStyle="regularSquare" imagePosition="left" alignment="left" state="on" inset="2" id="biR-6K-urm">
+                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <binding destination="bER-L5-ELi" name="value" keyPath="values.AutoCheckForUpdates" id="2b7-Zj-qXs"/>
+                    </connections>
+                </button>
+                <button toolTip="Verifica adesso per nuove versioni di iNotepad" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="39O-r4-2YP">
+                    <rect key="frame" x="218" y="63" width="180" height="36"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <buttonCell key="cell" type="smallSquare" title="Verifica Adesso" bezelStyle="smallSquare" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="WsR-5r-Edj">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <action selector="checkVersion:" target="-1" id="UZk-G6-s0n"/>
+                    </connections>
+                </button>
+                <textField verticalHuggingPriority="750" fixedFrame="YES" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="mTP-h9-v7K">
+                    <rect key="frame" x="186" y="103" width="337" height="28"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" controlSize="small" sendsActionOnEndEditing="YES" title="Status aggiornamento:" id="7jw-WG-RFJ">
+                        <font key="font" metaFont="smallSystem"/>
+                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                    <connections>
+                        <binding destination="bER-L5-ELi" name="value" keyPath="values.LastUpdatesCheck" id="nmr-jq-3qJ">
+                            <dictionary key="options">
+                                <string key="NSValueTransformerName">NPVersionCheckDateValueTransformer</string>
+                            </dictionary>
+                        </binding>
+                    </connections>
+                </textField>
+                <progressIndicator horizontalHuggingPriority="750" verticalHuggingPriority="750" fixedFrame="YES" maxValue="100" displayedWhenStopped="NO" bezeled="NO" indeterminate="YES" controlSize="small" style="spinning" translatesAutoresizingMaskIntoConstraints="NO" id="q2p-Rh-uPU">
+                    <rect key="frame" x="171" y="73" width="16" height="16"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                </progressIndicator>
+                <textField verticalHuggingPriority="750" fixedFrame="YES" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="qaN-cB-gPr">
+                    <rect key="frame" x="186" y="28" width="337" height="28"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" controlSize="small" sendsActionOnEndEditing="YES" title="Dettagli aggiornamento:" id="9hg-Rg-mzi">
+                        <font key="font" metaFont="smallSystem"/>
+                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                    <connections>
+                        <binding destination="-2" name="value" keyPath="updateDetails" id="3Y6-Tf-WXo"/>
+                    </connections>
+                </textField>
+            </subviews>
+        </customView>
+        <customView id="9Au-Pw-wy6" userLabel="Registration Pane">
+            <rect key="frame" x="0.0" y="0.0" width="540" height="260"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+            <subviews>
+                <imageView translatesAutoresizingMaskIntoConstraints="NO" id="scP-Jc-PDJ">
+                    <rect key="frame" x="45" y="70" width="129" height="133"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <constraints>
+                        <constraint firstAttribute="height" constant="133" id="F21-CT-F47"/>
+                        <constraint firstAttribute="width" constant="129" id="eax-Y0-zrt"/>
+                    </constraints>
+                    <imageCell key="cell" refusesFirstResponder="YES" alignment="left" image="NSApplicationIcon" id="ost-x9-YUL"/>
+                </imageView>
+                <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="qHo-e1-08R">
+                    <rect key="frame" x="256" y="223" width="201" height="17"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="Registrazione di iNotepad" id="6u4-5e-7lU">
+                        <font key="font" metaFont="systemBold"/>
+                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+                <tabView fixedFrame="YES" drawsBackground="NO" type="noTabsNoBorder" translatesAutoresizingMaskIntoConstraints="NO" id="Mkc-fQ-efL">
+                    <rect key="frame" x="193" y="43" width="327" height="160"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <font key="font" metaFont="system"/>
+                    <tabViewItems>
+                        <tabViewItem label="Tab" identifier="1" id="8Ky-4t-Gha">
+                            <view key="view" ambiguous="YES" id="SJt-dJ-izS">
+                                <rect key="frame" x="0.0" y="0.0" width="327" height="160"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                <subviews>
+                                    <imageView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Oxo-ya-9nW">
+                                        <rect key="frame" x="20" y="124" width="33" height="33"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                        <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="icon_step_01" id="7QZ-30-By3"/>
+                                    </imageView>
+                                    <imageView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="4Kc-nd-qFi">
+                                        <rect key="frame" x="20" y="58" width="33" height="33"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                        <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="icon_step_02" id="0Q4-m7-leX"/>
+                                    </imageView>
+                                    <button toolTip="Visita il negozio Apimac" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="hUr-lm-yLm">
+                                        <rect key="frame" x="67" y="122" width="250" height="32"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                        <buttonCell key="cell" type="push" title="Acquista iNotepad…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="SHK-sr-fOA">
+                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                            <font key="font" metaFont="system"/>
+                                        </buttonCell>
+                                        <connections>
+                                            <action selector="buy:" target="-1" id="nHZ-Yp-pXi"/>
+                                        </connections>
+                                    </button>
+                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="W5B-Uy-v9t">
+                                        <rect key="frame" x="75" y="92" width="81" height="17"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Il tuo nome:" id="68r-mg-BU4">
+                                            <font key="font" metaFont="system"/>
+                                            <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                        </textFieldCell>
+                                    </textField>
+                                    <textField toolTip="Digita il tuo nome" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="KZ0-SA-hii">
+                                        <rect key="frame" x="73" y="62" width="238" height="22"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="fge-QP-9dA">
+                                            <font key="font" metaFont="system"/>
+                                            <color key="textColor" name="textColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                        </textFieldCell>
+                                        <connections>
+                                            <outlet property="delegate" destination="-2" id="KlQ-dT-cEv"/>
+                                        </connections>
+                                    </textField>
+                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Kde-9A-bGm">
+                                        <rect key="frame" x="75" y="39" width="155" height="17"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Codice di registrazione:" id="ga8-yy-l2a">
+                                            <font key="font" metaFont="system"/>
+                                            <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                        </textFieldCell>
+                                    </textField>
+                                    <textField toolTip="digita il codice di registrazione" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="p2l-cT-ds2">
+                                        <rect key="frame" x="73" y="9" width="238" height="22"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="55Y-58-a6x">
+                                            <font key="font" metaFont="system"/>
+                                            <color key="textColor" name="textColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                        </textFieldCell>
+                                        <connections>
+                                            <outlet property="delegate" destination="-2" id="mq5-eJ-ETQ"/>
+                                        </connections>
+                                    </textField>
+                                </subviews>
+                            </view>
+                        </tabViewItem>
+                        <tabViewItem label="View" identifier="2" id="E1U-Nt-TQV">
+                            <view key="view" id="AUx-vS-mow">
+                                <rect key="frame" x="0.0" y="0.0" width="327" height="160"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                <subviews>
+                                    <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lcg-S7-OpJ">
+                                        <rect key="frame" x="9" y="123" width="308" height="17"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="User Name" id="4fY-Zh-PZQ">
+                                            <font key="font" metaFont="system"/>
+                                            <color key="textColor" name="textColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                            <connections>
+                                                <binding destination="-2" name="value" keyPath="documentController.userName" id="4ph-TY-1h5"/>
+                                            </connections>
+                                        </textFieldCell>
+                                    </textField>
+                                    <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EoE-Gd-Zpy">
+                                        <rect key="frame" x="9" y="77" width="308" height="14"/>
+                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                        <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="App Name" id="QsU-VG-IBJ">
+                                            <font key="font" metaFont="smallSystem"/>
+                                            <color key="textColor" name="textColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                        </textFieldCell>
+                                        <connections>
+                                            <binding destination="-2" name="value" keyPath="appName" id="Cen-YN-EGS"/>
+                                        </connections>
+                                    </textField>
+                                </subviews>
+                            </view>
+                        </tabViewItem>
+                    </tabViewItems>
+                    <connections>
+                        <binding destination="-2" name="selectedIndex" keyPath="registrationTabIndex" id="610-v1-kPv"/>
+                    </connections>
+                </tabView>
+                <button toolTip="Rimuovi la licenza di registrazione" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="tGv-cQ-mQ9">
+                    <rect key="frame" x="15" y="22" width="190" height="32"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <buttonCell key="cell" type="push" title="Deregistra questa copia" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="0tE-2o-T8C">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <action selector="toggleCool:" target="-1" id="Nli-QS-ksl"/>
+                        <binding destination="-2" name="enabled" keyPath="registrationButtonEnabled" id="1bj-ux-jwT"/>
+                        <binding destination="-2" name="toolTip" keyPath="registrationButtonTip" previousBinding="9mu-4U-sLy" id="2os-nd-B9Z"/>
+                        <binding destination="-2" name="title" keyPath="registrationButtonTitle" id="9mu-4U-sLy"/>
+                    </connections>
+                </button>
+            </subviews>
+            <constraints>
+                <constraint firstAttribute="centerX" secondItem="scP-Jc-PDJ" secondAttribute="centerX" constant="160.5" id="BlX-Gv-D6J"/>
+                <constraint firstItem="tGv-cQ-mQ9" firstAttribute="top" secondItem="scP-Jc-PDJ" secondAttribute="bottom" constant="20" id="gPU-AX-s8e"/>
+                <constraint firstAttribute="centerY" secondItem="scP-Jc-PDJ" secondAttribute="centerY" constant="6.5" id="nRR-x6-emM"/>
+                <constraint firstItem="scP-Jc-PDJ" firstAttribute="centerX" secondItem="tGv-cQ-mQ9" secondAttribute="centerX" id="tPG-Ha-iPf"/>
+            </constraints>
+        </customView>
     </objects>
     <resources>
+        <image name="BigUpdatesIcon" width="128" height="128"/>
+        <image name="NSApplicationIcon" width="128" height="128"/>
         <image name="NSFontPanel" width="32" height="32"/>
         <image name="NSPreferencesGeneral" width="32" height="32"/>
+        <image name="UpdatesIcon" width="32" height="32"/>
+        <image name="icon_license" width="32" height="32"/>
+        <image name="icon_step_01" width="33" height="33"/>
+        <image name="icon_step_02" width="33" height="33"/>
     </resources>
 </document>

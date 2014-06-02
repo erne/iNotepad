@@ -494,5 +494,6 @@
  */
 - (IBAction)resizeText:(id)sender;
 
+- (IBAction)showSharingServicePicker:(id)sender;
 
 @end

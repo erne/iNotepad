@@ -988,4 +988,24 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+- (IBAction)showSharingServicePicker:(id)sender
+{
+    
+    NSAttributedString *selectedString = [self.noteTextView attributedSubstringFromRange:self.noteTextView.selectedRange];
+    
+    if (!selectedString) {
+        selectedString = [self.noteTextView attributedString];
+    }
+    
+    if (selectedString) {
+        
+        NSSharingServicePicker *sharingPicker = [[NSSharingServicePicker alloc] initWithItems:@[selectedString]];
+        
+        //        NSView *view = [sender view];
+        [sharingPicker showRelativeToRect:[sender bounds] ofView:sender preferredEdge:NSMinYEdge];
+        
+    }
+    
+}
+
 @end

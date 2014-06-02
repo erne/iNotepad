@@ -1,11 +1,51 @@
 
 #import "kCheckPreferences.h"
 
+@interface kCheckPreferences ()
+
+
++ (BOOL)getConvertedData:(NSString *)data tag:(int)stdTag;
+
+@property (strong, nonatomic) NSString *userName;
+
+
+@end
 
 @implementation kCheckPreferences
 
-- (BOOL)checkPref:(NSString *)preferences	//check if code is correct
++ (BOOL)savePref:(NSDictionary *)prefDictionary toURL:(NSURL *)URL
 {
+
+    // check data
+    if ([self checkPref:prefDictionary[@"pref"]]) {
+        
+        NSData *data = [NSKeyedArchiver archivedDataWithRootObject:prefDictionary];
+        
+        if ([data writeToURL:URL atomically:YES]) {
+            
+            [URL setResourceValue:@(YES)
+                           forKey:NSURLIsHiddenKey
+                            error:nil];
+            
+            return YES;
+            
+        }
+        
+    }
+    
+    return NO;
+    
+}
+
+
++ (BOOL)checkPref:(NSString *)preferences	//check if code is correct
+{
+    
+    if (!preferences) {
+        // string must not be nil
+        return NO;
+    }
+    
 	NSMutableString			*temp;
 	
 	temp = [NSMutableString stringWithString:preferences];
@@ -14,7 +54,7 @@
 	[temp replaceOccurrencesOfString:@" " withString:@"" options:NSLiteralSearch range:NSMakeRange(0,[temp length]-1)]; //elimino gli spazi
 	
 	// obfuscated string = 1234567890123
-	fakeRegistrationCode = [NSMutableString stringWithString:@"1"];
+	NSMutableString *fakeRegistrationCode = [NSMutableString stringWithString:@"1"];
 	[fakeRegistrationCode appendString:@"2"];
 	[fakeRegistrationCode appendString:@"3"];
 	[fakeRegistrationCode appendString:@"4"];
@@ -33,7 +73,7 @@
 		return NO;
 	
 	// obfuscated string = 0000109999999
-	diagRegistrationCode = [NSMutableString stringWithString:@"0"];
+	NSMutableString *diagRegistrationCode = [NSMutableString stringWithString:@"0"];
 	[diagRegistrationCode appendString:@"0"];
 	[diagRegistrationCode appendString:@"0"];
 	[diagRegistrationCode appendString:@"0"];
@@ -62,9 +102,9 @@
 	return [self getConvertedData:temp tag:APP_TAG];
 }
 
-- (BOOL)getConvertedData:(NSString *)data tag:(int)stdTag
++ (BOOL)getConvertedData:(NSString *)data tag:(int)stdTag
 {
-	const char				*codeChar;
+	const char			*codeChar;
 	char				*first5;
 	char				*last8;
 	int					i,j;
@@ -98,6 +138,27 @@
 	else
 		return NO;	//code incorrect
 	
+}
+
+- (BOOL)checkPrefAtURL:(NSURL *)URL
+{
+    
+    NSDictionary *prefDictionary = [NSKeyedUnarchiver unarchiveObjectWithFile:URL.path];
+    
+    if (prefDictionary) {
+        
+        if ([[self class] checkPref:prefDictionary[@"pref"]]) {
+            
+            self.userName = prefDictionary[@"userName"];
+
+            return YES;
+            
+        }
+        
+    }
+    
+    return NO;
+    
 }
 
 @end

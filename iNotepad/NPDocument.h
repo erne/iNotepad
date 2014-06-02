@@ -58,6 +58,8 @@ extern NSString * const NPDocumentDeactivateNotification;
  */
 @property NSStringEncoding encodingForExport;
 
+- (BOOL)checkAddNoteRegistrationLimit:(NSInteger)notesToAdd;
+
 /*!
  Public method to export an array of Note objects into separate files on disk. It will display a Save panel allowing the user to choose the format, encoding and location on disk of the exported the files.
  */

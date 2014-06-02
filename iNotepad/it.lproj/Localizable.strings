@@ -8,6 +8,9 @@
 
 /* Standard locales */
 
+/* Quit */
+"Quit" = "Esci";
+
 /* OK */
 "OK" = "OK";
 

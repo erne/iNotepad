@@ -1,0 +1,79 @@
+/* 
+  Registration.strings
+  iNotepad
+
+  Created by Ernesto Giannotta on 01-06-14.
+  Copyright (c) 2014 Ernesto Giannotta. All rights reserved.
+*/
+
+/* Add this feature */
+"Add this feature" = "Add this feature";
+
+/* Add this feature message */
+"The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page." = "The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page.";
+
+/* Purchase button */
+"Purchase %@…" = "Purchase %@…";
+
+/* Can't find Application Support folder */
+"Can't find Application Support folder." = "Can't find Application Support folder.";
+
+/* Register */
+"Register" = "Register";
+
+/* Unregister This Copy */
+"Unregister This Copy" = "Unregister This Copy";
+
+/* Remove the registration license */
+"Remove the registration license" = "Remove the registration license";
+
+/* Register the application */
+"Register the application" = "Register the application";
+
+/* Invalid code */
+"Registration code is invalid." = "Registration code is invalid.";
+
+/* Check code typing */
+"Check that it is typed exactly as the one that was sent to you in the registration confirmation email." = "Check that it is typed exactly as the one that was sent to you in the registration confirmation email.";
+
+/* Cannot parse update data */
+"Cannot parse update data." = "Cannot parse update data.";
+
+/* Update data for app not found */
+"Update data for %@ not found." = "Update data for %@ not found.";
+
+/* Localized data for locale not found */
+"Localized data for %@ not found." = "Localized data for %@ not found.";
+
+/* No data found */
+"No data found." = "No data found.";
+
+/* No updates available */
+"No updates available for %@." = "No updates available for %@.";
+
+/* Application is up to date */
+"Application is up to date." = "Application is up to date.";
+
+/* Last update status */
+"Last update check run on %@." = "Last update check run on %@.";
+
+/* Update check never run */
+"Update check never run." = "Update check never run.";
+
+/* New version available */
+"New version %@ available." = "New version %@ available.";
+
+/* New version description */
+"New version is %@, you have %@." = "New version is %@, you have %@.";
+
+/* Version checking disabled */
+"Version checking disabled." = "Version checking disabled.";
+
+/* Version checking disabled details */
+"You can enable version checking at any time in the preferences panel." = "You can enable version checking at any time in the preferences panel.";
+
+/* Enable Checking */
+"Enable Checking" = "Enable Checking";
+
+/* "Enable automatic check for updates" */
+"Enable automatic check for updates" = "Enable automatic check for updates";

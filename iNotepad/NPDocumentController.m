@@ -14,6 +14,12 @@
 #import "NPMessageWindowController.h"
 #import "NPDocument.h"
 
+#ifndef XSTORE
+#import "kCheckPreferences.h"
+#import "NPVersionCheck.h"
+#import "NPSharewareReminderWindowController.h"
+#endif
+
 @interface NPDocumentController ()
 
 // documents handling
@@ -22,6 +28,20 @@
 
 // Font handling
 - (void)handleDefaultFontChange:(NSNotification *)aNotification;
+
+#ifndef XSTORE
+
+// registration
+- (NSURL *)coolFileUrl;
+- (NSURL *)applicationSupportFolder;
+- (BOOL)checkPreferences:(NSURL *)preferencesURL;
+
+// version check
+- (void)setCheckTimer:(BOOL)activate;
+- (void)checkTimerAction;
+@property (strong, nonatomic) NSTimer *versionCheckTimer;
+
+#endif // !XSTORE
 
 @property (strong, nonatomic) NPWelcomeWindowController *welcomeWindowController;
 @property (strong, nonatomic) NPPreferencesWindowController *preferencesWindowController;
@@ -32,6 +52,10 @@
 @end
 
 @implementation NPDocumentController
+
+NSString * const kCoolFileName = @"Reg.bin";
+NSString * const kCompanyFolderName = @"Apimac";
+NSString * const kApplicationFolderName = @"iNotepad";
 
 // set up all the initial defaults here
 + (void)initialize
@@ -71,6 +95,13 @@
 	
 	// store an initial value for export add extension checkox
 	[defaults setObject:[NSNumber numberWithBool:YES] forKey:kExportAddExtensionKey];
+    
+#ifndef XSTORE
+    
+    [defaults setObject:[NSNumber numberWithBool:YES] forKey:kAutoCheckForUpdates];
+//    [defaults setObject:nil forKey:kLastUpdatesCheck];
+    
+#endif // !XSTORE
 	
 	// register the value
 	[[NSUserDefaults standardUserDefaults] registerDefaults:defaults];
@@ -81,6 +112,14 @@
 {
 
     // remove observations
+    
+#ifndef XSTORE
+    
+    [[NSUserDefaults standardUserDefaults] removeObserver:self
+                                               forKeyPath:kAutoCheckForUpdates];
+    
+#endif // !XSTORE
+    
     [[NSNotificationCenter defaultCenter] removeObserver:self];
 
 }
@@ -89,15 +128,34 @@
 - (void)addDocument:(id)sender
 {
     
-    if (self.welcomeWindowController) {
-        // we don't want no Welcome window when a document is open
-        [self.welcomeWindowController close];
-    }
-
+    // we don't want no Welcome window when a document is open
+    [self.welcomeWindowController close];
+ 
     // now let super do the job
     [super addDocument:sender];
     
 }
+
+
+#ifndef XSTORE
+
+- (void)observeValueForKeyPath:(NSString *)keyPath
+                      ofObject:(id)object
+                        change:(NSDictionary *)change
+                       context:(void *)context
+{
+    
+    if (keyPath == kAutoCheckForUpdates) {
+        
+        BOOL doCheck = [change[NSKeyValueChangeNewKey] boolValue];
+        
+        [self setCheckTimer:doCheck];
+        
+    }
+    
+}
+
+#endif // !XSTORE
 
 #pragma mark - private methods
 
@@ -122,12 +180,270 @@
 	
 }
 
-#pragma mark - application delegate methods
+#ifndef XSTORE
 
-- (void)applicationDidFinishLaunching:(NSNotification *)notification
+#pragma mark - registration
+
+- (NSURL *)applicationSupportFolder
+{
+	
+	NSError *error = nil;
+	NSFileManager *fileManager = [NSFileManager defaultManager];
+	NSURL *applicationSupportFolder = nil;
+    
+	NSURL *applicationSupportURL = [fileManager URLForDirectory:NSApplicationSupportDirectory
+													   inDomain:NSUserDomainMask
+											  appropriateForURL:NULL
+														 create:YES
+														  error:&error];
+	
+	if (error) {
+        
+        [NSAlert showSheetModalForWindow:nil
+                                 message:NSLocalizedStringFromTable(@"Can't find Application Support folder.", @"Registration", @"Can't find Application Support folder")
+                         informativeText:[error localizedDescription]
+                              alertStyle:NSCriticalAlertStyle
+                       cancelButtonTitle:nil
+                       otherButtonTitles:@[NSLocalizedString(@"Quit", @"Quit")]
+                  suppressionButtonTitle:nil
+                               onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
+                                   [NSApp terminate:self];
+                               }
+                                onCancel:NULL];
+
+	} else {
+        
+		applicationSupportFolder =  [NSURL fileURLWithPath:[[applicationSupportURL path]
+                                                            stringByAppendingPathComponent:kApplicationFolderName]
+                                               isDirectory:YES];
+        
+		if (![fileManager createDirectoryAtURL:applicationSupportFolder
+                   withIntermediateDirectories:YES
+                                    attributes:nil
+                                         error:nil]) {
+            
+            [NSAlert showSheetModalForWindow:nil
+                                     message:NSLocalizedStringFromTable(@"Can't find Application Support folder.", @"Registration", @"Can't find Application Support folder")
+                             informativeText:[error localizedDescription]
+                                  alertStyle:NSCriticalAlertStyle
+                           cancelButtonTitle:nil
+                           otherButtonTitles:@[NSLocalizedString(@"Quit", @"Quit")]
+                      suppressionButtonTitle:nil
+                                   onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
+                                       [NSApp terminate:self];
+                                   }
+                                    onCancel:NULL];
+  
+		}
+        
+	}
+    
+    return applicationSupportFolder;
+	
+}
+
+- (NSURL *)coolFileUrl
+{
+	
+    NSURL *applicationSupportURL = [self applicationSupportFolder];
+
+	return [NSURL fileURLWithPath:[[applicationSupportURL path] stringByAppendingPathComponent:kCoolFileName]];
+	
+}
+
+- (BOOL)checkPreferences:(NSURL *)preferencesURL
 {
 
+    // test build valid reg file
+//    if ([kCheckPreferences savePref:@{@"pref": @"006-016-584-7201",
+//                                      @"userName": @"Erne"}
+//                              toURL:preferencesURL]) {
+//        
+//        
+//        
+//    }
+    
+    kCheckPreferences *prefs = [[kCheckPreferences alloc] init];
+    
+    if ([prefs checkPrefAtURL:preferencesURL]) {
+        
+        self.userName = prefs.userName;
+//        NSLog(@"User Name: %@", self.userName);
+        return YES;
+
+    }
+    
+    return NO;
+    
+}
+
+- (BOOL)coolWithDictionary:(NSDictionary *)coolDictionary
+{
+    
+    if ([kCheckPreferences savePref:coolDictionary
+                              toURL:[self coolFileUrl]]) {
+        
+        self.isCool = YES;
+        self.userName = coolDictionary[@"userName"];
+        
+    }
+    
+    return self.isCool;
+    
+}
+
+- (void)unCool
+{
+
+    self.isCool = NO;
+    self.userName = @"";
+    [self removePrefsInfo];
+    
+}
+
+- (IBAction)unCool:(id)sender {
+    
+    [self unCool];
+    
+}
+
+- (void)removePrefsInfo
+{
+	
+	NSFileManager *fileManager = [[NSFileManager alloc] init];
+    [fileManager removeItemAtURL:[self coolFileUrl] error:nil];
+    
+}
+
+
+#pragma mark - version check
+
+- (void)setCheckTimer:(BOOL)activate
+{
+    
+    if (activate) {
+        
+        self.versionCheckTimer = [NSTimer scheduledTimerWithTimeInterval:60
+                                                                  target:self
+                                                                selector:@selector(checkTimerAction)
+                                                                userInfo:nil
+                                                                 repeats:YES];
+        
+        if (floor(NSAppKitVersionNumber) > NSAppKitVersionNumber10_8) {
+            [self.versionCheckTimer setTolerance:6];
+        }
+        
+    } else {
+        
+        [self.versionCheckTimer invalidate];
+        self.versionCheckTimer = nil;
+        
+    }
+
+}
+
+- (void)checkTimerAction
+{
+    
+    // check every week
+    const NSInteger checkInterval = 7*60*60*24;
+    
+    // init interval with checkInterval negative
+    NSTimeInterval interval = -checkInterval;
+    
+    // get the last check date from user defaults
+    NSDate *lastCheck = [[NSUserDefaults standardUserDefaults] valueForKey:kLastUpdatesCheck];
+    if (lastCheck) {
+        // get the time interval elapsed, this will be negative
+        interval = [lastCheck timeIntervalSinceNow];
+    }
+    
+    // algebric sum of intervals, will be 0 or negative when time is due
+    interval = interval + checkInterval;
+    if (interval <= 0) {
+        // time is due
+        [self checkVersion:self];
+        // reset interval
+        interval = checkInterval;
+    }
+    
+    // set timer next fire date
+    [self.versionCheckTimer setFireDate:[NSDate dateWithTimeIntervalSinceNow:interval]];
+    
+}
+
+- (IBAction)checkVersion:(id)sender
+{
+    
+    [[NPVersionCheck sharedInstance] checkVersion];
+    
+}
+
+#endif // !XSTORE
+
+- (IBAction)openURL:(id)sender
+{
+    
+	// the sender tag will determine which URL
+	NSString *URLString = nil;
+	
+	switch ([sender tag]) {
+		case 0:
+			URLString = kHelpUrl;
+			break;
+		case 1:
+			URLString = kApimacSiteUrl;
+			break;
+		case 2:
+			URLString = kSecureOrderFormUrl;
+			break;
+	}
+	
+	NSURL *siteURL = [NSURL URLWithString:URLString];
+	[[NSWorkspace sharedWorkspace] openURL:siteURL];
+
+}
+
+#pragma mark - application delegate methods
+
+- (void)applicationWillFinishLaunching:(NSNotification *)notification
+{
+    
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
+
+#ifdef XSTORE
+    
+    // remove unnecessary menus
+	NSMenu *theMenu;
+	
+	// the Application menu
+	theMenu = [[[NSApp mainMenu] itemWithTag:101] submenu];
+	// Updates check
+	[theMenu removeItem:[theMenu itemWithTag:1]];
+	// Buy
+	[theMenu removeItem:[theMenu itemWithTag:2]];
+	// Register
+	[theMenu removeItem:[theMenu itemWithTag:3]];
+	
+	// the Help menu
+	theMenu = [[[NSApp mainMenu] itemWithTag:102] submenu];
+	// the Apimac Store menu
+	[theMenu removeItem:[theMenu itemWithTag:2]];
+    
+#else
+    
+    self.isCool = [self checkPreferences:[self coolFileUrl]];
+    
+    if ([userDefaults valueForKey:kAutoCheckForUpdates]) {
+        [self setCheckTimer:YES];
+    }
+    
+    [userDefaults addObserver:self
+                   forKeyPath:kAutoCheckForUpdates
+                      options:NSKeyValueObservingOptionNew
+                      context:NULL];
+    
+#endif //XSTORE
     
     // default font
 	NSData *data = [userDefaults objectForKey:kDefaultFontKey];
@@ -168,6 +484,23 @@
         // user wants to see the Welcome at startup
         [self showWelcome:nil];
     }
+    
+}
+
+- (void)applicationDidFinishLaunching:(NSNotification *)notification
+{
+    
+#ifndef XSTORE
+    
+    if (!self.isCool) {
+        
+        // the app is not registered so show a reminder window
+        NPSharewareReminderWindowController *reminderController = [[NPSharewareReminderWindowController alloc] init];
+        [reminderController showWindow:self];
+
+    }
+    
+#endif // !XSTORE
     
 }
 
@@ -384,6 +717,13 @@
 	
 	[self.preferencesWindowController showWindow:self];
     
+#ifndef XSTORE
+	if ([sender tag] == 3) {
+		// use tag to identify the pane to show
+		[self.preferencesWindowController selectPane:kRegistrationPane];
+	}
+#endif
+
 }
 
 - (IBAction)showAboutPanel:(id)sender
@@ -450,5 +790,6 @@
 	[self.acknowledgmentsController showWindow:self];
 
 }
+
 
 @end

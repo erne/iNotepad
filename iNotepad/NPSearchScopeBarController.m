@@ -48,8 +48,6 @@
 			[self.scopeMatrix addColumn];
             // set the selected categories cell tag to 0
 			[[self.scopeMatrix cellAtRow:0 column:1] setTag:0];
-            // adjust the size of the matrix
-			[self.scopeMatrix sizeToCells];
 		}
         
 		// set the title to current category name and select it
@@ -67,6 +65,9 @@
 //        [cell setRepresentedObject:categories];
         // set the appropriate cell title
 		[cell setTitle:cellTitle];
+        
+        // adjust the size of the matrix
+        [self.scopeMatrix sizeToCells];
         
         // make sure to select the selected categories cell
 		[self.scopeMatrix selectCell:cell];

@@ -116,7 +116,7 @@ NPTableManagedObjectsArrayController subclass managing an array of NPNote object
 /*!
  Action method to remove the relationship between the selected Note objects and the Category objects selected in the Category controller
  */
-- (IBAction)UnlinkSelectedNotes:(id)sender;
+- (IBAction)unlinkSelectedNotes:(id)sender;
 
 /*!
  Action method to remove the relationship between the clicked Note object and the Category objects selected in the Category controller

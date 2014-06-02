@@ -1,0 +1,80 @@
+/* 
+  Registration.strings
+  iNotepad
+
+  Created by Ernesto Giannotta on 01-06-14.
+  Copyright (c) 2014 Ernesto Giannotta. All rights reserved.
+*/
+
+/* Add this feature */
+"Add this feature" = "Aggiungi questa funzionalità";
+
+/* Add this feature message */
+"The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page." = "La possibilità di aggiungere altre note è disponibile acquistando %@. Fai click sul pulsante “Acquista %@…” per aprire la pagina internet del negozio Apimac.";
+
+/* Purchase button */
+"Purchase %@…" = "Acquista %@…";
+
+/* Can't find Application Support folder */
+"Can't find Application Support folder." = "Non trovo la cartella Supporto Applicazioni.";
+
+/* Register */
+"Register" = "Registra";
+
+/* Unregister This Copy */
+"Unregister This Copy" = "Deregistra questa copia";
+
+/* Remove the registration license */
+"Remove the registration license" = "Rimuovi la licenza di registrazione";
+
+/* Register the application */
+"Register the application" = "Registra l'applicazione";
+
+/* Invalid code */
+"Registration code is invalid." = "Il codice di registrazione non è valido.";
+
+/* Check code typing */
+"Check that it is typed exactly as the one that was sent to you in the registration confirmation email." = "Verifica che sia digitato esattamente come quello che ti è stato inviato nella email di conferma della registrazione.";
+
+/* Cannot parse update data */
+"Cannot parse update data." = "Dati aggiornamento non processabili.";
+
+/* Update data for app not found */
+"Update data for %@ not found." = "Dati aggiornamento per %@ non trovati.";
+
+/* Localized data for locale not found */
+"Localized data for %@ not found." = "Dati localizzati per %@ non trovati.";
+
+/* No data found */
+"No data found." = "Dati non trovati.";
+
+/* No updates available */
+"No updates available for %@." = "Nessun aggiornamento disponibile per %@.";
+
+/* Application is up to date */
+"Application is up to date." = "L'applicazione è aggiornata.";
+
+/* Last update status */
+"Last update check run on %@." = "Ultima verifica aggiornamento effettuata il %@.";
+
+/* Update check never run */
+"Update check never run." = "Verifica aggiornamento mai effettuata.";
+
+/* New version available */
+"New version %@ available." = "Nuova versione %@ disponibile.";
+
+/* New version description */
+"New version is %@, you have %@." = "La nuova versione è %@, tu hai la %@.";
+
+/* Version checking disabled */
+"Version checking disabled." = "Verifica aggiornamenti disabilitata.";
+
+/* Version checking disabled details */
+"You can enable version checking at any time in the preferences panel." = "Puoi abilitare la verifica aggiornamenti in qualsiasi momento nel pannello preferenze.";
+
+/* Enable Checking */
+"Enable Checking" = "Abilita verifica";
+
+/* "Enable automatic check for updates" */
+"Enable automatic check for updates" = "Abilita verifica aggiornamenti automatica";
+

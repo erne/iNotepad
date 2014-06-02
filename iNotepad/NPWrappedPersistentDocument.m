@@ -477,8 +477,8 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
             if (persistentStores.count == 0) {
                 // Create the content folder
                 filewrapper = [self createContentFolderAtURL:inAbsoluteURL
-                                                  ofType:inTypeName
-                                                   error:outError];
+                                                      ofType:inTypeName
+                                                       error:outError];
                 
                 success = (filewrapper != nil);
                 

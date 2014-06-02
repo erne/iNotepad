@@ -11,6 +11,10 @@
 
 @implementation NPGlobalConstants
 
+// links
+NSString * const kApimacSiteUrl = @"http://www.apimac.com/";
+NSString * const kHelpUrl = @"http://www.apimac.com/support/";  //@"http://www.apimac.com/help/notepad/"
+NSString * const kSecureOrderFormUrl = @"http://www.apimac.com/store/inotepad/";  //@"http://www.apimac.com/store/"
 // Notes handling
 NSString * const kEmptyNoteName = @"…";
 NSString * const kRowIndexesDataType = @"com.apimac.inotepad.rowindexes";
@@ -27,11 +31,16 @@ NSString * const kLockToolIdentifier = @"com.apimac.inotepad.locktool";
 NSString * const kDefaultStyleToolIdentifier = @"com.apimac.inotepad.defaultstyletool";
 NSString * const kTextSizeToolIdentifier = @"com.apimac.inotepad.textsizetool";
 NSString * const kSpellCheckToolIdentifier = @"com.apimac.inotepad.spellchecktool";
+NSString * const kShareToolIdentifier = @"com.apimac.inotepad.sharetool";
+
 // Notes list handling
 NSString * const kNoteTitleColumnIdentifier = @"noteTitle";
 NSString * const kNoteCreatedColumnIdentifier = @"noteCreated";
 NSString * const kNoteModifiedColumnIdentifier = @"noteModified";
 // Preferences constants
+NSString * const kGeneralPane = @"GeneralPane";
+NSString * const kUpdatesPane = @"UpdatesPane";
+NSString * const kRegistrationPane = @"RegistrationPane";
 NSString * const kTimesLaunched = @"MenuIDS";  // hide this info with fake name
 NSString * const kShowWelcomeKey = @"ShowWelcome";
 NSString * const kNumberPagesWhenPrinting = @"NumberPagesWhenPrinting";
@@ -46,6 +55,13 @@ NSString * const kSelectedPaneKey = @"SelectedPane";
 NSString * const kExportFileTypeKey = @"ExportFileType";
 NSString * const kExportFileEncodingKey = @"ExportFileEncoding";
 NSString * const kExportAddExtensionKey = @"ExportAddExtension";
+
+#ifndef XSTORE
+
+NSString * const kAutoCheckForUpdates = @"AutoCheckForUpdates";
+NSString * const kLastUpdatesCheck = @"LastUpdatesCheck";
+
+#endif // !XSTORE
 
 + (BOOL)regexValid:(NSString *)regexString error:(NSError *__autoreleasing*)error
 {
@@ -92,7 +108,7 @@ NSString * const kExportAddExtensionKey = @"ExportAddExtension";
             NSNumber *value;
             if ([fileURL getResourceValue:&value
                                    forKey:NSURLIsHiddenKey
-                                    error:NULL]) {
+                                    error:nil]) {
                 return [value boolValue];
             }
         }

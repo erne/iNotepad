@@ -28,7 +28,7 @@
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                 <subviews>
                     <customView translatesAutoresizingMaskIntoConstraints="NO" id="fdS-O6-m4Z" customClass="NPGradientView">
-                        <rect key="frame" x="0.0" y="50.000000000000028" width="821" height="452"/>
+                        <rect key="frame" x="0.0" y="50" width="821" height="452"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                         <subviews>
                             <textField hidden="YES" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="0XK-ML-d29">
@@ -186,17 +186,17 @@
                                                     </tableColumns>
                                                     <connections>
                                                         <binding destination="jSl-By-J6e" name="content" keyPath="arrangedObjects" id="SJc-md-PXg"/>
-                                                        <binding destination="jSl-By-J6e" name="doubleClickArgument" keyPath="selectedObjects" id="ylu-6J-LBY">
+                                                        <binding destination="jSl-By-J6e" name="doubleClickArgument" keyPath="selectedObjects" id="iPx-xk-2G5">
                                                             <dictionary key="options">
-                                                                <string key="NSSelectorName">openSelectedNoteFiles:</string>
+                                                                <string key="NSSelectorName">openNoteFiles:</string>
+                                                            </dictionary>
+                                                        </binding>
+                                                        <binding destination="-2" name="doubleClickTarget" keyPath="self" previousBinding="iPx-xk-2G5" id="uL6-kF-rGM">
+                                                            <dictionary key="options">
+                                                                <string key="NSSelectorName">openNoteFiles:</string>
                                                             </dictionary>
                                                         </binding>
                                                         <binding destination="jSl-By-J6e" name="selectionIndexes" keyPath="selectionIndexes" previousBinding="SJc-md-PXg" id="lra-N2-Jcz"/>
-                                                        <binding destination="-2" name="doubleClickTarget" keyPath="self" previousBinding="ylu-6J-LBY" id="NT6-la-Wlu">
-                                                            <dictionary key="options">
-                                                                <string key="NSSelectorName">openSelectedNoteFiles:</string>
-                                                            </dictionary>
-                                                        </binding>
                                                         <outlet property="delegate" destination="-2" id="Fv6-73-n9y"/>
                                                     </connections>
                                                 </tableView>
@@ -306,7 +306,7 @@ Gw
                         </connections>
                     </button>
                     <button toolTip="You can always access this window from the Help menu" translatesAutoresizingMaskIntoConstraints="NO" id="Bi4-2a-ihQ">
-                        <rect key="frame" x="153" y="21" width="341" height="18"/>
+                        <rect key="frame" x="153" y="21" width="293" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <buttonCell key="cell" type="check" title="Show this window when iNotepad launches" bezelStyle="regularSquare" imagePosition="left" alignment="left" state="on" inset="2" id="zgc-6o-J2r">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>

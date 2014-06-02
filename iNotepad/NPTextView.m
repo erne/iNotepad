@@ -438,12 +438,14 @@
             // try to use the HFS file type to get the appropriate UTI
             NSNumber *HFSType = fileWrapper.fileAttributes[NSFileHFSTypeCode];
             if (HFSType) {
-                CFStringRef promisedTypeRef = UTTypeCreatePreferredIdentifierForTag(kUTTagClassOSType, UTCreateStringForOSType(HFSType.unsignedIntValue), NULL);
+                CFStringRef OSTypeRef = UTCreateStringForOSType(HFSType.unsignedIntValue);
+                CFStringRef promisedTypeRef = UTTypeCreatePreferredIdentifierForTag(kUTTagClassOSType, OSTypeRef, NULL);
                 // store the promise into the pasteboard property list
                 [pboard setPropertyList:@[(__bridge NSString *)promisedTypeRef]
                                 forType:NSFilesPromisePboardType];
-                // make sure to release the CF object
+                // make sure to release the CF objects
                 CFRelease(promisedTypeRef);
+                CFRelease(OSTypeRef);
                 // done
                 return YES;
                 
@@ -520,7 +522,7 @@
     if ([fileWrapper writeToURL:exportedFileURL
                         options:NSFileWrapperWritingAtomic
             originalContentsURL:nil
-                          error:NULL]) {
+                          error:nil]) {
         
         namesArray = [NSArray arrayWithObject:fileName];
         

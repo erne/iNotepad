@@ -20,6 +20,10 @@
 - (void)refresh
 {
     
+    if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count == 0) {
+        return;
+    }
+    
     // avoid recursive refresh calls
     if (!_refreshing) {
         // set the signal flag

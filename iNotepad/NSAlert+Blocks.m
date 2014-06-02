@@ -66,12 +66,42 @@ static BOOL _hasCancelButton;
         [[alert suppressionButton] setTitle:suppressionButton];
     }
     
-    // display the sheet in the passed window
-	[alert beginSheetModalForWindow:window
-                      modalDelegate:self
-                     didEndSelector:@selector(alertDidEnd:returnCode:contextInfo:)
-                        contextInfo:nil];
+    if (window) {
+        
+        
+        // display the sheet in the passed window
+        
+        if (floor(NSAppKitVersionNumber) <= NSAppKitVersionNumber10_8) {
+            // deprecated method
+            [alert beginSheetModalForWindow:window
+                              modalDelegate:self
+                             didEndSelector:@selector(alertDidEnd:returnCode:contextInfo:)
+                                contextInfo:nil];
 
+        } else {
+            // method for 10.9
+            [alert beginSheetModalForWindow:window
+                          completionHandler:^(NSModalResponse returnCode) {
+                              
+                              [self alertDidEnd:alert
+                                     returnCode:returnCode
+                                    contextInfo:NULL];
+                              
+                          }];
+   
+        }
+
+
+    } else {
+        
+        NSInteger returnCode = [alert runModal];
+        
+        [self alertDidEnd:alert
+               returnCode:returnCode
+              contextInfo:NULL];
+        
+    }
+    
 }
 
 + (void)alertDidEnd:(NSAlert *)alert returnCode:(NSInteger)returnCode contextInfo:(void *)contextInfo {

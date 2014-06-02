@@ -8,15 +8,20 @@
 
 #import "NPPreferencesWindowController.h"
 #import "NSToolbar+Additions.h"
+#import "NSAlert+Blocks.h"
+#import "NPGlobalConstants.h"
+#import "NPDocumentController.h"
+
+#ifndef XSTORE
+#import "NPVersionCheck.h"
+#endif
 
 @interface NPPreferencesWindowController ()
 
 /*!
- Private method to select a toolbar item having the passed identifier.
- @param paneIdentifier
- A string to identify which toobar item must be selected, will default to first item if no matching identifier is found.
+ Private method to get the shared document controller.
  */
-- (void)selectPane:(NSString *)paneIdentifier;
+- (NPDocumentController *)documentController;
 
 /*!
  Private method to show in the contents box the view with the passed identifier and set the window title.
@@ -63,8 +68,17 @@
 // */
 //@property (strong, nonatomic) NSArray *fontSizesArray;
 
+#ifndef XSTORE
+- (void)versionCheckDidRun:(NSNotification *)aNotification;
+#endif // !XSTORE
+
 @end
 
+
+#ifndef XSTORE
+static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_CHANGED";
+static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED";
+#endif // !XSTORE
 
 @implementation NPPreferencesWindowController
 
@@ -96,6 +110,29 @@
    
     if (self) {
         // Initialization code here.
+        
+#ifndef XSTORE
+        
+        NPDocumentController *documentController = [NSDocumentController sharedDocumentController];
+        [self addObserver:self
+               forKeyPath:@"registrationTabIndex"
+                  options:NSKeyValueObservingOptionNew
+                  context:KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED];
+        
+        self.registrationTabIndex = documentController.isCool;
+        
+        [documentController addObserver:self
+                             forKeyPath:@"isCool"
+                                options:NSKeyValueObservingOptionNew
+                                context:KVO_CONTEXT_IS_COOL_CHANGED];
+        
+        [[NSNotificationCenter defaultCenter] addObserver:self
+                                                 selector:@selector(versionCheckDidRun:)
+                                                     name:kVersionCheckNotification
+                                                   object:nil];
+        
+#endif // !XSTORE
+        
         // we bind these arrays to popups in the nib
 		self.unitsArray = @[@{@"title" : NSLocalizedString(@"Inches", @"Inches"), @"object" : @"Inches"},
                             @{@"title" : NSLocalizedString(@"Centimeters", @"Centimeters"), @"object" : @"Centimeters"},
@@ -161,6 +198,23 @@
     
 }
 
+- (void)dealloc
+{
+    
+#ifndef XSTORE
+    
+    // remove observations
+    [self removeObserver:self forKeyPath:@"registrationTabIndex"];
+    
+    id documentController = [NSDocumentController sharedDocumentController];
+    [documentController removeObserver:self forKeyPath:@"isCool"];
+    
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+    
+#endif // !XSTORE
+
+}
+
 - (void)windowDidLoad
 {
     // call super
@@ -198,14 +252,54 @@
 //                      options:NSKeyValueObservingOptionNew
 //                      context:KVO_CONTEXT_DEFAULT_COLOR_CHANGED];
 
-    // only 1 pane in dictionary
-	self.panesDictionary = [NSDictionary dictionaryWithObjectsAndKeys:
-                            self.generalPane, @"GeneralPane", nil];
+    
+#ifdef XSTORE
+	
+	// MacStore will not allow registration or update check
+	[[[self window] toolbar] removeItemAtIndex:1];
+	[[[self window] toolbar] removeItemAtIndex:1];
+	
+	// only 1 pane in dictionary
+	self.panesDictionary = @{@"GeneralPane": self.generalPane};
+    
+#else
+	
+	// 3 panes in dictionary
+	self.panesDictionary = @{kGeneralPane: self.generalPane,
+                             kUpdatesPane: self.updatesPane,
+                             kRegistrationPane: self.registrationPane};
+	
+//	NSString *updateStatusString;
+//    
+//	// not available for 10.5
+//	//[dateFormatter setDoesRelativeDateFormatting:YES];
+//	
+//	// the update pane
+//	NSDate *lastUpdateChekDate = [[SUUpdater sharedUpdater] lastUpdateCheckDate];
+//	if (lastUpdateChekDate) {
+//		// create a date formatter
+//		NSDateFormatter *dateFormatter = [[NSDateFormatter alloc] init];
+//		[dateFormatter setTimeStyle:NSDateFormatterShortStyle];
+//		[dateFormatter setDateStyle:NSDateFormatterLongStyle];
+//		updateStatusString = [NSString stringWithFormat:NSLocalizedString(@"Last update check run on %@", "Last update status"),
+//                              [dateFormatter stringFromDate:lastUpdateChekDate]];
+//		
+//		[dateFormatter release];
+//		
+//	} else {
+//		updateStatusString = NSLocalizedString(@"Update check never run", "Update check never run");
+//	}
+//    
+//	[updateStatus setStringValue:updateStatusString];
+    
+#endif
 
     // the selected prefs pane
 	[self selectPane:[userDefaults stringForKey:kSelectedPaneKey]];
 
 }
+
+#pragma mark - public methods
 
 - (void)selectPane:(NSString *)paneIdentifier
 {
@@ -225,6 +319,15 @@
 				setTitle:[selectedItem label]];
 	}
 	
+}
+
+#pragma mark - private methods
+
+- (NPDocumentController *)documentController
+{
+    
+    return [NSDocumentController sharedDocumentController];
+    
 }
 
 - (void)selectPane:(NSString *)paneIdentifier setTitle:(NSString *)title
@@ -280,6 +383,14 @@
 	
 }
 
+- (IBAction)panelSelected:(id)sender {
+	
+	[self selectPane:[sender itemIdentifier] setTitle:[sender label]];
+	
+}
+
+#pragma mark - Font panel methods
+
 - (void)changeDefaultFont:(NSFont *)newFont
 {
     
@@ -327,8 +438,6 @@
 
 }
 
-#pragma mark - Font panel methods
-
 - (NSUInteger)validModesForFontPanel:(NSFontPanel *)fontPanel
 {
     
@@ -371,12 +480,6 @@
     
 }
 
-- (IBAction)panelSelected:(id)sender {
-	
-	[self selectPane:[sender itemIdentifier] setTitle:[sender label]];
-	
-}
-
 - (IBAction)fontsPanelAction:(id)sender {
     
     if ([NSFontPanel sharedFontPanelExists]) {
@@ -416,6 +519,184 @@
 																						   forKey:kRulerUnitsKey]];
 	
 }
+
+#pragma mark - Registration pane methods
+
+- (NSString *)appName
+{
+	
+	// expose this for keypaths
+	NSString *name = [NSString stringWithFormat:@"%@ %@",
+                      [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"],
+                      [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"]];
+	
+	return name;
+	
+}
+
+#ifndef XSTORE
+
+- (void)versionCheckDidRun:(NSNotification *)aNotification
+{
+    
+    NSDictionary *versionDictionary = aNotification.userInfo;
+    
+    NSError *error = versionDictionary[kVersionCheckErrorKey];
+    if (error) {
+        self.updateDetails = [NSString stringWithFormat:@"%@ %@", error.localizedDescription, error.localizedFailureReason];
+    } else {
+        NSString *versionString = versionDictionary[kVersionCheckLastVersionKey];
+        if (versionString) {
+            self.updateDetails = [NSString stringWithFormat:NSLocalizedStringFromTable(@"New version %@ available.", @"Registration", @"New version available"), versionString];
+        } else {
+            versionString = nil;
+        }
+    }
+    
+}
+
+- (BOOL)registrationButtonEnabled
+{
+    
+    // unregister always enabled
+    if (self.registrationTabIndex) {
+        return YES;
+    }
+    
+    // remove spaces and dashes from the registration code
+    NSString *pref = [self.codeTextField.stringValue stringByReplacingOccurrencesOfString:@"-" withString:@""];
+    pref = [pref stringByReplacingOccurrencesOfString:@"" withString:@""];
+    
+    // enable register if there's an user name and a fitting code
+    return (self.nameTextField.stringValue.length > 0) && (pref.length == 13);
+    
+}
+
+- (NSString *)registrationButtonTitle
+{
+    
+    NSString *title = (self.registrationTabIndex ?
+                       NSLocalizedStringFromTable(@"Unregister This Copy", @"Registration", @"Unregister This Copy") :
+                       NSLocalizedStringFromTable(@"Register", @"Registration", @"Register"));
+
+    return title;
+            
+}
+
+- (NSString *)registrationButtonTip
+{
+    
+    NSString *tip = (self.registrationTabIndex ?
+                     NSLocalizedStringFromTable(@"Remove the registration license", @"Registration", @"Remove the registration license") :
+                     NSLocalizedStringFromTable(@"Register the application", @"Registration", @"Register the application"));
+
+    return tip;
+    
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
+{
+    
+    NSInteger intChange = [change[NSKeyValueChangeNewKey] integerValue];
+    
+    if (context == KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED) {
+        
+//        [self willChangeValueForKey:@"registrationButtonEnabled"];
+//        [self didChangeValueForKey:@"registrationButtonEnabled"];
+        
+//        if (intChange == 0) {
+//            
+////            self.registrationButtonTitle = NSLocalizedString(@"Register", @"Register");
+////            self.registrationButtonEnabled = self.registrationButtonEnabled = (self.nameTextField.stringValue.length > 0) && (self.codeTextField.stringValue.length >= 13);
+//            
+//        } else {
+//            
+//            self.registrationButtonTitle = NSLocalizedString(@"Unregister This Copy", @"Unregister This Copy");
+//            self.re @"Remove the registration license"
+//            self.registrationButtonEnabled = YES;
+//            
+//        }
+        
+    } else if (context == KVO_CONTEXT_IS_COOL_CHANGED) {
+        
+        self.registrationTabIndex = intChange;
+        
+    }
+    
+}
+
+- (IBAction)buy:(id)sender {
+
+    NPDocumentController *documentController = [self documentController];
+    
+    // make a dummy object
+    NPTagMessenger *messanger = [[NPTagMessenger alloc] init];
+    [messanger setTag:2];
+    [documentController openURL:messanger];
+    
+//	[[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:kSecureOrderFormUrl]];
+
+}
+
+- (IBAction)toggleCool:(id)sender {
+    
+    NPDocumentController *documentController = [self documentController];
+    
+    if (documentController.isCool) {
+        
+        [documentController unCool:sender];
+        
+    } else {
+        
+        if (![documentController coolWithDictionary:@{@"userName": self.nameTextField.stringValue,
+                                                      @"pref": self.codeTextField.stringValue}]) {
+            
+            [NSAlert showSheetModalForWindow:self.window
+                                     message:NSLocalizedStringFromTable(@"Registration code is invalid.", @"Registration", @"Invalid code")
+                             informativeText:NSLocalizedStringFromTable(@"Check that it is typed exactly as the one that was sent to you in the registration confirmation email.", @"Registration", @"Check code typing")
+                                  alertStyle:NSWarningAlertStyle
+                           cancelButtonTitle:nil
+                           otherButtonTitles:@[NSLocalizedString(@"OK", @"OK")]
+                      suppressionButtonTitle:nil
+                                   onDismiss:nil
+                                    onCancel:nil];
+            
+        }
+        
+    }
+    
+}
+
+- (void)controlTextDidChange:(NSNotification *)aNotification
+{
+    
+    [self willChangeValueForKey:@"registrationButtonEnabled"];
+    [self didChangeValueForKey:@"registrationButtonEnabled"];
+    
+//    self.registrationButtonEnabled = (self.nameTextField.stringValue.length > 0) && (self.codeTextField.stringValue.length >= 13);
+    
+}
+
++ (NSSet *)keyPathsForValuesAffectingValueForKey:(NSString *)key
+{
+    
+    NSPredicate *predicate = [NSPredicate predicateWithFormat:@"SELF IN %@", @[@"registrationButtonEnabled", @"registrationButtonTitle", @"registrationButtonTip"]];
+    
+    if ([predicate evaluateWithObject:key]) {
+        return [NSSet setWithObjects:@"registrationTabIndex", nil];
+    }
+    
+    return [super keyPathsForValuesAffectingValueForKey:key];
+    
+}
+
+//- (IBAction)checkVersion:(id)sender {
+//    
+//    [[self documentController] checkVersion:sender];
+//    
+//}
+
+#endif // !XStore
 
 #pragma mark - Window Delegate
 

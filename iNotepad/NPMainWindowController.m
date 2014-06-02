@@ -8,6 +8,7 @@
 
 #import "NPMainWindowController.h"
 #import "NSWindow+Additions.h"
+#import "NPDocumentController.h"
 #import "NPDocument.h"
 #import "NPCategoriesArrayController.h"
 #import "NPNotesArrayController.h"
@@ -618,6 +619,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 	[self.textSizeTool setMenuFormRepresentation:item];
     
+//    NSToolbarItem *toolBarItem = [self.window.toolbar itemForIdentifier:kShareToolIdentifier];
+//    NSButton *button = (NSButton *)toolBarItem.view;
+//    [button sendActionOn:NSLeftMouseDownMask];
+    
     // search scope stuff
     // set the allNotesCategory property of the scopebar controller
     self.searchScopeBarController.allNotesCategory = self.categoriesController.allNotesCategory;
@@ -1178,18 +1183,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                                                     defaultValue:nil
                                           inManagedObjectContext:self.prefsContext];
     
-    if (!rectString) {
-        // no rect string found, likely first open, just bail out
-        return;
-    }
-    
-    // get the rect from its string representation
-    NSRect rect = NSRectFromString(rectString);
-    float categoriesWidth = rect.size.width;
-    
-    if (categoriesWidth > 112) {
-        // width is more than minimum, retrieve the lists pane split view and set the first divider width
-        [self.listsSplitView setPosition:categoriesWidth ofDividerAtIndex:0];
+    if (rectString) {
+        // get the rect from its string representation
+        NSRect rect = NSRectFromString(rectString);
+        float categoriesWidth = rect.size.width;
+        
+        if (categoriesWidth > 112) {
+            // width is more than minimum, retrieve the lists pane split view and set the first divider width
+            [self.listsSplitView setPosition:categoriesWidth ofDividerAtIndex:0];
+        }
     }
     
     // now get the string representing the rect containing the notes list pane
@@ -1198,17 +1200,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                                           defaultValue:nil
                                 inManagedObjectContext:self.prefsContext];
     
-    if (!rectString) {
-        // no rect string found, something wrong, just bail out
-        return;
-    }
-
-    // get the rect from its string representation
-    rect = NSRectFromString(rectString);
-    float listsWidth = rect.size.width;
-    if (listsWidth > 112 + 150) {
-        // width is more than minimum, retrieve the main split view and set the first divider width
-       [self.splitView setPosition:listsWidth ofDividerAtIndex:0];
+    if (rectString) {        
+        // get the rect from its string representation
+        NSRect rect = NSRectFromString(rectString);
+        float listsWidth = rect.size.width;
+        if (listsWidth > 112 + 150) {
+            // width is more than minimum, retrieve the main split view and set the first divider width
+            [self.splitView setPosition:listsWidth ofDividerAtIndex:0];
+        }
     }
     
     // was the list collapsed?
@@ -2048,6 +2047,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	}
 	
 	if ([[theItem itemIdentifier] isEqualToString:kTextSizeToolIdentifier]) {
+        // enable size tools if Note text has focus
+		return focusOnNoteText;
+	}
+	
+	if ([[theItem itemIdentifier] isEqualToString:kShareToolIdentifier]) {
         // enable size tools if Note text has focus
 		return focusOnNoteText;
 	}
@@ -3170,6 +3174,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 #pragma mark - Text View delegate
 
+- (NSSharingServicePicker *)textView:(NSTextView *)textView
+        willShowSharingServicePicker:(NSSharingServicePicker *)servicePicker
+                            forItems:(NSArray *)items
+{
+    
+    NSLog(@"Items: %@", items);
+    
+    return servicePicker;
+    
+}
+
 - (void)textView:(NSTextView *)aTextView doubleClickedOnCell:(id < NSTextAttachmentCell >)cell inRect:(NSRect)cellFrame atIndex:(NSUInteger)charIndex
 {
     
@@ -3427,7 +3442,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 // note actions
 - (IBAction)addNote:(id)sender {
     
-    [self addEmptyNoteEditingName:YES];
+    if ([[self document] checkAddNoteRegistrationLimit:1]) {
+        
+        [self addEmptyNoteEditingName:YES];
+
+    }
     
 }
 
@@ -3472,7 +3491,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (IBAction)unlinkSelectedNotes:(id)sender
 {
     
-    [self.notesController UnlinkSelectedNotes:sender];
+    [self.notesController unlinkSelectedNotes:sender];
     
 }
 
@@ -3718,6 +3737,26 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	// use the standard tag for resizing text, we get the proper tag from a NSSegmentedControl category returning the tag of the clicked segment
     [[NSFontManager sharedFontManager] modifyFont:sender];
 	
+}
+
+- (IBAction)showSharingServicePicker:(id)sender
+{
+
+    NSAttributedString *selectedString = [self.noteTextView attributedSubstringFromRange:self.noteTextView.selectedRange];
+    
+    if (!selectedString) {
+        selectedString = [self.noteTextView attributedString];
+    }
+    
+    if (selectedString) {
+        
+        NSSharingServicePicker *sharingPicker = [[NSSharingServicePicker alloc] initWithItems:@[selectedString]];
+        
+//        NSView *view = [sender view];
+        [sharingPicker showRelativeToRect:[sender bounds] ofView:sender preferredEdge:NSMinYEdge];
+
+    }
+    
 }
 
 @end

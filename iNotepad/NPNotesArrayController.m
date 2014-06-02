@@ -655,10 +655,13 @@ const NSInteger kBatchCount = 15;
             double delayInSeconds = .0;
             dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
             dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-                [self.tableView editColumn:0
-                                       row:self.selectionIndex
-                                 withEvent:nil
-                                    select:YES];
+                // sanity check
+                if ([self indexValid:self.selectionIndex]) {
+                    [self.tableView editColumn:0
+                                           row:self.selectionIndex
+                                     withEvent:nil
+                                        select:YES];
+                }
             });
         }
 
@@ -1163,7 +1166,7 @@ const NSInteger kBatchCount = 15;
 
 }
 
-- (IBAction)UnlinkSelectedNotes:(id)sender
+- (IBAction)unlinkSelectedNotes:(id)sender
 {
     
     if ([self canRemove]) {
@@ -1260,7 +1263,7 @@ const NSInteger kBatchCount = 15;
             
             if ([[NSURL fileURLWithPath:obj] getResourceValue:&value
                                                        forKey:NSURLIsAliasFileKey
-                                                        error:NULL]) {
+                                                        error:nil]) {
                 if (value.boolValue) {
                     // it's an alias, needs to be resolved but sandbox doesn't like it
                     // so ignore this item

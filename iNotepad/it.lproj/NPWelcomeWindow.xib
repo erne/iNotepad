@@ -28,7 +28,7 @@
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                 <subviews>
                     <customView translatesAutoresizingMaskIntoConstraints="NO" id="fdS-O6-m4Z" customClass="NPGradientView">
-                        <rect key="frame" x="0.0" y="50" width="821" height="452"/>
+                        <rect key="frame" x="0.0" y="50.000000000000028" width="821" height="452"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                         <subviews>
                             <textField hidden="YES" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="0XK-ML-d29">
@@ -183,17 +183,17 @@
                                                     </tableColumns>
                                                     <connections>
                                                         <binding destination="jSl-By-J6e" name="content" keyPath="arrangedObjects" id="SJc-md-PXg"/>
-                                                        <binding destination="jSl-By-J6e" name="doubleClickArgument" keyPath="selectedObjects" id="ylu-6J-LBY">
+                                                        <binding destination="jSl-By-J6e" name="doubleClickArgument" keyPath="selectedObjects" id="xqB-om-Ke0">
                                                             <dictionary key="options">
-                                                                <string key="NSSelectorName">openSelectedNoteFiles:</string>
+                                                                <string key="NSSelectorName">openNoteFiles:</string>
+                                                            </dictionary>
+                                                        </binding>
+                                                        <binding destination="-2" name="doubleClickTarget" keyPath="self" previousBinding="xqB-om-Ke0" id="FCx-uK-qkE">
+                                                            <dictionary key="options">
+                                                                <string key="NSSelectorName">openNoteFiles:</string>
                                                             </dictionary>
                                                         </binding>
                                                         <binding destination="jSl-By-J6e" name="selectionIndexes" keyPath="selectionIndexes" previousBinding="SJc-md-PXg" id="lra-N2-Jcz"/>
-                                                        <binding destination="-2" name="doubleClickTarget" keyPath="self" previousBinding="ylu-6J-LBY" id="NT6-la-Wlu">
-                                                            <dictionary key="options">
-                                                                <string key="NSSelectorName">openSelectedNoteFiles:</string>
-                                                            </dictionary>
-                                                        </binding>
                                                         <outlet property="delegate" destination="-2" id="Fv6-73-n9y"/>
                                                     </connections>
                                                 </tableView>
@@ -222,7 +222,7 @@
                                 </constraints>
                             </customView>
                             <button verticalHuggingPriority="750" horizontalCompressionResistancePriority="125" translatesAutoresizingMaskIntoConstraints="NO" id="k63-5w-DfJ">
-                                <rect key="frame" x="50" y="128.00000000000003" width="386" height="83"/>
+                                <rect key="frame" x="50" y="128" width="386" height="83"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="smallSquare" title="Crea un nuovo blocco note" bezelStyle="smallSquare" image="BigAddNote" imagePosition="left" alignment="left" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="cDi-6S-Aaw" customClass="NPBigButtonCell">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -233,7 +233,7 @@
                                 </connections>
                             </button>
                             <button verticalHuggingPriority="750" horizontalCompressionResistancePriority="125" translatesAutoresizingMaskIntoConstraints="NO" id="xWE-kt-BDy">
-                                <rect key="frame" x="50" y="39.000000000000028" width="386" height="83"/>
+                                <rect key="frame" x="50" y="39" width="386" height="83"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="smallSquare" title="Primo utilizzo di iNotepad?" bezelStyle="smallSquare" image="BigHelp" imagePosition="left" alignment="left" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="cU0-jW-Kz3" customClass="NPBigButtonCell">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>

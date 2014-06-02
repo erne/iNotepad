@@ -136,7 +136,7 @@
 			[self.kQueue addPath:[fileURL path]];
 			
             // get the file attributes
-			NSDictionary *fileAttributes = [fileManager attributesOfItemAtPath:[fileURL path] error:NULL];
+			NSDictionary *fileAttributes = [fileManager attributesOfItemAtPath:[fileURL path] error:nil];
 			if (fileAttributes) {
                 // set the modification date
 				modificationDate = fileAttributes[NSFileModificationDate];

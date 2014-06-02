@@ -63,4 +63,6 @@
  */
 - (IBAction)setDefaultStyle:(id)sender;
 
+- (IBAction)showSharingServicePicker:(id)sender;
+
 @end

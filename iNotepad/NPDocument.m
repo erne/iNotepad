@@ -20,6 +20,8 @@
 #import "NPSavePanelController.h"
 #import "NSFileManager+Additions.h"
 
+#define	MAX_NOTES_LIMIT	8	// max notes allowed for unregistered app
+
 @interface NPDocument ()
 
 // Document handling
@@ -494,15 +496,29 @@ const NSInteger BATCH_COUNT = 15;
     return YES;
 }
 
+- (NSManagedObjectContext *)prefsContext
+{
+
+    if (!_prefsContext) {
+        // set up a context for preferences
+        _prefsContext = [[NSManagedObjectContext alloc] init];
+        [_prefsContext setPersistentStoreCoordinator:[self.managedObjectContext persistentStoreCoordinator]];
+        _prefsContext.undoManager = nil;
+    }
+    
+    return _prefsContext;
+    
+}
+
 - (BOOL)readFromURL:(NSURL *)absoluteURL ofType:(NSString *)typeName error:(NSError **)outError
 {
 
     if ([super readFromURL:absoluteURL ofType:typeName error:outError]) {
         
-        // set up a context for preferences
-        self.prefsContext = [[NSManagedObjectContext alloc] init];
-        [self.prefsContext setPersistentStoreCoordinator:[self.managedObjectContext persistentStoreCoordinator]];
-        self.prefsContext.undoManager = nil;
+//        // set up a context for preferences
+//        self.prefsContext = [[NSManagedObjectContext alloc] init];
+//        [self.prefsContext setPersistentStoreCoordinator:[self.managedObjectContext persistentStoreCoordinator]];
+//        self.prefsContext.undoManager = nil;
 
         // Security prefs
         self.requirePassword = [NPDocumentPreference prefBooleanForType:@"Security"
@@ -551,6 +567,54 @@ const NSInteger BATCH_COUNT = 15;
 {
     
     return (NPDocumentController *)[NSDocumentController sharedDocumentController];
+    
+}
+
+- (BOOL)checkAddNoteRegistrationLimit:(NSInteger)notesToAdd
+{
+    
+#ifndef XSTORE
+    
+    if (![[self documentController] isCool]) {
+        NSFetchRequest *request = [[NSFetchRequest alloc] initWithEntityName:@"Note"];
+        [request setPredicate:[NSPredicate predicateWithFormat:@"trashFlag = NO"]];
+
+        NSError * __autoreleasing error;
+        NSUInteger notesCount = [self.managedObjectContext countForFetchRequest:request
+                                                                     error:&error];
+        
+        if (notesCount + notesToAdd > MAX_NOTES_LIMIT) {
+            
+            NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
+            NSString *message = NSLocalizedStringFromTable(@"Add this feature", @"Registration", @"Add this feature");
+            NSString *infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page.", @"Registration", @"Add this feature message"), appName, appName];
+            [NSAlert showSheetModalForWindow:[self mainWindow]
+                                     message:message
+                             informativeText:infoString
+                                  alertStyle:NSWarningAlertStyle
+                           cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
+                           otherButtonTitles:@[[NSString stringWithFormat:NSLocalizedStringFromTable(@"Purchase %@…", @"Registration", @"Purchase button"), appName]]
+                      suppressionButtonTitle:nil
+                                   onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
+                                       
+                                       if (buttonIndex == 0) {
+                                           NPTagMessenger *messanger = [[NPTagMessenger alloc] init];
+                                           [[self documentController] openURL:messanger];
+                                       }
+                                       
+                                   }
+                                    onCancel:nil];
+            
+            return NO;
+            
+        }
+        
+    }
+    
+#endif //!XSTORE
+    
+    
+    return YES;
     
 }
 
@@ -1202,6 +1266,65 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	NSMutableArray *flattenedURLS = [[NSMutableArray alloc] initWithCapacity:[URLs count]];
 	
 	for (NSURL __strong *noteURL in URLs) {
+        
+        // URL approach
+        
+        // Retrieve whether a directory. From NSURLIsDirectoryKey
+        NSNumber *isDirectory;
+        [noteURL getResourceValue:&isDirectory forKey:NSURLIsDirectoryKey error:NULL];
+
+        if (isDirectory.boolValue) {
+            
+            NSDirectoryEnumerator *dirEnumerator = [fileManager enumeratorAtURL:noteURL
+                                                     includingPropertiesForKeys:@[NSURLIsDirectoryKey, NSURLIsAliasFileKey, NSURLFileResourceTypeKey]
+                                                                        options:NSDirectoryEnumerationSkipsHiddenFiles | NSDirectoryEnumerationSkipsPackageDescendants
+                                                                   errorHandler:nil];
+            
+            for (NSURL *URL in dirEnumerator) {
+                
+                NSNumber * __autoreleasing boolResult = @(NO);
+                
+                // filter out directories
+                [URL getResourceValue:&boolResult
+                               forKey:NSURLIsDirectoryKey
+                                error:nil];
+                
+                if (boolResult.boolValue) {
+                    continue;
+                }
+                
+                // filter out aliases since sandbox plays not nice with them
+                [URL getResourceValue:&boolResult
+                               forKey:NSURLIsAliasFileKey
+                                error:nil];
+                
+                if (boolResult.boolValue) {
+                    continue;
+                }
+                
+                NSString * __autoreleasing stringResult = nil;
+                
+                // filter out not regular files
+                [URL getResourceValue:&stringResult
+                               forKey:NSURLFileResourceTypeKey
+                                error:nil];
+                
+                if (stringResult != NSURLFileResourceTypeRegular) {
+                    continue;
+                }
+                
+                // at last add the file to the array to process
+                [flattenedURLS addObject:URL];
+                
+            }
+            
+        } else {
+            
+            // it is a file, add it to the list
+            [flattenedURLS addObject:noteURL];
+            
+        }
+
 		
         // alias check removed, left to caller
 //        NSError * __autoreleasing error = nil;
@@ -1248,83 +1371,82 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 //            NSLog(@"Error getting alias resource for file '%@': %@", noteURL.path, error.localizedDescription);
 //            continue;
 //        }
-
         
 		// start assuming it's not a folder
-		BOOL isDirectory = NO;
-		
-		NSString *notePath = [noteURL path];
-		
-        // make sure the file exists
-        // this file manager method will tell if it's a folder even if it's actually a symbolic link pointing to a folder
-		if ([fileManager fileExistsAtPath:notePath isDirectory:&isDirectory]) {
-			NSError * __autoreleasing error = nil;
-			
-			// get the file's attributes
-			NSDictionary *fileAttributes = [fileManager attributesOfItemAtPath:notePath error:&error];
-			if (error) {
-				// an error occurred, so skip this item
-				continue;
-			}
-			
-			if ([fileAttributes fileType] == NSFileTypeSymbolicLink) {
-                
-				// got some symbolic link so let's get the original item
-				notePath = [fileManager destinationOfSymbolicLinkAtPath:notePath error:&error];
-				if (error) {
-					// an error occurred, so skip this item
-					continue;
-				}
-				// set the URL to original item
-				noteURL = [NSURL URLWithString:[notePath stringByAddingPercentEscapesUsingEncoding:NSUTF8StringEncoding]];
-                
-			}
-            
-			if (isDirectory && ![[NSWorkspace sharedWorkspace] isFilePackageAtPath:notePath]) {
-				// scan a directory but not a file package
-				NSArray *directoryContents = [fileManager contentsOfDirectoryAtPath:notePath error:&error];
-				if (error) {
-					// an error occurred, so skip this item
-					continue;
-				}
-				for (NSString __strong *containedNote in directoryContents) {
-					error = nil;
-					isDirectory = NO;
-					containedNote = [notePath stringByAppendingPathComponent:containedNote];
-					if ([fileManager fileExistsAtPath:containedNote isDirectory:&isDirectory]) {
-						if ([NPGlobalConstants fileIsInvisibleAtPath:containedNote]) {
-							continue;
-						}
-						if (!isDirectory
-							|| [[NSWorkspace sharedWorkspace] isFilePackageAtPath:containedNote]) {  // don't go too deep into folders but try to work with packages
-							fileAttributes = [fileManager attributesOfItemAtPath:containedNote error:&error];
-							if (error) {
-								// an error occurred, so skip this item
-								continue;
-							}
-							if ([fileAttributes fileType] == NSFileTypeSymbolicLink) {
-								containedNote = [fileManager destinationOfSymbolicLinkAtPath:containedNote error:&error];
-								if (error) {
-									// an error occurred, so skip this item
-									continue;
-								}
-							}
-							
-							// at last add the file to the array to process
-							[flattenedURLS addObject:[NSURL fileURLWithPath:containedNote]];
-                            
-						}
-					}
-				}
-				
-			} else {
-				
-				// at last add the file to the array to process
-				[flattenedURLS addObject:noteURL];
-				
-			}
-			
-		}
+//		BOOL isDirectory = NO;
+//		
+//		NSString *notePath = [noteURL path];
+//		
+//        // make sure the file exists
+//        // this file manager method will tell if it's a folder even if it's actually a symbolic link pointing to a folder
+//		if ([fileManager fileExistsAtPath:notePath isDirectory:&isDirectory]) {
+//			NSError * __autoreleasing error = nil;
+//			
+//			// get the file's attributes
+//			NSDictionary *fileAttributes = [fileManager attributesOfItemAtPath:notePath error:&error];
+//			if (error) {
+//				// an error occurred, so skip this item
+//				continue;
+//			}
+//			
+//			if ([fileAttributes fileType] == NSFileTypeSymbolicLink) {
+//                
+//				// got some symbolic link so let's get the original item
+//				notePath = [fileManager destinationOfSymbolicLinkAtPath:notePath error:&error];
+//				if (error) {
+//					// an error occurred, so skip this item
+//					continue;
+//				}
+//				// set the URL to original item
+//				noteURL = [NSURL URLWithString:[notePath stringByAddingPercentEscapesUsingEncoding:NSUTF8StringEncoding]];
+//                
+//			}
+//            
+//			if (isDirectory && ![[NSWorkspace sharedWorkspace] isFilePackageAtPath:notePath]) {
+//				// scan a directory but not a file package
+//				NSArray *directoryContents = [fileManager contentsOfDirectoryAtPath:notePath error:&error];
+//				if (error) {
+//					// an error occurred, so skip this item
+//					continue;
+//				}
+//				for (NSString __strong *containedNote in directoryContents) {
+//					error = nil;
+//					isDirectory = NO;
+//					containedNote = [notePath stringByAppendingPathComponent:containedNote];
+//					if ([fileManager fileExistsAtPath:containedNote isDirectory:&isDirectory]) {
+//						if ([NPGlobalConstants fileIsInvisibleAtPath:containedNote]) {
+//							continue;
+//						}
+//						if (!isDirectory
+//							|| [[NSWorkspace sharedWorkspace] isFilePackageAtPath:containedNote]) {  // don't go too deep into folders but try to work with packages
+//							fileAttributes = [fileManager attributesOfItemAtPath:containedNote error:&error];
+//							if (error) {
+//								// an error occurred, so skip this item
+//								continue;
+//							}
+//							if ([fileAttributes fileType] == NSFileTypeSymbolicLink) {
+//								containedNote = [fileManager destinationOfSymbolicLinkAtPath:containedNote error:&error];
+//								if (error) {
+//									// an error occurred, so skip this item
+//									continue;
+//								}
+//							}
+//							
+//							// at last add the file to the array to process
+//							[flattenedURLS addObject:[NSURL fileURLWithPath:containedNote]];
+//                            
+//						}
+//					}
+//				}
+//				
+//			} else {
+//				
+//				// at last add the file to the array to process
+//				[flattenedURLS addObject:noteURL];
+//				
+//			}
+//			
+//		}
 		
 	}
 	
@@ -1345,6 +1467,11 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     if (!URLs) {
         return;
     }
+    
+    if (![self checkAddNoteRegistrationLimit:URLs.count]) {
+        return;
+    }
+    
     if (!categories) {
         categories = [[NSArray alloc] init];
     }
@@ -1542,7 +1669,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	// set up the file wrapper
 	NSFileWrapper *noteFile = [stringToExport fileWrapperFromRange:NSMakeRange(0, [stringToExport length])
 												documentAttributes:attributes
-															 error:NULL];
+															 error:nil];
 	
 	if ([type isEqualToString:NSHTMLTextDocumentType] && [noteFile isDirectory]) {
 		// html exporter will create a folder wrapper with all eventual attachments files in it
@@ -1571,7 +1698,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	return [noteFile writeToURL:noteURL
 						options:NSFileWrapperWritingAtomic
 			originalContentsURL:nil
-						  error:NULL];
+						  error:nil];
 	
 }
 
@@ -1633,7 +1760,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 		attributedString = [[NSAttributedString alloc] initWithData:data
                                                             options:attributes
                                                  documentAttributes:NULL
-                                                              error:NULL];
+                                                              error:nil];
 		
 	}
     
@@ -1676,10 +1803,16 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 		
 		NSURL *exportedNoteURL = nil;
 		NSFileManager *fileManager = [[NSFileManager alloc] init];
-		BOOL isDirectory = NO;
-
-		if ([fileManager fileExistsAtPath:[noteURL path] isDirectory:&isDirectory] && isDirectory) {
-			
+        
+        // URL approach
+        NSNumber * __autoreleasing boolResult = @(NO);
+        
+        // filter out directories
+        [noteURL getResourceValue:&boolResult
+                           forKey:NSURLIsDirectoryKey
+                            error:nil];
+        
+        if (boolResult.boolValue) {
             
 			// get a name for the file
 			noteName = note.noteTitle;
@@ -1687,14 +1820,14 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 				// add the extension if we got one
 				noteName = [noteName stringByAppendingPathExtension:ext];
 			}
-
+            
             // get an unique name for the file
             noteName = [fileManager uniqueFileName:noteName forPath:[noteURL path]];
 			
 			// build an URL for the file
             NSString *notePath = [noteURL.path stringByAppendingPathComponent:noteName];
             exportedNoteURL = [NSURL fileURLWithPath:notePath isDirectory:NO];
-            
+
 		} else {
 			
 			// we already have a valid URL for the file
@@ -1702,6 +1835,33 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 			exportedNoteURL = noteURL;
 			
 		}
+
+        
+//		BOOL isDirectory = NO;
+//
+//		if ([fileManager fileExistsAtPath:[noteURL path] isDirectory:&isDirectory] && isDirectory) {
+//            
+//			// get a name for the file
+//			noteName = note.noteTitle;
+//			if (ext) {
+//				// add the extension if we got one
+//				noteName = [noteName stringByAppendingPathExtension:ext];
+//			}
+//
+//            // get an unique name for the file
+//            noteName = [fileManager uniqueFileName:noteName forPath:[noteURL path]];
+//			
+//			// build an URL for the file
+//            NSString *notePath = [noteURL.path stringByAppendingPathComponent:noteName];
+//            exportedNoteURL = [NSURL fileURLWithPath:notePath isDirectory:NO];
+//            
+//		} else {
+//			
+//			// we already have a valid URL for the file
+//			noteName = [[noteURL path] lastPathComponent];
+//			exportedNoteURL = noteURL;
+//			
+//		}
 		
 		if (![self exportString:attributedString
                           toURL:exportedNoteURL

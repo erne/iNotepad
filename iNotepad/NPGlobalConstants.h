@@ -58,6 +58,20 @@ typedef NS_ENUM(NSUInteger, searchScope) {
     searchScopeAll = 1   // search in all notes
 };
 
+// links
+/*!
+ Web address of Apimac.
+ */
+extern NSString * const kApimacSiteUrl;
+/*!
+ Web address of Apimac Support page.
+ */
+extern NSString * const kHelpUrl;
+/*!
+ Web address of Apimac Store.
+ */
+extern NSString * const kSecureOrderFormUrl;
+
 // Notes handling
 /*!
  Default title for an empty note with no name.
@@ -115,6 +129,10 @@ extern NSString * const kTextSizeToolIdentifier;
  Identifier for the toolbar item used to handle the spell checker panel.
  */
 extern NSString * const kSpellCheckToolIdentifier;
+/*!
+ Identifier for the toolbar item used to handle the share panel.
+ */
+extern NSString * const kShareToolIdentifier;
 
 // Notes List handling
 /*!
@@ -131,6 +149,18 @@ extern NSString * const kNoteCreatedColumnIdentifier;
 extern NSString * const kNoteModifiedColumnIdentifier;
 
 // Preferences constants
+/*!
+ Key for the preferences general pane identifier.
+ */
+extern NSString * const kGeneralPane;
+/*!
+ Key for the preferences updates pane identifier.
+ */
+extern NSString * const kUpdatesPane;
+/*!
+ Key for the preferences registration pane identifier.
+ */
+extern NSString * const kRegistrationPane;
 /*!
  Key for the preferences number value recording how many times the application has been run.
  */
@@ -187,6 +217,20 @@ extern NSString * const kExportFileEncodingKey;
  Key for the preferences bool value determining if the user wants an extension to be added by default for the Note plain text export.
  */
 extern NSString * const kExportAddExtensionKey;
+
+#ifndef XSTORE
+
+/*!
+ Key for the preferences bool value determining if the user wants to enable the automatic version check feature.
+ */
+extern NSString * const kAutoCheckForUpdates;
+/*!
+ Key for the preferences date value storing when check for updates was last performed.
+ */
+extern NSString * const kLastUpdatesCheck;
+
+
+#endif // !XSTORE
 
 /*!
  Class method to check whether the passed regex syntax is valid.
