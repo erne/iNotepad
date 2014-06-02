@@ -539,16 +539,23 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
 - (void)versionCheckDidRun:(NSNotification *)aNotification
 {
     
+    // get the version dictionary
     NSDictionary *versionDictionary = aNotification.userInfo;
     
+    // look for an error object in it
     NSError *error = versionDictionary[kVersionCheckErrorKey];
     if (error) {
+        // error found, store its info into the update details property bound to the details text view
         self.updateDetails = [NSString stringWithFormat:@"%@ %@", error.localizedDescription, error.localizedFailureReason];
     } else {
+        // no error, a new version has been found
+        // get its version number
         NSString *versionString = versionDictionary[kVersionCheckLastVersionKey];
         if (versionString) {
+            // use it to build a string to be stored into the update details property bound to the details text view
             self.updateDetails = [NSString stringWithFormat:NSLocalizedStringFromTable(@"New version %@ available.", @"Registration", @"New version available"), versionString];
         } else {
+            // just in case no version string was found
             versionString = nil;
         }
     }

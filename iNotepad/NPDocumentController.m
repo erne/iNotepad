@@ -375,7 +375,30 @@ NSString * const kApplicationFolderName = @"iNotepad";
 - (IBAction)checkVersion:(id)sender
 {
     
+    if ([sender isKindOfClass:[NSMenuItem class]]) {
+        [[NPVersionCheck sharedInstance] setDelegate:(id<kVersionCheckDelegate>)self];
+    }
     [[NPVersionCheck sharedInstance] checkVersion];
+    
+}
+
+// kVersionCheckDelegate rquired method
+- (void)versionCheckCompleteNotification:(NSNotification *)aNotification{
+    
+    // get the version dictionary
+    NSDictionary *versionDictionary = aNotification.userInfo;
+    
+    // look for an error object in it
+    NSError *error = versionDictionary[kVersionCheckErrorKey];
+    if (error) {
+        // error found, display it in an alert
+        NSAlert *alert = [NSAlert alertWithError:error];
+        alert.informativeText = error.localizedFailureReason;
+        [alert runModal];
+    }
+    
+    // job done, make sure to remove us as delegate of the kCheckVersion shared instance
+    [[NPVersionCheck sharedInstance] setDelegate:nil];
     
 }
 

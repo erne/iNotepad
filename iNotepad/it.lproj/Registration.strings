@@ -36,6 +36,9 @@
 /* Check code typing */
 "Check that it is typed exactly as the one that was sent to you in the registration confirmation email." = "Verifica che sia digitato esattamente come quello che ti è stato inviato nella email di conferma della registrazione.";
 
+/* Version check failed */
+"Version check failed." = "Verifica aggiornamenti non riuscita.";
+
 /* Cannot parse update data */
 "Cannot parse update data." = "Dati aggiornamento non processabili.";
 

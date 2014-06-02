@@ -36,6 +36,9 @@
 /* Check code typing */
 "Check that it is typed exactly as the one that was sent to you in the registration confirmation email." = "Check that it is typed exactly as the one that was sent to you in the registration confirmation email.";
 
+/* Version check failed */
+"Version check failed." = "Version check failed.";
+
 /* Cannot parse update data */
 "Cannot parse update data." = "Cannot parse update data.";
 

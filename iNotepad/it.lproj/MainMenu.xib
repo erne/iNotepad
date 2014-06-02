@@ -3149,6 +3149,14 @@
 					<int key="connectionID">851</int>
 				</object>
 				<object class="IBConnectionRecord">
+					<object class="IBActionConnection" key="connection">
+						<string key="label">openURL:</string>
+						<reference key="source" ref="248164877"/>
+						<reference key="destination" ref="613900272"/>
+					</object>
+					<int key="connectionID">852</int>
+				</object>
+				<object class="IBConnectionRecord">
 					<object class="IBBindingConnection" key="connection">
 						<string key="label">enabled: currentDocument.mainWindowController.notesController.canAdd</string>
 						<reference key="source" ref="353339496"/>
@@ -5021,7 +5029,7 @@
 			<nil key="activeLocalization"/>
 			<dictionary class="NSMutableDictionary" key="localizations"/>
 			<nil key="sourceID"/>
-			<int key="maxID">851</int>
+			<int key="maxID">852</int>
 		</object>
 		<object class="IBClassDescriber" key="IBDocument.Classes">
 			<array class="NSMutableArray" key="referencedPartialClassDescriptions">
@@ -5152,6 +5160,7 @@
 				</object>
 				<object class="IBPartialClassDescription">
 					<string key="className">NPDocument</string>
+					<string key="superclassName">NPWrappedPersistentDocument</string>
 					<dictionary class="NSMutableDictionary" key="actions">
 						<string key="importNotes:">id</string>
 						<string key="toggleInfoPanel:">id</string>
@@ -5792,6 +5801,14 @@
 					<object class="IBClassDescriptionSource" key="sourceIdentifier">
 						<string key="majorKey">IBProjectSource</string>
 						<string key="minorKey">./Classes/NPTextView.h</string>
+					</object>
+				</object>
+				<object class="IBPartialClassDescription">
+					<string key="className">NPWrappedPersistentDocument</string>
+					<string key="superclassName">NSPersistentDocument</string>
+					<object class="IBClassDescriptionSource" key="sourceIdentifier">
+						<string key="majorKey">IBProjectSource</string>
+						<string key="minorKey">./Classes/NPWrappedPersistentDocument.h</string>
 					</object>
 				</object>
 				<object class="IBPartialClassDescription">
