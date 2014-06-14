@@ -112,6 +112,8 @@ NPTableManagedObjectsArrayController subclass managing an array of NPNote object
       keepSelection:(BOOL)keepSelection
               error:(NSError * __autoreleasing *)error;
 
+- (void)resetFilter;
+
 // actions
 /*!
  Action method to remove the relationship between the selected Note objects and the Category objects selected in the Category controller

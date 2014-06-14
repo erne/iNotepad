@@ -1390,10 +1390,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // preferences not inited yet, just ignore the event
         return;
     }
+
+    // beware, the selectedNoteChanged will set the lastSelectedNote object as appropriate and MUST be always called here
+    BOOL selectedNoteChanged = [self selectedNoteChanged];
     
-    if (!self.searchInProgress && ![self selectedNoteChanged]) {
+    if (!selectedNoteChanged && !self.searchInProgress) {
         // ignore the event if the new selection relates to the same note object selected before
         // but don't ignore it if there's some search in progress since we may need to change the selected text range and give a visual feedback
+        // just make sure to handle the scope bar
+        [self handleScopeBarWithRange:self.noteTextView.selectedRange];
         return;
     }
     
@@ -1469,9 +1474,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // make sure to refresh the notes list
     // this call will also remove any note added to the notesToIncludeInFilter array of the Notes controller
-    if (!self.searchInProgress) {
-        [self filterNotes:self.searchString keepSelection:YES];
-    }
+//    if (!self.searchInProgress) {
+//        [self filterNotes:self.searchString keepSelection:YES];
+//    }
     
     
     // make sure the scopebar interface reflects the category selection
@@ -2149,9 +2154,18 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)resetSearchIgnoringString:(BOOL)ignoreString{
     
     if (!ignoreString) {
+        // clear the search string
         self.searchString = @"";
+        // clear the filter in the Notes controller
+        [self.notesController resetFilter];
     }
+    
+    // always clear the notes to be temporarily included in filter
+    [self.notesController.notesToIncludeInFilter removeAllObjects];
+    
+    // this assignment will trigger notes refreshing
     self.searchScope = searchScopeCurrent;
+    
     self.storedSearchScope = searchScopeCurrent;
     
 //    [self saveSearchPreferences];
@@ -2788,7 +2802,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // controller couldn't perform the selection and we have a search filter in place
         // try to locate the wanted notes removing the search filter
         [self resetSearchIgnoringString:NO];
-        [self filterNotes:self.searchString keepSelection:NO];
         // try again
         success = [self.notesController selectObjects:notes scrollingToSelection:scrollToSelection];
     }

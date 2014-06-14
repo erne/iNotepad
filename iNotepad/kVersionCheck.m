@@ -108,19 +108,26 @@ NSString * const kVersionCheckErrorKey = @"error";
             
             // get the current app version
             NSString *appVersionString = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
-            // convert it into a number
-            NSInteger appVersionNumber = [[appVersionString stringByReplacingOccurrencesOfString:@"." withString:@""] integerValue];
+//            // convert it into a number
+//            NSInteger appVersionNumber = [[appVersionString stringByReplacingOccurrencesOfString:@"." withString:@""] integerValue];
 
             /* temporary test !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             appVersionNumber = 700;
+            appVersionString = @"10.9.10";
              */
+
             
             // get the latest app version found in the versions file
             NSString *lastAppVersionString = self.versionDictionary[@"lastVersion"];
-            // convert it into a number
-            NSInteger lastAppVersionNumber = [[lastAppVersionString stringByReplacingOccurrencesOfString:@"." withString:@""] integerValue];
-            
-            if (appVersionNumber < lastAppVersionNumber) {
+//            // convert it into a number
+//            NSInteger lastAppVersionNumber = [[lastAppVersionString stringByReplacingOccurrencesOfString:@"." withString:@""] integerValue];
+ 
+            /* temporary test !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+             lastAppVersionString = @"10.10.0";
+             */
+
+            if ([lastAppVersionString compare:appVersionString
+                                      options:NSNumericSearch] == NSOrderedDescending) {
                 // our app has got an update, tell it to the world
                 [self updateAvailable];
                 

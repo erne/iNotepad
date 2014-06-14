@@ -954,6 +954,17 @@ const NSInteger kBatchCount = 15;
     
 }
 
+- (void)resetFilter
+{
+    
+    // reset the filter to default
+    NSPredicate *filterPredicate = [NSPredicate predicateWithFormat:@"trashFlag = NO OR (self IN %@)", self.notesToIncludeInFilter];
+
+    // set the new filter
+    self.filterPredicate = filterPredicate;
+
+}
+
 #pragma mark - import handling
 
 // private

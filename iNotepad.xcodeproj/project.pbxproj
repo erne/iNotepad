@@ -35,6 +35,7 @@
 		1036A5B217FA276F00E1663A /* NPBigButtonCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 1036A5B117FA276F00E1663A /* NPBigButtonCell.m */; };
 		1036A5BB17FA298400E1663A /* UKMainThreadProxy.m in Sources */ = {isa = PBXBuildFile; fileRef = 1036A5BA17FA298400E1663A /* UKMainThreadProxy.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
 		1038912B18798143007F3769 /* RVNReceiptValidation.m in Sources */ = {isa = PBXBuildFile; fileRef = 1038912A18798143007F3769 /* RVNReceiptValidation.m */; };
+		103D5CAB19444F9E00233F3D /* NPSharewareReminderWindow.xib in Resources */ = {isa = PBXBuildFile; fileRef = 103D5CAD19444F9E00233F3D /* NPSharewareReminderWindow.xib */; };
 		103DF9D71854DD85001FBBA5 /* NPMessageWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 103DF9D51854DD85001FBBA5 /* NPMessageWindowController.m */; };
 		103DF9DB1854E730001FBBA5 /* LicenseAgreement.rtf in Resources */ = {isa = PBXBuildFile; fileRef = 103DF9DA1854E730001FBBA5 /* LicenseAgreement.rtf */; };
 		10429A70193B39E5004E6E0F /* NPMouseDownActionButton.m in Sources */ = {isa = PBXBuildFile; fileRef = 10429A6F193B39E5004E6E0F /* NPMouseDownActionButton.m */; };
@@ -161,7 +162,6 @@
 		106B9F0917DC5DCF000D6276 /* NPInfoPanelController.m in Sources */ = {isa = PBXBuildFile; fileRef = 106B9F0717DC5DCF000D6276 /* NPInfoPanelController.m */; };
 		106B9F0A17DC5DCF000D6276 /* NPInfoPanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = 106B9F0817DC5DCF000D6276 /* NPInfoPanel.xib */; };
 		106F3F2E1932455B00333066 /* NPSharewareReminderWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 106F3F2C1932455B00333066 /* NPSharewareReminderWindowController.m */; };
-		106F3F2F1932455B00333066 /* NPSharewareReminderWindow.xib in Resources */ = {isa = PBXBuildFile; fileRef = 106F3F2D1932455B00333066 /* NPSharewareReminderWindow.xib */; };
 		106F3F311933483900333066 /* NPVersionCheckDateValueTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 1015F9D6192A0F640066326D /* NPVersionCheckDateValueTransformer.m */; };
 		1070541D16EDF494005749A8 /* NPMainWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 1070541C16EDF494005749A8 /* NPMainWindowController.m */; };
 		107662D017F97CB50021B942 /* SplashImages.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 107662CF17F97CB50021B942 /* SplashImages.xcassets */; };
@@ -301,6 +301,8 @@
 		1036A5BA17FA298400E1663A /* UKMainThreadProxy.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = UKMainThreadProxy.m; sourceTree = "<group>"; };
 		1038912A18798143007F3769 /* RVNReceiptValidation.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = RVNReceiptValidation.m; sourceTree = "<group>"; };
 		1038912C18798167007F3769 /* RVNReceiptValidation.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RVNReceiptValidation.h; sourceTree = "<group>"; };
+		103D5CAC19444F9E00233F3D /* en */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = en; path = en.lproj/NPSharewareReminderWindow.xib; sourceTree = "<group>"; };
+		103D5CAE19444FA000233F3D /* it */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = it; path = it.lproj/NPSharewareReminderWindow.xib; sourceTree = "<group>"; };
 		103DF9D41854DD85001FBBA5 /* NPMessageWindowController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPMessageWindowController.h; sourceTree = "<group>"; };
 		103DF9D51854DD85001FBBA5 /* NPMessageWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPMessageWindowController.m; sourceTree = "<group>"; };
 		103DF9DA1854E730001FBBA5 /* LicenseAgreement.rtf */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.rtf; path = LicenseAgreement.rtf; sourceTree = "<group>"; };
@@ -334,7 +336,6 @@
 		106B9F0817DC5DCF000D6276 /* NPInfoPanel.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = NPInfoPanel.xib; sourceTree = "<group>"; };
 		106F3F2B1932455B00333066 /* NPSharewareReminderWindowController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPSharewareReminderWindowController.h; sourceTree = "<group>"; };
 		106F3F2C1932455B00333066 /* NPSharewareReminderWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPSharewareReminderWindowController.m; sourceTree = "<group>"; };
-		106F3F2D1932455B00333066 /* NPSharewareReminderWindow.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = NPSharewareReminderWindow.xib; sourceTree = "<group>"; };
 		1070541B16EDF494005749A8 /* NPMainWindowController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPMainWindowController.h; sourceTree = "<group>"; };
 		1070541C16EDF494005749A8 /* NPMainWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPMainWindowController.m; sourceTree = "<group>"; };
 		107662CF17F97CB50021B942 /* SplashImages.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = SplashImages.xcassets; path = ../iNotepad/SplashImages.xcassets; sourceTree = "<group>"; };
@@ -607,7 +608,7 @@
 			children = (
 				106F3F2B1932455B00333066 /* NPSharewareReminderWindowController.h */,
 				106F3F2C1932455B00333066 /* NPSharewareReminderWindowController.m */,
-				106F3F2D1932455B00333066 /* NPSharewareReminderWindow.xib */,
+				103D5CAD19444F9E00233F3D /* NPSharewareReminderWindow.xib */,
 			);
 			name = "Shareware Reminder";
 			sourceTree = "<group>";
@@ -1152,7 +1153,7 @@
 				107662D617F981140021B942 /* ListsImages.xcassets in Resources */,
 				10C49CD8185E2153005E4FAF /* iNotepad.Help in Resources */,
 				107662DA17F982DE0021B942 /* WindowImages.xcassets in Resources */,
-				106F3F2F1932455B00333066 /* NPSharewareReminderWindow.xib in Resources */,
+				103D5CAB19444F9E00233F3D /* NPSharewareReminderWindow.xib in Resources */,
 				10D60190176F12DB0057DBBA /* NPProgressPanelController.xib in Resources */,
 				1012E795190A58A900D7160E /* NPSaveAccessory.xib in Resources */,
 				10A6A3ED190568E000747DE7 /* Localizable.strings in Resources */,
@@ -1460,6 +1461,15 @@
 				1012E7A4190A5E2500D7160E /* it */,
 			);
 			name = Acknowledgments.rtf;
+			sourceTree = "<group>";
+		};
+		103D5CAD19444F9E00233F3D /* NPSharewareReminderWindow.xib */ = {
+			isa = PBXVariantGroup;
+			children = (
+				103D5CAC19444F9E00233F3D /* en */,
+				103D5CAE19444FA000233F3D /* it */,
+			);
+			name = NPSharewareReminderWindow.xib;
 			sourceTree = "<group>";
 		};
 		10429A7A193B7293004E6E0F /* Registration.strings */ = {
