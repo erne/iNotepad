@@ -21,6 +21,15 @@
 - (NSLayoutConstraint *)superviewConstraintForView:(NSView *)view withAttribute:(NSLayoutAttribute)attribute;
 
 /*!
+ This method will retrieve the requested layout constraint applied to the passed view.
+ @param view
+ The view whose constraints we're interested to.
+ @param withAttribute
+ The constraint attribute we're interested to.
+ */
+- (NSLayoutConstraint *)ConstraintForView:(NSView *)view withAttribute:(NSLayoutAttribute)attribute;
+
+/*!
  Private method to show the scope bar animating it if requested.
  @param animate
  YES if we want to animate the process.
@@ -81,6 +90,11 @@
  Used to hold the list of subviews that can be safely hidden, such as labels.
  */
 @property NSMutableArray *disposableItems;
+
+/*!
+ Used to hold a dictionary with the hidden subviews identifier as keys and their previous widths as value.
+ */
+@property NSMutableDictionary *disposedItemsWidths;
 
 /*!
  The animation that will hide/show the Scope bar.
@@ -204,6 +218,22 @@
                 // the attribute matches
                 return constraint;
             }
+        }
+    }
+    
+    return nil;
+    
+}
+
+- (NSLayoutConstraint *)ConstraintForView:(NSView *)view withAttribute:(NSLayoutAttribute)attribute
+{
+    
+    // get the view constraints
+    NSArray *constraints = view.constraints;
+    for (NSLayoutConstraint *constraint in constraints) {
+        if (constraint.firstAttribute == attribute) {
+            // the attribute matches
+            return constraint;
         }
     }
     
@@ -601,12 +631,42 @@
 			// we are short of space so get rid of disposable items
 			if (![view isHidden]) {
 				// we can hide this view
-				NSRect frame = [view frame];
+                
+                // create a dictionary to hold the disposed items widths if needed
+                if (!self.disposedItemsWidths) {
+                    self.disposedItemsWidths = [NSMutableDictionary dictionaryWithCapacity:self.disposableItems.count];
+                }
+                
+                // declare a var for width
+                NSInteger width = NSWidth(view.bounds);
+                
+                // try to get the width constraint
+                NSLayoutConstraint *widthConstraint = [self ConstraintForView:view
+                                                                withAttribute:NSLayoutAttributeWidth];
+                
+                if (widthConstraint) {
+                    width = widthConstraint.constant;  //NSWidth(view.bounds);
+                }
+
+                // add or update a proper dictionary entry
+                self.disposedItemsWidths[view.identifier] = @(width);
+                
+                // animate the width to 0
+                if (widthConstraint) {
+                    [widthConstraint.animator setConstant:0];
+                } else {
+                    [view.animator setFrameSize:NSMakeSize(0, NSHeight(view.bounds))];
+                }
+
                 // update the required minimum width
-				self.subviewsMinimumWidth = self.subviewsMinimumWidth - (frame.size.width + ITEMS_PADDING);
+				self.subviewsMinimumWidth = self.subviewsMinimumWidth - (width + ITEMS_PADDING);
+                
+                // hide the view
 				[view setHidden:YES];
+                
                 // update count of hidden items
 				self.hiddenCount++;
+                
 			}
 		}
 	}
@@ -621,16 +681,30 @@
 	for (NSInteger i = count; i > 0; i--) {
 		NSView *disposableView = self.disposableItems[i - 1];
 		if ([disposableView isHidden]) {
+            // get the scope bar width
 			NSUInteger barWidth = self.frame.size.width;
-			if (barWidth > self.subviewsMinimumWidth + disposableView.frame.size.width + ITEMS_PADDING) {
+            // get the hidden view stored width
+            NSInteger width = [self.disposedItemsWidths[disposableView.identifier] integerValue];
+			if (barWidth > self.subviewsMinimumWidth + width + ITEMS_PADDING) {
 				// we got room for this item
 				for (NSView *view in [self subviews]) {
 					if (view == disposableView) {
-						NSRect frame = view.frame;
                         // update the required minimum width
-						self.subviewsMinimumWidth = self.subviewsMinimumWidth + frame.size.width + ITEMS_PADDING;
+						self.subviewsMinimumWidth = self.subviewsMinimumWidth + width + ITEMS_PADDING;
+                        
                         // show the view
 						[view setHidden:NO];
+                        
+                        // try to get the width constraint
+                        NSLayoutConstraint *widthConstraint = [view.constraints objectAtIndex:0];
+                        
+                        // animate the view to stored previous width
+                        if (widthConstraint) {
+                            [widthConstraint.animator setConstant:width];
+                        } else {
+                            [view.animator setFrameSize:NSMakeSize(width, NSHeight(view.bounds))];
+                        }
+                        
                         // update count of hidden items
 						self.hiddenCount--;
 					}

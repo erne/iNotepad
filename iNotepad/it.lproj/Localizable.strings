@@ -376,6 +376,12 @@
 /* Regex Search Error */
 "Regex search error: %@\nExample: “.*%@.*”." = "Errore nella ricerca regex: %@\nExample: “.*%@.*”.";
 
+/* Search  scope button tip */
+"Search in the notes of the “%@” category" = "Cerca nelle note della categoria “%@”";
+
+/* Search  multiple scope button tip */
+"Search in the notes of the “%@” categories" = "Cerca nelle note delle categorie “%@”";
+
 /* --------------------------------------------------------------------------- */
 
 /* Print locales */

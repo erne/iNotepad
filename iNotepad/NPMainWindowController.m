@@ -440,6 +440,7 @@ static void* const KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED = (void *)@"KVO_CONTEXT_
 static void* const KVO_CONTEXT_NOTE_STYLES_CHANGED = (void *)@"KVO_CONTEXT_NOTE_STYLES_CHANGED";
 static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_NOTES_SELECTION_CHANGED";
 static void* const KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED";
+static void* const KVO_CONTEXT_CATEGORY_NAME_CHANGED = (void *)@"KVO_CONTEXT_CATEGORY_NAME_CHANGED";
 static void* const KVO_CONTEXT_SHOW_NOTE_CREATED_COLUMN_CHANGED = (void *)@"KVO_CONTEXT_SHOW_NOTE_CREATED_COLUMN_CHANGED";
 static void* const KVO_CONTEXT_SHOW_NOTE_MODIFIED_COLUMN_CHANGED = (void *)@"KVO_CONTEXT_SHOW_NOTE_MODIFIED_COLUMN_CHANGED";
 static void* const KVO_CONTEXT_SHOW_RECENT_CATEGORY_CHANGED = (void *)@"KVO_CONTEXT_SHOW_RECENT_CATEGORY_CHANGED";
@@ -568,6 +569,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     [self removeObserver:self
               forKeyPath:@"showNoCategory"
                  context:KVO_CONTEXT_SHOW_NO_CATEGORY_CHANGED];
+    
+    // Selected Categories name
+    NSIndexSet *allIndexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, [self.lastSelectedCategories count])];
+    [self.lastSelectedCategories removeObserver:self
+                           fromObjectsAtIndexes:allIndexes
+                                     forKeyPath:@"categoryName"];
 
     // unregister notifications
     [[NSNotificationCenter defaultCenter] removeObserver:self];
@@ -796,7 +803,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     } else if (context == KVO_CONTEXT_SHOW_NO_CATEGORY_CHANGED) {
         
         [self showNoCategoryChanged];
-    
+
+    } else if (context == KVO_CONTEXT_CATEGORY_NAME_CHANGED) {
+        
+        if ([self.lastSelectedCategories containsObject:object]) {
+            [self updateSearchScopeBarForCategories:self.lastSelectedCategories];
+        }
+
     } else {
         
         // we didn't handle it so maybe super will do
@@ -1447,7 +1460,22 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         return;
     }
     
+    // remove observation on previously selected categories name
+    NSIndexSet *allIndexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, [self.lastSelectedCategories count])];
+    [self.lastSelectedCategories removeObserver:self
+                                     fromObjectsAtIndexes:allIndexes
+                                     forKeyPath:@"categoryName"];
+    
+    // update the property
     self.lastSelectedCategories = self.categoriesController.selectedObjects;
+    
+    // add observation on selected categories name
+    allIndexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, [self.lastSelectedCategories count])];
+    [self.lastSelectedCategories addObserver:self
+                          toObjectsAtIndexes:allIndexes
+                                  forKeyPath:@"categoryName"
+                                     options:NSKeyValueObservingOptionOld
+                                     context:KVO_CONTEXT_CATEGORY_NAME_CHANGED];
     
     if (!self.preferencesInited) {
         // preferences not inited yet, just ignore the event

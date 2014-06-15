@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="5056" systemVersion="12F45" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="5056" systemVersion="13D65" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment defaultVersion="1080" identifier="macosx"/>
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="5056"/>
@@ -27,7 +27,7 @@
             <windowCollectionBehavior key="collectionBehavior" fullScreenAuxiliary="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
             <rect key="contentRect" x="245" y="718" width="540" height="295"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1178"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1418"/>
             <view key="contentView" autoresizesSubviews="NO" id="tYU-rs-gyl" customClass="NSBox">
                 <rect key="frame" x="0.0" y="0.0" width="540" height="295"/>
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -305,21 +305,20 @@
                     <tabViewItems>
                         <tabViewItem label="Tab" identifier="1" id="8Ky-4t-Gha">
                             <view key="view" ambiguous="YES" id="SJt-dJ-izS">
-                                <rect key="frame" x="0.0" y="0.0" width="327" height="160"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 <subviews>
                                     <imageView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Oxo-ya-9nW">
-                                        <rect key="frame" x="20" y="124" width="33" height="33"/>
+                                        <rect key="frame" x="20" y="-36" width="33" height="33"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="icon_step_01" id="7QZ-30-By3"/>
                                     </imageView>
                                     <imageView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="4Kc-nd-qFi">
-                                        <rect key="frame" x="20" y="58" width="33" height="33"/>
+                                        <rect key="frame" x="20" y="-102" width="33" height="33"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="icon_step_02" id="0Q4-m7-leX"/>
                                     </imageView>
                                     <button toolTip="Visita il negozio Apimac" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="hUr-lm-yLm">
-                                        <rect key="frame" x="67" y="122" width="250" height="32"/>
+                                        <rect key="frame" x="67" y="-38" width="250" height="32"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <buttonCell key="cell" type="push" title="Acquista iNotepad…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="SHK-sr-fOA">
                                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -330,7 +329,7 @@
                                         </connections>
                                     </button>
                                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="W5B-Uy-v9t">
-                                        <rect key="frame" x="75" y="92" width="81" height="17"/>
+                                        <rect key="frame" x="75" y="-68" width="81" height="17"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Il tuo nome:" id="68r-mg-BU4">
                                             <font key="font" metaFont="system"/>
@@ -339,7 +338,7 @@
                                         </textFieldCell>
                                     </textField>
                                     <textField toolTip="Digita il tuo nome" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="KZ0-SA-hii">
-                                        <rect key="frame" x="73" y="62" width="238" height="22"/>
+                                        <rect key="frame" x="73" y="-98" width="238" height="22"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="fge-QP-9dA">
                                             <font key="font" metaFont="system"/>
@@ -351,7 +350,7 @@
                                         </connections>
                                     </textField>
                                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Kde-9A-bGm">
-                                        <rect key="frame" x="75" y="39" width="155" height="17"/>
+                                        <rect key="frame" x="75" y="-121" width="155" height="17"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Codice di registrazione:" id="ga8-yy-l2a">
                                             <font key="font" metaFont="system"/>
@@ -360,7 +359,7 @@
                                         </textFieldCell>
                                     </textField>
                                     <textField toolTip="digita il codice di registrazione" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="p2l-cT-ds2">
-                                        <rect key="frame" x="73" y="9" width="238" height="22"/>
+                                        <rect key="frame" x="73" y="-151" width="238" height="22"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="55Y-58-a6x">
                                             <font key="font" metaFont="system"/>
@@ -412,7 +411,7 @@
                     </connections>
                 </tabView>
                 <button toolTip="Rimuovi la licenza di registrazione" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="tGv-cQ-mQ9">
-                    <rect key="frame" x="15" y="22" width="190" height="32"/>
+                    <rect key="frame" x="15" y="22" width="189" height="32"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <buttonCell key="cell" type="push" title="Deregistra questa copia" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="0tE-2o-T8C">
                         <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>

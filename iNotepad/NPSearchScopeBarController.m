@@ -51,21 +51,31 @@
 		}
         
 		// set the title to current category name and select it
-        NSString *cellTitle;
+        NSString *cellTitle, *cellTip;
         if (categories.count == 1) {
             NPCategory *category = categories[0];
             cellTitle = category.categoryName;
+            cellTip = [NSString stringWithFormat:NSLocalizedString(@"Search in the notes of the “%@” category", @"Search  scope button tip"), category.categoryName];
         } else {
             // more than one category selected, use a localized placeholder
             cellTitle = NSLocalizedString(@"Selected Categories", @"Selected Categories");
+            NSMutableArray *categoryNames = [NSMutableArray arrayWithCapacity:categories.count];
+            for (NPCategory *category in categories) {
+                [categoryNames addObject:category.categoryName];
+            }
+            cellTip = [NSString stringWithFormat:NSLocalizedString(@"Search in the notes of the “%@” categories", @"Search  multiple scope button tip"), [categoryNames componentsJoinedByString:@", "]];
         }
         // get the matrix cell representing the selected categories
         NSCell *cell = [self.scopeMatrix cellWithTag:0];
         // removed the represented object approach
 //        [cell setRepresentedObject:categories];
+        
         // set the appropriate cell title
 		[cell setTitle:cellTitle];
-        
+
+        // set the appropriate cell tip
+		[self.scopeMatrix setToolTip:cellTip forCell:cell];
+
         // adjust the size of the matrix
         [self.scopeMatrix sizeToCells];
         
