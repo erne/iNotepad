@@ -249,12 +249,12 @@
     
     // get the edit panel
     IKImageEditPanel *editPanel = [IKImageEditPanel sharedImageEditPanel];
+    if (editPanel.undoManager.canUndo) {
+        // it has some changes registered in its undo manager, set the edited flag
+        edited = YES;
+    }
     if ([editPanel isVisible]) {
         // it is visible
-        if (editPanel.undoManager.canUndo) {
-            // it has some changes registered in its undo manager, set the edited flag
-            edited = YES;
-        }
         // time to close it
         [editPanel close];
     }

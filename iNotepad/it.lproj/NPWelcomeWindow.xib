@@ -28,7 +28,7 @@
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                 <subviews>
                     <customView translatesAutoresizingMaskIntoConstraints="NO" id="fdS-O6-m4Z" customClass="NPGradientView">
-                        <rect key="frame" x="0.0" y="50.000000000000028" width="821" height="452"/>
+                        <rect key="frame" x="0.0" y="50" width="821" height="452"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
                         <subviews>
                             <textField hidden="YES" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="0XK-ML-d29">
@@ -88,14 +88,14 @@
                                         </textFieldCell>
                                     </textField>
                                     <scrollView borderType="none" horizontalLineScroll="44" horizontalPageScroll="10" verticalLineScroll="44" verticalPageScroll="10" hasHorizontalScroller="NO" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="rHK-zk-2DL">
-                                        <rect key="frame" x="2" y="20" width="305" height="388"/>
+                                        <rect key="frame" x="1" y="20" width="307" height="388"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <clipView key="contentView" copiesOnScroll="NO" id="9m1-Jf-jf8">
-                                            <rect key="frame" x="0.0" y="0.0" width="305" height="388"/>
+                                            <rect key="frame" x="0.0" y="0.0" width="307" height="388"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <subviews>
                                                 <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="none" columnReordering="NO" columnResizing="NO" autosaveColumns="NO" rowHeight="42" rowSizeStyle="automatic" viewBased="YES" id="XI0-uK-tRJ">
-                                                    <rect key="frame" x="0.0" y="0.0" width="305" height="388"/>
+                                                    <rect key="frame" x="0.0" y="0.0" width="307" height="388"/>
                                                     <autoresizingMask key="autoresizingMask"/>
                                                     <size key="intercellSpacing" width="3" height="2"/>
                                                     <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
@@ -188,12 +188,12 @@
                                                                 <string key="NSSelectorName">openNoteFiles:</string>
                                                             </dictionary>
                                                         </binding>
+                                                        <binding destination="jSl-By-J6e" name="selectionIndexes" keyPath="selectionIndexes" previousBinding="SJc-md-PXg" id="lra-N2-Jcz"/>
                                                         <binding destination="-2" name="doubleClickTarget" keyPath="self" previousBinding="xqB-om-Ke0" id="FCx-uK-qkE">
                                                             <dictionary key="options">
                                                                 <string key="NSSelectorName">openNoteFiles:</string>
                                                             </dictionary>
                                                         </binding>
-                                                        <binding destination="jSl-By-J6e" name="selectionIndexes" keyPath="selectionIndexes" previousBinding="SJc-md-PXg" id="lra-N2-Jcz"/>
                                                         <outlet property="delegate" destination="-2" id="Fv6-73-n9y"/>
                                                     </connections>
                                                 </tableView>
@@ -205,7 +205,7 @@
                                             <autoresizingMask key="autoresizingMask"/>
                                         </scroller>
                                         <scroller key="verticalScroller" verticalHuggingPriority="750" horizontal="NO" id="VQf-jW-dAD">
-                                            <rect key="frame" x="289" y="0.0" width="16" height="388"/>
+                                            <rect key="frame" x="291" y="0.0" width="16" height="388"/>
                                             <autoresizingMask key="autoresizingMask"/>
                                         </scroller>
                                     </scrollView>
@@ -213,11 +213,11 @@
                                 <constraints>
                                     <constraint firstAttribute="bottom" secondItem="rHK-zk-2DL" secondAttribute="bottom" constant="20" symbolic="YES" id="0bY-aP-u2u"/>
                                     <constraint firstItem="0p3-Un-liQ" firstAttribute="leading" secondItem="V8p-k7-79Z" secondAttribute="leading" id="5F2-3r-Kc3"/>
-                                    <constraint firstItem="0p3-Un-liQ" firstAttribute="top" secondItem="rHK-zk-2DL" secondAttribute="bottom" constant="3" id="60j-DA-eiW"/>
-                                    <constraint firstItem="rHK-zk-2DL" firstAttribute="top" secondItem="V8p-k7-79Z" secondAttribute="bottom" constant="2" id="Zmd-f9-BdG"/>
+                                    <constraint firstAttribute="bottom" secondItem="0p3-Un-liQ" secondAttribute="bottom" constant="3" id="QDa-VY-E4P"/>
+                                    <constraint firstItem="V8p-k7-79Z" firstAttribute="top" secondItem="ih6-Xd-2UN" secondAttribute="top" constant="4" id="Rgw-cT-woW"/>
                                     <constraint firstItem="V8p-k7-79Z" firstAttribute="leading" secondItem="ih6-Xd-2UN" secondAttribute="leading" constant="11" id="fOp-cB-gyH"/>
                                     <constraint firstItem="rHK-zk-2DL" firstAttribute="top" secondItem="ih6-Xd-2UN" secondAttribute="top" constant="20" symbolic="YES" id="k8z-pW-4gA"/>
-                                    <constraint firstItem="rHK-zk-2DL" firstAttribute="leading" secondItem="ih6-Xd-2UN" secondAttribute="leading" constant="2" id="r1O-T0-gMP"/>
+                                    <constraint firstItem="rHK-zk-2DL" firstAttribute="leading" secondItem="ih6-Xd-2UN" secondAttribute="leading" constant="1" id="r1O-T0-gMP"/>
                                     <constraint firstItem="rHK-zk-2DL" firstAttribute="centerX" secondItem="ih6-Xd-2UN" secondAttribute="centerX" id="u6q-0A-Smy"/>
                                 </constraints>
                             </customView>

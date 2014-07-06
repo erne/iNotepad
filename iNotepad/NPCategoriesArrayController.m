@@ -340,22 +340,17 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         
         if (!_awaken) {
             
-            //be sure to call super
-            [super awakeFromNib];
-            
             // init drag operation mask
             [self.tableView setDraggingSourceOperationMask:NSDragOperationEvery forLocal:NO];
             // register to notice row indexes drags, needed for option drag duplication + notes drag + files drag
             [self.tableView registerForDraggedTypes:@[kRowIndexesDataType, NSFilenamesPboardType]];
 
-        } else {
-            
-            //be sure to call super
-            [super awakeFromNib];
-
         }
         
     }
+    
+    // be sure to call super
+    [super awakeFromNib];
 
 }
 

@@ -168,9 +168,6 @@ const NSInteger kBatchCount = 15;
         if (!_awaken) {
             // avoid repeated calls
             
-            //be sure to call super
-            [super awakeFromNib];
-            
             // init drag operation mask
             [self.tableView setDraggingSourceOperationMask:NSDragOperationEvery forLocal:NO];
             // register to notice row indexes drags, needed for option drag duplication + notes drag + files drag
@@ -191,14 +188,13 @@ const NSInteger kBatchCount = 15;
                                            options:0
                                            context:KVO_CONTEXT_CATEGORY_SELECTION_INDEX];
             
-        } else {
-            
-            //be sure to call super
-            [super awakeFromNib];
-
         }
         
     }
+    
+    //be sure to call super
+    [super awakeFromNib];
+
     
 }
 

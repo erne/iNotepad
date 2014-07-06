@@ -41,6 +41,13 @@
     return self;
 }
 
+- (void)dealloc
+{
+    
+    [[[NSWorkspace sharedWorkspace] notificationCenter] removeObserver:self];
+    
+}
+
 - (void)windowDidLoad
 {
     [super windowDidLoad];
