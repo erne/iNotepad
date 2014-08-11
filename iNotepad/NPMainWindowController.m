@@ -8,7 +8,7 @@
 
 #import "NPMainWindowController.h"
 #import "NSWindow+Additions.h"
-#import "NPDocumentController.h"
+//#import "NPDocumentController.h"
 #import "NPDocument.h"
 #import "NPCategoriesArrayController.h"
 #import "NPNotesArrayController.h"
@@ -23,6 +23,7 @@
 #import "NPNote+Additions.h"
 #import "NPCategory+Additions.h"
 #import "NSToolbar+Additions.h"
+//#import "NPControlToolBarItem.h"
 
 //#import "NPImageViewController.h"
 
@@ -342,6 +343,12 @@
  */
 @property (readwrite, nonatomic) searchScope storedSearchScope;
 
+// Sharing Handling
+/*!
+Private method to get the current note selected text.
+*/
+- (NSAttributedString *)selectedString;
+
 // Edit Handling
 /*!
  Private method used to trigger the editing of the name of the last clicked or the selected item of a controller.
@@ -413,6 +420,13 @@
  This float is used to remember the size of the Lists pane before collapsing and restore it on expanding.
  */
 @property (readwrite, nonatomic) float dividerPosition;
+
+/*!
+ @var tagsBarVisible
+ 
+ Flag to remember the visible status of the tags bar.
+ */
+@property (readwrite, nonatomic) BOOL tagsBarVisible;
 
 /*!
  @var searchInProgress
@@ -882,17 +896,18 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                              withName:@"NotesFrame"
                inManagedObjectContext:self.prefsContext];
     
-	// the collapsed status
-    [NPDocumentPreference setPrefBoolean:self.listsCollapsed
-                               forType:@"Sidebar"
-                              withName:@"ListsCollapsed"
-                inManagedObjectContext:self.prefsContext];
-    
 	// the note text frame
     [NPDocumentPreference setPrefString:NSStringFromRect([[self.splitView.subviews objectAtIndex:1] frame])
                               forType:@"Splitter"
                              withName:@"NoteTextFrame"
                inManagedObjectContext:self.prefsContext];
+    
+ 	// the tags bar status
+    [NPDocumentPreference setPrefBoolean:self.tagsBarVisible
+                                 forType:@"Splitter"
+                                withName:@"TagsBarVisible"
+                  inManagedObjectContext:self.prefsContext];
+   
 
     // if save required, make sure prefs get saved in context
     if (save && self.prefsContext.persistentStoreCoordinator.persistentStores.count > 0) {
@@ -903,6 +918,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)storeSidebarPreferencesSaving:(BOOL)save
 {
+    
+	// the collapsed status
+    [NPDocumentPreference setPrefBoolean:self.listsCollapsed
+                                 forType:@"Sidebar"
+                                withName:@"ListsCollapsed"
+                  inManagedObjectContext:self.prefsContext];
     
     // categories list prefs, the calculated categories to be shown
     [NPDocumentPreference setPrefBoolean:self.showNoCategory
@@ -1232,6 +1253,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if (listsCollapsed) {
         // collapse the lists pane
         [self toggleLists];
+    }
+    
+    // was the tags bar visible?
+    self.tagsBarVisible = [NPDocumentPreference prefBooleanForType:@"Splitter"
+                                                          withName:@"TagsBarVisible"
+                                                      defaultValue:NO
+                                            inManagedObjectContext:self.prefsContext];
+    
+    if (!listsCollapsed && self.tagsBarVisible) {
+        // show the tags bar
+        [self toggleTagsBar:self];
     }
 
     // the category list settings
@@ -1927,11 +1959,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     if (value) {
-        [item setImage:[NSImage imageNamed:@"Locked"]];
-        [item setLabel:NSLocalizedString(@"Notes Protected", @"Notes Protected")];
+        [item setImage:[NSImage imageNamed:@"TB_Locked_Template"]];
+//        [item setLabel:NSLocalizedString(@"Notes Protected", @"Notes Protected")];
     } else {
-        [item setImage:[NSImage imageNamed:@"Unlocked"]];
-        [item setLabel:NSLocalizedString(@"Protect Notes", @"Protect Notes")];
+        [item setImage:[NSImage imageNamed:@"TB_Unlocked_Template"]];
+//        [item setLabel:NSLocalizedString(@"Protect Notes", @"Protect Notes")];
     }
 
 }
@@ -1939,14 +1971,24 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 #pragma mark Interface Validation
 
 #pragma mark Menu Delegate
-// we're the delegate of the history menu
+// we're the delegate of the history menu and share menu
 
 - (NSInteger)numberOfItemsInMenu:(NSMenu *)menu
 {
 
-    // get the needed info from the page controller
-	return [[self pageController] numberOfItemsInHistoryMenu:menu];
+    if (menu == [[self document] historyMenu]) {
+        // get the needed info from the page controller
+        return [[self pageController] numberOfItemsInHistoryMenu:menu];
+        
+    } else {
+        // must be the share menu
+        
+        return [[NSSharingService sharingServicesForItems:@[@""]] count];
+        
+    }
 
+    return 0;
+    
 }
 
 - (BOOL)menu:(NSMenu *)menu updateItem:(NSMenuItem *)item atIndex:(NSInteger)index shouldCancel:(BOOL)shouldCancel
@@ -1960,11 +2002,28 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		return NO;
 	}
 
-	// update the passed menu, get the needed info from the history controller
-	[[self pageController] menu:menu
-                     updateItem:item
-                        atIndex:index
-                   shouldCancel:NO];
+    if (menu == [[self document] historyMenu]) {
+        // update the passed menu, get the needed info from the history controller
+        [[self pageController] menu:menu
+                         updateItem:item
+                            atIndex:index
+                       shouldCancel:NO];
+        
+    } else {
+        
+        // must be the share menu
+        BOOL menuActive = ([self selectedString] != nil);
+        
+        NSSharingService *sharingService = [[NSSharingService sharingServicesForItems:@[@""]] objectAtIndex:index];
+        
+        item.title = sharingService.title;
+        item.image = sharingService.image;
+        item.representedObject = sharingService;
+        item.action = @selector(shareFromService:);
+        item.target = self;
+        [item setEnabled:menuActive];
+    
+    }
 
 	return YES;
 	
@@ -1974,6 +2033,16 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem
 {
+    
+    if (menuItem.action == @selector(addNote:)) {
+        // enable note add only if the note controller can add
+        return [self.notesController canAdd];
+    }
+    
+//    if (menuItem.action == @selector(deleteSelectedNotes:)) {
+//        // enable selection deletion only if some note is selected
+//        return [self.notesController canRemove];
+//    }
 
     if (menuItem.action == @selector(exportSelectedNotes:)) {
         // enable selection export only if some note is selected
@@ -1997,11 +2066,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     if (menuItem.action == @selector(openSelectedNotesInSeparateWindow:)) {
         // enable open selection in separate window only if some note is selected
-        return self.isNoteSelected;
-    }
-    
-    if (menuItem.action == @selector(deleteSelection:)) {
-        // enable selection deletion only if some note is selected
         return self.isNoteSelected;
     }
     
@@ -2039,6 +2103,19 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		
 	}
 
+    // handle tag bar visibility
+    if (menuItem.action == @selector(toggleTagsBar:)) {
+        
+        // update the title
+		[menuItem setTitle:[self.bottomBarController.view isHidden] ?
+		 NSLocalizedString(@"Show Tags", @"Show Tags Title") :
+		 NSLocalizedString(@"Hide Tags", @"Hide Tags Title")];
+        
+        // Tags bar menu item enabled only if lists not collapsed
+        return !self.listsCollapsed;
+        
+    }
+
     // handle notes sort
 	if ([menuItem action] == @selector(setNotesSortDescriptors:)) {
 		
@@ -2070,7 +2147,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (BOOL)validateToolbarItem:(NSToolbarItem *)theItem
 {
-	
+    
+//	if ([[theItem itemIdentifier] isEqualToString:kNewNoteToolIdentifier]) {
+//        // enable style tools if Note text has focus
+//		return [self.notesController canAdd];
+//	}
+
+    if ([[theItem itemIdentifier] isEqualToString:kTagsToolIdentifier]) {
+        // Tags toolbar item enabled only if lists not collapsed
+		return !self.listsCollapsed;
+	}
+
     // flag the focus status of the Note text
     BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
     
@@ -2085,16 +2172,35 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	}
 	
 	if ([[theItem itemIdentifier] isEqualToString:kShareToolIdentifier]) {
-        // enable size tools if Note text has focus
+        // enable share tools if Note text has focus
 		return focusOnNoteText;
 	}
-	
+    
+ 	if ([[theItem itemIdentifier] isEqualToString:kRulerTool]) {
+        // enable ruler tool if Note text has focus
+		return focusOnNoteText;
+	}
+    
+	if ([[theItem itemIdentifier] isEqualToString:kImageToolIdentifier]) {
+        // enable image tool if Note text has focus
+        if (focusOnNoteText) {
+            
+            return ([self.noteTextView indexOfSelectedImage] != nil);
+
+        } else {
+            
+            return NO;
+        
+        }
+        
+	}
+    
     // never called here since we're not its target
 //	if ([[theItem itemIdentifier] isEqualToString:kSpellCheckToolIdentifier]) {
 //		return focusOnNoteText;
 //	}
 	
-	return YES;
+	return theItem.isEnabled;
 	
 }
 
@@ -2564,6 +2670,30 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	
 }
 
+#pragma mark - Sharing Handling
+
+- (NSAttributedString *)selectedString
+{
+ 
+    // flag the focus status of the Note text
+    BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
+
+    if (focusOnNoteText) {
+        
+        NSAttributedString *selectedString = [self.noteTextView attributedSubstringFromRange:self.noteTextView.selectedRange];
+        
+        if (!selectedString) {
+            selectedString = [self.noteTextView attributedString];
+        }
+ 
+        return selectedString;
+        
+    }
+    
+    return nil;
+    
+}
+
 #pragma mark - Edit Handling
 
 - (void)objectDidBeginEditing:(id)editor
@@ -2600,6 +2730,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // make sure we can end any editing in progress
     if ([self endEditing]) {
+        
+        // make sure window is frontmost
+        [self.window makeKeyAndOrderFront:self];
+        
+        // make sure sidebar is visible
+        if (self.listsCollapsed) {
+            [self toggleLists];
+        }
+        
         // get the last clicked category row
         NSInteger editRow = [controller clickedRow];
         if (editRow < 0) {
@@ -2658,6 +2797,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 }
 
 // public
+
+- (NSArray *)plainCategories;
+{
+    
+    // we ask the controller the plain categories
+    return [self.categoriesController plainCategories];
+    
+}
+
 - (NSArray *)selectedCategories
 {
     
@@ -3038,6 +3186,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // we're done
         return;
 	}
+    
+//	if ([[item itemIdentifier] isEqualToString:kShareToolIdentifier]) {
+//        // it's the Share tool, update its menu appropriately
+//        item.menuFormRepresentation setSubmenu:<#(NSMenu *)#>
+//        [self setLockImage:self.document.requirePassword forToolbarItem:item];
+//        // we're done
+//        return;
+//	}
 	
 }
 
@@ -3123,11 +3279,16 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if (self.listsCollapsed != listsCollapsed) {
         // our flag needs update
         self.listsCollapsed = listsCollapsed;
-        // show or hide the bottom bar as appropriate, don't use toggle because user may mave handlers fast so make sure bar is always in sync
+        // show or hide the bottom bar as appropriate, don't use toggle because user may move handlers fast so make sure bar is always in sync
         if (listsCollapsed) {
             [self.bottomBarController.view showAnimating:YES withContext:nil];
+            [self.bottomBarController showNavigationBarAnimating:YES];
         } else {
-            [self.bottomBarController.view hideAnimating:YES WithContext:nil];
+            if (self.tagsBarVisible) {
+                [self.bottomBarController hideNavigationBarAnimating:YES];
+            } else {
+                [self.bottomBarController.view hideAnimating:YES WithContext:nil];
+            }
         }
 //        [self.bottomBarController.view toggle:self];
         // this simple call will enable dragging by bottom bar - seems broken
@@ -3215,14 +3376,38 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 #pragma mark - Text View delegate
 
-- (NSSharingServicePicker *)textView:(NSTextView *)textView
-        willShowSharingServicePicker:(NSSharingServicePicker *)servicePicker
-                            forItems:(NSArray *)items
+//- (NSSharingServicePicker *)textView:(NSTextView *)textView
+//        willShowSharingServicePicker:(NSSharingServicePicker *)servicePicker
+//                            forItems:(NSArray *)items
+//{
+//    
+//    NSLog(@"Items: %@", items);
+//    
+//    return servicePicker;
+//    
+//}
+
+- (NSMenu *)textView:(NSTextView *)view
+                menu:(NSMenu *)menu
+            forEvent:(NSEvent *)event
+             atIndex:(NSUInteger)charIndex
 {
     
-    NSLog(@"Items: %@", items);
+    if ([(NPTextView *)view hasImageAtIndex:charIndex]) {
+        // the cell has an image
+        
+        NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Edit Image", @"Edit Image")
+                                                          action:@selector(editImage:)
+                                                   keyEquivalent:@""];
+        menuItem.target = view;
+        menuItem.representedObject = @(charIndex);
+        
+        [menu insertItem:[NSMenuItem separatorItem] atIndex:0];
+        [menu insertItem:menuItem atIndex:0];
+
+    }
     
-    return servicePicker;
+    return menu;
     
 }
 
@@ -3230,13 +3415,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     if ([cell isKindOfClass:[NSTextAttachmentCell class]]) {
-        // got a text attachment cell
-        
         NSImage *image = [(NSTextAttachmentCell *)cell image];
         if (image) {
             // the cell has an image
             
-            // ask the Note text to edit the image
+            [self.document.undoManager removeAllActionsWithTarget:aTextView.textStorage];
+            
             [self.noteTextView editImage:image
                                  forCell:(NSTextAttachmentCell *)cell
                                   inRect:cellFrame
@@ -3475,6 +3659,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (IBAction)renameCategory:(id)sender
 {
+    
+    id senderObject = [sender representedObject];
+    
+    if ([senderObject isKindOfClass:[NPCategory class]]) {
+        [self selectCategories:@[senderObject] scrollingToSelection:YES];
+    }
     
     [self renameItemInController:self.categoriesController];
     
@@ -3780,23 +3970,80 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	
 }
 
+- (IBAction)toggleRuler:(id)sender {
+    
+	// connect this action to the toolbar ruler button to get the toolbar validtion call
+    [self.noteTextView toggleRuler:sender];
+	
+}
+
 - (IBAction)showSharingServicePicker:(id)sender
 {
 
-    NSAttributedString *selectedString = [self.noteTextView attributedSubstringFromRange:self.noteTextView.selectedRange];
+    NSControl *control = (NSControl *)sender;
+    NSRect bounds = control.bounds;
+    CGFloat yOffset = 3.0;
+    [control.menu popUpMenuPositioningItem:nil
+                                atLocation:NSMakePoint(NSMinX(bounds), NSMaxY(bounds) + yOffset)
+                                    inView:control];
     
-    if (!selectedString) {
-        selectedString = [self.noteTextView attributedString];
-    }
+//    NSAttributedString *selectedString = [self selectedString];
+//    
+//    if (selectedString) {
+//        
+//        NSSharingServicePicker *sharingPicker = [[NSSharingServicePicker alloc] initWithItems:@[selectedString]];
+//        
+////        NSView *view = [sender view];
+//        [sharingPicker showRelativeToRect:[sender bounds] ofView:sender preferredEdge:NSMinYEdge];
+//
+//    }
+    
+}
+
+- (IBAction)shareFromService:(id)sender
+{
+    
+    NSAttributedString *selectedString = [self selectedString];
     
     if (selectedString) {
         
-        NSSharingServicePicker *sharingPicker = [[NSSharingServicePicker alloc] initWithItems:@[selectedString]];
+        [[sender representedObject] performWithItems:@[selectedString]];
         
-//        NSView *view = [sender view];
-        [sharingPicker showRelativeToRect:[sender bounds] ofView:sender preferredEdge:NSMinYEdge];
-
     }
+    
+}
+
+- (IBAction)editImage:(id)sender {
+    
+    NPObjectMessenger *messenger = [[NPObjectMessenger alloc] initWithObject:[self.noteTextView indexOfSelectedImage]];
+    
+    [self.noteTextView editImage:messenger];
+    
+}
+
+
+- (IBAction)toggleTagsBar:(id)sender {
+    
+    if (self.listsCollapsed) {
+        return;
+    }
+    
+    self.tagsBarVisible = !self.tagsBarVisible;
+    
+    if (self.tagsBarVisible) {
+        [self.bottomBarController hideNavigationBarAnimating:NO];
+    }
+    
+    [self.bottomBarController.view toggleAnimating:YES
+                             withCompletionHandler:^{
+                                 
+                                 if ([self.window firstResponder] == self.window) {
+                                     
+                                     [self.window makeFirstResponder:self.noteTextView];
+                                     
+                                 }
+                                 
+                             }];
     
 }
 

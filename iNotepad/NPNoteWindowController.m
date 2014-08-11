@@ -12,6 +12,8 @@
 #import "NPNote+Additions.h"
 #import "NPImageViewController.h"
 #import "NSAttributedString+Additions.h"
+#import "NPBottomBarController.h"
+#import "NPSetToArrayValueTransformer.h"
 
 @interface NPNoteWindowController ()
 
@@ -33,6 +35,12 @@
  Private method to save the state of the window into the Note object itself so that it can be remembered on next open.
  */
 - (void)saveNoteWindowState;
+
+// Sharing Handling
+/*!
+ Private method to get the current note selected text.
+ */
+- (NSAttributedString *)selectedString;
 
 // events handling
 /*!
@@ -86,6 +94,11 @@ static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_N
  Observation context constant to signal a new text view option setting.
  */
 static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT_OPTIONS_CHANGED";
+
+/*!
+ Observation context constant to signal a new object value has been assigned to the categories token field.
+ */
+static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED";
 
 @implementation NPNoteWindowController
 
@@ -221,6 +234,26 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             }
         }
         
+    } else if (context == KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED) {
+        
+        NSLog(@"Key path: %@ of object: %@", keyPath, object);
+        
+        // binding does not triggers when setting the object value of the token field
+        // workaround to set the binding manually here:
+        // -- could use workaround in Categories Array controller but this one seems better --
+        // get the new object value
+        id newValue = change[NSKeyValueChangeNewKey];
+
+        NPSetToArrayValueTransformer *transformer = [[NPSetToArrayValueTransformer alloc] init];
+        NSSet *set = [transformer reverseTransformedValue:newValue];
+        
+        if (![set isEqualToSet:self.noteItem.categories]) {
+
+            [self.noteItem setCategories:set];
+
+        }
+        
+        
     }
     
 }
@@ -231,6 +264,16 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     [super windowDidLoad];
     
     // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
+    
+    // set the delegate for the cateogry tags token field
+    self.categoriesTokenField.delegate = [[self document] delegateForCategoryTagsTokenField];
+    
+    [self.categoriesTokenField addObserver:self
+                                forKeyPath:@"objectValue"
+                                   options:NSKeyValueObservingOptionNew
+                                   context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
+    
+//    [self.categoriesTokenField registerForDraggedTypes:@[kRowIndexesDataType]];
     
     // set up our back-up text storage
     self.noteTextStorage = self.noteTextView.textStorage;
@@ -312,9 +355,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // set the ruler units
 	[[[self.noteTextView enclosingScrollView] horizontalRulerView] setMeasurementUnits:[userDefaults stringForKey:kRulerUnitsKey]];
     
-    // we stored the visible state of the ruler into our Note object
+    // we stored the visible state of the ruler and tags bar into our Note object
     [self.noteTextView setRulerVisible:[self.noteItem.windowRulerVisible boolValue]];
-		
+    if ([self.noteItem.windowTagsVisible boolValue]) {
+        [self.bottomBarController.view toggleAnimating:NO withContext:nil];
+    }
+    
 	// get the close widget
 	NSButton *closeButton = [[self window] standardWindowButton:NSWindowCloseButton];
 	
@@ -478,8 +524,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // store our window frame into the Note object
     note.windowFrame = self.window.frame;
     
-    // store the visible state of the ruler into the Note object
+    // store the visible state of the ruler abd tags bar into the Note object
     note.windowRulerVisible = @(self.noteTextView.isRulerVisible);
+    note.windowTagsVisible = @(!self.bottomBarController.view.isHidden);
 
     // save right away
     [managedObjectContext save:nil];
@@ -626,6 +673,30 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 #pragma mark Text View delegate
 
+- (NSMenu *)textView:(NSTextView *)view
+                menu:(NSMenu *)menu
+            forEvent:(NSEvent *)event
+             atIndex:(NSUInteger)charIndex
+{
+    
+    if ([(NPTextView *)view hasImageAtIndex:charIndex]) {
+        // the cell has an image
+        
+        NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Edit Image", @"Edit Image")
+                                                          action:@selector(editImage:)
+                                                   keyEquivalent:@""];
+        menuItem.target = view;
+        menuItem.representedObject = @(charIndex);
+        
+        [menu insertItem:[NSMenuItem separatorItem] atIndex:0];
+        [menu insertItem:menuItem atIndex:0];
+        
+    }
+    
+    return menu;
+    
+}
+
 - (void)textView:(NSTextView *)aTextView doubleClickedOnCell:(id < NSTextAttachmentCell >)cell inRect:(NSRect)cellFrame atIndex:(NSUInteger)charIndex
 {
     
@@ -640,8 +711,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                              forCell:(NSTextAttachmentCell *)cell
                               inRect:cellFrame
                              atIndex:charIndex];
-            
-            return;
             
         }
     }
@@ -708,6 +777,140 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 	// used by the changeAttributes method of NSTextView
 	return self.document.defaultStringAttributes;
+	
+}
+
+#pragma mark - Sharing Handling
+
+- (NSAttributedString *)selectedString
+{
+    
+    // flag the focus status of the Note text
+    BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
+    
+    if (focusOnNoteText) {
+        
+        NSAttributedString *selectedString = [self.noteTextView attributedSubstringFromRange:self.noteTextView.selectedRange];
+        
+        if (!selectedString) {
+            selectedString = [self.noteTextView attributedString];
+        }
+        
+        return selectedString;
+        
+    }
+    
+    return nil;
+    
+}
+
+#pragma mark Toolbar item Validation
+
+- (BOOL)validateToolbarItem:(NSToolbarItem *)theItem
+{
+    
+    // flag the focus status of the Note text
+    BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
+
+    if ([[theItem itemIdentifier] isEqualToString:kDefaultStyleToolIdentifier]) {
+        // enable style tools if Note text has focus
+		return focusOnNoteText;
+	}
+	
+	if ([[theItem itemIdentifier] isEqualToString:kTextSizeToolIdentifier]) {
+        // enable size tools if Note text has focus
+		return focusOnNoteText;
+	}
+	
+	if ([[theItem itemIdentifier] isEqualToString:kShareToolIdentifier]) {
+        // enable share tools if Note text has focus
+		return focusOnNoteText;
+	}
+    
+ 	if ([[theItem itemIdentifier] isEqualToString:kRulerTool]) {
+        // enable ruler tool if Note text has focus
+		return focusOnNoteText;
+	}
+    
+	if ([[theItem itemIdentifier] isEqualToString:kImageToolIdentifier]) {
+        // enable image tool if Note text has focus
+        if (focusOnNoteText) {
+            
+            return ([self.noteTextView indexOfSelectedImage] != nil);
+            
+        } else {
+            
+            return NO;
+            
+        }
+        
+	}
+
+	return theItem.isEnabled;
+    
+}
+
+#pragma mark Menu Validation
+
+- (BOOL)validateMenuItem:(NSMenuItem *)menuItem
+{
+    
+    if (menuItem.action == @selector(toggleTagsBar:)) {
+
+        // update the title
+		[menuItem setTitle:[self.bottomBarController.view isHidden] ?
+		 NSLocalizedString(@"Show Tags", @"Show Tags Title") :
+		 NSLocalizedString(@"Hide Tags", @"Hide Tags Title")];
+        
+    }
+
+    if ([menuItem action] == @selector(setDefaultStyle:)) {
+        // flag the focus status of the Note text
+        BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
+        // enable style menu if Note text has focus
+        return focusOnNoteText;
+    }
+
+    return YES;
+    
+}
+
+#pragma mark Menu Delegate
+// we're the delegate of the share menu
+
+- (NSInteger)numberOfItemsInMenu:(NSMenu *)menu
+{
+
+    // must be the share menu
+        
+    return [[NSSharingService sharingServicesForItems:@[@""]] count];
+    
+}
+
+- (BOOL)menu:(NSMenu *)menu updateItem:(NSMenuItem *)item atIndex:(NSInteger)index shouldCancel:(BOOL)shouldCancel
+{
+    
+	if (shouldCancel) {
+		// we don't need to show the menu, just remove all items after the one passed
+		for (NSInteger i = [menu numberOfItems]; i >= index; i--) {
+			[menu removeItemAtIndex:i];
+		}
+		return NO;
+	}
+    
+    // must be the share menu
+    BOOL menuActive = ([self selectedString] != nil);
+    
+    NSSharingService *sharingService = [[NSSharingService sharingServicesForItems:@[@""]] objectAtIndex:index];
+    
+    item.title = sharingService.title;
+    item.image = sharingService.image;
+    item.representedObject = sharingService;
+    item.action = @selector(shareFromService:);
+    item.target = self;
+    [item setEnabled:menuActive];
+    
+	return YES;
 	
 }
 
@@ -870,6 +1073,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     [self.document removeObserver:self
                        forKeyPath:@"selectedNote"];
+    
+    [self.categoriesTokenField removeObserver:self forKeyPath:@"objectValue"];
 
     // get the text storage in use by the Note text view
     NSTextStorage *textStorage = self.noteTextView.textStorage;
@@ -988,23 +1193,74 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+- (IBAction)toggleRuler:(id)sender {
+    
+	// connect this action to the toolbar ruler button to get the toolbar validtion call
+    [self.noteTextView toggleRuler:sender];
+	
+}
+
 - (IBAction)showSharingServicePicker:(id)sender
 {
     
-    NSAttributedString *selectedString = [self.noteTextView attributedSubstringFromRange:self.noteTextView.selectedRange];
+    NSControl *control = (NSControl *)sender;
+    NSRect bounds = control.bounds;
+    CGFloat yOffset = 3.0;
+    [control.menu popUpMenuPositioningItem:nil
+                                atLocation:NSMakePoint(NSMinX(bounds), NSMaxY(bounds) + yOffset)
+                                    inView:control];
     
-    if (!selectedString) {
-        selectedString = [self.noteTextView attributedString];
-    }
+//    NSAttributedString *selectedString = [self.noteTextView attributedSubstringFromRange:self.noteTextView.selectedRange];
+//    
+//    if (!selectedString) {
+//        selectedString = [self.noteTextView attributedString];
+//    }
+//    
+//    if (selectedString) {
+//        
+//        NSSharingServicePicker *sharingPicker = [[NSSharingServicePicker alloc] initWithItems:@[selectedString]];
+//        
+//        //        NSView *view = [sender view];
+//        [sharingPicker showRelativeToRect:[sender bounds] ofView:sender preferredEdge:NSMinYEdge];
+//        
+//    }
     
-    if (selectedString) {
-        
-        NSSharingServicePicker *sharingPicker = [[NSSharingServicePicker alloc] initWithItems:@[selectedString]];
-        
-        //        NSView *view = [sender view];
-        [sharingPicker showRelativeToRect:[sender bounds] ofView:sender preferredEdge:NSMinYEdge];
-        
-    }
+}
+
+- (IBAction)toggleTagsBar:(id)sender {
+    
+    [self.bottomBarController.view toggleAnimating:YES
+                             withCompletionHandler:^{
+                                 
+                                 if ([self.window firstResponder] == self.window) {
+                                     
+                                     [self.window makeFirstResponder:self.noteTextView];
+                                     
+                                 }
+
+                             }];
+    
+}
+
+- (IBAction)removeTag:(id)sender
+{
+
+    [self.document.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Remove Tag", @"Remove Tag")];
+    
+    id representedObject = [sender representedObject];
+    
+    NSArray *objectValue = [self.categoriesTokenField objectValue];
+    
+    objectValue = [objectValue filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF != %@", representedObject]];
+    
+    // trigger observing
+    [self.categoriesTokenField setObjectValue:objectValue];
+ 
+    
+    // disabled alternative method using the text editor
+//    NSText *tokenFieldEditor = [self.categoriesTokenField currentEditor];
+//    
+//    [tokenFieldEditor replaceCharactersInRange:tokenFieldEditor.selectedRange withString:@""];
     
 }
 

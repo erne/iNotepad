@@ -133,6 +133,55 @@
     
 }
 
+#pragma mark - Menu validation
+
+- (BOOL)validateMenuItem:(NSMenuItem *)menuItem
+{
+    
+    if (menuItem.action == @selector(editImage:)) {
+        
+        NSNumber *index = [self indexOfSelectedImage];
+        
+        menuItem.representedObject = index;
+        
+        return (index != nil);
+        
+    }
+    
+    return [super validateMenuItem:menuItem];
+    
+}
+
+//#pragma mark - Toolbar validation
+//
+//- (BOOL)validateToolbarItem:(NSToolbarItem *)theItem
+//{
+//    
+//    if (theItem.action == @selector(editImage:)) {
+//        
+//        NSRange selectedRange = self.selectedRange;
+//        NSUInteger charIndex = self.selectedRange.location;
+//        
+//        if ((selectedRange.length <= 1) && [self hasImageAtIndex:charIndex]) {
+//            
+//            [(NPControlToolBarItem *)theItem setRepresentedObject:@(charIndex)];
+//            
+//            return YES;
+//            
+//        } else {
+//            
+//            [(NPControlToolBarItem *)theItem setRepresentedObject:nil];
+//            
+//            return NO;
+//            
+//        }
+//        
+//    }
+//    
+//    return [super validateToolbarItem:theItem];
+//    
+//}
+
 #pragma mark - Editing support
 
 - (BOOL)commitEditing
@@ -183,6 +232,96 @@
 #pragma mark - Image Editing
 
 // public
+
+- (NSNumber *)indexOfSelectedImage
+{
+    
+    NSRange selectedRange = self.selectedRange;
+    
+    if (selectedRange.length <= 1) {
+
+        NSUInteger charIndex = selectedRange.location;
+        
+        if ([self hasImageAtIndex:charIndex]) {
+
+            return @(charIndex);
+
+        }
+        
+    }
+    
+    return nil;
+
+}
+
+- (BOOL)hasImageAtIndex:(NSUInteger)charIndex
+{
+
+    if (self.string.length > charIndex) {
+        
+        if ([[self textStorage] containsAttachments]) {
+            
+            // we got attachments, check if one is currently selected
+            id cell = [[[self textStorage] attribute:NSAttachmentAttributeName
+                                             atIndex:charIndex
+                                      effectiveRange:NULL] attachmentCell];
+            
+            if ([cell isKindOfClass:[NSTextAttachmentCell class]]) {
+                NSImage *image = [(NSTextAttachmentCell *)cell image];
+                if (image) {
+                    // the cell has an image
+                    return YES;
+                    
+                }
+                
+            }
+            
+        }
+        
+    }
+    
+    return NO;
+    
+}
+
+- (IBAction)editImage:(id)sender
+{
+    
+    if (![self.delegate respondsToSelector:@selector(textView:doubleClickedOnCell:inRect:atIndex:)]) {
+        // sanity check
+        return;
+        
+    }
+    
+    // the sender is required to hold an integer in an NSNumber object value
+    NSUInteger charIndex = [[sender representedObject] integerValue];
+    
+    if ([[self textStorage] containsAttachments]) {
+        
+        // we got attachments, check if one is currently selected
+        id cell = [[[self textStorage] attribute:NSAttachmentAttributeName
+                                         atIndex:charIndex
+                                  effectiveRange:NULL] attachmentCell];
+        
+        if ([cell isKindOfClass:[NSTextAttachmentCell class]]) {
+            NSImage *image = [(NSTextAttachmentCell *)cell image];
+            if (image) {
+                // the cell has an image
+                
+                NSRect rect = [self.layoutManager boundingRectForGlyphRange:NSMakeRange(charIndex, 1) inTextContainer:self.textContainer];
+                
+                [self.delegate textView:self
+                    doubleClickedOnCell:cell
+                                 inRect:rect
+                                atIndex:charIndex];
+                
+            }
+            
+        }
+        
+    }
+    
+}
 
 - (NPImageViewController *) editingViewController
 {

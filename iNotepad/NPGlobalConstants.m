@@ -26,12 +26,17 @@ NSString * const kNoCategoryIdentifier = @"NoCategory";
 NSString * const kRecentNotesCategoryIdentifier = @"RecentNotesCategory";
 NSString * const kSmartCategoryIdentifier = @"SmartCategory";
 // Toolbar
+NSString * const kNewNoteToolIdentifier = @"com.apimac.inotepad.newnotetool";
 NSString * const kHistoryToolIdentifier = @"com.apimac.inotepad.navigationtool";
 NSString * const kLockToolIdentifier = @"com.apimac.inotepad.locktool";
 NSString * const kDefaultStyleToolIdentifier = @"com.apimac.inotepad.defaultstyletool";
 NSString * const kTextSizeToolIdentifier = @"com.apimac.inotepad.textsizetool";
 NSString * const kSpellCheckToolIdentifier = @"com.apimac.inotepad.spellchecktool";
 NSString * const kShareToolIdentifier = @"com.apimac.inotepad.sharetool";
+NSString * const kRulerTool = @"com.apimac.inotepad.rulertool";
+NSString * const kShowInListToolIdentifier = @"com.apimac.inotepad.showinlisttool";
+NSString * const kTagsToolIdentifier = @"com.apimac.inotepad.tagstool";
+NSString * const kImageToolIdentifier = @"com.apimac.inotepad.imagetool";
 
 // Notes list handling
 NSString * const kNoteTitleColumnIdentifier = @"noteTitle";
@@ -277,5 +282,39 @@ NSString * const kLastUpdatesCheck = @"LastUpdatesCheck";
 @end
 
 @implementation NPTagMessenger
+
+- (id)initWithTag:(NSInteger)tag
+{
+    
+    self = [super init];
+    
+    if (self) {
+        
+        self.tag = tag;
+        
+    }
+    
+    return self;
+    
+}
+
+@end
+
+@implementation NPObjectMessenger
+
+- (id)initWithObject:(id)object
+{
+    
+    self = [super init];
+    
+    if (self) {
+        
+        self.representedObject = object;
+        
+    }
+    
+    return self;
+    
+}
 
 @end

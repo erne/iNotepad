@@ -109,6 +109,7 @@
  */
 @property (weak) IBOutlet NPFlashingView *turnaroundView;
 
+@property (weak) IBOutlet NSTokenField *categoriesTokenField;
 // Toolbar items
 /*!
  @var searchField
@@ -202,6 +203,12 @@
 - (BOOL)endEditing;
 
 // Categories handling
+
+/*!
+ Returns an array of all plain Category objects. Plain categories are user defined categories with plain relationship to Note objects.
+ */
+- (NSArray *)plainCategories;
+
 /*!
  Returns an array of the currently selected category objects.
  */
@@ -494,6 +501,14 @@
  */
 - (IBAction)resizeText:(id)sender;
 
+- (IBAction)toggleRuler:(id)sender;
+
 - (IBAction)showSharingServicePicker:(id)sender;
+
+- (IBAction)shareFromService:(id)sender;
+
+- (IBAction)editImage:(id)sender;
+
+- (IBAction)toggleTagsBar:(id)sender;
 
 @end

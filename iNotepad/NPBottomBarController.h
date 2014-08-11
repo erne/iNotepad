@@ -9,7 +9,7 @@
 #import "NPScopeBar.h"
 
 /*!
- NSViewController subclass handling the bottom bar in the document's main window.
+ NSViewController subclass handling the bottom bar in the window.
  */
 @interface NPBottomBarController : NSViewController <NPScopebarDelegate>
 
@@ -18,9 +18,17 @@
  */
 @property (weak) IBOutlet NPScopeBar *view;
 
+@property (weak) IBOutlet NSView *navigationBar;
+
 // NPScopeBar delegate
 // the scopebar will ask its delegate for these constraints to perform show/hide animations
 @property (weak) IBOutlet NSLayoutConstraint *scopeBarConstraint;
 @property (weak) IBOutlet NSLayoutConstraint *attachedViewConstraint;
+
+@property (weak) IBOutlet NSLayoutConstraint *navigationBarConstraint;
+
+- (void)toggleNavigationBarAnimating:(BOOL)animate;
+- (void)showNavigationBarAnimating:(BOOL)animate;
+- (void)hideNavigationBarAnimating:(BOOL)animate;
 
 @end

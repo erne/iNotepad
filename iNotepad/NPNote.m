@@ -26,6 +26,7 @@
 @dynamic trashFlag;
 @dynamic windowFrameString;
 @dynamic windowRulerVisible;
+@dynamic windowTagsVisible;
 @dynamic categories;
 
 // erne additions - transient properties

@@ -50,15 +50,15 @@
  */
 @property (weak) IBOutlet NSButton *okButton;
 
-/*!
- Hook to the button used to display the action menu.
- */
-@property (weak) IBOutlet NSButton *actionButton;
-
-/*!
- Hook to the action menu itself.
- */
-@property (strong) IBOutlet NSMenu *actionMenu;
+///*!
+// Hook to the button used to display the action menu.
+// */
+//@property (weak) IBOutlet NSButton *actionButton;
+//
+///*!
+// Hook to the action menu itself.
+// */
+//@property (strong) IBOutlet NSMenu *actionMenu;
 
 /*!
  A delegate object conforming to the NPImageViewControllerDelegate protocol.

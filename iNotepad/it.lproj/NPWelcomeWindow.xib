@@ -222,7 +222,7 @@
                                 </constraints>
                             </customView>
                             <button verticalHuggingPriority="750" horizontalCompressionResistancePriority="125" translatesAutoresizingMaskIntoConstraints="NO" id="k63-5w-DfJ">
-                                <rect key="frame" x="50" y="128" width="386" height="83"/>
+                                <rect key="frame" x="50" y="128.00000000000003" width="386" height="83"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="smallSquare" title="Crea un nuovo blocco note" bezelStyle="smallSquare" image="BigAddNote" imagePosition="left" alignment="left" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="cDi-6S-Aaw" customClass="NPBigButtonCell">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -233,7 +233,7 @@
                                 </connections>
                             </button>
                             <button verticalHuggingPriority="750" horizontalCompressionResistancePriority="125" translatesAutoresizingMaskIntoConstraints="NO" id="xWE-kt-BDy">
-                                <rect key="frame" x="50" y="39" width="386" height="83"/>
+                                <rect key="frame" x="50" y="39.000000000000028" width="386" height="83"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="smallSquare" title="Primo utilizzo di iNotepad?" bezelStyle="smallSquare" image="BigHelp" imagePosition="left" alignment="left" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="cU0-jW-Kz3" customClass="NPBigButtonCell">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>

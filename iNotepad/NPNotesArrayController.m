@@ -1587,5 +1587,16 @@ const NSInteger kBatchCount = 15;
 	
 }
 
+- (BOOL)validateMenuItem:(NSMenuItem *)menuItem
+{
+    
+    if (menuItem.action == @selector(deleteSelection:)) {
+        // enable selection deletion only if some note is selected
+        return [self canRemove];
+    }
+    
+    return menuItem.isEnabled;
+    
+}
 
 @end

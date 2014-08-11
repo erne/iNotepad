@@ -598,8 +598,8 @@ const NSInteger BATCH_COUNT = 15;
                                    onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
                                        
                                        if (buttonIndex == 0) {
-                                           NPTagMessenger *messanger = [[NPTagMessenger alloc] init];
-                                           [[self documentController] openURL:messanger];
+                                           NPTagMessenger *messenger = [[NPTagMessenger alloc] init];
+                                           [[self documentController] openURL:messenger];
                                        }
                                        
                                    }
@@ -2395,11 +2395,26 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 
 // public
 
+- (id)delegateForCategoryTagsTokenField
+{
+    // the delegate for the category tags token field is the Main window's categories controller
+    return [[self mainWindowController] categoriesController];
+    
+}
+
 - (id)delegateForHistoryMenu;
 {
     
     // the delegate for the history menu is the Main window controller
     return [self mainWindowController];
+    
+}
+
+- (NSMenu *)historyMenu
+{
+
+    // the History menu of the application's main menu
+    return [[self documentController] historyMenu];
     
 }
 
@@ -2733,6 +2748,15 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                           
                       }
      ];
+    
+}
+
+- (IBAction)editTag:(id)sender
+{
+    
+//    NPCategory *category = [sender representedObject];
+    
+    [[self mainWindowController] renameCategory:sender];
     
 }
 

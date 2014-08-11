@@ -11,11 +11,12 @@
 
 @class NPDocument;
 @class NPNote;
+@class NPBottomBarController;
 
 /*!
  NSWindowController subclass to display the contents of a Note object.
  */
-@interface NPNoteWindowController : NSWindowController <NSWindowDelegate, NPNoteDataProvider, NPTextViewDelegate>
+@interface NPNoteWindowController : NSWindowController <NSWindowDelegate, NSMenuDelegate, NPNoteDataProvider, NPTextViewDelegate>
 
 /*!
  The designated initializer, takes a Note object as argument.
@@ -31,6 +32,20 @@
  The hook to the Note text view.
  */
 @property (unsafe_unretained) IBOutlet NPTextView *noteTextView;
+
+/*!
+ @var bottomBarController
+ 
+ An NSViewController subclass that handles the bottom tags bar.
+ */
+@property (strong) IBOutlet NPBottomBarController *bottomBarController;
+
+/*!
+ @var categoriesTokenField
+ 
+ An NSTokenField that handles the category tags.
+ */
+@property (weak) IBOutlet NSTokenField *categoriesTokenField;
 
 /*!
  The Note object the window refers to.
@@ -63,6 +78,12 @@
  */
 - (IBAction)setDefaultStyle:(id)sender;
 
+- (IBAction)toggleRuler:(id)sender;
+
 - (IBAction)showSharingServicePicker:(id)sender;
+
+- (IBAction)toggleTagsBar:(id)sender;
+
+- (IBAction)removeTag:(id)sender;
 
 @end

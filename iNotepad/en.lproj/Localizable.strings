@@ -251,6 +251,12 @@
 /* Undo Change Category Name */
 "Change Category Name" = "Change Category Name";
 
+/* Remove Tag */
+"Remove Tag" = "Remove Tag";
+
+/* Edit Tag… */
+"Edit Tag…" = "Edit Tag…";
+
 /* All Notes */
 "All Notes" = "All Notes";
 
@@ -263,11 +269,16 @@
 /* New Category Name */
 "New Category" = "New Category";
 
+/* Create new category? */
+"Create new “%@” category?" = "Create new “%@” tag?";
+
 /* Add Category Undo */
-"Add Category" = "Add Category";
+/*"Add Category" = "Add Category";*/
+"Add Category" = "Add Tag";
 
 /* Add Categories Undo */
-"Add Categories" = "Add Categories";
+/*"Add Categories" = "Add Categories";*/
+"Add Categories" = "Add Tags";
 
 /* Delete Category Undo */
 "Delete Category" = "Delete Category";
@@ -334,6 +345,9 @@
 
 /* Selected categories are */
 "Selected categories are" = "Selected categories are";
+
+/* Show Tags */
+"Show Tags" = "Show Tags";
 
 /* --------------------------------------------------------------------------- */
 

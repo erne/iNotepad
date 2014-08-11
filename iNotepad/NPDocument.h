@@ -110,6 +110,7 @@ extern NSString * const NPDocumentDeactivateNotification;
         completionHandler:(void (^)(NSArray *importedNotes))completionHandler;
 
 // Data handling
+
 /*!
  Public method that will return an array of valid managed objects retrieved in the document's managed object context by their URI representation.
 */ 
@@ -188,9 +189,19 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 
 // interface handling
 /*!
+ Returns a delegate for the NSTokenFields handling category tags for this document.
+ */
+- (id)delegateForCategoryTagsTokenField;
+
+/*!
  Returns a delegate for the History menu of this document.
  */
 - (id)delegateForHistoryMenu;
+
+/*!
+ Returns the History menu of the application's main menu.
+ */
+- (NSMenu *)historyMenu;
 
 /*!
  Event signaling that a Note data provider has got the user's attention.
@@ -247,5 +258,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  Shows an open file panel to choose text files to be imported as notes.
  */
 - (IBAction)importNotes:(id)sender;
+
+- (IBAction)editTag:(id)sender;
 
 @end

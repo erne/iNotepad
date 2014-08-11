@@ -55,6 +55,13 @@
  */
 @property (strong, nonatomic) NSUndoManager *undoManager;
 
+@property (readwrite) NSInteger undoTag;
+
+- (void)undoManagerDidUndo;
+- (void)undoManagerDidRedo;
+
+- (void)updateChangesWithTag:(NSInteger)tag;
+
 @end
 
 @implementation NPImageViewController
@@ -68,6 +75,9 @@
 
 - (void)dealloc
 {
+    
+    // unregister from notification center
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
     
     // release the delegate
     self.delegate = nil;
@@ -96,22 +106,79 @@
     // make sure super does its job
     [super loadView];
     
-    // set up the action button
-    // make it perform the action on mouse down
-    [self.actionButton sendActionOn:NSLeftMouseDownMask];
-    
-    // add a down arrow to the right of the button image to advertise the presence of the action menu
-    NSImage *buttonImage = [NPGlobalConstants pulldownArrowWithImage:self.actionButton.image];
-    // set the new button image
-    self.actionButton.image = buttonImage;
+//    // set up the action button
+//    // make it perform the action on mouse down
+//    [self.actionButton sendActionOn:NSLeftMouseDownMask];
+//    
+//    // add a down arrow to the right of the button image to advertise the presence of the action menu
+//    NSImage *buttonImage = [NPGlobalConstants pulldownArrowWithImage:self.actionButton.image];
+//    // set the new button image
+//    self.actionButton.image = buttonImage;
     
     // create our own undo manager to avoid messing with the document one
     self.undoManager = [[NSUndoManager alloc] init];
+    
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(undoManagerDidUndo)
+                                                 name:NSUndoManagerDidUndoChangeNotification
+                                               object:self.undoManager];
+    
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(undoManagerDidRedo)
+                                                 name:NSUndoManagerDidRedoChangeNotification
+                                               object:self.undoManager];
     
 //    [self.imageView setValue:@(YES) forKey:@"showsCheckerboard"];
     
     // tell the shared image edit panel to hide itself when the app is not frontmost
     [[IKImageEditPanel sharedImageEditPanel] setHidesOnDeactivate:YES];
+    
+}
+
+- (void)undoManagerDidUndo
+{
+    
+    // make a dummy object
+//    NPTagMessenger *messanger = [[NPTagMessenger alloc] init];
+    NSInteger tag = 0;
+
+    switch (self.undoTag) {
+        case 1:
+            // rotate left
+            tag = 2;
+            break;
+            
+        case 2:
+            // rotate right
+            tag = 1;
+            break;
+            
+        case 3:
+            // toggle the horizonatl flip
+            tag = 4;
+            break;
+            
+        case 4:
+            // toggle the vertical flip
+            tag = 3;
+            break;
+            
+        default:
+            break;
+    }
+    
+    [self updateChangesWithTag:tag];
+
+}
+
+- (void)undoManagerDidRedo
+{
+    
+    // make a dummy object
+//    NPTagMessenger *messanger = [[NPTagMessenger alloc] init];
+//    [messanger setTag:self.undoTag];
+    
+    [self updateChangesWithTag:self.undoTag];
     
 }
 
@@ -383,7 +450,7 @@
 - (BOOL)popoverVisible
 {
     // our popover is visible while it exists
-    return (self.popover != nil);
+    return ([self.popover isShown]);
     
 }
 
@@ -455,53 +522,100 @@
 
 - (IBAction)actionClicked:(id)sender {
     
-    // get the frame of the action button
-    NSRect frame = [sender frame];
-    
-    if ([self.actionMenu popUpMenuPositioningItem:nil atLocation:frame.origin inView:self.view]) {
+//    // get the frame of the action button
+//    NSRect frame = [sender frame];
+//    
+//    if ([self.actionMenu popUpMenuPositioningItem:nil atLocation:frame.origin inView:self.view]) {
         // some menu was selected
         
         // get the tag of the selected item
-        NSInteger tag = self.actionMenu.highlightedItem.tag;
+    NSInteger tag = [sender tag]; //self.actionMenu.highlightedItem.tag;
+    
+    self.undoTag = tag;
         
         // update our private vars to keep them in sync with the image editor values
         // seems weird but we must apply them ourselves when changes are confirmed
         
-        switch (tag) {
-            case 1:
-                // rotate left
-                if (self.degrees == 0) {
-                    // we don't want negative degrees, so start with 360 full rotation
-                    self.degrees = 360;
-                }
-                // subtract 90°
-                self.degrees -= 90;                
-                break;
-                
-            case 2:
-                // rotate right
-                // add 90°
-                self.degrees += 90;
-                if (self.degrees == 360) {
-                    // we don't want 360 full rotation, so start again with 0°
-                    self.degrees = 0;
-                }
-               break;
-                
-            case 3:
-                // toggle the horizonatl flip
-                self.flippedHorizontal = !self.flippedHorizontal;
-                break;
-                
-            case 4:
-                // toggle the vertical flip
-                self.flippedVertical = !self.flippedVertical;
-                break;
-                
-            default:
-                break;
-        }
-        
+    switch (tag) {            
+        case 1:
+            // rotate left
+            [self.imageView rotateImageLeft:sender];
+//            if (self.degrees == 0) {
+//                // we don't want negative degrees, so start with 360 full rotation
+//                self.degrees = 360;
+//            }
+//            // subtract 90°
+//            self.degrees -= 90;
+            break;
+            
+        case 2:
+            // rotate right
+            [self.imageView rotateImageRight:sender];
+//            // add 90°
+//            self.degrees += 90;
+//            if (self.degrees == 360) {
+//                // we don't want 360 full rotation, so start again with 0°
+//                self.degrees = 0;
+//            }
+            break;
+            
+        case 3:
+            // toggle the horizonatl flip
+            [self.imageView flipImageHorizontal:sender];
+//            self.flippedHorizontal = !self.flippedHorizontal;
+            break;
+            
+        case 4:
+            // toggle the vertical flip
+            [self.imageView flipImageVertical:sender];
+//            self.flippedVertical = !self.flippedVertical;
+            break;
+            
+        default:
+            break;
+    }
+    
+    [self updateChangesWithTag:tag];
+//    }
+    
+}
+
+- (void)updateChangesWithTag:(NSInteger)tag
+{
+    
+    switch (tag) {
+        case 1:
+            // rotate left
+            if (self.degrees == 0) {
+                // we don't want negative degrees, so start with 360 full rotation
+                self.degrees = 360;
+            }
+            // subtract 90°
+            self.degrees -= 90;
+            break;
+            
+        case 2:
+            // rotate right
+            // add 90°
+            self.degrees += 90;
+            if (self.degrees == 360) {
+                // we don't want 360 full rotation, so start again with 0°
+                self.degrees = 0;
+            }
+            break;
+            
+        case 3:
+            // toggle the horizonatl flip
+            self.flippedHorizontal = !self.flippedHorizontal;
+            break;
+            
+        case 4:
+            // toggle the vertical flip
+            self.flippedVertical = !self.flippedVertical;
+            break;
+            
+        default:
+            break;
     }
     
 }

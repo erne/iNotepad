@@ -110,6 +110,10 @@ extern NSString * const kSmartCategoryIdentifier;
 
 // Toolbar
 /*!
+ Identifier for the toolbar item used to create a new note.
+ */
+extern NSString * const kNewNoteToolIdentifier;
+/*!
  Identifier for the toolbar item handling history navigation.
  */
 extern NSString * const kHistoryToolIdentifier;
@@ -133,6 +137,22 @@ extern NSString * const kSpellCheckToolIdentifier;
  Identifier for the toolbar item used to handle the share panel.
  */
 extern NSString * const kShareToolIdentifier;
+/*!
+ Identifier for the toolbar item used to handle the ruler bar.
+ */
+extern NSString * const kRulerTool;
+/*!
+ Identifier for the toolbar item used to handle the share panel.
+ */
+extern NSString * const kShowInListToolIdentifier;
+/*!
+ Identifier for the toolbar item used to handle the tags bar.
+ */
+extern NSString * const kTagsToolIdentifier;
+/*!
+ Identifier for the toolbar item used to handle the image edit panel.
+ */
+extern NSString * const kImageToolIdentifier;
 
 // Notes List handling
 /*!
@@ -319,6 +339,20 @@ extern NSString * const kLastUpdatesCheck;
  */
 @interface NPTagMessenger : NSObject
 
+- (id)initWithTag:(NSInteger)tag;
+
 @property (readwrite, nonatomic) NSInteger tag;
 
 @end
+
+/*!
+ A class that defines a simple object with the represented object property.
+ */
+@interface NPObjectMessenger : NSObject
+
+- (id)initWithObject:(id)object;
+
+@property (strong, readwrite, nonatomic) id representedObject;
+
+@end
+

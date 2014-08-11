@@ -33,6 +33,7 @@
 @property (nonatomic, retain) NSNumber * trashFlag;
 @property (nonatomic, retain) NSString * windowFrameString;
 @property (nonatomic, retain) NSNumber * windowRulerVisible;
+@property (nonatomic, retain) NSNumber * windowTagsVisible;
 @property (nonatomic, retain) NSSet *categories;
 
 // erne additions - transient properties

@@ -637,9 +637,8 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
     NPDocumentController *documentController = [self documentController];
     
     // make a dummy object
-    NPTagMessenger *messanger = [[NPTagMessenger alloc] init];
-    [messanger setTag:2];
-    [documentController openURL:messanger];
+    NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:2];
+    [documentController openURL:messenger];
     
 //	[[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:kSecureOrderFormUrl]];
 

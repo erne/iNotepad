@@ -10,15 +10,89 @@
 
 @implementation NPControlToolBarItem
 
+- (void)awakeFromNib
+{
+    
+    [super awakeFromNib];
+    
+    if (self.menuFormRepresentation.target != self) {
+        // already got our menu, move on
+        return;
+    }
+   
+    // create our own menu representation
+    NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:self.label
+                                                      action:self.action
+                                               keyEquivalent:@""];
+    
+    
+    // get our control
+    NSControl *control = (NSControl *)self.view;
+    // check for a menu attached to control
+    NSMenu *submenu = control.menu;
+
+    if (submenu) {
+        
+        [menuItem setSubmenu:submenu];
+        
+    } else {
+        
+        menuItem.target = self.target;
+        
+    }
+
+    self.menuFormRepresentation = menuItem;
+    
+}
+
 - (void)validate
 {
+    
+    BOOL enabled = YES;
 	
-	if ([[self target] respondsToSelector:@selector(validateToolbarItem:)]) {
+    id target = [self target];
+    
+    if (!target) {
+        
+        target = [NSApp targetForAction:[self action] to:self.target from:self];
+        
+    }
+    
+    if (!target) {
+        
+        enabled = NO;
+        
+    } else if ([target respondsToSelector:@selector(validateToolbarItem:)]) {
+        
         // if our target implements the validateToolbarItem method
         // call it ourselves since it is called automatically by toolbar only for image items
-		[self setEnabled:[[self target] validateToolbarItem:self]];
-	}
-	
+        enabled = [target validateToolbarItem:self];
+        
+    }
+    
+    
+    [self setEnabled:enabled];
+    
 }
+
+//- (id)representedObject
+//{
+//    // get our control
+//    NSControl *control = (NSControl *)self.view;
+//    NSCell *cell = control.cell;
+//
+//    return [cell representedObject];
+//    
+//}
+//
+//- (void)setRepresentedObject:(id)object
+//{
+//    // get our control
+//    NSControl *control = (NSControl *)self.view;
+//    NSCell *cell = control.cell;
+//    
+//    [cell setRepresentedObject:object];
+//    
+//}
 
 @end

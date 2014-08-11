@@ -32,7 +32,11 @@
 
 - (void)awakeFromNib
 {
+    
+    [super awakeFromNib];
+    
     [self sendActionOn:NSLeftMouseDown];
+    
 }
 
 @end

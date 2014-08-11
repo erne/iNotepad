@@ -44,19 +44,19 @@
 	
 	if (result > 0) {
 		// make a dummy item to set its tag and pass it as sender to the app controller
-        NPTagMessenger *messanger = [[NPTagMessenger alloc] init];
+        NPTagMessenger *messenger = [[NPTagMessenger alloc] init];
 
 		switch (result) {
 			case 1:
 				// register
-				[messanger setTag:3];
-				[controller showPreferencesPanel:messanger];
+				[messenger setTag:3];
+				[controller showPreferencesPanel:messenger];
 				break;
                 
 			case 2:
 				// buy
-				[messanger setTag:2];
-				[controller openURL:messanger];
+				[messenger setTag:2];
+				[controller openURL:messenger];
 				break;
                 
 		}

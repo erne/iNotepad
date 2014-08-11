@@ -76,6 +76,9 @@
            inRect:(NSRect)cellFrame
           atIndex:(NSUInteger)charIndex;
 
+- (BOOL)hasImageAtIndex:(NSUInteger)charIndex;
+- (NSNumber *)indexOfSelectedImage;
+
 // selection persistence support
 /*!
  Save the current selection range and scroll position internally so they can be restored later.
@@ -91,5 +94,7 @@
  Utility method to set the attributed string of our text storage.
  */
 - (void)setAttributedString:(NSAttributedString *)attributedString;
+
+- (IBAction)editImage:(id)sender;
 
 @end
