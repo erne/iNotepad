@@ -511,4 +511,6 @@
 
 - (IBAction)toggleTagsBar:(id)sender;
 
+- (IBAction)removeTag:(id)sender;
+
 @end

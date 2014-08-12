@@ -23,7 +23,6 @@
 #import "NPNote+Additions.h"
 #import "NPCategory+Additions.h"
 #import "NSToolbar+Additions.h"
-//#import "NPControlToolBarItem.h"
 
 //#import "NPImageViewController.h"
 
@@ -460,6 +459,7 @@ static void* const KVO_CONTEXT_SHOW_NOTE_MODIFIED_COLUMN_CHANGED = (void *)@"KVO
 static void* const KVO_CONTEXT_SHOW_RECENT_CATEGORY_CHANGED = (void *)@"KVO_CONTEXT_SHOW_RECENT_CATEGORY_CHANGED";
 static void* const KVO_CONTEXT_SHOW_NO_CATEGORY_CHANGED = (void *)@"KVO_CONTEXT_SHOW_NO_CATEGORY_CHANGED";
 static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT_OPTIONS_CHANGED";
+static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED";
 
 @implementation NPMainWindowController
 
@@ -584,6 +584,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
               forKeyPath:@"showNoCategory"
                  context:KVO_CONTEXT_SHOW_NO_CATEGORY_CHANGED];
     
+    [self.categoriesTokenField removeObserver:self
+                                   forKeyPath:@"objectValue"
+     context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
+    
     // Selected Categories name
     NSIndexSet *allIndexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, [self.lastSelectedCategories count])];
     [self.lastSelectedCategories removeObserver:self
@@ -655,6 +659,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     [self.managedObjectContext processPendingChanges];
     [self.managedObjectContext.undoManager removeAllActions];
     
+    /*!
+     Observe when a new object value has been assigned to the categories token field.
+     */
+    [self.categoriesTokenField addObserver:self
+                                forKeyPath:@"objectValue"
+                                   options:NSKeyValueObservingOptionNew
+                                   context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
+
     // observe text options, they're stored application wide in user defaults
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
     [userDefaults addObserver:self
@@ -822,6 +834,25 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         
         if ([self.lastSelectedCategories containsObject:object]) {
             [self updateSearchScopeBarForCategories:self.lastSelectedCategories];
+        }
+
+    } else if (context == KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED) {
+        
+        NSLog(@"Key path: %@ of object: %@", keyPath, object);
+        
+        // binding does not triggers when setting the object value of the token field
+        // workaround to set the binding manually here:
+        // -- could use workaround in Categories Array controller but this one seems better --
+        // get the new object value
+        id newValue = change[NSKeyValueChangeNewKey];
+        
+        NSValueTransformer *transformer = [NSValueTransformer valueTransformerForName:@"NPSetToArrayValueTransformer"];
+        NSSet *set = [transformer reverseTransformedValue:newValue];
+        
+        if (![set isEqualToSet:self.noteItem.categories]) {
+            
+            [self.noteItem setCategories:set];
+            
         }
 
     } else {
@@ -1263,7 +1294,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     if (!listsCollapsed && self.tagsBarVisible) {
         // show the tags bar
-        [self toggleTagsBar:self];
+        [self.bottomBarController.view showAnimating:NO withContext:nil];
     }
 
     // the category list settings
@@ -4044,6 +4075,28 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                                  }
                                  
                              }];
+    
+}
+
+- (IBAction)removeTag:(id)sender
+{
+    
+    [self.document.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Remove Tag", @"Remove Tag")];
+    
+    id representedObject = [sender representedObject];
+    
+    NSArray *objectValue = [self.categoriesTokenField objectValue];
+    
+    objectValue = [objectValue filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF != %@", representedObject]];
+    
+    // trigger observing
+    [self.categoriesTokenField setObjectValue:objectValue];
+    
+    
+    // disabled alternative method using the text editor
+    //    NSText *tokenFieldEditor = [self.categoriesTokenField currentEditor];
+    //
+    //    [tokenFieldEditor replaceCharactersInRange:tokenFieldEditor.selectedRange withString:@""];
     
 }
 

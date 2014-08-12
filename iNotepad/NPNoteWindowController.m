@@ -13,7 +13,6 @@
 #import "NPImageViewController.h"
 #import "NSAttributedString+Additions.h"
 #import "NPBottomBarController.h"
-#import "NPSetToArrayValueTransformer.h"
 
 @interface NPNoteWindowController ()
 
@@ -141,6 +140,40 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
 - (void)dealloc
 {
     
+    // remove as observer
+    [self.noteItem removeObserver:self
+                       forKeyPath:@"noteStyles"];
+    
+    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"smartCopyPaste"];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"smartQuotes"];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"smartLinks"];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"checkSpelling"];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"checkGrammar"];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"autoCorrectSpelling"];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"textReplacement"];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"smartDashes"];
+    
+    [self.categoriesTokenField removeObserver:self
+                                   forKeyPath:@"objectValue"
+                                      context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
+    
     // nil the textView (unsafe_unretained)
     self.noteTextView = nil;
 
@@ -244,7 +277,7 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
         // get the new object value
         id newValue = change[NSKeyValueChangeNewKey];
 
-        NPSetToArrayValueTransformer *transformer = [[NPSetToArrayValueTransformer alloc] init];
+        NSValueTransformer *transformer = [NSValueTransformer valueTransformerForName:@"NPSetToArrayValueTransformer"];
         NSSet *set = [transformer reverseTransformedValue:newValue];
         
         if (![set isEqualToSet:self.noteItem.categories]) {
@@ -265,9 +298,12 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     
     // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
     
-    // set the delegate for the cateogry tags token field
+    // set the delegate for the category tags token field
     self.categoriesTokenField.delegate = [[self document] delegateForCategoryTagsTokenField];
     
+    /*!
+     Observe when a new object value has been assigned to the categories token field.
+     */
     [self.categoriesTokenField addObserver:self
                                 forKeyPath:@"objectValue"
                                    options:NSKeyValueObservingOptionNew
@@ -1041,41 +1077,41 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
         
 	}
     
-    // remove as observer
-    [self.noteItem removeObserver:self
-                       forKeyPath:@"noteStyles"];
-    
-    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"smartCopyPaste"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"smartQuotes"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"smartLinks"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"checkSpelling"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"checkGrammar"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"autoCorrectSpelling"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"textReplacement"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"smartDashes"];
-    
+//    // remove as observer
+//    [self.noteItem removeObserver:self
+//                       forKeyPath:@"noteStyles"];
+//    
+//    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"smartCopyPaste"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"smartQuotes"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"smartLinks"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"checkSpelling"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"checkGrammar"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"autoCorrectSpelling"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"textReplacement"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"smartDashes"];
+//    
+
+    // remove here observation of document since dealloc may be too late
     [self.document removeObserver:self
                        forKeyPath:@"selectedNote"];
     
-    [self.categoriesTokenField removeObserver:self forKeyPath:@"objectValue"];
-
     // get the text storage in use by the Note text view
     NSTextStorage *textStorage = self.noteTextView.textStorage;
     if (self.noteTextStorage == textStorage) {
