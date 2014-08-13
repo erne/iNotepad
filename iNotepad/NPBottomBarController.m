@@ -27,6 +27,8 @@
     self.view.startingColor = [NSColor colorWithCalibratedWhite:1.0 alpha:1.0];
     self.view.endingColor = [NSColor colorWithCalibratedWhite:1.0 alpha:1.0];
     
+    self.verticalDivider.borderColor = self.view.borderColor;
+    
 }
 
 - (void)toggleNavigationBarAnimating:(BOOL)animate
@@ -85,16 +87,59 @@
             CGFloat offset = - NSWidth(self.navigationBar.bounds);;
             
             if (animate ) {
-                [self.navigationBarConstraint.animator setConstant:offset];
+                // animation required, perform it on group block
+                [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
+                    
+                    [self.navigationBarConstraint.animator setConstant:offset];
+                    
+                } completionHandler:^{
+                    
+                    // time to hide the navigation bar
+                    [self.navigationBar setHidden:YES];
+                    
+                }];
+
             } else {
+                
                 [self.navigationBarConstraint setConstant:offset];
+                
+                [self.navigationBar setHidden:YES];
+                
             }
-            
-            [self.navigationBar setHidden:YES];
             
         }
         
     }
+
+
+}
+
+// convenience methods
+- (BOOL)isBarVisible
+{
+
+    return ![self.view isHidden];
+    
+}
+
+- (void)showBarAnimating:(BOOL)animate
+{
+
+    [self.view showAnimating:animate withContext:NULL];
+    
+}
+
+- (void)hideBarAnimating:(BOOL)animate
+{
+    
+    [self.view hideAnimating:animate WithContext:NULL];
+    
+}
+
+- (void)toggleBarAnimating:(BOOL)animate
+{
+    
+    [self.view toggleAnimating:animate withContext:NULL];
     
 }
 

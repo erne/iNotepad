@@ -1293,8 +1293,10 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
                                             inManagedObjectContext:self.prefsContext];
     
     if (!listsCollapsed && self.tagsBarVisible) {
+        // hide the navigation bar
+        [self.bottomBarController hideNavigationBarAnimating:NO];
         // show the tags bar
-        [self.bottomBarController.view showAnimating:NO withContext:nil];
+        [self.bottomBarController showBarAnimating:NO];
     }
 
     // the category list settings
@@ -1522,7 +1524,7 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
         // ignore same selection to avoid unnecessary interface updates
         return;
     }
-    
+
     // remove observation on previously selected categories name
     NSIndexSet *allIndexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, [self.lastSelectedCategories count])];
     [self.lastSelectedCategories removeObserver:self
@@ -1544,6 +1546,9 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
         // preferences not inited yet, just ignore the event
         return;
     }
+
+    // take care to trigger the observation notification in our document
+    [self.document willChangeValueForKey:@"selectedCategories"];
     
 //    if (!self.categoriesController.searchScopeCategories) {
     
@@ -1572,6 +1577,18 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     
     // make sure the scopebar interface reflects the category selection
     [self updateSearchScopeBarForCategories:self.categoriesController.selectedObjects];
+    
+    if ([self.bottomBarController isBarVisible]) {
+        
+        // trick to force refresh on the tags token field
+        [self.categoriesTokenField setTokenStyle:NSPlainTextTokenStyle];
+        [self.categoriesTokenField setTokenStyle:NSDefaultTokenStyle];
+        [self.categoriesTokenField setNeedsDisplay];
+
+    }
+
+    // take care to trigger the observation notification in our document
+    [self.document didChangeValueForKey:@"selectedCategories"];
 
 //    }
     
@@ -2138,9 +2155,9 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     if (menuItem.action == @selector(toggleTagsBar:)) {
         
         // update the title
-		[menuItem setTitle:[self.bottomBarController.view isHidden] ?
-		 NSLocalizedString(@"Show Tags", @"Show Tags Title") :
-		 NSLocalizedString(@"Hide Tags", @"Hide Tags Title")];
+		[menuItem setTitle:[self.bottomBarController isBarVisible] ?
+		 NSLocalizedString(@"Hide Tags", @"Hide Tags Title") :
+		 NSLocalizedString(@"Show Tags", @"Show Tags Title")];
         
         // Tags bar menu item enabled only if lists not collapsed
         return !self.listsCollapsed;
@@ -3312,13 +3329,13 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
         self.listsCollapsed = listsCollapsed;
         // show or hide the bottom bar as appropriate, don't use toggle because user may move handlers fast so make sure bar is always in sync
         if (listsCollapsed) {
-            [self.bottomBarController.view showAnimating:YES withContext:nil];
+            [self.bottomBarController showBarAnimating:YES];
             [self.bottomBarController showNavigationBarAnimating:YES];
         } else {
             if (self.tagsBarVisible) {
                 [self.bottomBarController hideNavigationBarAnimating:YES];
             } else {
-                [self.bottomBarController.view hideAnimating:YES WithContext:nil];
+                [self.bottomBarController hideBarAnimating:YES];
             }
         }
 //        [self.bottomBarController.view toggle:self];

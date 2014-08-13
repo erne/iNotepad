@@ -90,6 +90,11 @@ static void* const KVO_CONTEXT_NOTE_STYLES_CHANGED = (void *)@"KVO_CONTEXT_NOTE_
 static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_NOTES_SELECTION_CHANGED";
 
 /*!
+ Observation context constant to signal a selection change in the Category list of the main document window.
+ */
+static void* const KVO_CONTEXT_CATEGORY_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_CATEGORY_SELECTION_CHANGED";
+
+/*!
  Observation context constant to signal a new text view option setting.
  */
 static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT_OPTIONS_CHANGED";
@@ -286,7 +291,16 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
 
         }
         
+    } else if (context == KVO_CONTEXT_CATEGORY_SELECTION_CHANGED) {
         
+        if ([self.bottomBarController isBarVisible]) {
+            
+            // trick to force refresh on the tags token field
+            [self.categoriesTokenField setTokenStyle:NSPlainTextTokenStyle];
+            [self.categoriesTokenField setTokenStyle:NSDefaultTokenStyle];
+            [self.categoriesTokenField setNeedsDisplay];
+            
+        }
     }
     
 }
@@ -301,9 +315,7 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     // set the delegate for the category tags token field
     self.categoriesTokenField.delegate = [[self document] delegateForCategoryTagsTokenField];
     
-    /*!
-     Observe when a new object value has been assigned to the categories token field.
-     */
+    // Observe when a new object value has been assigned to the categories token field.
     [self.categoriesTokenField addObserver:self
                                 forKeyPath:@"objectValue"
                                    options:NSKeyValueObservingOptionNew
@@ -365,6 +377,12 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
                     forKeyPath:@"selectedNote"
                        options:NSKeyValueObservingOptionPrior | NSKeyValueObservingOptionNew
                        context:KVO_CONTEXT_NOTES_SELECTION_CHANGED];
+    
+    // observe for selections in the Categories list of the Main document window
+    [self.document addObserver:self
+                    forKeyPath:@"selectedCategories"
+                       options:NSKeyValueObservingOptionPrior | NSKeyValueObservingOptionNew
+                       context:KVO_CONTEXT_CATEGORY_SELECTION_CHANGED];
     
 	// Observe the ruler preferences change
     [[NSNotificationCenter defaultCenter] addObserver:self
@@ -1111,6 +1129,8 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     // remove here observation of document since dealloc may be too late
     [self.document removeObserver:self
                        forKeyPath:@"selectedNote"];
+    [self.document removeObserver:self
+                       forKeyPath:@"selectedCategories"];
     
     // get the text storage in use by the Note text view
     NSTextStorage *textStorage = self.noteTextView.textStorage;

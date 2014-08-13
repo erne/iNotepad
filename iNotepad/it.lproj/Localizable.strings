@@ -251,11 +251,14 @@
 /* Undo Change Category Name */
 "Change Category Name" = "Cambia nome categoria";
 
-/* Remove Tag */
-"Remove Tag" = "Rimuovi Tag";
+/* Select Tag */
+"Select Tag" = "Seleziona Tag";
 
 /* Edit Tag… */
 "Edit Tag…" = "Modifica Tag…";
+
+/* Remove Tag */
+"Remove Tag" = "Rimuovi Tag";
 
 /* All Notes */
 "All Notes" = "Tutte le note";

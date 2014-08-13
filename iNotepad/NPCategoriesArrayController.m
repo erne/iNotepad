@@ -1772,7 +1772,13 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     
     if ([representedObject respondsToSelector:@selector(categoryName)]) {
         
-        return [representedObject categoryName];
+        NSString *mark = @"";
+        
+        if ([self.selectedObjects containsObject:representedObject]) {
+            mark = @"◆ ";
+        }
+        
+        return [NSString stringWithFormat:@"%@%@", mark, [representedObject categoryName]];
         
     }
     
@@ -1856,7 +1862,14 @@ completionsForSubstring:(NSString *)substring
 {
     
     NSMenu *menu = [[NSMenu alloc] init];
-    NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Edit Tag…", @"Edit Tag…")
+    NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Select Tag", @"Select Tag")
+                                                      action:@selector(selectTag:)
+                                               keyEquivalent:@""];
+    menuItem.representedObject = representedObject;
+    
+    [menu addItem:menuItem];
+    
+    menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Edit Tag…", @"Edit Tag…")
                                                       action:@selector(editTag:)
                                                keyEquivalent:@""];
     menuItem.representedObject = representedObject;

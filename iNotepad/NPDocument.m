@@ -816,6 +816,13 @@ const NSInteger BATCH_COUNT = 15;
 
 #pragma mark - Categories handling
 
+- (NSArray *)selectedCategories
+{
+    
+    return [[self mainWindowController] selectedCategories];
+    
+}
+
 - (NSArray *)selectedCategoryIDs
 {
     
@@ -2748,6 +2755,15 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                           
                       }
      ];
+    
+}
+
+- (IBAction)selectTag:(id)sender
+{
+    
+    NPCategory *category = [sender representedObject];
+    
+    [[self mainWindowController] selectCategories:@[category] scrollingToSelection:YES];
     
 }
 

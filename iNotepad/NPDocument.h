@@ -166,6 +166,12 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  */
 - (NSDictionary *)defaultStringAttributes;
 
+// Categories handling
+/*!
+ Returns the Category object currently selected, this implementation will query the Main window controller.
+ */
+- (NSArray *)selectedCategories;
+
 // Windows handling
 /*!
  Returns the Main window for this document, that is the one controlled by the Main window controller.
@@ -258,6 +264,8 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  Shows an open file panel to choose text files to be imported as notes.
  */
 - (IBAction)importNotes:(id)sender;
+
+- (IBAction)selectTag:(id)sender;
 
 - (IBAction)editTag:(id)sender;
 

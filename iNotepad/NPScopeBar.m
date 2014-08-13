@@ -561,7 +561,7 @@
             }
             
             if (animate) {
-                // aniation required, perform it on group block
+                // animation required, perform it on group block
                 [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
                     
                     // set the signal flag
