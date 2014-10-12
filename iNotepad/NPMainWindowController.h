@@ -109,7 +109,8 @@
  */
 @property (weak) IBOutlet NPFlashingView *turnaroundView;
 
-@property (weak) IBOutlet NSTokenField *categoriesTokenField;
+//@property (weak) IBOutlet NSTokenField *categoriesTokenField;
+
 // Toolbar items
 /*!
  @var searchField
@@ -501,16 +502,31 @@
  */
 - (IBAction)resizeText:(id)sender;
 
+/*!
+ Show or hide the ruler in the note text view.
+ */
 - (IBAction)toggleRuler:(id)sender;
 
+/*!
+ Presents the sharing service picker as a menu below the sender which is assumed to be a control.
+ */
 - (IBAction)showSharingServicePicker:(id)sender;
 
+/*!
+ Shares the string selected in the note text view using the service assumed to be the represented object of the sender.
+ */
 - (IBAction)shareFromService:(id)sender;
 
+/*!
+ Presents the editing window for the image currently selected in the Note text view.
+ */
 - (IBAction)editImage:(id)sender;
 
+/*!
+ Show or hide the bottom bar holding the tags info.
+ */
 - (IBAction)toggleTagsBar:(id)sender;
 
-- (IBAction)removeTag:(id)sender;
+//- (IBAction)removeTag:(id)sender;
 
 @end

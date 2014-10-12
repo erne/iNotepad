@@ -60,9 +60,15 @@ NSString * const kSelectedPaneKey = @"SelectedPane";
 NSString * const kExportFileTypeKey = @"ExportFileType";
 NSString * const kExportFileEncodingKey = @"ExportFileEncoding";
 NSString * const kExportAddExtensionKey = @"ExportAddExtension";
+NSString * const kAlternateRowsInNotesListKey = @"AlternateRowsInNotesListKey";
 
 #ifndef XSTORE
 
+// registration
+NSString * const kUserName = @"userName";
+NSString * const kPref = @"pref";
+
+// version check
 NSString * const kAutoCheckForUpdates = @"AutoCheckForUpdates";
 NSString * const kLastUpdatesCheck = @"LastUpdatesCheck";
 

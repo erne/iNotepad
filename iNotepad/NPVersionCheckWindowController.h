@@ -9,7 +9,7 @@
 #import "NPWindowControllerDelegate.h"
 
 /*!
- Protocol for a NPFadingTextDelegate delegate.
+ Protocol for a NPVersionCheckWindowController delegate.
  */
 @protocol NPVersionCheckWindowControllerDelegate <NPWindowControllerDelegate>
 

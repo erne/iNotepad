@@ -55,10 +55,20 @@
 @property (weak) id<NPTextViewDelegate> delegate;
 
 // image editing support
+
 /*!
  Returns the controller handling the editing of images attached to the text, if any.
  */
 - (NPImageViewController *)editingViewController;
+
+/*!
+ Public method to get the image text attachment cell at the passed index, if any.
+ @param charIndex
+ The index position inside the text of the text attachment cell that should hold the image.
+ @result
+ The NSTextAttachmentCell holding an image or nil if none is found.
+ */
+- (NSTextAttachmentCell *)imageCellAtIndex:(NSUInteger)charIndex;
 
 /*!
  Method to handle the editing of images attached to the text.
@@ -76,7 +86,16 @@
            inRect:(NSRect)cellFrame
           atIndex:(NSUInteger)charIndex;
 
+/*!
+ Returns yes if the passed index contains an image attachment cell.
+ */
 - (BOOL)hasImageAtIndex:(NSUInteger)charIndex;
+
+/*!
+ Checks the current selected range to see if it holds an image.
+ @result 
+ A NSNumber object representing the index of the image attachment cell or nil if none is found.
+ */
 - (NSNumber *)indexOfSelectedImage;
 
 // selection persistence support
@@ -95,6 +114,9 @@
  */
 - (void)setAttributedString:(NSAttributedString *)attributedString;
 
+/*!
+ Edit the image located at the index passed as NSNumber in the represented object of the sender.
+ */
 - (IBAction)editImage:(id)sender;
 
 @end

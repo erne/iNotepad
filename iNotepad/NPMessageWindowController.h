@@ -9,7 +9,7 @@
 #import "NPWindowControllerDelegate.h"
 
 /*!
- NSWindowController subclass to display messages in a popover.
+ NSWindowController subclass to display messages in a window.
  */
 @interface NPMessageWindowController : NSWindowController
 

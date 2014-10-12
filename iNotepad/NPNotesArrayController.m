@@ -128,6 +128,7 @@
 
 // useful constants
 static void* const KVO_CONTEXT_CATEGORY_SELECTION_INDEX = (void *)@"KVO_CONTEXT_CATEGORY_SELECTION_INDEX";
+static void* const KVO_CONTEXT_ALTERNATE_ROWS_FOR_NOTES_LIST = (void *)@"KVO_CONTEXT_ALTERNATE_ROWS_FOR_NOTES_LIST";
 
 //NSString * const kNoteTitleColumnIdentifier = @"noteTitle";
 //NSString * const kNoteCreatedColumnIdentifier = @"noteCreated";
@@ -168,6 +169,14 @@ const NSInteger kBatchCount = 15;
         if (!_awaken) {
             // avoid repeated calls
             
+            // NSAppearance is OS 9 + only
+            if (floor(NSAppKitVersionNumber) > NSAppKitVersionNumber10_8) {
+                NSAppearance *appereance = [NSAppearance appearanceNamed:NSAppearanceNameLightContent];
+                if (appereance) {
+                    [self.tableView setAppearance:appereance];
+                }
+            }
+            
             // init drag operation mask
             [self.tableView setDraggingSourceOperationMask:NSDragOperationEvery forLocal:NO];
             // register to notice row indexes drags, needed for option drag duplication + notes drag + files drag
@@ -181,6 +190,15 @@ const NSInteger kBatchCount = 15;
             
             // be sure to fit last column width
             [self updateListScroller];
+            
+            NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
+            
+            self.tableView.usesAlternatingRowBackgroundColors = [userDefaults boolForKey:kAlternateRowsInNotesListKey];
+            
+            [userDefaults addObserver:self
+                           forKeyPath:kAlternateRowsInNotesListKey
+                              options:NSKeyValueObservingOptionNew
+                              context:KVO_CONTEXT_ALTERNATE_ROWS_FOR_NOTES_LIST];
             
             // observe the Categories controller
             [self.categoriesController addObserver:self
@@ -201,6 +219,10 @@ const NSInteger kBatchCount = 15;
 - (void)dealloc
 {
 
+    [[NSUserDefaults standardUserDefaults] removeObserver:self
+                                               forKeyPath:kAlternateRowsInNotesListKey
+                                                  context:KVO_CONTEXT_ALTERNATE_ROWS_FOR_NOTES_LIST];
+    
     // remove observation for selected categories indexes
     [self.categoriesController removeObserver:self
                                    forKeyPath:@"selectionIndexes"
@@ -227,6 +249,12 @@ const NSInteger kBatchCount = 15;
             // remove Add Note undo
             [self.managedObjectContext.undoManager removeAllActionsWithTarget:self];
         }
+        
+    } else if (context == KVO_CONTEXT_ALTERNATE_ROWS_FOR_NOTES_LIST) {
+    
+        BOOL showAlternate = [change[NSKeyValueChangeNewKey] boolValue];
+        
+        self.tableView.usesAlternatingRowBackgroundColors = showAlternate;
         
     } else {
 
@@ -882,6 +910,35 @@ const NSInteger kBatchCount = 15;
     
     // get an array of plain selected categories
     return [self.categoriesController selectedPlainCategories];
+
+}
+
+- (BOOL)canEditTags
+{
+    
+    NSUInteger selectedCount = self.selectionIndexes.count;
+    
+    // can't edit if no note is selected
+    if (selectedCount == 0) return NO;
+    
+    if (selectedCount > 1) {
+        
+        // get all linked categories (@distinctUnionOfSets is supposed to return a NSSet, but returns an array instead)
+        NSSet *categories = [NSSet setWithArray:[self.selection valueForKeyPath:@"@distinctUnionOfSets.categories"]];
+        
+        for (NPNote *note in self.selectedObjects) {
+            // iterate all the selected notes
+            if (![categories isEqualToSet:note.categories]) {
+                // all linked categories must match to be editable
+                return NO;
+                
+            }
+            
+        }
+        
+    }
+  
+    return YES;
 
 }
 

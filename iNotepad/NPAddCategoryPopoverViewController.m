@@ -17,6 +17,8 @@
 
 @property (strong, nonatomic) NSDictionary *contextInfo;
 
+@property BOOL viewLoaded;
+
 @end
 
 @implementation NPAddCategoryPopoverViewController
@@ -42,6 +44,8 @@
 {
     
     [super loadView];
+    
+    self.viewLoaded = YES;
     
     NSString *labelText = [NSString stringWithFormat:NSLocalizedString(@"Create new “%@” category?", @"Create new category?"), self.categoryDictionary[@"categoryName"]];
     [self setLabelText:labelText];
@@ -84,6 +88,11 @@
         self.popover.delegate = self;
         self.popover.behavior = NSPopoverBehaviorSemitransient;
         
+    }
+    
+    if (self.viewLoaded) {
+        NSString *labelText = [NSString stringWithFormat:NSLocalizedString(@"Create new “%@” category?", @"Create new category?"), self.categoryDictionary[@"categoryName"]];
+        [self setLabelText:labelText];
     }
     
     // we're ready to spawn the popover

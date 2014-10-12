@@ -12,6 +12,7 @@
 @class NPDocument;
 @class NPNote;
 @class NPBottomBarController;
+@class NPTagsController;
 
 /*!
  NSWindowController subclass to display the contents of a Note object.
@@ -29,6 +30,11 @@
 - (NPDocument *)document;
 
 /*!
+ Returns our document managed object context.
+ */
+- (NSManagedObjectContext *)managedObjectContext;
+
+/*!
  The hook to the Note text view.
  */
 @property (unsafe_unretained) IBOutlet NPTextView *noteTextView;
@@ -41,11 +47,18 @@
 @property (strong) IBOutlet NPBottomBarController *bottomBarController;
 
 /*!
- @var categoriesTokenField
+ @var tagsController
  
- An NSTokenField that handles the category tags.
+ An object controller that handles the note's tags.
  */
-@property (weak) IBOutlet NSTokenField *categoriesTokenField;
+@property (strong) IBOutlet NPTagsController *tagsController;
+
+///*!
+// @var categoriesTokenField
+// 
+// An NSTokenField that handles the category tags.
+// */
+//@property (weak) IBOutlet NSTokenField *categoriesTokenField;
 
 /*!
  The Note object the window refers to.
@@ -78,12 +91,31 @@
  */
 - (IBAction)setDefaultStyle:(id)sender;
 
+/*!
+ Show or hide the ruler in the note text view.
+ */
 - (IBAction)toggleRuler:(id)sender;
 
+/*!
+ Presents the sharing service picker as a menu below the sender which is assumed to be a control.
+ */
 - (IBAction)showSharingServicePicker:(id)sender;
 
+/*!
+ Shares the string selected in the note text view using the service assumed to be the represented object of the sender.
+ */
+- (IBAction)shareFromService:(id)sender;
+
+/*!
+ Presents the editing window for the image currently selected in the Note text view.
+ */
+- (IBAction)editImage:(id)sender;
+
+/*!
+ Show or hide the bottom bar holding the tags info.
+ */
 - (IBAction)toggleTagsBar:(id)sender;
 
-- (IBAction)removeTag:(id)sender;
+//- (IBAction)removeTag:(id)sender;
 
 @end

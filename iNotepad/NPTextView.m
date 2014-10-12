@@ -233,13 +233,44 @@
 
 // public
 
+- (NSTextAttachmentCell *)imageCellAtIndex:(NSUInteger)charIndex
+{
+    
+    if (self.string.length > charIndex) {
+        
+        if ([[self textStorage] containsAttachments]) {
+            
+            // we got attachments, check if one is at passed index
+            id cell = [[[self textStorage] attribute:NSAttachmentAttributeName
+                                             atIndex:charIndex
+                                      effectiveRange:NULL] attachmentCell];
+            
+            if ([cell isKindOfClass:[NSTextAttachmentCell class]]) {
+                NSImage *image = [(NSTextAttachmentCell *)cell image];
+                if (image) {
+                    // the cell has an image
+                    return (NSTextAttachmentCell *)cell;
+                    
+                }
+                
+            }
+            
+        }
+        
+    }
+    
+    return nil;
+    
+}
+
 - (NSNumber *)indexOfSelectedImage
 {
     
+    // get the selected range
     NSRange selectedRange = self.selectedRange;
     
     if (selectedRange.length <= 1) {
-
+        // only ranges with length 0 or 1 will be checked for an image
         NSUInteger charIndex = selectedRange.location;
         
         if ([self hasImageAtIndex:charIndex]) {
@@ -257,69 +288,93 @@
 - (BOOL)hasImageAtIndex:(NSUInteger)charIndex
 {
 
-    if (self.string.length > charIndex) {
-        
-        if ([[self textStorage] containsAttachments]) {
-            
-            // we got attachments, check if one is currently selected
-            id cell = [[[self textStorage] attribute:NSAttachmentAttributeName
-                                             atIndex:charIndex
-                                      effectiveRange:NULL] attachmentCell];
-            
-            if ([cell isKindOfClass:[NSTextAttachmentCell class]]) {
-                NSImage *image = [(NSTextAttachmentCell *)cell image];
-                if (image) {
-                    // the cell has an image
-                    return YES;
-                    
-                }
-                
-            }
-            
-        }
-        
-    }
+    // this implementation asks for the image cell at the passed index and returns YES if one is found
+    return [self imageCellAtIndex:charIndex] != nil;
     
-    return NO;
+//    
+//    if (self.string.length > charIndex) {
+//        
+//        if ([[self textStorage] containsAttachments]) {
+//            
+//            // we got attachments, check if one is at passed index
+//            id cell = [[[self textStorage] attribute:NSAttachmentAttributeName
+//                                             atIndex:charIndex
+//                                      effectiveRange:NULL] attachmentCell];
+//            
+//            if ([cell isKindOfClass:[NSTextAttachmentCell class]]) {
+//                NSImage *image = [(NSTextAttachmentCell *)cell image];
+//                if (image) {
+//                    // the cell has an image
+//                    return YES;
+//                    
+//                }
+//                
+//            }
+//            
+//        }
+//        
+//    }
+//    
+//    return NO;
     
 }
 
 - (IBAction)editImage:(id)sender
 {
     
-    if (![self.delegate respondsToSelector:@selector(textView:doubleClickedOnCell:inRect:atIndex:)]) {
-        // sanity check
-        return;
-        
-    }
-    
     // the sender is required to hold an integer in an NSNumber object value
     NSUInteger charIndex = [[sender representedObject] integerValue];
     
-    if ([[self textStorage] containsAttachments]) {
+    NSTextAttachmentCell *cell = [self imageCellAtIndex:charIndex];
+    
+    if (cell) {
+        // get the image location
+        NSRect rect = [self.layoutManager boundingRectForGlyphRange:NSMakeRange(charIndex, 1) inTextContainer:self.textContainer];
         
-        // we got attachments, check if one is currently selected
-        id cell = [[[self textStorage] attribute:NSAttachmentAttributeName
-                                         atIndex:charIndex
-                                  effectiveRange:NULL] attachmentCell];
-        
-        if ([cell isKindOfClass:[NSTextAttachmentCell class]]) {
-            NSImage *image = [(NSTextAttachmentCell *)cell image];
-            if (image) {
-                // the cell has an image
-                
-                NSRect rect = [self.layoutManager boundingRectForGlyphRange:NSMakeRange(charIndex, 1) inTextContainer:self.textContainer];
-                
-                [self.delegate textView:self
-                    doubleClickedOnCell:cell
-                                 inRect:rect
-                                atIndex:charIndex];
-                
-            }
+        if ([self.delegate respondsToSelector:@selector(textView:doubleClickedOnCell:inRect:atIndex:)]) {
+            // simulate a double click invoking the doubleClicked method in the delegate
+            [self.delegate textView:self
+                doubleClickedOnCell:cell
+                             inRect:rect
+                            atIndex:charIndex];
+            
+        } else {
+            // do it ourselves
+            [self editImage:cell.image
+                    forCell:cell
+                     inRect:rect
+                    atIndex:charIndex];
             
         }
-        
+
     }
+    
+//    if ([[self textStorage] containsAttachments]) {
+//        
+//        // we got attachments, check if there is one at the passed index
+//        id cell = [[[self textStorage] attribute:NSAttachmentAttributeName
+//                                         atIndex:charIndex
+//                                  effectiveRange:NULL] attachmentCell];
+//        
+//        if ([cell isKindOfClass:[NSTextAttachmentCell class]]) {
+//            NSImage *image = [(NSTextAttachmentCell *)cell image];
+//            if (image) {
+//                // the cell has an image
+//                
+//                // get the image location
+//                NSRect rect = [self.layoutManager boundingRectForGlyphRange:NSMakeRange(charIndex, 1) inTextContainer:self.textContainer];
+//                
+//                // simulate a double click invoking the doubleClicked method in the delegate
+//                [self.delegate textView:self
+//                    doubleClickedOnCell:cell
+//                                 inRect:rect
+//                                atIndex:charIndex];
+//                
+//            }
+//            
+//        }
+//        
+//    }
     
 }
 

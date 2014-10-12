@@ -40,7 +40,8 @@ NSString *emptyNoteName = nil;
     // configure the new managed object.
     note.noteName = name;
     note.noteTitle = (name ? name : emptyNoteName);
-    note.noteModified = note.noteCreated = [NSDate date];
+    note.noteCreated = [NSDate date];
+    note.noteModified = note.noteCreated;
     note.categories = categories;
     
     [note setDefaultStyle];

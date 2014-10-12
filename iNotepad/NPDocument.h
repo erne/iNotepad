@@ -168,6 +168,11 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 
 // Categories handling
 /*!
+ Returns the categories controller for this document.
+ */
+- (id)categoriesController;
+
+/*!
  Returns the Category object currently selected, this implementation will query the Main window controller.
  */
 - (NSArray *)selectedCategories;
@@ -194,15 +199,16 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 - (void)closeAllNoteWindows;
 
 // interface handling
-/*!
- Returns a delegate for the NSTokenFields handling category tags for this document.
- */
-- (id)delegateForCategoryTagsTokenField;
 
 /*!
  Returns a delegate for the History menu of this document.
  */
 - (id)delegateForHistoryMenu;
+
+///*!
+// Returns a delegate for the History menu of this document.
+// */
+//- (id)delegateForShareMenu;
 
 /*!
  Returns the History menu of the application's main menu.
@@ -248,6 +254,11 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  */
 - (BOOL)isSearchScopeBarVisible;
 
+/*!
+ The predicate used to filter the notes categories to be shown as tags which should be not fetched categories. Useful for bindings.
+ */
+- (NSPredicate *)tagsPredicate;
+
 // actions
 
 /*!
@@ -265,8 +276,14 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  */
 - (IBAction)importNotes:(id)sender;
 
+/*!
+ Selects in the Category list the category represented by a tag which is the represented object of the sender.
+ */
 - (IBAction)selectTag:(id)sender;
 
+/*!
+ Edit in the Category list the category represented by a tag which is the represented object of the sender.
+ */
 - (IBAction)editTag:(id)sender;
 
 @end

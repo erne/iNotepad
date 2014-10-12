@@ -88,6 +88,8 @@ NPTableManagedObjectsArrayController subclass managing an array of NPNote object
  */
 - (NSArray *)selectedCategories;
 
+- (BOOL)canEditTags;
+
 // filter handling
 /*!
  Returns a set of Note objects to be displayed regadless they match the search criteria or not.

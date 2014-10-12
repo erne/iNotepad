@@ -159,11 +159,6 @@
 - (NPCategory *)newCategory;
 
 /*!
- Creates and returns a new Category object.
- */
-- (NPCategory *)newCategoryWithName:(NSString *)name;
-
-/*!
  Ask the user how to behave in category deletion, if appropriate.
  */
 - (void)attemptCategoriesDeletion:(NSArray *)categories;
@@ -259,7 +254,7 @@
 @property BOOL restoreSelection;
 
 /*!
- Flag to be set when some property affecting sort has changed.
+ The popover controller to handle category creation from the tags token field.
  */
 @property (strong, nonatomic) NPAddCategoryPopoverViewController *addCategoryPopoverViewController;
 
@@ -309,12 +304,6 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 //                  options:NSKeyValueObservingOptionNew
 //                  context:KVO_CONTEXT_SELECTION_CHANGED];
 
-        // observe context
-        [[NSNotificationCenter defaultCenter] addObserver:self
-                                                 selector:@selector(contextChanged:)
-                                                     name:NSManagedObjectContextObjectsDidChangeNotification
-                                                   object:self.managedObjectContext];
-
    }
     
     return self;
@@ -351,6 +340,12 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         
         if (!_awaken) {
             
+            // observe context
+            [[NSNotificationCenter defaultCenter] addObserver:self
+                                                     selector:@selector(contextChanged:)
+                                                         name:NSManagedObjectContextObjectsDidChangeNotification
+                                                       object:self.managedObjectContext];
+           
             // init drag operation mask
             [self.tableView setDraggingSourceOperationMask:NSDragOperationEvery forLocal:NO];
             // register to notice row indexes drags, needed for option drag duplication + notes drag + files drag
@@ -590,10 +585,11 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 - (void)contextChanged:(NSNotification *)notification
 {
     
-    if ([self managedObjectContext] != [notification object]) {
-        // not interested - weird we get here since we're registered observers only of our context
-        return;
-    }
+//    if ([self managedObjectContext] != [notification object]) {
+//        // not interested - weird we get here since we're registered observers only of our context
+//        return;
+//    }
+
     // we're interested only in Note change
     Class interestingClass = [NPNote class];
     NSSet *interestingObjects = [NSSet set];
@@ -1763,220 +1759,5 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 	}
 	
 }
-
-
-#pragma mark - Token Field delegate
-
-- (NSString *)tokenField:(NSTokenField *)tokenField displayStringForRepresentedObject:(id)representedObject
-{
-    
-    if ([representedObject respondsToSelector:@selector(categoryName)]) {
-        
-        NSString *mark = @"";
-        
-        if ([self.selectedObjects containsObject:representedObject]) {
-            mark = @"◆ ";
-        }
-        
-        return [NSString stringWithFormat:@"%@%@", mark, [representedObject categoryName]];
-        
-    }
-    
-    return representedObject;
-    
-}
-
-- (NSArray *)tokenField:(NSTokenField *)tokenField
-completionsForSubstring:(NSString *)substring
-           indexOfToken:(NSInteger)tokenIndex
-    indexOfSelectedItem:(NSInteger *)selectedIndex
-{
-    
-    NSArray *objects = [self plainCategories];
-    
-    objects = [objects filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"categoryName BEGINSWITH[cd] %@", substring]];
-    
-    return [objects valueForKey:@"categoryName"];
-    
-}
-
-- (NSString *)tokenField:(NSTokenField *)tokenField editingStringForRepresentedObject:(id)representedObject
-{
-    
-    return nil;
-    
-}
-
-- (id)tokenField:(NSTokenField *)tokenField representedObjectForEditingString:(NSString *)editingString
-{
-    
-    id representedObject = nil;
-    
-    NSArray *objects = [self plainCategories];
-
-    objects = [self.arrangedObjects filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"categoryName LIKE[cd] %@", editingString]];
-    
-    if (objects.count > 0) {
-        
-        representedObject = objects[0];
-        
-    } else {
-        
-        if (!self.addCategoryPopoverViewController) {
-            self.addCategoryPopoverViewController = [[NPAddCategoryPopoverViewController alloc] init];
-            self.addCategoryPopoverViewController.delegate = self;
-        }
-        
-        if (![self.addCategoryPopoverViewController popoverVisible]) {
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                
-                [self.addCategoryPopoverViewController showPopoverForCategoryDictionary:@{@"categoryName": editingString}
-                                                                               fromView:tokenField
-                                                                                inFrame:tokenField.bounds
-                                                                            contextInfo:@{@"tokenField": tokenField}];
-                
-//                [self.addCategoryPopover setupWithDictionary:@{@"categoryName": editingString}];
-//                
-//                [self.addCategoryPopover showRelativeToRect:tokenField.bounds
-//                                                     ofView:tokenField
-//                                              preferredEdge:NSMinYEdge];
-                
-            });
-            
-        }
-        
-    }
-    
-    return representedObject;
-
-}
-
-- (BOOL)tokenField:(NSTokenField *)tokenField hasMenuForRepresentedObject:(id)representedObject
-{
-    
-    return [representedObject isKindOfClass:[NPCategory class]];
-    
-}
-
-- (NSMenu *)tokenField:(NSTokenField *)tokenField menuForRepresentedObject:(id)representedObject
-{
-    
-    NSMenu *menu = [[NSMenu alloc] init];
-    NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Select Tag", @"Select Tag")
-                                                      action:@selector(selectTag:)
-                                               keyEquivalent:@""];
-    menuItem.representedObject = representedObject;
-    
-    [menu addItem:menuItem];
-    
-    menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Edit Tag…", @"Edit Tag…")
-                                                      action:@selector(editTag:)
-                                               keyEquivalent:@""];
-    menuItem.representedObject = representedObject;
-    
-    [menu addItem:menuItem];
-    
-    menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Remove Tag", @"Remove Tag")
-                                          action:@selector(removeTag:)
-                                   keyEquivalent:@""];
-    menuItem.representedObject = representedObject;
-    
-    [menu addItem:menuItem];
-
-    return menu;
-    
-}
-
-- (NSArray *)tokenField:(NSTokenField *)tokenField readFromPasteboard:(NSPasteboard *)pboard
-{
-    
-    NSString *objectsString = [pboard stringForType:NSStringPboardType];
-    
-    if (objectsString) {
-        
-        NSArray *stringsArray = [objectsString componentsSeparatedByString:@","];
-        
-        __block NSMutableArray *representedObjects = [NSMutableArray arrayWithCapacity:stringsArray.count];
-        
-        [stringsArray enumerateObjectsUsingBlock:^(id obj, NSUInteger idx, BOOL *stop) {
-            
-            NSArray *objects = [self.arrangedObjects filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"categoryName LIKE[cd] %@", obj]];
-            
-            if (objects.count > 0) {
-                [representedObjects addObject:objects[0]];
-            }
-            
-        }];
-        
-        if (representedObjects.count > 0) {
-            
-            return representedObjects;
-            
-        }
-
-    }
-
-    return nil;
-    
-}
-
-#pragma mark - AddCategoryPopover View delegate
-
-- (void)addCategoryPopoverViewControllerDidClose:(NPAddCategoryPopoverViewController *)controller
-                                     contextInfo:(NSDictionary *)contextInfo
-{
-
-    NSTokenField *tokenField = contextInfo[@"tokenField"];
-    NSArray *objectValue = [tokenField objectValue];
-
-    objectValue = [objectValue filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF != %@", controller.categoryDictionary[@"categoryName"]]];
-
-    if (controller.canceled) {
-        
-//        objectValue = [objectValue filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF != %@", controller.categoryDictionary[@"categoryName"]]];
-        
-    } else {
-        
-        // set undo name for the action
-        [self.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Add Category", @"Add Category Undo")];
-
-        NPCategory *category = [self newCategoryWithName:controller.categoryDictionary[@"categoryName"]];
-
-        // binding does not triggers when setting the object value of the token field
-        // workaround to set the binding manually here:
-        // -- disabled -- using observation in note window controller instead
-//        NSDictionary *bindingInfo = [tokenField infoForBinding:NSValueBinding];
-//        id observedObject = bindingInfo[NSObservedObjectKey];
-//        NSString *key = [bindingInfo[NSObservedKeyPathKey] stringByDeletingPathExtension];
-//        
-//        NPNote *note = [observedObject valueForKey:key];
-//        
-//        [category addNotesObject:note];
-        
-        objectValue = [objectValue arrayByAddingObject:category];
-        
-    }
-    
-    [tokenField setObjectValue:objectValue];
-
-    // force the insertion point after the added token
-    [tokenField.window makeFirstResponder:tokenField];
-	NSText *fieldEditor = [tokenField currentEditor];
-	[fieldEditor setSelectedRange:NSMakeRange([[fieldEditor string] length], 0)];
-
-    // kill our add category view controller
-    self.addCategoryPopoverViewController = nil;
-    
-}
-
-//- (void)addCategoryPopoverViewController:(NPAddCategoryPopoverViewController *)controller
-//               addCategoryWithDictionary:(NSDictionary *)categoryDictionary
-//                             contextInfo:(NSDictionary *)contextInfo{
-//    
-//    // the image view controller has edited an image and is passing its attachment index in the contextInfo dictionary
-//    [self setImage:image
-//    forCellAtIndex:[contextInfo[@"charIndex"] integerValue]];
-//    
-//}
 
 @end

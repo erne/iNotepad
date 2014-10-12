@@ -26,6 +26,8 @@
 - (void)windowDidLoad
 {
     
+    [super windowDidLoad];
+    
 	[self.gradientView setStartingColor:[NSColor colorWithCalibratedWhite:1.00 alpha:0.0]];
 	[self.gradientView setEndingColor:[NSColor colorWithCalibratedWhite:0.75 alpha:0.6]];
 	[self.gradientView setWelcomeString:[[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"]];

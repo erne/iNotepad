@@ -14,7 +14,7 @@
 + (Class)transformedValueClass
 {
     
-    return [NSArray class];
+    return [NSMutableArray class];
     
 }
 
@@ -27,35 +27,35 @@
 - (id)transformedValue:(id)value
 {
     
-    if (value) {
-        NSSet *set = value;
-        set = [set objectsPassingTest:^BOOL(id obj, BOOL *stop) {
-            return [obj isPlainCategory];
-        }];
-        
-        return [set allObjects];
-        
-    }
+//    if ([value isKindOfClass:[NSSet class]]) {
+//        NSSet *set = value;
+////        set = [set objectsPassingTest:^BOOL(id obj, BOOL *stop) {
+////            return [obj isPlainCategory];
+////        }];
+//        
+//        return [set allObjects];
+//    
+//    }
     
-    return value;
+    return value; //[value allObjects];
     
 }
 
-- (id)reverseTransformedValue:(id)value
-{
-    
-    NSMutableSet *set = [[NSMutableSet alloc] init];
-    
-    for (id object in value) {
-        
-        if ([object isKindOfClass:[NSManagedObject class]]) {
-            [set addObject:object];
-        }
-        
-    }
-    
-    return set;
-    
-}
+//- (id)reverseTransformedValue:(id)value
+//{
+//    
+//    NSMutableSet *set = [[NSMutableSet alloc] init];
+//    
+//    for (id object in value) {
+//        
+//        if ([object isKindOfClass:[NSManagedObject class]]) {
+//            [set addObject:object];
+//        }
+//        
+//    }
+//    
+//    return set;
+//    
+//}
 
 @end

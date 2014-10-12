@@ -17,7 +17,7 @@
 {
 
     // check data
-    if ([self checkPref:prefDictionary[@"pref"]]) {
+    if ([self checkPref:prefDictionary[kPref]]) {
         
         NSData *data = [NSKeyedArchiver archivedDataWithRootObject:prefDictionary];
         
@@ -147,9 +147,9 @@
     
     if (prefDictionary) {
         
-        if ([[self class] checkPref:prefDictionary[@"pref"]]) {
+        if ([[self class] checkPref:prefDictionary[kPref]]) {
             
-            self.userName = prefDictionary[@"userName"];
+            self.userName = prefDictionary[kUserName];
 
             return YES;
             

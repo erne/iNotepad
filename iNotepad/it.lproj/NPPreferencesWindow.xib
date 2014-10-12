@@ -61,11 +61,11 @@
             </connections>
         </window>
         <customView id="dRq-cn-acP" userLabel="General Pane">
-            <rect key="frame" x="0.0" y="0.0" width="540" height="295"/>
+            <rect key="frame" x="0.0" y="0.0" width="540" height="325"/>
             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
             <subviews>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="xZQ-e1-fK1">
-                    <rect key="frame" x="30" y="193" width="180" height="17"/>
+                    <rect key="frame" x="30" y="223" width="180" height="17"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Unità di misura del righello:" id="xFp-ys-61W">
                         <font key="font" metaFont="system"/>
@@ -74,7 +74,7 @@
                     </textFieldCell>
                 </textField>
                 <popUpButton toolTip="Set the measurement unit for the ruler" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="vc3-LI-C5G">
-                    <rect key="frame" x="76" y="161" width="177" height="26"/>
+                    <rect key="frame" x="76" y="191" width="177" height="26"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <popUpButtonCell key="cell" type="push" title="Pollici" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="rhc-AB-NKN" id="TBG-5E-vfr">
                         <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
@@ -98,7 +98,7 @@
                     </connections>
                 </popUpButton>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="fP1-DE-nDr">
-                    <rect key="frame" x="100" y="261" width="110" height="17"/>
+                    <rect key="frame" x="100" y="291" width="110" height="17"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Font predefinito:" id="gsG-Fj-awc">
                         <font key="font" metaFont="system"/>
@@ -107,7 +107,7 @@
                     </textFieldCell>
                 </textField>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="QaB-b9-bcP">
-                    <rect key="frame" x="64" y="74" width="146" height="17"/>
+                    <rect key="frame" x="64" y="104" width="146" height="17"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Codifica esportazione:" id="hXl-OD-MFJ">
                         <font key="font" metaFont="system"/>
@@ -116,7 +116,7 @@
                     </textFieldCell>
                 </textField>
                 <popUpButton toolTip="Set the default encoding for exported notes" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EdC-c7-1TX">
-                    <rect key="frame" x="76" y="28" width="311" height="26"/>
+                    <rect key="frame" x="76" y="58" width="311" height="26"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <popUpButtonCell key="cell" type="push" title="Automatico" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="hI4-dm-sJp" id="5lg-jg-7la" customClass="EncodingsPopUpButtonCell">
                         <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
@@ -129,7 +129,7 @@
                     </popUpButtonCell>
                 </popUpButton>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Nim-FO-qh7">
-                    <rect key="frame" x="63" y="128" width="147" height="17"/>
+                    <rect key="frame" x="63" y="158" width="147" height="17"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Formato esportazione:" id="yq3-hx-zbf">
                         <font key="font" metaFont="system"/>
@@ -138,7 +138,7 @@
                     </textFieldCell>
                 </textField>
                 <popUpButton toolTip="Set the default format for exported notes" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Kdg-bq-KTX">
-                    <rect key="frame" x="76" y="96" width="311" height="26"/>
+                    <rect key="frame" x="76" y="126" width="311" height="26"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <popUpButtonCell key="cell" type="push" title="Automatico" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="5Cv-OA-bdI" id="m8M-y1-Njz">
                         <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
@@ -157,7 +157,7 @@
                     </connections>
                 </popUpButton>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="4ad-BY-RdR">
-                    <rect key="frame" x="72" y="60" width="248" height="14"/>
+                    <rect key="frame" x="72" y="90" width="248" height="14"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="(usato solo per il formato testo semplice)" id="Kwx-wT-T5E">
                         <font key="font" metaFont="smallSystem"/>
@@ -166,7 +166,7 @@
                     </textFieldCell>
                 </textField>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="nD1-f5-hde">
-                    <rect key="frame" x="75" y="213" width="370" height="40"/>
+                    <rect key="frame" x="75" y="243" width="370" height="40"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" alignment="center" title="Default Font:" allowsEditingTextAttributes="YES" id="Mt1-eA-r2g">
                         <font key="font" metaFont="system"/>
@@ -175,7 +175,7 @@
                     </textFieldCell>
                 </textField>
                 <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BeG-iB-bHX">
-                    <rect key="frame" x="479" y="222" width="23" height="23"/>
+                    <rect key="frame" x="479" y="252" width="23" height="23"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
                     <connections>
@@ -188,7 +188,7 @@
                     </connections>
                 </colorWell>
                 <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AIk-h2-a86">
-                    <rect key="frame" x="448" y="222" width="23" height="23"/>
+                    <rect key="frame" x="448" y="252" width="23" height="23"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <buttonCell key="cell" type="smallSquare" bezelStyle="smallSquare" image="NSFontPanel" imagePosition="overlaps" alignment="center" state="on" imageScaling="proportionallyUpOrDown" inset="2" id="Zh6-c1-wcR">
                         <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -198,7 +198,22 @@
                         <action selector="fontsPanelAction:" target="-2" id="ENG-W4-yHn"/>
                     </connections>
                 </button>
+                <button translatesAutoresizingMaskIntoConstraints="NO" id="VhI-z4-gal">
+                    <rect key="frame" x="110" y="24" width="320" height="18"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <buttonCell key="cell" type="check" title="Usa righe a colori alternati nella lista delle note" bezelStyle="regularSquare" imagePosition="left" inset="2" id="1TV-6N-ker">
+                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                        <font key="font" metaFont="system"/>
+                        <connections>
+                            <binding destination="bER-L5-ELi" name="value" keyPath="values.AlternateRowsInNotesListKey" id="5qb-Zy-x3W"/>
+                        </connections>
+                    </buttonCell>
+                </button>
             </subviews>
+            <constraints>
+                <constraint firstAttribute="bottom" secondItem="VhI-z4-gal" secondAttribute="bottom" constant="26" id="Zls-MH-x3q"/>
+                <constraint firstAttribute="centerX" secondItem="VhI-z4-gal" secondAttribute="centerX" id="xo1-ke-9oQ"/>
+            </constraints>
         </customView>
         <userDefaultsController representsSharedInstance="YES" id="bER-L5-ELi"/>
         <arrayController id="7Gg-xQ-ksu" userLabel="Formats Array Controller">

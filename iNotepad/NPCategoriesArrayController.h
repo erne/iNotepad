@@ -16,7 +16,7 @@
 /*!
  NPTableManagedObjectsArrayController subclass managing an array of NPCategory objects. It conforms to the NSMenuDelegate protocol to handle the Categories table contextual menu.
  */
-@interface NPCategoriesArrayController : NPTableManagedObjectsArrayController <NSMenuDelegate, NSTokenFieldDelegate, NPAddCategoryPopoverViewControllerDelegate>
+@interface NPCategoriesArrayController : NPTableManagedObjectsArrayController <NSMenuDelegate>
 
 /*!
  Hook to the Notes Controller.
@@ -57,6 +57,11 @@
  An enum representing the scope of the filter predicate, 0 = search in notes in current category selection ; 1 = search in all notes.
  */
 @property (readwrite) enum searchScope searchScope;
+
+/*!
+ Creates and returns a new Category object with the passed name.
+ */
+- (NPCategory *)newCategoryWithName:(NSString *)name;
 
 /*!
  Method to add a new Category object, if required intitiates name editing in tableView.

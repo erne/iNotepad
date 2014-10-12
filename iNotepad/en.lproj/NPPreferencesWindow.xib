@@ -61,11 +61,11 @@
             </connections>
         </window>
         <customView id="dRq-cn-acP" userLabel="General Pane">
-            <rect key="frame" x="0.0" y="0.0" width="540" height="295"/>
+            <rect key="frame" x="0.0" y="0.0" width="540" height="325"/>
             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
             <subviews>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="xZQ-e1-fK1">
-                    <rect key="frame" x="64" y="193" width="78" height="17"/>
+                    <rect key="frame" x="64" y="223" width="78" height="17"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Ruler Units:" id="xFp-ys-61W">
                         <font key="font" metaFont="system"/>
@@ -74,7 +74,7 @@
                     </textFieldCell>
                 </textField>
                 <popUpButton toolTip="Set the measurement unit for the ruler" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="vc3-LI-C5G">
-                    <rect key="frame" x="76" y="161" width="177" height="26"/>
+                    <rect key="frame" x="76" y="191" width="177" height="26"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <popUpButtonCell key="cell" type="push" title="Inches" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="rhc-AB-NKN" id="TBG-5E-vfr">
                         <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
@@ -96,7 +96,7 @@
                     </connections>
                 </popUpButton>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="fP1-DE-nDr">
-                    <rect key="frame" x="52" y="258" width="90" height="17"/>
+                    <rect key="frame" x="52" y="288" width="90" height="17"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Default Font:" id="gsG-Fj-awc">
                         <font key="font" metaFont="system"/>
@@ -105,7 +105,7 @@
                     </textFieldCell>
                 </textField>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="QaB-b9-bcP">
-                    <rect key="frame" x="30" y="73" width="112" height="17"/>
+                    <rect key="frame" x="30" y="103" width="112" height="17"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Export Encoding:" id="hXl-OD-MFJ">
                         <font key="font" metaFont="system"/>
@@ -114,7 +114,7 @@
                     </textFieldCell>
                 </textField>
                 <popUpButton toolTip="Set the default encoding for exported notes" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EdC-c7-1TX">
-                    <rect key="frame" x="76" y="28" width="311" height="26"/>
+                    <rect key="frame" x="76" y="58" width="311" height="26"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <popUpButtonCell key="cell" type="push" title="Automatic" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="hI4-dm-sJp" id="5lg-jg-7la" customClass="EncodingsPopUpButtonCell">
                         <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
@@ -127,7 +127,7 @@
                     </popUpButtonCell>
                 </popUpButton>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Nim-FO-qh7">
-                    <rect key="frame" x="30" y="128" width="112" height="17"/>
+                    <rect key="frame" x="30" y="158" width="112" height="17"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Export Format:" id="yq3-hx-zbf">
                         <font key="font" metaFont="system"/>
@@ -136,7 +136,7 @@
                     </textFieldCell>
                 </textField>
                 <popUpButton toolTip="Set the default format for exported notes" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Kdg-bq-KTX">
-                    <rect key="frame" x="76" y="96" width="311" height="26"/>
+                    <rect key="frame" x="76" y="126" width="311" height="26"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <popUpButtonCell key="cell" type="push" title="Automatic" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="5Cv-OA-bdI" id="m8M-y1-Njz">
                         <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
@@ -155,7 +155,7 @@
                     </connections>
                 </popUpButton>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="4ad-BY-RdR">
-                    <rect key="frame" x="30" y="60" width="248" height="14"/>
+                    <rect key="frame" x="30" y="90" width="248" height="14"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="(used only for plain text format)" id="Kwx-wT-T5E">
                         <font key="font" metaFont="smallSystem"/>
@@ -164,7 +164,7 @@
                     </textFieldCell>
                 </textField>
                 <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="nD1-f5-hde">
-                    <rect key="frame" x="75" y="213" width="370" height="40"/>
+                    <rect key="frame" x="75" y="243" width="370" height="40"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" alignment="center" title="Default Font:" allowsEditingTextAttributes="YES" id="Mt1-eA-r2g">
                         <font key="font" metaFont="system"/>
@@ -173,7 +173,7 @@
                     </textFieldCell>
                 </textField>
                 <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BeG-iB-bHX">
-                    <rect key="frame" x="479" y="222" width="23" height="23"/>
+                    <rect key="frame" x="479" y="252" width="23" height="23"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
                     <connections>
@@ -186,7 +186,7 @@
                     </connections>
                 </colorWell>
                 <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AIk-h2-a86">
-                    <rect key="frame" x="448" y="222" width="23" height="23"/>
+                    <rect key="frame" x="448" y="252" width="23" height="23"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                     <buttonCell key="cell" type="smallSquare" bezelStyle="smallSquare" image="NSFontPanel" imagePosition="overlaps" alignment="center" state="on" imageScaling="proportionallyUpOrDown" inset="2" id="Zh6-c1-wcR">
                         <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -196,7 +196,22 @@
                         <action selector="fontsPanelAction:" target="-2" id="ENG-W4-yHn"/>
                     </connections>
                 </button>
+                <button translatesAutoresizingMaskIntoConstraints="NO" id="gOe-FJ-wBh">
+                    <rect key="frame" x="112" y="24" width="317" height="18"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <buttonCell key="cell" type="check" title="Use Alternating Colors For the Notes List Rows" bezelStyle="regularSquare" imagePosition="left" inset="2" id="6zO-nt-QwB">
+                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <binding destination="bER-L5-ELi" name="value" keyPath="values.AlternateRowsInNotesListKey" id="bLt-be-QgU"/>
+                    </connections>
+                </button>
             </subviews>
+            <constraints>
+                <constraint firstItem="gOe-FJ-wBh" firstAttribute="centerX" secondItem="dRq-cn-acP" secondAttribute="centerX" id="8Qo-CO-ZzX"/>
+                <constraint firstAttribute="bottom" secondItem="gOe-FJ-wBh" secondAttribute="bottom" constant="26" id="SCE-Xi-1jn"/>
+            </constraints>
         </customView>
         <userDefaultsController representsSharedInstance="YES" id="bER-L5-ELi"/>
         <arrayController id="7Gg-xQ-ksu" userLabel="Formats Array Controller">
@@ -238,20 +253,21 @@
                     <tabViewItems>
                         <tabViewItem label="Tab" identifier="1" id="jvF-kR-AUe">
                             <view key="view" ambiguous="YES" id="8Xs-Tt-VFA">
+                                <rect key="frame" x="0.0" y="0.0" width="327" height="160"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 <subviews>
                                     <imageView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WxM-4p-sgo">
-                                        <rect key="frame" x="20" y="-36" width="33" height="33"/>
+                                        <rect key="frame" x="20" y="124" width="33" height="33"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="icon_step_01" id="KhB-jd-2oa"/>
                                     </imageView>
                                     <imageView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="db7-0b-WDs">
-                                        <rect key="frame" x="20" y="-102" width="33" height="33"/>
+                                        <rect key="frame" x="20" y="58" width="33" height="33"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="icon_step_02" id="bVc-fy-XHn"/>
                                     </imageView>
                                     <button toolTip="Visit the Apimac store" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="kdK-nk-P5c">
-                                        <rect key="frame" x="67" y="-38" width="250" height="32"/>
+                                        <rect key="frame" x="67" y="122" width="250" height="32"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <buttonCell key="cell" type="push" title="Buy iNotepad…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="5ZH-pd-C1T">
                                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -262,7 +278,7 @@
                                         </connections>
                                     </button>
                                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="mVC-yC-XTs">
-                                        <rect key="frame" x="75" y="-68" width="78" height="17"/>
+                                        <rect key="frame" x="75" y="92" width="78" height="17"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Your Name:" id="Qk1-d1-Uff">
                                             <font key="font" metaFont="system"/>
@@ -271,7 +287,7 @@
                                         </textFieldCell>
                                     </textField>
                                     <textField toolTip="enter your name" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="NRw-OW-fpo">
-                                        <rect key="frame" x="73" y="-98" width="238" height="22"/>
+                                        <rect key="frame" x="73" y="62" width="238" height="22"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="dQq-dj-Ryr">
                                             <font key="font" metaFont="system"/>
@@ -283,7 +299,7 @@
                                         </connections>
                                     </textField>
                                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="MnU-lk-btx">
-                                        <rect key="frame" x="75" y="-121" width="117" height="17"/>
+                                        <rect key="frame" x="75" y="39" width="117" height="17"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Registraton Code:" id="9w3-i8-nhb">
                                             <font key="font" metaFont="system"/>
@@ -292,7 +308,7 @@
                                         </textFieldCell>
                                     </textField>
                                     <textField toolTip="enter registration code" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="qWI-wX-ZBL">
-                                        <rect key="frame" x="73" y="-151" width="238" height="22"/>
+                                        <rect key="frame" x="73" y="9" width="238" height="22"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="43s-nj-y6O">
                                             <font key="font" metaFont="system"/>

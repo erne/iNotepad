@@ -95,6 +95,9 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	
 	// store an initial value for export add extension checkox
 	[defaults setObject:[NSNumber numberWithBool:YES] forKey:kExportAddExtensionKey];
+	
+	// store an initial value for alternate rows in notes list
+	[defaults setObject:[NSNumber numberWithBool:NO] forKey:kAlternateRowsInNotesListKey];
     
 #ifndef XSTORE
     
@@ -284,7 +287,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
                               toURL:[self coolFileUrl]]) {
         
         self.isCool = YES;
-        self.userName = coolDictionary[@"userName"];
+        self.userName = coolDictionary[kUserName];
         
     }
     
@@ -468,6 +471,23 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 #endif //XSTORE
     
+    // build the share menu
+
+    NSArray *sharingServices = [NSSharingService sharingServicesForItems:@[@""]];
+    SEL action = @selector(shareFromService:);
+    
+    for (NSSharingService *sharingService in sharingServices) {
+        NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:sharingService.title
+                                                      action:action
+                                               keyEquivalent:@""];
+        item.image = sharingService.image;
+        item.representedObject = sharingService;
+//        item.target = self;
+       
+        [self.shareMenu addItem:item];
+        
+    }
+    
     // default font
 	NSData *data = [userDefaults objectForKey:kDefaultFontKey];
 	NSFont *defaultFont = [NSKeyedUnarchiver unarchiveObjectWithData:data];
@@ -557,13 +577,19 @@ NSString * const kApplicationFolderName = @"iNotepad";
         [self.historyMenu setDelegate:[notification.object delegateForHistoryMenu]];
     }
 
+//    if ([notification.object respondsToSelector:@selector(delegateForShareMenu)]) {
+//        // the delegate of the History menu for the frontmost document
+//        [self.shareMenu setDelegate:[notification.object delegateForShareMenu]];
+//    }
+
 }
 
 - (void)documentDeactivateNotification:(NSNotification *)notification
 {
 
-    // the History menu delegate must be unwired here
+    // the History and Share menu delegate must be unwired here
     [self.historyMenu setDelegate:nil];
+//    [self.shareMenu setDelegate:nil];
 
 }
 
@@ -813,6 +839,5 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	[self.acknowledgmentsController showWindow:self];
 
 }
-
 
 @end

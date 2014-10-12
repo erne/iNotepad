@@ -24,9 +24,11 @@
     self.view.hideSlidingToBottom = YES;
     //    self.view.allowWindowDrag = YES; // seems broken
     
+    // full white background
     self.view.startingColor = [NSColor colorWithCalibratedWhite:1.0 alpha:1.0];
-    self.view.endingColor = [NSColor colorWithCalibratedWhite:1.0 alpha:1.0];
+    self.view.endingColor = nil; //[NSColor colorWithCalibratedWhite:1.0 alpha:1.0];
     
+    // match the divider color with the bottom bar border color
     self.verticalDivider.borderColor = self.view.borderColor;
     
 }
@@ -52,13 +54,17 @@
     if (self.navigationBar) {
         
         if (!self.navigationBar.isHidden) {
+            // already shown, just return
             return;
         }
         
         if (self.navigationBarConstraint) {
+            // this implementation depends on the correct constraint outlet being set
             
+            // assume the view is anchored to the superview margin
             CGFloat offset = 0.0;
-            
+
+            // make the bar visible now
             [self.navigationBar setHidden:NO];
             
             if (animate ) {
@@ -79,11 +85,14 @@
     if (self.navigationBar) {
         
         if (self.navigationBar.isHidden) {
+            // already hidden, just return
             return;
         }
         
         if (self.navigationBarConstraint) {
-            
+            // this implementation depends on the correct constraint outlet being set
+           
+            // assume the view is anchored to the superview margin
             CGFloat offset = - NSWidth(self.navigationBar.bounds);;
             
             if (animate ) {

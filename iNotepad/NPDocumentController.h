@@ -22,6 +22,13 @@
  */
 @property (weak) IBOutlet NSMenu *historyMenu;
 
+/*!
+ @var shareMenu
+ 
+ The Share menu hook is used to set the proper delegate whenever the frontmost document changes.
+ */
+@property (weak) IBOutlet NSMenu *shareMenu;
+
 - (IBAction)openURL:(id)sender;
 
 /*!
@@ -31,25 +38,57 @@
  */
 @property (strong, nonatomic) NSDictionary *defaultStringAttributes;
 
+/*!
+ Open the Welcome window.
+ */
 - (IBAction)showWelcome:(id)sender;
+/*!
+ Open the Prefrences window.
+ */
 - (IBAction)showPreferencesPanel:(id)sender;
+/*!
+ Open the About window.
+ */
 - (IBAction)showAboutPanel:(id)sender;
+/*!
+ Open the License Agreement window.
+ */
 - (IBAction)showLicenseAgreement:(id)sender;
+/*!
+ Open the Acknowledgments window.
+ */
 - (IBAction)showAcknowledgments:(id)sender;
 
 /*!
- Exposed for bindings in Prefs panel
+ Exposed for bindings in Prefs panel.
  */
 @property (strong, nonatomic) NSString *userName;
 
 #ifndef XSTORE
 
 // registration
-@property (readwrite) BOOL isCool;
-- (IBAction)unCool:(id)sender;
-- (IBAction)checkVersion:(id)sender;
 
+/*!
+ Flag to retrieve the registered status of the app.
+ */
+@property (readwrite) BOOL isCool;
+
+/*!
+ Method to remove the app registration.
+ */
+- (IBAction)unCool:(id)sender;
+
+/*!
+ Method to register the app.
+ @param coolDictionary
+ A dictionary object containing the registration data.
+ */
 - (BOOL)coolWithDictionary:(NSDictionary *)coolDictionary;
+
+/*!
+ Method to check if the app is up to date.
+ */
+- (IBAction)checkVersion:(id)sender;
 
 #endif // !XSTORE
 

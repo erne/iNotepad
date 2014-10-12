@@ -237,8 +237,21 @@ extern NSString * const kExportFileEncodingKey;
  Key for the preferences bool value determining if the user wants an extension to be added by default for the Note plain text export.
  */
 extern NSString * const kExportAddExtensionKey;
+/*!
+ Key for the preferences bool value determining if the user wants alternate rows in the notes list.
+ */
+extern NSString * const kAlternateRowsInNotesListKey;
 
 #ifndef XSTORE
+
+/*!
+ Key for the registration dictionary string value holding the user name.
+ */
+extern NSString * const kUserName;
+/*!
+ Key for the registration dictionary string value holding the registration code.
+ */
+extern NSString * const kPref;
 
 /*!
  Key for the preferences bool value determining if the user wants to enable the automatic version check feature.

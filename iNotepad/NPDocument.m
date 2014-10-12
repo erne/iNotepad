@@ -420,6 +420,20 @@ const NSInteger BATCH_COUNT = 15;
     
 }
 
+- (void)updateChangeCount:(NSDocumentChangeType)change
+{
+    
+    [super updateChangeCount:change];
+    
+}
+
+- (void)updateChangeCountWithToken:(id)changeCountToken forSaveOperation:(NSSaveOperationType)saveOperation
+{
+    
+    [super updateChangeCountWithToken:changeCountToken forSaveOperation:saveOperation];
+    
+}
+
 - (void)observeValueForKeyPath:(NSString *)keyPath
                       ofObject:(id)object
                         change:(NSDictionary *)change
@@ -761,29 +775,37 @@ const NSInteger BATCH_COUNT = 15;
                                                                                    selector:@selector(compare:)];
             windowsArray = [windowsArray sortedArrayUsingDescriptors:@[windowsSortDescriptor]];
             
-            for (NSDictionary *windowDictionary in windowsArray) {
-                // get ID of the Note object managed by the window
-                NSManagedObjectID *noteID = [self.managedObjectContext.persistentStoreCoordinator managedObjectIDForURIRepresentation:windowDictionary[@"noteID"]];
+            @try {
                 
-                // get the Note object from the ID
-                NSError __autoreleasing *error;
-                NPNote *noteItem = (NPNote *)[self.managedObjectContext existingObjectWithID:noteID error:&error];
-                if (noteItem) {
-                    // got a note, open a window for it
-                    NPNoteWindowController *noteWindowController = [self openNoteWindow:noteItem];
-                    [noteWindowController setShouldCascadeWindows:NO];
-                    [noteWindowController.window setFrameFromString:windowDictionary[@"windowFrame"]];
-                    // ensure window visibility
-                    [noteWindowController.window validateWindowPosition];
-                    [noteWindowController showWindow:self];
-                    if ([windowDictionary[@"windowMinimized"] boolValue]) {
-                        [[noteWindowController window] miniaturize:self];
-                    }
-                } else if (error)
-                    NSLog(@"Could note retrieve a note by ID. %@", error.localizedDescription);
+                for (NSDictionary *windowDictionary in windowsArray) {
+                    // get ID of the Note object managed by the window
+                    NSManagedObjectID *noteID = [self.managedObjectContext.persistentStoreCoordinator managedObjectIDForURIRepresentation:windowDictionary[@"noteID"]];
+                    
+                    // get the Note object from the ID
+                    NSError __autoreleasing *error;
+                    NPNote *noteItem = (NPNote *)[self.managedObjectContext existingObjectWithID:noteID error:&error];
+                    if (noteItem) {
+                        // got a note, open a window for it
+                        NPNoteWindowController *noteWindowController = [self openNoteWindow:noteItem];
+                        [noteWindowController setShouldCascadeWindows:NO];
+                        [noteWindowController.window setFrameFromString:windowDictionary[@"windowFrame"]];
+                        // ensure window visibility
+                        [noteWindowController.window validateWindowPosition];
+                        [noteWindowController showWindow:self];
+                        if ([windowDictionary[@"windowMinimized"] boolValue]) {
+                            [[noteWindowController window] miniaturize:self];
+                        }
+                    } else if (error)
+                        NSLog(@"Could note retrieve a note by ID. %@", error.localizedDescription);
+                }
             }
+            
+            @catch (NSException *exception) {
+                NSLog(@"Error processing windows data. %@", exception.reason);
+            }
+            
         }
-        
+       
     }
     
 }
@@ -2402,7 +2424,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 
 // public
 
-- (id)delegateForCategoryTagsTokenField
+- (id)categoriesController
 {
     // the delegate for the category tags token field is the Main window's categories controller
     return [[self mainWindowController] categoriesController];
@@ -2416,6 +2438,14 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     return [self mainWindowController];
     
 }
+
+//- (id)delegateForShareMenu;
+//{
+//    
+//    // the delegate for the history menu is the Main window controller
+//    return [self mainWindowController];
+//    
+//}
 
 - (NSMenu *)historyMenu
 {
@@ -2649,6 +2679,13 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     
 }
 
+- (NSPredicate *)tagsPredicate
+{
+    
+    return [NSPredicate predicateWithFormat:@"isPlainCategory = TRUE"];
+    
+}
+
 // private
 
 - (BOOL)noteInfoNeeded
@@ -2761,9 +2798,14 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 - (IBAction)selectTag:(id)sender
 {
     
+    // assume the sender represents a Category object
     NPCategory *category = [sender representedObject];
     
-    [[self mainWindowController] selectCategories:@[category] scrollingToSelection:YES];
+    if (category) {
+
+        [[self mainWindowController] selectCategories:@[category] scrollingToSelection:YES];
+
+    }     
     
 }
 

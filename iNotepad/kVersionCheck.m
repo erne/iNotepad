@@ -25,6 +25,29 @@ NSString * const kVersionCheckErrorDomain = @"kVersionCheckErrorDomain";
     
 }
 
+- (NSString *)localizedFailureReason
+{
+    
+    NSString *reason = [super localizedFailureReason];
+    
+    if (!reason) {
+        
+        NSError *underlyingError = self.userInfo[NSUnderlyingErrorKey];
+        if (underlyingError) {
+            reason = [underlyingError localizedFailureReason];
+        }
+        
+    }
+    
+    if (!reason) {
+        // fallback
+        reason = NSLocalizedString(@"Try again later.", @"Try again later.");
+    }
+    
+    return reason;
+    
+}
+
 @end
 
 @interface kVersionCheck ()
@@ -92,8 +115,10 @@ NSString * const kVersionCheckErrorKey = @"error";
     
     if (!versionsString) {
         // no versions string, stuff the error into the dictionary
-        self.versionDictionary = @{kVersionCheckErrorKey: error};
         NSLog(@"Error retrieving versions data: %@", error.localizedDescription);
+        self.versionDictionary = @{kVersionCheckErrorKey: [kVersionCheckError errorWithDomain:error.domain
+                                                                                         code:error.code
+                                                                                     userInfo:error.userInfo] };
         
     } else {
         

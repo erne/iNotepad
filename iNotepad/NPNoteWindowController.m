@@ -13,6 +13,7 @@
 #import "NPImageViewController.h"
 #import "NSAttributedString+Additions.h"
 #import "NPBottomBarController.h"
+#import "NPTagsController.h"
 
 @interface NPNoteWindowController ()
 
@@ -89,20 +90,20 @@ static void* const KVO_CONTEXT_NOTE_STYLES_CHANGED = (void *)@"KVO_CONTEXT_NOTE_
  */
 static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_NOTES_SELECTION_CHANGED";
 
-/*!
- Observation context constant to signal a selection change in the Category list of the main document window.
- */
-static void* const KVO_CONTEXT_CATEGORY_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_CATEGORY_SELECTION_CHANGED";
+///*!
+// Observation context constant to signal a selection change in the Category list of the main document window.
+// */
+//static void* const KVO_CONTEXT_CATEGORY_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_CATEGORY_SELECTION_CHANGED";
 
 /*!
  Observation context constant to signal a new text view option setting.
  */
 static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT_OPTIONS_CHANGED";
 
-/*!
- Observation context constant to signal a new object value has been assigned to the categories token field.
- */
-static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED";
+///*!
+// Observation context constant to signal a new object value has been assigned to the categories token field.
+// */
+//static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED";
 
 @implementation NPNoteWindowController
 
@@ -175,9 +176,9 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     [userDefaults removeObserver:self
                       forKeyPath:@"smartDashes"];
     
-    [self.categoriesTokenField removeObserver:self
-                                   forKeyPath:@"objectValue"
-                                      context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
+//    [self.categoriesTokenField removeObserver:self
+//                                   forKeyPath:@"objectValue"
+//                                      context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
     
     // nil the textView (unsafe_unretained)
     self.noteTextView = nil;
@@ -272,36 +273,40 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
             }
         }
         
-    } else if (context == KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED) {
-        
-        NSLog(@"Key path: %@ of object: %@", keyPath, object);
-        
-        // binding does not triggers when setting the object value of the token field
-        // workaround to set the binding manually here:
-        // -- could use workaround in Categories Array controller but this one seems better --
-        // get the new object value
-        id newValue = change[NSKeyValueChangeNewKey];
-
-        NSValueTransformer *transformer = [NSValueTransformer valueTransformerForName:@"NPSetToArrayValueTransformer"];
-        NSSet *set = [transformer reverseTransformedValue:newValue];
-        
-        if (![set isEqualToSet:self.noteItem.categories]) {
-
-            [self.noteItem setCategories:set];
-
-        }
-        
-    } else if (context == KVO_CONTEXT_CATEGORY_SELECTION_CHANGED) {
-        
-        if ([self.bottomBarController isBarVisible]) {
-            
-            // trick to force refresh on the tags token field
-            [self.categoriesTokenField setTokenStyle:NSPlainTextTokenStyle];
-            [self.categoriesTokenField setTokenStyle:NSDefaultTokenStyle];
-            [self.categoriesTokenField setNeedsDisplay];
-            
-        }
     }
+    
+//    } else if (context == KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED) {
+//        
+//        NSLog(@"Key path: %@ of object: %@", keyPath, object);
+//        
+//        // binding does not triggers when setting the object value of the token field
+//        // workaround to set the binding manually here:
+//        // -- could use workaround in Categories Array controller but this one seems better --
+//        // get the new object value
+//        id newValue = change[NSKeyValueChangeNewKey];
+//
+//        NSValueTransformer *transformer = [NSValueTransformer valueTransformerForName:@"NPSetToArrayValueTransformer"];
+//        NSSet *set = [transformer reverseTransformedValue:newValue];
+//        
+//        if (![set isEqualToSet:self.noteItem.categories]) {
+//
+//            [self.noteItem setCategories:set];
+//
+//        }
+//        
+//    }
+    
+//    } else if (context == KVO_CONTEXT_CATEGORY_SELECTION_CHANGED) {
+//        
+//        if ([self.bottomBarController isBarVisible]) {
+//            
+//            // trick to force refresh on the tags token field
+//            [self.categoriesTokenField setTokenStyle:NSPlainTextTokenStyle];
+//            [self.categoriesTokenField setTokenStyle:NSDefaultTokenStyle];
+//            [self.categoriesTokenField setNeedsDisplay];
+//            
+//        }
+//    }
     
 }
 
@@ -312,14 +317,19 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     
     // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
     
-    // set the delegate for the category tags token field
-    self.categoriesTokenField.delegate = [[self document] delegateForCategoryTagsTokenField];
+    // need to programmatically set the tags controller
+    [self.tagsController setUpWithNoteItem:self.noteItem
+                        categoryController:[[self document] categoriesController]];
     
-    // Observe when a new object value has been assigned to the categories token field.
-    [self.categoriesTokenField addObserver:self
-                                forKeyPath:@"objectValue"
-                                   options:NSKeyValueObservingOptionNew
-                                   context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
+    
+//    // set the delegate for the category tags token field
+//    self.categoriesTokenField.delegate = [[self document] delegateForCategoryTagsTokenField];
+//    
+//    // Observe when a new object value has been assigned to the categories token field.
+//    [self.categoriesTokenField addObserver:self
+//                                forKeyPath:@"objectValue"
+//                                   options:NSKeyValueObservingOptionNew
+//                                   context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
     
 //    [self.categoriesTokenField registerForDraggedTypes:@[kRowIndexesDataType]];
     
@@ -378,11 +388,11 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
                        options:NSKeyValueObservingOptionPrior | NSKeyValueObservingOptionNew
                        context:KVO_CONTEXT_NOTES_SELECTION_CHANGED];
     
-    // observe for selections in the Categories list of the Main document window
-    [self.document addObserver:self
-                    forKeyPath:@"selectedCategories"
-                       options:NSKeyValueObservingOptionPrior | NSKeyValueObservingOptionNew
-                       context:KVO_CONTEXT_CATEGORY_SELECTION_CHANGED];
+//    // observe for selections in the Categories list of the Main document window
+//    [self.document addObserver:self
+//                    forKeyPath:@"selectedCategories"
+//                       options:NSKeyValueObservingOptionPrior | NSKeyValueObservingOptionNew
+//                       context:KVO_CONTEXT_CATEGORY_SELECTION_CHANGED];
     
 	// Observe the ruler preferences change
     [[NSNotificationCenter defaultCenter] addObserver:self
@@ -490,6 +500,13 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
 	
 }
 
+- (NSManagedObjectContext *)managedObjectContext
+{
+    
+    return self.document.managedObjectContext;
+    
+}
+
 - (void)setTextStorage:(NSTextStorage *)textStorage infoDictionary:(NSDictionary *)infoDictionary
 {
     
@@ -569,7 +586,7 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     NPNote *note = self.noteItem;
 
     // get our managed object context
-    NSManagedObjectContext *managedObjectContext = self.document.managedObjectContext;
+    NSManagedObjectContext *managedObjectContext = self.managedObjectContext;
     
     // we don't want this actions to be registered by the undo system
     [managedObjectContext processPendingChanges];
@@ -876,10 +893,10 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
 		return focusOnNoteText;
 	}
 	
-	if ([[theItem itemIdentifier] isEqualToString:kShareToolIdentifier]) {
-        // enable share tools if Note text has focus
-		return focusOnNoteText;
-	}
+//	if ([[theItem itemIdentifier] isEqualToString:kShareToolIdentifier]) {
+//        // enable share tools if Note text has focus
+//		return focusOnNoteText;
+//	}
     
  	if ([[theItem itemIdentifier] isEqualToString:kRulerTool]) {
         // enable ruler tool if Note text has focus
@@ -1129,8 +1146,6 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     // remove here observation of document since dealloc may be too late
     [self.document removeObserver:self
                        forKeyPath:@"selectedNote"];
-    [self.document removeObserver:self
-                       forKeyPath:@"selectedCategories"];
     
     // get the text storage in use by the Note text view
     NSTextStorage *textStorage = self.noteTextView.textStorage;
@@ -1169,7 +1184,7 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
 {
 
     // set undo name for the action
-    [self.document.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Delete Note", @"Delete Note Undo")];
+    [self.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Delete Note", @"Delete Note Undo")];
 	
 	// ask the document controller to do the delete
 	[[self document] deleteNotes:@[[self noteItem]]];
@@ -1283,6 +1298,31 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     
 }
 
+- (IBAction)shareFromService:(id)sender
+{
+    
+    // get the string selected in the Note text view, if any
+    NSAttributedString *selectedString = [self selectedString];
+    
+    if (selectedString) {
+        
+        // assume the sender's represented object is a NSSharingService item
+        [[sender representedObject] performWithItems:@[selectedString]];
+        
+    }
+    
+}
+
+- (IBAction)editImage:(id)sender {
+    
+    // set up an object representing the image selected in the Note text view, if any
+    NPObjectMessenger *messenger = [[NPObjectMessenger alloc] initWithObject:[self.noteTextView indexOfSelectedImage]];
+    
+    // defer the handling to our text view subclass
+    [self.noteTextView editImage:messenger];
+    
+}
+
 - (IBAction)toggleTagsBar:(id)sender {
     
     [self.bottomBarController.view toggleAnimating:YES
@@ -1298,26 +1338,26 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     
 }
 
-- (IBAction)removeTag:(id)sender
-{
-
-    [self.document.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Remove Tag", @"Remove Tag")];
-    
-    id representedObject = [sender representedObject];
-    
-    NSArray *objectValue = [self.categoriesTokenField objectValue];
-    
-    objectValue = [objectValue filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF != %@", representedObject]];
-    
-    // trigger observing
-    [self.categoriesTokenField setObjectValue:objectValue];
- 
-    
-    // disabled alternative method using the text editor
-//    NSText *tokenFieldEditor = [self.categoriesTokenField currentEditor];
+//- (IBAction)removeTag:(id)sender
+//{
+//
+//    [self.document.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Remove Tag", @"Remove Tag")];
 //    
-//    [tokenFieldEditor replaceCharactersInRange:tokenFieldEditor.selectedRange withString:@""];
-    
-}
-
+//    id representedObject = [sender representedObject];
+//    
+//    NSArray *objectValue = [self.categoriesTokenField objectValue];
+//    
+//    objectValue = [objectValue filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF != %@", representedObject]];
+//    
+//    // trigger observing
+//    [self.categoriesTokenField setObjectValue:objectValue];
+// 
+//    
+//    // disabled alternative method using the text editor
+////    NSText *tokenFieldEditor = [self.categoriesTokenField currentEditor];
+////    
+////    [tokenFieldEditor replaceCharactersInRange:tokenFieldEditor.selectedRange withString:@""];
+//    
+//}
+//
 @end

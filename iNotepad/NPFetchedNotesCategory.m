@@ -69,7 +69,7 @@
     
     if ([self.categoryID isEqualToString:kRecentNotesCategoryIdentifier]) {
         // special case to handle recent notes
-        NSDate *dateBeforeNow = [NSDate date];
+        NSDate *dateBeforeNow = nil;
         
         NSFetchRequest *maxDateRequest = [[NSFetchRequest alloc] initWithEntityName:@"Note"];
         
@@ -94,6 +94,10 @@
             NSLog(@"Error fetching max date: %@", error.localizedDescription);
         } else if (result.count > 0) {
             dateBeforeNow = [result[0] valueForKey:@"maxDate"];
+        }
+        
+        if (!dateBeforeNow) {
+            dateBeforeNow = [NSDate date];
         }
         
         NSCalendar *calendar = [NSCalendar currentCalendar];

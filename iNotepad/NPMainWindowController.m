@@ -348,6 +348,8 @@ Private method to get the current note selected text.
 */
 - (NSAttributedString *)selectedString;
 
+- (NSAttributedString *)concatenateNotes;
+
 // Edit Handling
 /*!
  Private method used to trigger the editing of the name of the last clicked or the selected item of a controller.
@@ -398,6 +400,8 @@ Private method to get the current note selected text.
  Flag indicating that we're navigating notes by swiping so we can defer the interface update to the Page controller navigation mechanism.
  */
 @property (readwrite, nonatomic) BOOL swipeNavigating;
+
+@property id navigationObject;
 
 /*!
  @var swipeTransitionConfirmed
@@ -459,7 +463,7 @@ static void* const KVO_CONTEXT_SHOW_NOTE_MODIFIED_COLUMN_CHANGED = (void *)@"KVO
 static void* const KVO_CONTEXT_SHOW_RECENT_CATEGORY_CHANGED = (void *)@"KVO_CONTEXT_SHOW_RECENT_CATEGORY_CHANGED";
 static void* const KVO_CONTEXT_SHOW_NO_CATEGORY_CHANGED = (void *)@"KVO_CONTEXT_SHOW_NO_CATEGORY_CHANGED";
 static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT_OPTIONS_CHANGED";
-static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED";
+//static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED";
 
 @implementation NPMainWindowController
 
@@ -584,9 +588,9 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
               forKeyPath:@"showNoCategory"
                  context:KVO_CONTEXT_SHOW_NO_CATEGORY_CHANGED];
     
-    [self.categoriesTokenField removeObserver:self
-                                   forKeyPath:@"objectValue"
-     context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
+//    [self.categoriesTokenField removeObserver:self
+//                                   forKeyPath:@"objectValue"
+//     context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
     
     // Selected Categories name
     NSIndexSet *allIndexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, [self.lastSelectedCategories count])];
@@ -659,13 +663,13 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     [self.managedObjectContext processPendingChanges];
     [self.managedObjectContext.undoManager removeAllActions];
     
-    /*!
-     Observe when a new object value has been assigned to the categories token field.
-     */
-    [self.categoriesTokenField addObserver:self
-                                forKeyPath:@"objectValue"
-                                   options:NSKeyValueObservingOptionNew
-                                   context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
+//    /*!
+//     Observe when a new object value has been assigned to the categories token field.
+//     */
+//    [self.categoriesTokenField addObserver:self
+//                                forKeyPath:@"objectValue"
+//                                   options:NSKeyValueObservingOptionNew
+//                                   context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
 
     // observe text options, they're stored application wide in user defaults
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
@@ -835,26 +839,41 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
         if ([self.lastSelectedCategories containsObject:object]) {
             [self updateSearchScopeBarForCategories:self.lastSelectedCategories];
         }
-
-    } else if (context == KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED) {
         
-        NSLog(@"Key path: %@ of object: %@", keyPath, object);
+        [[NSNotificationCenter defaultCenter] postNotificationName:@"NPCategoryNameChanged"
+                                                            object:object];
         
-        // binding does not triggers when setting the object value of the token field
-        // workaround to set the binding manually here:
-        // -- could use workaround in Categories Array controller but this one seems better --
-        // get the new object value
-        id newValue = change[NSKeyValueChangeNewKey];
+//    } else if (context == KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED) {
+//        
+//        NSLog(@"Key path: %@ of object: %@", keyPath, object);
+//        
+//        // binding does not triggers when setting the object value of the token field
+//        // workaround to set the binding manually here:
+//        // -- could use workaround in Categories Array controller but this one seems better --
+//        // get the new object value
+//        id newValue = change[NSKeyValueChangeNewKey];
+//        
+////        NSValueTransformer *transformer = [NSValueTransformer valueTransformerForName:@"NPSetToArrayValueTransformer"];
+////        NSSet *set = [transformer reverseTransformedValue:newValue];
+////        
+////        for (NPNote *note in self.selectedNotes) {
+////            if (![set isEqualToSet:note.categories]) {
+////                
+////                [note setCategories:set];
+////                
+////            }
+////            
+////        }
+//    
+////        // autosave here to avoid autosave come in the way later
+////        [self.document autosaveWithImplicitCancellability:YES
+////                                        completionHandler:^(NSError *errorOrNil) {
+////                                            if (errorOrNil) {
+////                                                NSLog(@"Document did not autosave");
+////                                            }
+////                                        }];
+//        
         
-        NSValueTransformer *transformer = [NSValueTransformer valueTransformerForName:@"NPSetToArrayValueTransformer"];
-        NSSet *set = [transformer reverseTransformedValue:newValue];
-        
-        if (![set isEqualToSet:self.noteItem.categories]) {
-            
-            [self.noteItem setCategories:set];
-            
-        }
-
     } else {
         
         // we didn't handle it so maybe super will do
@@ -1495,12 +1514,12 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
         [self.noteTextView.editingViewController cancelEdit];
     }
 
-    if (!self.swipeNavigating) {
+//    if (!self.swipeNavigating) {
         // update the note text here unless we're swiping, in which case the text will be updated once the swiping animation is complete;
         // this to make sure that any visual feedback will be correctly displayed
-        [self updateNoteText:[self selectedNote]];
+    [self updateNoteText:[self selectedNote]];
 
-    }
+//    }
     
     // save here for selection persistence
     //    [self saveSelectionPreferences];
@@ -1578,14 +1597,14 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     // make sure the scopebar interface reflects the category selection
     [self updateSearchScopeBarForCategories:self.categoriesController.selectedObjects];
     
-    if ([self.bottomBarController isBarVisible]) {
-        
-        // trick to force refresh on the tags token field
-        [self.categoriesTokenField setTokenStyle:NSPlainTextTokenStyle];
-        [self.categoriesTokenField setTokenStyle:NSDefaultTokenStyle];
-        [self.categoriesTokenField setNeedsDisplay];
-
-    }
+//    if ([self.bottomBarController isBarVisible]) {
+//        
+//        // trick to force refresh on the tags token field
+//        [self.categoriesTokenField setTokenStyle:NSPlainTextTokenStyle];
+//        [self.categoriesTokenField setTokenStyle:NSDefaultTokenStyle];
+//        [self.categoriesTokenField setNeedsDisplay];
+//
+//    }
 
     // take care to trigger the observation notification in our document
     [self.document didChangeValueForKey:@"selectedCategories"];
@@ -1740,29 +1759,55 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     // at first, update the message displayed on top of the Note text field
     [self updateNoteMessage];
     
-    if (note) {
-        
-        if (!self.swipeNavigating) {
-            // we're not swiping, so take care of page controller here
-            // init a flag
-            BOOL navigate = NO;
-            if (self.pageController.arrangedObjects.count == 0) {
+    id pageControllerObject = (note ? note : [NSNull null]);
+    
+    if (!self.swipeNavigating) {
+        // we're not swiping, so take care of page controller here
+        // init a flag
+        BOOL navigate = NO;
+        if (self.pageController.arrangedObjects.count == 0) {
+            if (note) {
                 // empty page controller so we must record this note
                 navigate = YES;
-            } else if (self.pageController.arrangedObjects[self.pageController.selectedIndex] != note) {
-                // this note is not the one currently selected in the page controller so we must record it
-                navigate = YES;
-            } else {
-                // this note is the one currently selected in the page controller so we don't want to record it again
-//                NSLog(@"Note '%@' already in History", [(NPNote *)note noteTitle]);
             }
-            
-            if (navigate) {
-                // record this note in the page controller, before updating the note text
-                [self.pageController navigateForwardToObject:note];
-            }
-            
+        } else if (self.pageController.arrangedObjects[self.pageController.selectedIndex] != pageControllerObject) {
+            // this note is not the one currently selected in the page controller so we must record it
+            navigate = YES;
+        } else {
+            // this note is the one currently selected in the page controller so we don't want to record it again
+            //                NSLog(@"Note '%@' already in History", [(NPNote *)note noteTitle]);
         }
+        
+        if (navigate) {
+            // record this note in the page controller, before updating the note text
+            [self.pageController navigateForwardToObject:pageControllerObject];
+        }
+        
+    }
+
+    if (note) {
+        
+//        if (!self.swipeNavigating) {
+//            // we're not swiping, so take care of page controller here
+//            // init a flag
+//            BOOL navigate = NO;
+//            if (self.pageController.arrangedObjects.count == 0) {
+//                // empty page controller so we must record this note
+//                navigate = YES;
+//            } else if (self.pageController.arrangedObjects[self.pageController.selectedIndex] != note) {
+//                // this note is not the one currently selected in the page controller so we must record it
+//                navigate = YES;
+//            } else {
+//                // this note is the one currently selected in the page controller so we don't want to record it again
+////                NSLog(@"Note '%@' already in History", [(NPNote *)note noteTitle]);
+//            }
+//            
+//            if (navigate) {
+//                // record this note in the page controller, before updating the note text
+//                [self.pageController navigateForwardToObject:note];
+//            }
+//            
+//        }
         
         // put the note contents on display
         [self setNoteText:note];
@@ -2060,7 +2105,7 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     } else {
         
         // must be the share menu
-        BOOL menuActive = ([self selectedString] != nil);
+//        BOOL menuActive = (self.isNoteSelected && [self selectedString] != nil);
         
         NSSharingService *sharingService = [[NSSharingService sharingServicesForItems:@[@""]] objectAtIndex:index];
         
@@ -2069,7 +2114,7 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
         item.representedObject = sharingService;
         item.action = @selector(shareFromService:);
         item.target = self;
-        [item setEnabled:menuActive];
+//        [item setEnabled:menuActive];
     
     }
 
@@ -2113,6 +2158,11 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     }
     
     if (menuItem.action == @selector(openSelectedNotesInSeparateWindow:)) {
+        // enable open selection in separate window only if some note is selected
+        return self.isNoteSelected;
+    }
+    
+    if (menuItem.action == @selector(shareFromService:)) {
         // enable open selection in separate window only if some note is selected
         return self.isNoteSelected;
     }
@@ -2221,7 +2271,7 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
 	
 	if ([[theItem itemIdentifier] isEqualToString:kShareToolIdentifier]) {
         // enable share tools if Note text has focus
-		return focusOnNoteText;
+		return [self isNoteSelected];
 	}
     
  	if ([[theItem itemIdentifier] isEqualToString:kRulerTool]) {
@@ -2723,23 +2773,63 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
 - (NSAttributedString *)selectedString
 {
  
-    // flag the focus status of the Note text
-    BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
+//    // flag the focus status of the Note text
+//    BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
+//
+//    if (focusOnNoteText) {
+    
+    NSAttributedString *selectedString;
 
-    if (focusOnNoteText) {
+    // count the selected notes
+    NSUInteger notesCount = self.notesController.selectedObjects.count;
+    
+    if (notesCount > 1) {
         
-        NSAttributedString *selectedString = [self.noteTextView attributedSubstringFromRange:self.noteTextView.selectedRange];
+        selectedString = [self concatenateNotes];
+        
+    } else {
+        
+        selectedString = [self.noteTextView attributedSubstringFromRange:self.noteTextView.selectedRange];
         
         if (!selectedString) {
             selectedString = [self.noteTextView attributedString];
         }
- 
-        return selectedString;
         
     }
     
-    return nil;
+    return selectedString;
     
+//    }
+//
+//    return nil;
+    
+}
+
+- (NSAttributedString *)concatenateNotes
+{
+
+    NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] init];
+    
+    for (NPNote *note in self.notesController.selectedObjects) {
+        
+        // create a paragraph
+        NSMutableParagraphStyle *paragraphStyle = [[NSMutableParagraphStyle alloc] init];
+        // align center
+        [paragraphStyle setAlignment:NSCenterTextAlignment];
+        // derive a title and format it as underlined
+        NSAttributedString *titleString = [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"\n%@\n\n", note.noteTitle]
+                                                                          attributes:@{NSParagraphStyleAttributeName : paragraphStyle,
+                                                                                       NSUnderlineStyleAttributeName : @(NSUnderlineStyleSingle)}];
+        // add it to the output string
+        [attributedString appendAttributedString:titleString];
+        // add the note contents to the output string
+        [attributedString appendAttributedString:note.attributedString];
+        // add a trailing line
+        [attributedString appendAttributedString:[[NSAttributedString alloc] initWithString:@"\n"]];
+    }
+    
+    return attributedString;
+
 }
 
 #pragma mark - Edit Handling
@@ -3072,28 +3162,32 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     
     if (notesCount > 1) {
         // more than one note selected, build a string combining the contents of all selected notes
-        NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] init];
-        
-        for (NPNote *note in self.notesController.selectedObjects) {
-            
-            // create a paragraph
-            NSMutableParagraphStyle *paragraphStyle = [[NSMutableParagraphStyle alloc] init];
-            // align center
-            [paragraphStyle setAlignment:NSCenterTextAlignment];
-            // derive a title and format it as underlined
-            NSAttributedString *titleString = [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"\n%@\n\n", note.noteTitle]
-                                                                              attributes:@{NSParagraphStyleAttributeName : paragraphStyle,
-                                                          NSUnderlineStyleAttributeName : @(NSUnderlineStyleSingle)}];
-            // add it to the output string
-            [attributedString appendAttributedString:titleString];
-            // add the note contents to the output string
-            [attributedString appendAttributedString:note.attributedString];
-            // add a trailing line
-            [attributedString appendAttributedString:[[NSAttributedString alloc] initWithString:@"\n"]];
-        }
-    
+
         // set the print view text
-        [[printView textStorage] setAttributedString:attributedString];
+        [[printView textStorage] setAttributedString:[self concatenateNotes]];
+
+//        NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] init];
+//        
+//        for (NPNote *note in self.notesController.selectedObjects) {
+//            
+//            // create a paragraph
+//            NSMutableParagraphStyle *paragraphStyle = [[NSMutableParagraphStyle alloc] init];
+//            // align center
+//            [paragraphStyle setAlignment:NSCenterTextAlignment];
+//            // derive a title and format it as underlined
+//            NSAttributedString *titleString = [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"\n%@\n\n", note.noteTitle]
+//                                                                              attributes:@{NSParagraphStyleAttributeName : paragraphStyle,
+//                                                          NSUnderlineStyleAttributeName : @(NSUnderlineStyleSingle)}];
+//            // add it to the output string
+//            [attributedString appendAttributedString:titleString];
+//            // add the note contents to the output string
+//            [attributedString appendAttributedString:note.attributedString];
+//            // add a trailing line
+//            [attributedString appendAttributedString:[[NSAttributedString alloc] initWithString:@"\n"]];
+//        }
+//    
+//        // set the print view text
+//        [[printView textStorage] setAttributedString:attributedString];
         
     } else {
         
@@ -3573,6 +3667,10 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
 - (BOOL)itemAvailable:(id)item
 {
     
+    if (![item isKindOfClass:[NPNote class]]) {
+        return NO;
+    }
+    
     // cast the item to a Note object
     NPNote *note = item;
     if (![note objectAvailable]) {
@@ -3593,6 +3691,10 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
 - (NSString *)itemTitle:(id)item
 {
  
+    if (![item isKindOfClass:[NPNote class]]) {
+        return NSLocalizedString(@"<No Selection>", @"<No Selection>");
+    }
+
     // cast the item to a Note object
     NPNote *note = item;
     
@@ -3637,13 +3739,20 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     
     if (self.swipeNavigating) {
         
-        // select here the wanted note, but defer scrolling the table to avoid blocking the animation
-        if (![self selectNotes:@[object] scrollingToSelection:NO]) {
-            // something wrong, can't find the wanted note
-            NSLog(@"something wrong, can't navigate to note %@", object);
-            NSBeep();
-            self.notesController.selectionIndex = NSNotFound;
-        }
+        self.navigationObject = object;
+        
+//        if ([object isEqualTo:[NSNull null]]) {
+//            self.notesController.selectionIndex = NSNotFound;
+//            return;
+//        }
+//        
+//        // select here the wanted note, but defer scrolling the table to avoid blocking the animation
+//        if (![self selectNotes:@[object] scrollingToSelection:NO]) {
+//            // something wrong, can't find the wanted note
+//            NSLog(@"something wrong, can't navigate to note %@", object);
+//            NSBeep();
+//            self.notesController.selectionIndex = NSNotFound;
+//        }
         
     }
 
@@ -3661,14 +3770,55 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
         // want the selection to be visible in table, but only after transition is complete avoiding to block the animation
         [self.notesController.tableView scrollRowToVisible:self.notesController.tableView.selectedRow];
 
-        // perform text selection and hilite when needed
-        double delayInSeconds = 0.0;
-        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-            [self updateNoteText:[self selectedNote]];
-            // reset swiping flag
-            self.swipeNavigating = NO;
-        });
+        if (self.swipeNavigating) {
+            
+            if (!self.navigationObject || [self.navigationObject isEqualTo:[NSNull null]]) {
+                
+                self.notesController.selectionIndex = NSNotFound;
+                
+            } else
+                // select here the wanted note, but defer scrolling the table to avoid blocking the animation
+                if (![self selectNotes:@[self.navigationObject] scrollingToSelection:NO]) {
+                    // something wrong, can't find the wanted note
+                    NSLog(@"something wrong, can't navigate to note %@", self.navigationObject);
+                    NSBeep();
+                    self.notesController.selectionIndex = NSNotFound;
+                }
+            
+        }
+        
+        //            [self updateNoteText:[self selectedNote]];
+        // reset swiping flag
+        self.swipeNavigating = NO;
+        self.navigationObject = nil;
+
+//        // perform text selection and hilite when needed
+//        double delayInSeconds = 0.0;
+//        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+//        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+//            if (self.swipeNavigating) {
+//                
+//                if ([self.navigationObject isEqualTo:[NSNull null]]) {
+//                    
+//                    self.notesController.selectionIndex = NSNotFound;
+//                    
+//                } else
+//                    // select here the wanted note, but defer scrolling the table to avoid blocking the animation
+//                    if (![self selectNotes:@[self.navigationObject] scrollingToSelection:NO]) {
+//                    // something wrong, can't find the wanted note
+//                    NSLog(@"something wrong, can't navigate to note %@", self.navigationObject);
+//                    NSBeep();
+//                    self.notesController.selectionIndex = NSNotFound;
+//                }
+//               
+//            }
+//            
+////            [self updateNoteText:[self selectedNote]];
+//            // reset swiping flag
+//            self.swipeNavigating = NO;
+//            self.navigationObject = nil;
+//            
+//        });
 
     } else {
         // no UI job required, just reset the swiping flag
@@ -4028,9 +4178,13 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
 - (IBAction)showSharingServicePicker:(id)sender
 {
 
+    // assume sender is a control
     NSControl *control = (NSControl *)sender;
+    // get the control bounds
     NSRect bounds = control.bounds;
+    // constant offset
     CGFloat yOffset = 3.0;
+    // display the control's menu which is a sharing menu populated in our menu delegate handler
     [control.menu popUpMenuPositioningItem:nil
                                 atLocation:NSMakePoint(NSMinX(bounds), NSMaxY(bounds) + yOffset)
                                     inView:control];
@@ -4051,10 +4205,12 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
 - (IBAction)shareFromService:(id)sender
 {
     
+    // get the string selected in the Note text view, if any
     NSAttributedString *selectedString = [self selectedString];
     
     if (selectedString) {
         
+        // assume the sender's represented object is a NSSharingService item
         [[sender representedObject] performWithItems:@[selectedString]];
         
     }
@@ -4063,8 +4219,10 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
 
 - (IBAction)editImage:(id)sender {
     
+    // set up an object representing the image selected in the Note text view, if any
     NPObjectMessenger *messenger = [[NPObjectMessenger alloc] initWithObject:[self.noteTextView indexOfSelectedImage]];
     
+    // defer the handling to our text view subclass
     [self.noteTextView editImage:messenger];
     
 }
@@ -4095,26 +4253,26 @@ static void* const KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED = (void *)@"KVO_CO
     
 }
 
-- (IBAction)removeTag:(id)sender
-{
-    
-    [self.document.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Remove Tag", @"Remove Tag")];
-    
-    id representedObject = [sender representedObject];
-    
-    NSArray *objectValue = [self.categoriesTokenField objectValue];
-    
-    objectValue = [objectValue filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF != %@", representedObject]];
-    
-    // trigger observing
-    [self.categoriesTokenField setObjectValue:objectValue];
-    
-    
-    // disabled alternative method using the text editor
-    //    NSText *tokenFieldEditor = [self.categoriesTokenField currentEditor];
-    //
-    //    [tokenFieldEditor replaceCharactersInRange:tokenFieldEditor.selectedRange withString:@""];
-    
-}
+//- (IBAction)removeTag:(id)sender
+//{
+//    
+//    [self.document.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Remove Tag", @"Remove Tag")];
+//    
+//    id representedObject = [sender representedObject];
+//    
+//    NSArray *objectValue = [self.categoriesTokenField objectValue];
+//    
+//    objectValue = [objectValue filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF != %@", representedObject]];
+//    
+//    // trigger observing
+//    [self.categoriesTokenField setObjectValue:objectValue];
+//    
+//    
+//    // disabled alternative method using the text editor
+//    //    NSText *tokenFieldEditor = [self.categoriesTokenField currentEditor];
+//    //
+//    //    [tokenFieldEditor replaceCharactersInRange:tokenFieldEditor.selectedRange withString:@""];
+//    
+//}
 
 @end

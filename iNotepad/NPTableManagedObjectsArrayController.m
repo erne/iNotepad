@@ -204,8 +204,13 @@
     
 //    NSLog(@"editor begun %@", aNotification.userInfo);
     
-    NPMainWindow *window = (NPMainWindow *)self.tableView.window;
-    window.editingObject = self.tableView;
+    // since we can also be the delegate of a tokenField and God knows what else, make sure the notification comes from the tableview
+    if ([[[[aNotification.object superview] superview] superview] isEqualTo: self.tableView]) {
+        
+        NPMainWindow *window = (NPMainWindow *)self.tableView.window;
+        window.editingObject = self.tableView;
+        
+    }
     
 }
 

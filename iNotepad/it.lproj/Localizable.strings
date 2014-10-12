@@ -64,6 +64,9 @@
 /* notes String */
 "%@ notes" = "%@ note";
 
+/* Header Notes String */
+"Notes (%@)" = "Note (%@)";
+
 /* New Note Title */
 "New Note" = "Nuova note";
 
@@ -92,10 +95,10 @@
 "Do you want to delete the note contained in this window?" = "Vuoi eliminare la nota contenuta in questa finestra?";
 
 /* Remove Note from Category Undo */
-"Remove Note from Category" = "rimuovi nota dalla categoria";
+"Remove Note from Category" = "rimuovi tag dalla nota";
 
 /* Remove Notes from Category Undo */
-"Remove Notes from Category" = "rimuovi note dalla categoria";
+"Remove Notes from Category" = "rimuovi tag dalle note";
 
 /* Duplicate Note Undo */
 "Duplicate Note" = "duplica nota";
@@ -110,22 +113,22 @@
 "Copy Notes" = "copia note";
 
 /* Copy Category Contents Undo */
-"Copy Category Contents" = "copia contenuto della categoria";
+"Copy Category Contents" = "copia note associate al tag";
 
 /* Copy Categories Contents Undo */
-"Copy Categories Contents" = "copia contenuto delle categorie";
+"Copy Categories Contents" = "copia note associate ai tag";
 
 /* Remove Note from Category Undo */
-"Remove note from Category" = "rimuovi nota dalla categoria";
+"Remove note from Category" = "rimuovi tag dalla nota";
 
 /* Remove Notes from Category Undo */
-"Remove notes from Category" = "rimuovi note dalla categoria";
+"Remove notes from Category" = "rimuovi tag dalle note";
 
 /* Can't remove notes when more than one category is selected */
-"Can't remove notes when more than one category is selected" = "Non è possibile rimuovere note quando è selezionata più di una categoria";
+"Can't remove notes when more than one category is selected" = "Non è possibile rimuovere note quando è selezionato più di un tag";
 
 /* Select only one category and try again */
-"Select only one category and try again" = "Seleziona una sola categoria e riprova";
+"Select only one category and try again" = "Seleziona un solo tag e riprova";
 
 /* Adding Note Message */
 "Adding note:" = "Aggiungo nota:";
@@ -191,16 +194,16 @@
 "Show Info" = "Mostra informazioni";
 
 /* Remove found from Category Message */
-"Do you want to delete ALL the found notes or remove them from the selected category?" = "Vuoi eliminare TUTTE le note trovate o rimuoverle dalla categoria selezionata?";
+"Do you want to delete ALL the found notes or remove them from the selected category?" = "Vuoi eliminare TUTTE le note trovate o rimuovere da esse il tag selezionato?";
 
 /* Remove Note from Category Message */
-"Do you want to delete the note “%@” or remove it from the selected category?" = "Vuoi eliminare la nota “%@” o rimuoverla dalla categoria selezionata?";
+"Do you want to delete the note “%@” or remove it from the selected category?" = "Vuoi eliminare la nota “%@” o rimuovere da essa il tag selezionato?";
 
 /* Remove Selected from Category Message */
-"Do you want to delete the selected notes or remove them from the selected category?" = "Vuoi eliminare le note selezionate o rimuoverle dalla categoria selezionata?";
+"Do you want to delete the selected notes or remove them from the selected category?" = "Vuoi eliminare le note selezionate o rimuovere da esse il tag selezionato?";
 
 /* Remove Notes from Category */
-"Remove from Category" = "Rimuovi dalla categoria";
+"Remove from Category" = "Rimuovi tag";
 
 /* Delete Found Notes Message */
 "Do you want to delete ALL the found notes?" = "Vuoi eliminare tutte le note trovate?";
@@ -230,10 +233,10 @@
 "Delete Note…" = "Elimina nota…";
 
 /* Remove Selected Notes */
-"Remove Selected Notes From Category" = "Rimuovi le note selezionate dalla categoria";
+"Remove Selected Notes From Category" = "Rimuovi tag dalle note selezionate";
 
 /* Remove Note */
-"Remove Note From Category" = "Rimuovi nota dalla categoria";
+"Remove Note From Category" = "Rimuovi tag dalla nota";
 
 /* Export Selected Notes */
 "Export Selected Notes…" = "Esporta le note selezionate…";
@@ -249,7 +252,7 @@
 /* Categories locales */
 
 /* Undo Change Category Name */
-"Change Category Name" = "Cambia nome categoria";
+"Change Category Name" = "Cambia nome tag";
 
 /* Select Tag */
 "Select Tag" = "Seleziona Tag";
@@ -267,87 +270,90 @@
 "Recent Notes" = "Note recenti";
 
 /* No Category */
-"No Category" = "Nessuna categoria";
+"No Category" = "Nessun tag";
 
 /* New Category Name */
-"New Category" = "Nuova categoria";
+"New Category" = "Nuovo tag";
 
 /* Create new category? */
 "Create new “%@” category?" = "Creo un nuovo tag “%@”?";
 
 /* Add Category Undo */
 /*"Add Category" = "Aggiungi categoria";*/
-"Add Category" = "Aggiungi tag";
+"Add Category" = "Crea tag";
 
 /* Add Categories Undo */
 /*"Add Categories" = "Aggiungi categorie";*/
-"Add Categories" = "Aggiungi tag";
+"Add Categories" = "Crea tag";
+
+/* Set Tags Undo */
+"Set Tags" = "Imposta tag";
 
 /* Delete Category Undo */
 "Delete Category" = "Elimina categoria";
 
 /* Delete Categories Undo */
-"Delete Categories" = "Elimina categorie";
+"Delete Categories" = "Elimina tag";
 
 /* Cannot Delete Default Category Message */
-"Cannot delete the default category “%@”.\r Do you want to delete the other selected categories?" = "Non è possibile eliminare la categoria predefinita “%@”.\r Vuoi eliminare le altre categorie selezionate?";
+"Cannot delete the default category “%@”.\r Do you want to delete the other selected categories?" = "Non è possibile eliminare il tag predefinito “%@”.\r Vuoi eliminare gli altri tag selezionati?";
 
 /* Cannot Delete Default Categories Message */
-"Cannot delete these default categories: %@.\r Do you want to delete the other selected categories?" = "Non è possibile eliminare queste categorie predefinite: %@.\r Vuoi eliminare le altre categorie selezionate?";
+"Cannot delete these default categories: %@.\r Do you want to delete the other selected categories?" = "Non è possibile eliminare questi tag predefiniti: %@.\r Vuoi eliminare gli altri tag selezionati?";
 
 /* Selected Categories */
-"Selected Categories" = "Categorie selezionate";
+"Selected Categories" = "Tag selezionati";
 
 /* Selected categories are */
-"Selected categories are: %@" = "Le categorie selezionate sono: %@";
+"Selected categories are: %@" = "I tag selezionati sono: %@";
 
 /* Delete Other Selected Categories */
 "Delete Others" = "Elimina altre";
 
 /* Delete Selected Categories Message */
-"Do you want to delete the %@ categories?" = "Vuoi eliminare le categorie %@?";
+"Do you want to delete the %@ categories?" = "Vuoi eliminare i tag %@?";
 
 /* Delete Selected Category Message */
-"Do you want to delete the %@ category?" = "Vuoi eliminare la categoria %@?";
+"Do you want to delete the %@ category?" = "Vuoi eliminare il tag %@?";
 
 /* Delete also all contained notes */
-"Delete also all contained notes" = "Elimina anche le note contenute";
+"Delete also all contained notes" = "Elimina anche le note associate";
 
 /* Delete Selected Categories Menu */
-"Delete Selected Categories…" = "Elimina categorie selezionate…";
+"Delete Selected Categories…" = "Elimina tag selezionati…";
 
 /* Delete Category Menu */
-"Delete Category…" = "Elimina categoria…";
+"Delete Category…" = "Elimina tag…";
 
 /* Copy Category Undo */
-"Copy Category" = "Copia categoria";
+"Copy Category" = "Copia tag";
 
 /* Copy Categories Undo */
-"Copy Categories" = "Copia categorie";
+"Copy Categories" = "Copia tag";
 
 /* Copy Category Contents Undo */
-"Copy Category Contents" = "Copia contenuto categoria";
+"Copy Category Contents" = "Copia note associate al tag";
 
 /* Copy Categories Contents Undo */
-"Copy Categories Contents" = "Copia contenuto categorie";
+"Copy Categories Contents" = "Copia note associate ai tag";
 
 /* Copy Note into Category Undo */
-"Copy Note into Category" = "Copia nota nella categoria";
+"Copy Note into Category" = "Copia nota e associala al tag";
 
 /* Copy Notes into Category Undo */
-"Copy Notes into Category" = "Copia note nella categoria";
+"Copy Notes into Category" = "Copia note e associale al tag";
 
 /* Add Note to Category Undo */
-"Add Note to Category" = "Aggiungi nota alla categoria";
+"Add Note to Category" = "Associa nota al tag";
 
 /* Add Notes to Category Undo */
-"Add Notes to Category" = "Aggiungi note alla categoria";
+"Add Notes to Category" = "Associa note al tag";
 
 /* Selected category is */
-"Selected category is" = "La categoria selezionata è";
+"Selected category is" = "Il tag selezionato è";
 
 /* Selected categories are */
-"Selected categories are" = "Le categorie selezionate sono";
+"Selected categories are" = "I tag selezionati sono";
 
 /* Show Tags */
 "Show Tags" = "Mostra tag";
@@ -397,10 +403,10 @@
 "Regex search error: %@\nExample: “.*%@.*”." = "Errore nella ricerca regex: %@\nExample: “.*%@.*”.";
 
 /* Search  scope button tip */
-"Search in the notes of the “%@” category" = "Cerca nelle note della categoria “%@”";
+"Search in the notes of the “%@” category" = "Cerca nelle note associate al tag “%@”";
 
 /* Search  multiple scope button tip */
-"Search in the notes of the “%@” categories" = "Cerca nelle note delle categorie “%@”";
+"Search in the notes of the “%@” categories" = "Cerca nelle note associate ai tag “%@”";
 
 /* --------------------------------------------------------------------------- */
 
@@ -434,10 +440,13 @@
 "Back/Forward" = "Indietro/Avanti";
 
 /* Clear History Item */
-"Clear History" = "Cancella la cronologia";
+"Clear History" = "Cancella note recenti"; /*"Cancella la cronologia"*/
 
 /* History Title */
-"History" = "Cronologia";
+"History" = "Note recenti"; /*"Cronologia"*/
+
+/* No Selection */
+"<No Selection>" = "<Nessuna selezione>";
 
 /* --------------------------------------------------------------------------- */
 

@@ -4,14 +4,14 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 	<head>
-		<title>Organizing notes with categories</title>
+		<title>Organizing notes with tags</title>
 		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
 		<!--meta name="hatver" content="v2 R6"/-->
 		<!--meta name="builddefid" content="4132"/-->
 		<!--meta name="topicid" content="25947"/-->
-		<meta name="keywords" content="working, note, notes, category, categories, organize, organizing"/>
-		<!-- do not translate --><meta name="keywords" content="categories"/><!-- end do not translate -->
-		<meta name="description" content="In iNotepad, you can organize your notes with categories."/>
+		<meta name="keywords" content="working, note, notes, tag, tags, category, categories, organize, organizing"/>
+		<!-- do not translate --><meta name="keywords" content="tags"/><!-- end do not translate -->
+		<meta name="description" content="In iNotepad, you can organize your notes with tags."/>
 		<!--meta name="template" content="2030"/>
 		<meta name="pagetype" content="Task"/-->
 		<meta name="project" content="iNotepad"/>
@@ -48,9 +48,9 @@
 		<div id="introbox">
 			<div class="introprimtext">
 				<p class="introprimtextlongtext">
-				In iNotepad files, notes can belong to one or more categories.
-				<br>When you select a category in the categories list, only the notes belonging to that category will be displayed in the notes list.</br>
-				<br>If you select more than one category, all the notes belonging to the selected categories will be displayed.</br></p>
+				In iNotepad files, notes can be assigned one or more tags (formerly known as categories).
+				<br>When you select a tag in the tags list, only the notes associated with that tag will be displayed in the notes list.</br>
+				<br>If you select more than one tag, all the notes associated with the selected tags will be displayed.</br></p>
 			</div><!--closes introprimtext-->
 		</div> <!--closes introbox -->
 		
@@ -60,33 +60,50 @@
 				<div class="shadow">
 					<div id="taskframe1">
 						<div class="taskcontent">
-							<h2>Here are ways to assign a note to a category:</h2>
+							<h2>Here are ways to tag a note:</h2>
 							<ul id="tasklistbulleted"> 
 								<li>
 									<p class="listparagraph">
-										Select one or more notes in the notes list and drag them to the category.</p>
+										Select one or more notes in the notes list and drag them onto the desired tag in the tags list.</p>
 								</li>
 								<li>
 									<p class="listparagraph">
-										Select a category in the categories list and click the add (“+”) button in the lower left bottom of the notes list.</p>
-									<p class="listparagraph">The new note will be assigned to the currently selected category.
-										<br>If more than one category is selected, the note will be assigned to all the selected categories</br></p>
+										Select a tag in the tags list and create a new note.</p>
+									<p class="listparagraph">
+										The new note will be tagged with the currently selected tag.</p>
+									<p class="listparagraph">
+										Currently iNotepad will not allow note creation when more than one tag is selected.</p>
+										<!--If more than one category is selected, the note will be assigned to all the selected categories-->
 								</li>
 								<li>
 									<p class="listparagraph">
-										To see the categories a note belongs to, select the note and press the Option key. iNotepad highlights the categories containing the note.</p>
+										Choose View &gt; Show Tags or click the Tags button on the toolbar. </p>
+									<p class="listparagraph">A tags bar will appear at the bottom of the note text showing all the tags assigned to the current note, if any.</p>
+									<p class="listparagraph">Start typing there and a list of available tags whose name starts with the typed characters will appear, choose the one you want and type a comma “,” to confirm.</p>
+									<p class="listparagraph">If the name that you typed doesn't match any existing tag a popover will appear asking if you want to create a new one, the new tag will be then automatically assigned to the current note.</p>
+									<p class="listparagraph">You can also drag and drop a tag from the tags list into the tags bar.</p>
+								</li>
+								<li>
+									<p class="listparagraph">
+										iNotepad highlights in the tags list the tags assigned to the selected notes when the Option key is pressed.</p>
 								</li>
 							</ul>
 
-							<h2>To remove a note from a category:</h2>
+							<h2>To remove a tag from a note:</h2>
 							<ul id="tasklistbulleted"> 
 								<li>
 									<p class="listparagraph">
-										Select a category in the categories list, select one or more notes in the notes list and press the Delete key.</p>
+										Select a tag in the tags list, select one or more notes in the notes list and press the Delete key.</p>
 									<p class="listparagraph">
-										iNotepad will show a dialog asking if you want to remove the selected notes from the category or delete them permanently.</p>
+										iNotepad will show a dialog asking if you want to remove the selected tag from the notes or delete them permanently.</p>
 									<p class="listparagraph">
-										Currently iNotepad will not allow notes deletion when more than one category is selected.</p>
+										Currently iNotepad will not allow notes deletion when more than one tag is selected.</p>
+								</li>
+								<li>
+									<p class="listparagraph">
+										Choose View &gt; Show Tags or click the Tags button on the toolbar. </p>
+									<p class="listparagraph">A tag bar will appear at the bottom of the note text showing all the tags assigned to the current note, if any.</p>
+									<p class="listparagraph">Select the tags that you want to remove and press the delete key.</p>
 								</li>
 							</ul>
 
@@ -99,10 +116,10 @@
 		<div id="outrobox">
 			<div class="outroprimtext">
 				<p class="outroprimtextlongtext">
-				You can have as many categories as you want in one iNotepad file.</p>
+				You can have as many tags as you want in one iNotepad file.</p>
 				<div id="outroauxlist">
 					<div class="outroauxlink">
-						<a href="help:anchor='nphlp1002' bookID='com.apimac.iNotepad.Help'">Creating categories<span class="linkarrow"></span></a>
+						<a href="help:anchor='nphlp1002' bookID='com.apimac.iNotepad.Help'">Creating tags<span class="linkarrow"></span></a>
 					</div>
 				</div><!--closes outroauxlist-->
 			</div><!--closes outroprimtext-->

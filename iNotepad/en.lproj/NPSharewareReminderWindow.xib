@@ -44,17 +44,16 @@
                             <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="vLu-gn-ih1">
                                 <rect key="frame" x="28" y="63" width="477" height="42"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" sendsActionOnEndEditing="YES" id="2PK-ZM-epE">
+                                <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="This copy of iNotepad is not registered yet and some features are not available. To obtain a full version please register." id="2PK-ZM-epE">
                                     <font key="font" metaFont="system"/>
-                                    <string key="title">Questa copia di iNotepad non è ancora registrata e alcune funzionalità non sono disponibili. Registrati per ottenere una versione completa.</string>
                                     <color key="textColor" red="0.26530612240000001" green="0.26530612240000001" blue="0.26530612240000001" alpha="1" colorSpace="calibratedRGB"/>
                                     <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
                             <button toolTip="Visit the Apimac store" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="xrs-Vd-erw">
-                                <rect key="frame" x="368" y="12" width="156" height="32"/>
+                                <rect key="frame" x="368" y="12" width="152" height="32"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <buttonCell key="cell" type="push" title="Acquista adesso…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="zz7-Ly-peh">
+                                <buttonCell key="cell" type="push" title="Buy Now…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="zz7-Ly-peh">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
                                     <string key="keyEquivalent" base64-UTF8="YES">
@@ -68,7 +67,7 @@ DQ
                             <button toolTip="Open the registration panel" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="R0V-9J-TtS">
                                 <rect key="frame" x="216" y="12" width="152" height="32"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <buttonCell key="cell" type="push" title="Registrazione" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="KSt-xU-r2G">
+                                <buttonCell key="cell" type="push" title="Registration" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="KSt-xU-r2G">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
                                 </buttonCell>
@@ -77,9 +76,9 @@ DQ
                                 </connections>
                             </button>
                             <button toolTip="Continue using the demo version" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="PTs-iF-Chd">
-                                <rect key="frame" x="14" y="12" width="113" height="32"/>
+                                <rect key="frame" x="14" y="12" width="96" height="32"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <buttonCell key="cell" type="push" title="Non ancora" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="unp-ZE-Usb">
+                                <buttonCell key="cell" type="push" title="Not Yet" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="unp-ZE-Usb">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
                                 </buttonCell>

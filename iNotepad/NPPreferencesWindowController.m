@@ -113,7 +113,7 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
         
 #ifndef XSTORE
         
-        NPDocumentController *documentController = [NSDocumentController sharedDocumentController];
+        NPDocumentController *documentController = [self documentController];
         [self addObserver:self
                forKeyPath:@"registrationTabIndex"
                   options:NSKeyValueObservingOptionNew
@@ -654,8 +654,8 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
         
     } else {
         
-        if (![documentController coolWithDictionary:@{@"userName": self.nameTextField.stringValue,
-                                                      @"pref": self.codeTextField.stringValue}]) {
+        if (![documentController coolWithDictionary:@{kUserName: self.nameTextField.stringValue,
+                                                      kPref: self.codeTextField.stringValue}]) {
             
             [NSAlert showSheetModalForWindow:self.window
                                      message:NSLocalizedStringFromTable(@"Registration code is invalid.", @"Registration", @"Invalid code")
