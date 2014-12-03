@@ -13,7 +13,7 @@
 @end
 
 // context constants to deal with KVO
-static void* const KVO_CONTEXT_AUTO_CHECK_FOR_UPDATES = (void *)@"KVO_CONTEXT_AUTO_CHECK_FOR_UPDATES";
+//static void* const KVO_CONTEXT_AUTO_CHECK_FOR_UPDATES = (void *)@"KVO_CONTEXT_AUTO_CHECK_FOR_UPDATES";
 
 @implementation NPVersionCheckWindowController
 
@@ -40,44 +40,44 @@ static void* const KVO_CONTEXT_AUTO_CHECK_FOR_UPDATES = (void *)@"KVO_CONTEXT_AU
 	// center the window
 	[[self window] center];
     
-    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    BOOL autoCheckEnabled = [defaults boolForKey:kAutoCheckForUpdates];
-    if (!autoCheckEnabled) {
-        [self.checkButton setTitle:NSLocalizedStringFromTable(@"Enable Checking", @"Registration", @"Enable Checking")];
-        [self.checkButton setToolTip:NSLocalizedStringFromTable(@"Enable automatic check for updates", @"Registration", @"Enable automatic check for updates")];
-    }
-
-    [defaults addObserver:self
-               forKeyPath:kAutoCheckForUpdates
-                  options:NSKeyValueObservingOptionNew
-                  context:KVO_CONTEXT_AUTO_CHECK_FOR_UPDATES];
+//    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+//    BOOL autoCheckEnabled = [defaults boolForKey:kAutoCheckForUpdates];
+//    if (!autoCheckEnabled) {
+//        [self.checkButton setTitle:NSLocalizedStringFromTable(@"Enable Checking", @"Registration", @"Enable Checking")];
+//        [self.checkButton setToolTip:NSLocalizedStringFromTable(@"Enable automatic check for updates", @"Registration", @"Enable automatic check for updates")];
+//    }
+//
+//    [defaults addObserver:self
+//               forKeyPath:kAutoCheckForUpdates
+//                  options:NSKeyValueObservingOptionNew
+//                  context:KVO_CONTEXT_AUTO_CHECK_FOR_UPDATES];
     
 }
 
-- (void)dealloc
-{
-    
-    [[NSUserDefaults standardUserDefaults] removeObserver:self
-                                               forKeyPath:kAutoCheckForUpdates];
-    
-}
+//- (void)dealloc
+//{
+//    
+//    [[NSUserDefaults standardUserDefaults] removeObserver:self
+//                                               forKeyPath:kAutoCheckForUpdates];
+//    
+//}
 
-- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
-{
-
-    if (context == KVO_CONTEXT_AUTO_CHECK_FOR_UPDATES) {
-        BOOL autoCheckEnabled = [change[NSKeyValueChangeNewKey] boolValue];
-        if (autoCheckEnabled) {
-            [self.checkButton setTitle:NSLocalizedString(@"Disable Checking", @"Disable Checking")];
-            [self.checkButton setToolTip:NSLocalizedString(@"Disable automatic check for updates", @"Disable automatic check for updates")];
-        } else {
-            [self.checkButton setTitle:NSLocalizedString(@"Enable Checking", @"Enable Checking")];
-            [self.checkButton setToolTip:NSLocalizedString(@"Enable automatic check for updates", @"Enable automatic check for updates")];
-        }
-    }
-    
-    
-}
+//- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
+//{
+//
+//    if (context == KVO_CONTEXT_AUTO_CHECK_FOR_UPDATES) {
+//        BOOL autoCheckEnabled = [change[NSKeyValueChangeNewKey] boolValue];
+//        if (autoCheckEnabled) {
+//            [self.checkButton setTitle:NSLocalizedString(@"Disable Checking", @"Disable Checking")];
+//            [self.checkButton setToolTip:NSLocalizedString(@"Disable automatic check for updates", @"Disable automatic check for updates")];
+//        } else {
+//            [self.checkButton setTitle:NSLocalizedString(@"Enable Checking", @"Enable Checking")];
+//            [self.checkButton setToolTip:NSLocalizedString(@"Enable automatic check for updates", @"Enable automatic check for updates")];
+//        }
+//    }
+//    
+//    
+//}
 
 #pragma mark Window delegate
 - (void)windowWillClose:(NSNotification *)notification
@@ -91,6 +91,15 @@ static void* const KVO_CONTEXT_AUTO_CHECK_FOR_UPDATES = (void *)@"KVO_CONTEXT_AU
     
     BOOL autoCheckEnabled = ![[NSUserDefaults standardUserDefaults] boolForKey:kAutoCheckForUpdates];
     [[NSUserDefaults standardUserDefaults] setBool:autoCheckEnabled forKey:kAutoCheckForUpdates];
+    
+}
+
+- (IBAction)skipThisVersionAction:(id)sender {
+    
+    [[NSUserDefaults standardUserDefaults] setValue:[self.delegate lastVersion]
+                                             forKey:kSkipUpdateVersion];
+    
+    [self close];
     
 }
 

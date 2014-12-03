@@ -15,6 +15,7 @@
 NSString * const kApimacSiteUrl = @"http://www.apimac.com/";
 NSString * const kHelpUrl = @"http://www.apimac.com/support/";  //@"http://www.apimac.com/help/notepad/"
 NSString * const kSecureOrderFormUrl = @"http://www.apimac.com/store/inotepad/";  //@"http://www.apimac.com/store/"
+NSString * const kDownloadPageUrl = @"http://www.apimac.com/downloads/"; 
 // Notes handling
 NSString * const kEmptyNoteName = @"…";
 NSString * const kRowIndexesDataType = @"com.apimac.inotepad.rowindexes";
@@ -27,6 +28,7 @@ NSString * const kRecentNotesCategoryIdentifier = @"RecentNotesCategory";
 NSString * const kSmartCategoryIdentifier = @"SmartCategory";
 // Toolbar
 NSString * const kNewNoteToolIdentifier = @"com.apimac.inotepad.newnotetool";
+NSString * const kDeleteToolIdentifier = @"com.apimac.inotepad.deletetool";
 NSString * const kHistoryToolIdentifier = @"com.apimac.inotepad.navigationtool";
 NSString * const kLockToolIdentifier = @"com.apimac.inotepad.locktool";
 NSString * const kDefaultStyleToolIdentifier = @"com.apimac.inotepad.defaultstyletool";
@@ -55,6 +57,7 @@ NSString * const kRulerUnitsKey = @"RulerUnits";
 NSString * const kRulerUnitsChangeNotification = @"RulerUnitsChanged";
 NSString * const kDefaultFontKey = @"DefaultFont";
 NSString * const kDefaultFontColorKey = @"DefaultFontColor";
+NSString * const kDefaultParagraphStyleKey = @"DefaultParagraphStyle";
 NSString * const kDefaultFontChangeNotification = @"DefaultFontChanged";
 NSString * const kSelectedPaneKey = @"SelectedPane";
 NSString * const kExportFileTypeKey = @"ExportFileType";
@@ -69,6 +72,7 @@ NSString * const kUserName = @"userName";
 NSString * const kPref = @"pref";
 
 // version check
+NSString * const kSkipUpdateVersion = @"SkipUpdateVersion";
 NSString * const kAutoCheckForUpdates = @"AutoCheckForUpdates";
 NSString * const kLastUpdatesCheck = @"LastUpdatesCheck";
 

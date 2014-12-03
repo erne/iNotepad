@@ -7,6 +7,13 @@
 //
 
 #import "NPUnderpageView.h"
+#import "NSView+Additions.h"
+
+@interface NPUnderpageView ()
+
+@property BOOL useVibrancy;
+
+@end
 
 @implementation NPUnderpageView
 
@@ -20,12 +27,25 @@
 //    return self;
 //}
 
+- (void)awakeFromNib
+{
+    
+    if ([self insertVibrancyViewBlendingMode:NSVisualEffectBlendingModeBehindWindow]) {
+        self.useVibrancy = YES;
+    }
+    
+}
+
 - (void)drawRect:(NSRect)dirtyRect
 {
     // Drawing code here.
-    [[NSColor underPageBackgroundColor] setFill];
+    if (!self.useVibrancy) {
     
-    NSRectFill(dirtyRect);
+        [[NSColor underPageBackgroundColor] setFill];
+        
+        NSRectFill(dirtyRect);
+
+    }
     
 }
 

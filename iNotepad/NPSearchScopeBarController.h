@@ -16,7 +16,7 @@
 /*! 
  Overridden view property to get a properly cast NPScopeBar object.
  */
-@property (weak) IBOutlet NPScopeBar *view;
+@property (strong) NPScopeBar *view;
 
 /*!
  The label that describes the search.

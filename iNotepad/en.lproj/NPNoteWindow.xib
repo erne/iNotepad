@@ -2,13 +2,13 @@
 <archive type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="8.00">
 	<data>
 		<int key="IBDocument.SystemTarget">1080</int>
-		<string key="IBDocument.SystemVersion">12F45</string>
-		<string key="IBDocument.InterfaceBuilderVersion">5056</string>
-		<string key="IBDocument.AppKitVersion">1187.40</string>
-		<string key="IBDocument.HIToolboxVersion">626.00</string>
+		<string key="IBDocument.SystemVersion">14B25</string>
+		<string key="IBDocument.InterfaceBuilderVersion">6250</string>
+		<string key="IBDocument.AppKitVersion">1343.16</string>
+		<string key="IBDocument.HIToolboxVersion">755.00</string>
 		<object class="NSMutableDictionary" key="IBDocument.PluginVersions">
 			<string key="NS.key.0">com.apple.InterfaceBuilder.CocoaPlugin</string>
-			<string key="NS.object.0">5056</string>
+			<string key="NS.object.0">6250</string>
 		</object>
 		<array key="IBDocument.IntegratedClassDependencies">
 			<string>IBNSLayoutConstraint</string>
@@ -81,12 +81,9 @@
 							<string key="NSToolbarItemPaletteLabel">Share</string>
 							<string key="NSToolbarItemToolTip">Share Note</string>
 							<object class="NSButton" key="NSToolbarItemView" id="907496750">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
 								<string key="NSFrame">{{0, 14}, {42, 25}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
 								<string key="NSReuseIdentifierKey">_NS:22</string>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSButtonCell" key="NSCell" id="16665989">
@@ -94,7 +91,7 @@
 									<int key="NSCellFlags2">134217728</int>
 									<string key="NSContents">Round Textured</string>
 									<object class="NSFont" key="NSSupport" id="851656722">
-										<string key="NSName">LucidaGrande</string>
+										<bool key="IBIsSystemFont">YES</bool>
 										<double key="NSSize">13</double>
 										<int key="NSfFlags">1044</int>
 									</object>
@@ -132,12 +129,9 @@
 							<string key="NSToolbarItemPaletteLabel">Edit Image</string>
 							<string key="NSToolbarItemToolTip">Edit the selected image</string>
 							<object class="NSButton" key="NSToolbarItemView" id="371292764">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
 								<string key="NSFrame">{{11, 14}, {42, 25}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
 								<string key="NSReuseIdentifierKey">_NS:22</string>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSButtonCell" key="NSCell" id="110088919">
@@ -179,12 +173,9 @@
 							<string key="NSToolbarItemPaletteLabel">Show in List</string>
 							<string key="NSToolbarItemToolTip">Show Ruler</string>
 							<object class="NSButton" key="NSToolbarItemView" id="1065272736">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
 								<string key="NSFrame">{{15, 14}, {42, 25}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
 								<string key="NSReuseIdentifierKey">_NS:22</string>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSButtonCell" key="NSCell" id="787324699">
@@ -196,9 +187,9 @@
 									<reference key="NSControlView" ref="1065272736"/>
 									<int key="NSButtonFlags">-2033958912</int>
 									<int key="NSButtonFlags2">163</int>
-									<object class="NSCustomResource" key="NSNormalImage" id="700959335">
+									<object class="NSCustomResource" key="NSNormalImage" id="831052487">
 										<string key="NSClassName">NSImage</string>
-										<string key="NSResourceName">TB_RevealInList_Template</string>
+										<string key="NSResourceName">NSListViewTemplate</string>
 									</object>
 									<string key="NSAlternateContents"/>
 									<string key="NSKeyEquivalent"/>
@@ -207,7 +198,7 @@
 								</object>
 								<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
 							</object>
-							<reference key="NSToolbarItemImage" ref="700959335"/>
+							<reference key="NSToolbarItemImage" ref="831052487"/>
 							<nil key="NSToolbarItemTarget"/>
 							<nil key="NSToolbarItemAction"/>
 							<string key="NSToolbarItemMinSize">{42, 25}</string>
@@ -226,12 +217,9 @@
 							<string key="NSToolbarItemPaletteLabel">Default Style</string>
 							<string key="NSToolbarItemToolTip">Apply default style to selected text</string>
 							<object class="NSButton" key="NSToolbarItemView" id="621252">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
 								<string key="NSFrame">{{17, 14}, {42, 25}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
 								<string key="NSReuseIdentifierKey">_NS:22</string>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSButtonCell" key="NSCell" id="140462550">
@@ -273,12 +261,9 @@
 							<string key="NSToolbarItemPaletteLabel">Tags</string>
 							<string key="NSToolbarItemToolTip">Show the tags bar</string>
 							<object class="NSButton" key="NSToolbarItemView" id="163334752">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
 								<string key="NSFrame">{{0, 14}, {42, 25}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
 								<string key="NSReuseIdentifierKey">_NS:22</string>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSButtonCell" key="NSCell" id="298847012">
@@ -290,9 +275,9 @@
 									<reference key="NSControlView" ref="163334752"/>
 									<int key="NSButtonFlags">-2033958912</int>
 									<int key="NSButtonFlags2">163</int>
-									<object class="NSCustomResource" key="NSNormalImage" id="434022557">
+									<object class="NSCustomResource" key="NSNormalImage" id="160565614">
 										<string key="NSClassName">NSImage</string>
-										<string key="NSResourceName">TB_Tag_Template</string>
+										<string key="NSResourceName">Tags_Template</string>
 									</object>
 									<string key="NSAlternateContents"/>
 									<string key="NSKeyEquivalent"/>
@@ -301,7 +286,7 @@
 								</object>
 								<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
 							</object>
-							<reference key="NSToolbarItemImage" ref="434022557"/>
+							<reference key="NSToolbarItemImage" ref="160565614"/>
 							<nil key="NSToolbarItemTarget"/>
 							<nil key="NSToolbarItemAction"/>
 							<string key="NSToolbarItemMinSize">{42, 25}</string>
@@ -320,12 +305,9 @@
 							<string key="NSToolbarItemPaletteLabel">Info</string>
 							<string key="NSToolbarItemToolTip">Show Info Panel</string>
 							<object class="NSButton" key="NSToolbarItemView" id="930356381">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
 								<string key="NSFrame">{{0, 14}, {42, 25}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
 								<string key="NSReuseIdentifierKey">_NS:22</string>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSButtonCell" key="NSCell" id="521182346">
@@ -367,12 +349,9 @@
 							<string key="NSToolbarItemPaletteLabel">Print</string>
 							<string key="NSToolbarItemToolTip">Print</string>
 							<object class="NSButton" key="NSToolbarItemView" id="95956105">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
 								<string key="NSFrame">{{0, 14}, {42, 25}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
 								<string key="NSReuseIdentifierKey">_NS:22</string>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSButtonCell" key="NSCell" id="660854222">
@@ -414,15 +393,12 @@
 							<string key="NSToolbarItemPaletteLabel">Text Size</string>
 							<nil key="NSToolbarItemToolTip"/>
 							<object class="NSSegmentedControl" key="NSToolbarItemView" id="1068014984">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
 								<string key="NSFrame">{{0, 14}, {67, 28}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSSegmentedCell" key="NSCell" id="477416435">
-									<int key="NSCellFlags">-2080374784</int>
+									<int key="NSCellFlags">-2071986176</int>
 									<int key="NSCellFlags2">0</int>
 									<reference key="NSSupport" ref="851656722"/>
 									<reference key="NSControlView" ref="1068014984"/>
@@ -474,12 +450,9 @@
 							<string key="NSToolbarItemPaletteLabel">Font</string>
 							<string key="NSToolbarItemToolTip">Show Font Panel</string>
 							<object class="NSButton" key="NSToolbarItemView" id="936965221">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
 								<string key="NSFrame">{{0, 14}, {42, 25}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
 								<string key="NSReuseIdentifierKey">_NS:22</string>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSButtonCell" key="NSCell" id="289341292">
@@ -521,12 +494,9 @@
 							<string key="NSToolbarItemPaletteLabel">Ruler</string>
 							<string key="NSToolbarItemToolTip">Show Ruler</string>
 							<object class="NSButton" key="NSToolbarItemView" id="67269991">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
 								<string key="NSFrame">{{0, 14}, {42, 25}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
 								<string key="NSReuseIdentifierKey">_NS:22</string>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSButtonCell" key="NSCell" id="978792651">
@@ -568,12 +538,9 @@
 							<string key="NSToolbarItemPaletteLabel">Check Spelling</string>
 							<string key="NSToolbarItemToolTip">Show Spelling Panel</string>
 							<object class="NSButton" key="NSToolbarItemView" id="102018726">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
-								<string key="NSFrame">{{22, 14}, {42, 25}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
+								<string key="NSFrame">{{23, 14}, {42, 25}}</string>
 								<string key="NSReuseIdentifierKey">_NS:22</string>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSButtonCell" key="NSCell" id="47805757">
@@ -611,16 +578,13 @@
 							<object class="NSMutableString" key="NSToolbarItemIdentifier">
 								<characters key="NS.bytes">F58525DD-010D-4A1C-92D8-A496C85CEA9B</characters>
 							</object>
-							<string key="NSToolbarItemLabel">Delete</string>
-							<string key="NSToolbarItemPaletteLabel">Delete</string>
+							<string key="NSToolbarItemLabel">Delete Note</string>
+							<string key="NSToolbarItemPaletteLabel">Delete Note</string>
 							<string key="NSToolbarItemToolTip">Delete Selected Notes</string>
 							<object class="NSButton" key="NSToolbarItemView" id="330548118">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
-								<string key="NSFrame">{{0, 14}, {42, 25}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
+								<string key="NSFrame">{{14, 14}, {42, 25}}</string>
 								<string key="NSReuseIdentifierKey">_NS:22</string>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSButtonCell" key="NSCell" id="354141534">
@@ -662,12 +626,9 @@
 							<string key="NSToolbarItemPaletteLabel">Colors</string>
 							<string key="NSToolbarItemToolTip">Show Color Panel</string>
 							<object class="NSButton" key="NSToolbarItemView" id="308401112">
-								<reference key="NSNextResponder"/>
+								<nil key="NSNextResponder"/>
 								<int key="NSvFlags">268</int>
 								<string key="NSFrame">{{0, 14}, {42, 25}}</string>
-								<reference key="NSSuperview"/>
-								<reference key="NSWindow"/>
-								<reference key="NSNextKeyView"/>
 								<string key="NSReuseIdentifierKey">_NS:22</string>
 								<bool key="NSEnabled">YES</bool>
 								<object class="NSButtonCell" key="NSCell" id="653645392">
@@ -679,9 +640,9 @@
 									<reference key="NSControlView" ref="308401112"/>
 									<int key="NSButtonFlags">-2033958912</int>
 									<int key="NSButtonFlags2">163</int>
-									<object class="NSCustomResource" key="NSNormalImage" id="202003077">
+									<object class="NSCustomResource" key="NSNormalImage" id="78974361">
 										<string key="NSClassName">NSImage</string>
-										<string key="NSResourceName">TB_AdjustColor_Template</string>
+										<string key="NSResourceName">NSColorPanel</string>
 									</object>
 									<string key="NSAlternateContents"/>
 									<string key="NSKeyEquivalent"/>
@@ -690,7 +651,7 @@
 								</object>
 								<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
 							</object>
-							<reference key="NSToolbarItemImage" ref="202003077"/>
+							<reference key="NSToolbarItemImage" ref="78974361"/>
 							<nil key="NSToolbarItemTarget"/>
 							<nil key="NSToolbarItemAction"/>
 							<string key="NSToolbarItemMinSize">{42, 25}</string>
@@ -744,7 +705,7 @@
 							<nil key="NSToolbarItemTarget"/>
 							<nil key="NSToolbarItemAction"/>
 							<string key="NSToolbarItemMinSize">{32, 5}</string>
-							<string key="NSToolbarItemMaxSize">{32, 32}</string>
+							<string key="NSToolbarItemMaxSize">{32, 10000}</string>
 							<bool key="NSToolbarItemEnabled">YES</bool>
 							<bool key="NSToolbarItemAutovalidates">YES</bool>
 							<int key="NSToolbarItemTag">-1</int>
@@ -762,7 +723,7 @@
 							</object>
 						</object>
 					</dictionary>
-					<array class="NSMutableArray" key="NSToolbarIBAllowedItems">
+					<array key="NSToolbarIBAllowedItems">
 						<reference ref="1066283934"/>
 						<reference ref="631130913"/>
 						<reference ref="990852269"/>
@@ -779,7 +740,7 @@
 						<reference ref="211479190"/>
 						<reference ref="354678288"/>
 					</array>
-					<array class="NSMutableArray" key="NSToolbarIBDefaultItems">
+					<array key="NSToolbarIBDefaultItems">
 						<reference ref="1066283934"/>
 						<reference ref="631130913"/>
 						<reference ref="211479190"/>
@@ -797,7 +758,7 @@
 				<nil key="NSUserInterfaceItemIdentifier"/>
 				<string key="NSWindowContentMinSize">{200, 200}</string>
 				<object class="NSView" key="NSWindowView" id="418476365">
-					<reference key="NSNextResponder"/>
+					<nil key="NSNextResponder"/>
 					<int key="NSvFlags">256</int>
 					<array class="NSMutableArray" key="NSSubviews">
 						<object class="NSScrollView" id="359832179">
@@ -811,29 +772,9 @@
 										<object class="NSTextView" id="742259830">
 											<reference key="NSNextResponder" ref="425185472"/>
 											<int key="NSvFlags">2322</int>
-											<set class="NSMutableSet" key="NSDragTypes">
-												<string>Apple HTML pasteboard type</string>
-												<string>Apple PDF pasteboard type</string>
-												<string>Apple PICT pasteboard type</string>
-												<string>Apple PNG pasteboard type</string>
-												<string>Apple URL pasteboard type</string>
-												<string>CorePasteboardFlavorType 0x6D6F6F76</string>
-												<string>NSColor pasteboard type</string>
-												<string>NSFilenamesPboardType</string>
-												<string>NSStringPboardType</string>
-												<string>NeXT Encapsulated PostScript v1.2 pasteboard type</string>
-												<string>NeXT RTFD pasteboard type</string>
-												<string>NeXT Rich Text Format v1.0 pasteboard type</string>
-												<string>NeXT TIFF v4.0 pasteboard type</string>
-												<string>NeXT font pasteboard type</string>
-												<string>NeXT ruler pasteboard type</string>
-												<string>WebURLsWithTitlesPboardType</string>
-												<string>public.url</string>
-											</set>
 											<string key="NSFrameSize">{637, 720}</string>
 											<reference key="NSSuperview" ref="425185472"/>
-											<reference key="NSWindow"/>
-											<reference key="NSNextKeyView" ref="515890417"/>
+											<reference key="NSNextKeyView" ref="193220950"/>
 											<object class="NSTextContainer" key="NSTextContainer" id="210794070">
 												<object class="NSLayoutManager" key="NSLayoutManager">
 													<object class="NSTextStorage" key="NSTextStorage">
@@ -880,7 +821,12 @@
 														</object>
 													</object>
 												</dictionary>
-												<reference key="NSInsertionColor" ref="418853218"/>
+												<object class="NSColor" key="NSInsertionColor" id="470062290">
+													<int key="NSColorSpace">6</int>
+													<string key="NSCatalogName">System</string>
+													<string key="NSColorName">controlTextColor</string>
+													<reference key="NSColor" ref="418853218"/>
+												</object>
 												<dictionary key="NSLinkAttributes">
 													<object class="NSColor" key="NSColor">
 														<int key="NSColorSpace">1</int>
@@ -903,7 +849,6 @@
 									</array>
 									<string key="NSFrame">{{1, 1}, {637, 720}}</string>
 									<reference key="NSSuperview" ref="359832179"/>
-									<reference key="NSWindow"/>
 									<reference key="NSNextKeyView" ref="742259830"/>
 									<reference key="NSDocView" ref="742259830"/>
 									<reference key="NSBGColor" ref="427042566"/>
@@ -932,15 +877,17 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 										</object>
 									</object>
 									<int key="NScvFlags">4</int>
+									<bool key="NSAutomaticallyAdjustsContentInsets">YES</bool>
 								</object>
 								<object class="NSScroller" id="515890417">
 									<reference key="NSNextResponder" ref="359832179"/>
 									<int key="NSvFlags">256</int>
 									<string key="NSFrame">{{622, 1}, {16, 720}}</string>
 									<reference key="NSSuperview" ref="359832179"/>
-									<reference key="NSWindow"/>
 									<reference key="NSNextKeyView" ref="687119296"/>
 									<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
+									<string key="NSControlAction">_doScroller:</string>
+									<reference key="NSControlTarget" ref="359832179"/>
 									<reference key="NSTarget" ref="359832179"/>
 									<string key="NSAction">_doScroller:</string>
 									<double key="NSCurValue">0.9285714285714286</double>
@@ -951,9 +898,10 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 									<int key="NSvFlags">-2147483392</int>
 									<string key="NSFrame">{{-100, -100}, {87, 18}}</string>
 									<reference key="NSSuperview" ref="359832179"/>
-									<reference key="NSWindow"/>
 									<reference key="NSNextKeyView" ref="425185472"/>
 									<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
+									<string key="NSControlAction">_doScroller:</string>
+									<reference key="NSControlTarget" ref="359832179"/>
 									<int key="NSsFlags">1</int>
 									<reference key="NSTarget" ref="359832179"/>
 									<string key="NSAction">_doScroller:</string>
@@ -963,8 +911,7 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 							</array>
 							<string key="NSFrame">{{-1, 24}, {639, 722}}</string>
 							<reference key="NSSuperview" ref="418476365"/>
-							<reference key="NSWindow"/>
-							<reference key="NSNextKeyView" ref="193220950"/>
+							<reference key="NSNextKeyView" ref="425185472"/>
 							<int key="NSsFlags">133138</int>
 							<reference key="NSVScroller" ref="515890417"/>
 							<reference key="NSHScroller" ref="193220950"/>
@@ -980,9 +927,8 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 								<object class="NSTextField" id="610938266">
 									<reference key="NSNextResponder" ref="687119296"/>
 									<int key="NSvFlags">268</int>
-									<string key="NSFrame">{{17, 4}, {42, 17}}</string>
+									<string key="NSFrame">{{18, 4}, {40, 17}}</string>
 									<reference key="NSSuperview" ref="687119296"/>
-									<reference key="NSWindow"/>
 									<reference key="NSNextKeyView" ref="65150787"/>
 									<string key="NSReuseIdentifierKey">_NS:397</string>
 									<string key="NSHuggingPriority">{251, 750}</string>
@@ -1000,14 +946,10 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 											<string key="NSColorName">controlColor</string>
 											<reference key="NSColor" ref="1068314446"/>
 										</object>
-										<object class="NSColor" key="NSTextColor" id="470062290">
-											<int key="NSColorSpace">6</int>
-											<string key="NSCatalogName">System</string>
-											<string key="NSColorName">controlTextColor</string>
-											<reference key="NSColor" ref="418853218"/>
-										</object>
+										<reference key="NSTextColor" ref="470062290"/>
 									</object>
 									<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
+									<int key="NSTextFieldAlignmentRectInsetsVersion">1</int>
 								</object>
 								<object class="NSTokenField" id="65150787">
 									<reference key="NSNextResponder" ref="687119296"/>
@@ -1017,17 +959,15 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 									</set>
 									<string key="NSFrame">{{64, 3}, {573, 18}}</string>
 									<reference key="NSSuperview" ref="687119296"/>
-									<reference key="NSWindow"/>
-									<reference key="NSNextKeyView"/>
 									<string key="NSReuseIdentifierKey">_NS:9</string>
 									<bool key="NSEnabled">YES</bool>
 									<object class="NSTokenFieldCell" key="NSCell" id="111872692">
 										<int key="NSCellFlags">338690112</int>
 										<int key="NSCellFlags2">4228160</int>
 										<object class="NSFont" key="NSSupport">
-											<string key="NSName">LucidaGrande</string>
+											<bool key="IBIsSystemFont">YES</bool>
 											<double key="NSSize">12</double>
-											<int key="NSfFlags">16</int>
+											<int key="NSfFlags">787</int>
 										</object>
 										<string key="NSCellIdentifier">_NS:9</string>
 										<reference key="NSControlView" ref="65150787"/>
@@ -1044,23 +984,21 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 										<int key="NSTokenStyle">0</int>
 									</object>
 									<bool key="NSAllowsLogicalLayoutDirection">NO</bool>
+									<int key="NSTextFieldAlignmentRectInsetsVersion">1</int>
 									<int key="NSTokenFieldVersion">2</int>
 								</object>
 							</array>
 							<string key="NSFrame">{{-1, 0}, {638, 24}}</string>
 							<reference key="NSSuperview" ref="418476365"/>
-							<reference key="NSWindow"/>
 							<reference key="NSNextKeyView" ref="610938266"/>
 							<string key="NSReuseIdentifierKey">_NS:9</string>
 							<string key="NSClassName">NPScopeBar</string>
 						</object>
 					</array>
 					<string key="NSFrameSize">{637, 745}</string>
-					<reference key="NSSuperview"/>
-					<reference key="NSWindow"/>
 					<reference key="NSNextKeyView" ref="359832179"/>
 				</object>
-				<string key="NSScreenRect">{{0, 0}, {1920, 1178}}</string>
+				<string key="NSScreenRect">{{0, 0}, {1920, 1177}}</string>
 				<string key="NSMinSize">{200, 271}</string>
 				<string key="NSMaxSize">{10000000000000, 10000000000000}</string>
 				<string key="NSFrameAutosaveName"/>
@@ -1080,7 +1018,9 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 			<object class="NSCustomObject" id="835068147">
 				<string key="NSClassName">NSFontManager</string>
 			</object>
-			<object class="NSViewController" id="529285526"/>
+			<object class="NSViewController" id="529285526">
+				<int key="showSeguePresentationStyle">0</int>
+			</object>
 			<object class="NSMenu" id="460063287">
 				<string key="NSTitle">Text Size</string>
 				<array class="NSMutableArray" key="NSMenuItems">
@@ -1111,7 +1051,7 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 			</object>
 		</array>
 		<object class="IBObjectContainer" key="IBDocument.Objects">
-			<array class="NSMutableArray" key="connectionRecords">
+			<array key="connectionRecords">
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
 						<string key="label">window</string>
@@ -1247,14 +1187,6 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 						<reference key="destination" ref="1001"/>
 					</object>
 					<int key="connectionID">45</int>
-				</object>
-				<object class="IBConnectionRecord">
-					<object class="IBOutletConnection" key="connection">
-						<string key="label">noteTextView</string>
-						<reference key="source" ref="236300564"/>
-						<reference key="destination" ref="742259830"/>
-					</object>
-					<int key="connectionID">98</int>
 				</object>
 				<object class="IBConnectionRecord">
 					<object class="IBOutletConnection" key="connection">
@@ -2333,597 +2265,10 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 			<nil key="sourceID"/>
 			<int key="maxID">287</int>
 		</object>
-		<object class="IBClassDescriber" key="IBDocument.Classes">
-			<array class="NSMutableArray" key="referencedPartialClassDescriptions">
-				<object class="IBPartialClassDescription">
-					<string key="className">NPBottomBarController</string>
-					<string key="superclassName">NSViewController</string>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="attachedViewConstraint">NSLayoutConstraint</string>
-						<string key="navigationBar">NSView</string>
-						<string key="navigationBarConstraint">NSLayoutConstraint</string>
-						<string key="scopeBarConstraint">NSLayoutConstraint</string>
-						<string key="verticalDivider">NSBox</string>
-						<string key="view">NPScopeBar</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="attachedViewConstraint">
-							<string key="name">attachedViewConstraint</string>
-							<string key="candidateClassName">NSLayoutConstraint</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="navigationBar">
-							<string key="name">navigationBar</string>
-							<string key="candidateClassName">NSView</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="navigationBarConstraint">
-							<string key="name">navigationBarConstraint</string>
-							<string key="candidateClassName">NSLayoutConstraint</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="scopeBarConstraint">
-							<string key="name">scopeBarConstraint</string>
-							<string key="candidateClassName">NSLayoutConstraint</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="verticalDivider">
-							<string key="name">verticalDivider</string>
-							<string key="candidateClassName">NSBox</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="view">
-							<string key="name">view</string>
-							<string key="candidateClassName">NPScopeBar</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPBottomBarController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPCategoriesArrayController</string>
-					<string key="superclassName">NPTableManagedObjectsArrayController</string>
-					<dictionary class="NSMutableDictionary" key="actions">
-						<string key="deleteClicked:">id</string>
-						<string key="deleteSelection:">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="actionInfosByName">
-						<object class="IBActionInfo" key="deleteClicked:">
-							<string key="name">deleteClicked:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="deleteSelection:">
-							<string key="name">deleteSelection:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<object class="NSMutableDictionary" key="outlets">
-						<string key="NS.key.0">notesArrayController</string>
-						<string key="NS.object.0">NPNotesArrayController</string>
-					</object>
-					<object class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<string key="NS.key.0">notesArrayController</string>
-						<object class="IBToOneOutletInfo" key="NS.object.0">
-							<string key="name">notesArrayController</string>
-							<string key="candidateClassName">NPNotesArrayController</string>
-						</object>
-					</object>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPCategoriesArrayController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPControlToolBarItem</string>
-					<string key="superclassName">NSToolbarItem</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPControlToolBarItem.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPDocument</string>
-					<string key="superclassName">NPWrappedPersistentDocument</string>
-					<dictionary class="NSMutableDictionary" key="actions">
-						<string key="editTag:">id</string>
-						<string key="importNotes:">id</string>
-						<string key="selectTag:">id</string>
-						<string key="toggleInfoPanel:">id</string>
-						<string key="toggleLock:">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="actionInfosByName">
-						<object class="IBActionInfo" key="editTag:">
-							<string key="name">editTag:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="importNotes:">
-							<string key="name">importNotes:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="selectTag:">
-							<string key="name">selectTag:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="toggleInfoPanel:">
-							<string key="name">toggleInfoPanel:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="toggleLock:">
-							<string key="name">toggleLock:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPDocument.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPManagedObjectsArrayController</string>
-					<string key="superclassName">NSArrayController</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPManagedObjectsArrayController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPMouseDownActionControlToolBarItem</string>
-					<string key="superclassName">NPControlToolBarItem</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPMouseDownActionControlToolBarItem.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPNoteWindowController</string>
-					<string key="superclassName">NSWindowController</string>
-					<dictionary class="NSMutableDictionary" key="actions">
-						<string key="deleteCurrentNote:">id</string>
-						<string key="editImage:">id</string>
-						<string key="exportCurrentNote:">id</string>
-						<string key="setDefaultStyle:">id</string>
-						<string key="shareFromService:">id</string>
-						<string key="showNoteInMainWindow:">id</string>
-						<string key="showSharingServicePicker:">id</string>
-						<string key="toggleRuler:">id</string>
-						<string key="toggleTagsBar:">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="actionInfosByName">
-						<object class="IBActionInfo" key="deleteCurrentNote:">
-							<string key="name">deleteCurrentNote:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="editImage:">
-							<string key="name">editImage:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="exportCurrentNote:">
-							<string key="name">exportCurrentNote:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="setDefaultStyle:">
-							<string key="name">setDefaultStyle:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="shareFromService:">
-							<string key="name">shareFromService:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="showNoteInMainWindow:">
-							<string key="name">showNoteInMainWindow:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="showSharingServicePicker:">
-							<string key="name">showSharingServicePicker:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="toggleRuler:">
-							<string key="name">toggleRuler:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="toggleTagsBar:">
-							<string key="name">toggleTagsBar:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="bottomBarController">NPBottomBarController</string>
-						<string key="noteTextView">NPTextView</string>
-						<string key="tagsController">NPTagsController</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="bottomBarController">
-							<string key="name">bottomBarController</string>
-							<string key="candidateClassName">NPBottomBarController</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="noteTextView">
-							<string key="name">noteTextView</string>
-							<string key="candidateClassName">NPTextView</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="tagsController">
-							<string key="name">tagsController</string>
-							<string key="candidateClassName">NPTagsController</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPNoteWindowController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPNotesArrayController</string>
-					<string key="superclassName">NPTableManagedObjectsArrayController</string>
-					<dictionary class="NSMutableDictionary" key="actions">
-						<string key="deleteClicked:">id</string>
-						<string key="deleteSelection:">id</string>
-						<string key="remove:">id</string>
-						<string key="unlinkAllNotes:">id</string>
-						<string key="unlinkClickedNote:">id</string>
-						<string key="unlinkSelectedNotes:">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="actionInfosByName">
-						<object class="IBActionInfo" key="deleteClicked:">
-							<string key="name">deleteClicked:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="deleteSelection:">
-							<string key="name">deleteSelection:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="remove:">
-							<string key="name">remove:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="unlinkAllNotes:">
-							<string key="name">unlinkAllNotes:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="unlinkClickedNote:">
-							<string key="name">unlinkClickedNote:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="unlinkSelectedNotes:">
-							<string key="name">unlinkSelectedNotes:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="categoriesController">NPCategoriesArrayController</string>
-						<string key="createdDateFormatter">NSDateFormatter</string>
-						<string key="modifiedDateFormatter">NSDateFormatter</string>
-						<string key="pageController">NSPageController</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="categoriesController">
-							<string key="name">categoriesController</string>
-							<string key="candidateClassName">NPCategoriesArrayController</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="createdDateFormatter">
-							<string key="name">createdDateFormatter</string>
-							<string key="candidateClassName">NSDateFormatter</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="modifiedDateFormatter">
-							<string key="name">modifiedDateFormatter</string>
-							<string key="candidateClassName">NSDateFormatter</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="pageController">
-							<string key="name">pageController</string>
-							<string key="candidateClassName">NSPageController</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPNotesArrayController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPScopeBar</string>
-					<string key="superclassName">NSView</string>
-					<object class="NSMutableDictionary" key="actions">
-						<string key="NS.key.0">toggle:</string>
-						<string key="NS.object.0">id</string>
-					</object>
-					<object class="NSMutableDictionary" key="actionInfosByName">
-						<string key="NS.key.0">toggle:</string>
-						<object class="IBActionInfo" key="NS.object.0">
-							<string key="name">toggle:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</object>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="attachedView">NSView</string>
-						<string key="delegate">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="attachedView">
-							<string key="name">attachedView</string>
-							<string key="candidateClassName">NSView</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="delegate">
-							<string key="name">delegate</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPScopeBar.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPTableManagedObjectsArrayController</string>
-					<string key="superclassName">NPManagedObjectsArrayController</string>
-					<dictionary class="NSMutableDictionary" key="actions">
-						<string key="deleteClicked:">id</string>
-						<string key="deleteSelection:">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="actionInfosByName">
-						<object class="IBActionInfo" key="deleteClicked:">
-							<string key="name">deleteClicked:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="deleteSelection:">
-							<string key="name">deleteSelection:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="delegate">id</string>
-						<string key="tableView">NPTableView</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="delegate">
-							<string key="name">delegate</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="tableView">
-							<string key="name">tableView</string>
-							<string key="candidateClassName">NPTableView</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPTableManagedObjectsArrayController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPTableView</string>
-					<string key="superclassName">NSTableView</string>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="nextTabView">NSView</string>
-						<string key="previousTabView">NSView</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="nextTabView">
-							<string key="name">nextTabView</string>
-							<string key="candidateClassName">NSView</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="previousTabView">
-							<string key="name">previousTabView</string>
-							<string key="candidateClassName">NSView</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPTableView.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPTagsController</string>
-					<string key="superclassName">NSObjectController</string>
-					<dictionary class="NSMutableDictionary" key="actions">
-						<string key="removeTag:">id</string>
-						<string key="tagsAction:">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="actionInfosByName">
-						<object class="IBActionInfo" key="removeTag:">
-							<string key="name">removeTag:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="tagsAction:">
-							<string key="name">tagsAction:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="outlets">
-						<string key="categoriesController">NPCategoriesArrayController</string>
-						<string key="notesController">NPNotesArrayController</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<object class="IBToOneOutletInfo" key="categoriesController">
-							<string key="name">categoriesController</string>
-							<string key="candidateClassName">NPCategoriesArrayController</string>
-						</object>
-						<object class="IBToOneOutletInfo" key="notesController">
-							<string key="name">notesController</string>
-							<string key="candidateClassName">NPNotesArrayController</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPTagsController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPTextView</string>
-					<string key="superclassName">NSTextView</string>
-					<object class="NSMutableDictionary" key="actions">
-						<string key="NS.key.0">editImage:</string>
-						<string key="NS.object.0">id</string>
-					</object>
-					<object class="NSMutableDictionary" key="actionInfosByName">
-						<string key="NS.key.0">editImage:</string>
-						<object class="IBActionInfo" key="NS.object.0">
-							<string key="name">editImage:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</object>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPTextView.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NPWrappedPersistentDocument</string>
-					<string key="superclassName">NSPersistentDocument</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NPWrappedPersistentDocument.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NSDocument</string>
-					<dictionary class="NSMutableDictionary" key="actions">
-						<string key="browseDocumentVersions:">id</string>
-						<string key="duplicateDocument:">id</string>
-						<string key="lockDocument:">id</string>
-						<string key="moveDocument:">id</string>
-						<string key="moveDocumentToUbiquityContainer:">id</string>
-						<string key="printDocument:">id</string>
-						<string key="renameDocument:">id</string>
-						<string key="revertDocumentToSaved:">id</string>
-						<string key="runPageLayout:">id</string>
-						<string key="saveDocument:">id</string>
-						<string key="saveDocumentAs:">id</string>
-						<string key="saveDocumentTo:">id</string>
-						<string key="saveDocumentToPDF:">id</string>
-						<string key="unlockDocument:">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="actionInfosByName">
-						<object class="IBActionInfo" key="browseDocumentVersions:">
-							<string key="name">browseDocumentVersions:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="duplicateDocument:">
-							<string key="name">duplicateDocument:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="lockDocument:">
-							<string key="name">lockDocument:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="moveDocument:">
-							<string key="name">moveDocument:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="moveDocumentToUbiquityContainer:">
-							<string key="name">moveDocumentToUbiquityContainer:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="printDocument:">
-							<string key="name">printDocument:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="renameDocument:">
-							<string key="name">renameDocument:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="revertDocumentToSaved:">
-							<string key="name">revertDocumentToSaved:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="runPageLayout:">
-							<string key="name">runPageLayout:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="saveDocument:">
-							<string key="name">saveDocument:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="saveDocumentAs:">
-							<string key="name">saveDocumentAs:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="saveDocumentTo:">
-							<string key="name">saveDocumentTo:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="saveDocumentToPDF:">
-							<string key="name">saveDocumentToPDF:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="unlockDocument:">
-							<string key="name">unlockDocument:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NSDocument.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NSLayoutConstraint</string>
-					<string key="superclassName">NSObject</string>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NSLayoutConstraint.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NSPageController</string>
-					<string key="superclassName">NSViewController</string>
-					<dictionary class="NSMutableDictionary" key="actions">
-						<string key="navigateBack:">id</string>
-						<string key="navigateForward:">id</string>
-						<string key="takeSelectedIndexFrom:">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="actionInfosByName">
-						<object class="IBActionInfo" key="navigateBack:">
-							<string key="name">navigateBack:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="navigateForward:">
-							<string key="name">navigateForward:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="takeSelectedIndexFrom:">
-							<string key="name">takeSelectedIndexFrom:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<object class="NSMutableDictionary" key="outlets">
-						<string key="NS.key.0">delegate</string>
-						<string key="NS.object.0">id</string>
-					</object>
-					<object class="NSMutableDictionary" key="toOneOutletInfosByName">
-						<string key="NS.key.0">delegate</string>
-						<object class="IBToOneOutletInfo" key="NS.object.0">
-							<string key="name">delegate</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</object>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NSPageController.h</string>
-					</object>
-				</object>
-				<object class="IBPartialClassDescription">
-					<string key="className">NSTextView</string>
-					<dictionary class="NSMutableDictionary" key="actions">
-						<string key="orderFrontSharingServicePicker:">id</string>
-						<string key="toggleQuickLookPreviewPanel:">id</string>
-					</dictionary>
-					<dictionary class="NSMutableDictionary" key="actionInfosByName">
-						<object class="IBActionInfo" key="orderFrontSharingServicePicker:">
-							<string key="name">orderFrontSharingServicePicker:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-						<object class="IBActionInfo" key="toggleQuickLookPreviewPanel:">
-							<string key="name">toggleQuickLookPreviewPanel:</string>
-							<string key="candidateClassName">id</string>
-						</object>
-					</dictionary>
-					<object class="IBClassDescriptionSource" key="sourceIdentifier">
-						<string key="majorKey">IBProjectSource</string>
-						<string key="minorKey">./Classes/NSTextView.h</string>
-					</object>
-				</object>
-			</array>
-		</object>
+		<object class="IBClassDescriber" key="IBDocument.Classes"/>
 		<int key="IBDocument.localizationMode">0</int>
 		<string key="IBDocument.TargetRuntimeIdentifier">IBCocoaFramework</string>
 		<bool key="IBDocument.previouslyAttemptedUpgradeToXcode5">YES</bool>
-		<object class="NSMutableDictionary" key="IBDocument.PluginDeclaredDependencyDefaults">
-			<string key="NS.key.0">com.apple.InterfaceBuilder.CocoaPlugin.macosx</string>
-			<real value="1080" key="NS.object.0"/>
-		</object>
 		<object class="NSMutableDictionary" key="IBDocument.PluginDeclaredDevelopmentDependencies">
 			<string key="NS.key.0">com.apple.InterfaceBuilder.CocoaPlugin.InterfaceBuilder3</string>
 			<integer value="4600" key="NS.object.0"/>
@@ -2931,22 +2276,22 @@ AAEAAQAAAT0AAwAAAAEAAgAAAVIAAwAAAAEAAQAAAVMAAwAAAAIAAQABAAAAAA</bytes>
 		<bool key="IBDocument.PluginDeclaredDependenciesTrackSystemTargetVersion">YES</bool>
 		<int key="IBDocument.defaultPropertyAccessControl">3</int>
 		<dictionary class="NSMutableDictionary" key="IBDocument.LastKnownImageSizes">
-			<string key="NSMenuCheckmark">{11, 11}</string>
-			<string key="NSMenuMixedState">{10, 3}</string>
-			<string key="NSShareTemplate">{18, 16}</string>
-			<string key="TB_AdjustColor_Template">{20, 16}</string>
+			<string key="NSColorPanel">{32, 32}</string>
+			<string key="NSListViewTemplate">{14, 10}</string>
+			<string key="NSMenuCheckmark">{12, 12}</string>
+			<string key="NSMenuMixedState">{10, 2}</string>
+			<string key="NSShareTemplate">{11, 16}</string>
 			<string key="TB_DefaultFont_Template">{18, 14}</string>
-			<string key="TB_Delete_Template">{18, 20}</string>
+			<string key="TB_Delete_Template">{15, 17}</string>
 			<string key="TB_FontBigger_Template">{18, 18}</string>
 			<string key="TB_FontSmaller_Template">{16, 18}</string>
 			<string key="TB_Fonts_Template">{16, 16}</string>
 			<string key="TB_Image_Template">{20, 18}</string>
-			<string key="TB_Info_Template">{15, 15}</string>
+			<string key="TB_Info_Template">{14, 14}</string>
 			<string key="TB_Print_Template">{22, 18}</string>
-			<string key="TB_RevealInList_Template">{16, 16}</string>
 			<string key="TB_Ruler_Template">{16, 16}</string>
 			<string key="TB_Spelling_Template">{32, 22}</string>
-			<string key="TB_Tag_Template">{22, 16}</string>
+			<string key="Tags_Template">{20, 10}</string>
 		</dictionary>
 		<bool key="IBDocument.UseAutolayout">YES</bool>
 	</data>

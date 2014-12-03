@@ -157,10 +157,10 @@
 }
 
 // broken for some unknown reason
-//- (BOOL)mouseDownCanMoveWindow
-//{
-//    return self.allowWindowDrag;
-//}
+- (BOOL)mouseDownCanMoveWindow
+{
+    return self.allowWindowDrag;
+}
 
 - (void)drawRect:(NSRect)rect {
 	if (self.endingColor == nil || [self.startingColor isEqual:self.endingColor]) {

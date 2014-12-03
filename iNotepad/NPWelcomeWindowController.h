@@ -11,7 +11,7 @@
 @class NPGradientView;
 
 /*!
- NSWindowController Subclass to handle an accessory panel for the save dialog.
+ NSWindowController Subclass to handle the Welcome window.
  */
 @interface NPWelcomeWindowController : NSWindowController <NSWindowDelegate, NSTableViewDelegate>
 

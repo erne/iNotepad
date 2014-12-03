@@ -177,6 +177,11 @@
  */
 - (void)toggleLists;
 
+/*!
+ Appropriate title for the Delete menu.
+ */
+- (NSString *)titleForDeleteMenu;
+
 // toolbar handling
 /*!
  Private method retrieving the toolbar Lock item and setting the appropriate image and label to it.
@@ -524,16 +529,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
-- (void)dealloc
+- (void)removeObservations
 {
-    
-    // we're about to die, make sure no table refers to us as delegate - crash when restoring versions
-//    self.notesController.delegate = nil;
-//    self.categoriesController.delegate = nil;
-    
-    // remove as observer
-    // useful undo debug tool
-//    [[NSNotificationCenter defaultCenter] removeObserver:self.observer];
+
+    // remove here observation of document since dealloc may be too late
+    [self.document removeObserver:self
+                       forKeyPath:@"requirePassword"
+                          context:KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED];
     
     // text editing options
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
@@ -561,7 +563,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     [userDefaults removeObserver:self
                       forKeyPath:@"smartDashes"];
-
+    
     // lists selection
     [self.notesController removeObserver:self
                               forKeyPath:@"selectionIndexes"
@@ -588,18 +590,93 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
               forKeyPath:@"showNoCategory"
                  context:KVO_CONTEXT_SHOW_NO_CATEGORY_CHANGED];
     
-//    [self.categoriesTokenField removeObserver:self
-//                                   forKeyPath:@"objectValue"
-//     context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
-    
     // Selected Categories name
     NSIndexSet *allIndexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, [self.lastSelectedCategories count])];
     [self.lastSelectedCategories removeObserver:self
                            fromObjectsAtIndexes:allIndexes
                                      forKeyPath:@"categoryName"];
-
+    
     // unregister notifications
     [[NSNotificationCenter defaultCenter] removeObserver:self];
+
+}
+
+- (void)dealloc
+{
+    
+    // we're about to die, make sure no table refers to us as delegate - crash when restoring versions
+//    self.notesController.delegate = nil;
+//    self.categoriesController.delegate = nil;
+    
+    // remove as observer
+    // useful undo debug tool
+//    [[NSNotificationCenter defaultCenter] removeObserver:self.observer];
+//    
+//    // text editing options
+//    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"smartCopyPaste"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"smartQuotes"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"smartLinks"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"checkSpelling"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"checkGrammar"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"autoCorrectSpelling"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"textReplacement"];
+//    
+//    [userDefaults removeObserver:self
+//                      forKeyPath:@"smartDashes"];
+//
+//    // lists selection
+//    [self.notesController removeObserver:self
+//                              forKeyPath:@"selectionIndexes"
+//                                 context:KVO_CONTEXT_NOTES_SELECTION_CHANGED];
+//    
+//    [self.categoriesController removeObserver:self
+//                                   forKeyPath:@"selectionIndexes"
+//                                      context:KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED];
+//    
+//    // lists options
+//    [self removeObserver:self
+//              forKeyPath:@"showNoteCreatedColumn"
+//                 context:KVO_CONTEXT_SHOW_NOTE_CREATED_COLUMN_CHANGED];
+//    
+//    [self removeObserver:self
+//              forKeyPath:@"showNoteModifiedColumn"
+//                 context:KVO_CONTEXT_SHOW_NOTE_MODIFIED_COLUMN_CHANGED];
+//    
+//    [self removeObserver:self
+//              forKeyPath:@"showRecentNotesCategory"
+//                 context:KVO_CONTEXT_SHOW_RECENT_CATEGORY_CHANGED];
+//    
+//    [self removeObserver:self
+//              forKeyPath:@"showNoCategory"
+//                 context:KVO_CONTEXT_SHOW_NO_CATEGORY_CHANGED];
+    
+//    [self.categoriesTokenField removeObserver:self
+//                                   forKeyPath:@"objectValue"
+//     context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
+//    
+//    // Selected Categories name
+//    NSIndexSet *allIndexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, [self.lastSelectedCategories count])];
+//    [self.lastSelectedCategories removeObserver:self
+//                           fromObjectsAtIndexes:allIndexes
+//                                     forKeyPath:@"categoryName"];
+//
+//    // unregister notifications
+//    [[NSNotificationCenter defaultCenter] removeObserver:self];
 
     // nil the textView (unsafe_unretained)
     self.noteTextView = nil;
@@ -1308,7 +1385,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // was the tags bar visible?
     self.tagsBarVisible = [NPDocumentPreference prefBooleanForType:@"Splitter"
                                                           withName:@"TagsBarVisible"
-                                                      defaultValue:NO
+                                                      defaultValue:YES
                                             inManagedObjectContext:self.prefsContext];
     
     if (!listsCollapsed && self.tagsBarVisible) {
@@ -1733,7 +1810,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             NSDictionary *styleAttributes = self.document.defaultStringAttributes;
             [self.noteTextView setFont:styleAttributes[NSFontAttributeName]];
             [self.noteTextView setTextColor:styleAttributes[NSForegroundColorAttributeName]];
-
+            // set default alignment
+            [self.noteTextView setAlignment:NSNaturalTextAlignment];
         }
 
         // wait a cycle to give time for loading the text into the view
@@ -1759,55 +1837,55 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // at first, update the message displayed on top of the Note text field
     [self updateNoteMessage];
     
-    id pageControllerObject = (note ? note : [NSNull null]);
-    
-    if (!self.swipeNavigating) {
-        // we're not swiping, so take care of page controller here
-        // init a flag
-        BOOL navigate = NO;
-        if (self.pageController.arrangedObjects.count == 0) {
-            if (note) {
-                // empty page controller so we must record this note
-                navigate = YES;
-            }
-        } else if (self.pageController.arrangedObjects[self.pageController.selectedIndex] != pageControllerObject) {
-            // this note is not the one currently selected in the page controller so we must record it
-            navigate = YES;
-        } else {
-            // this note is the one currently selected in the page controller so we don't want to record it again
-            //                NSLog(@"Note '%@' already in History", [(NPNote *)note noteTitle]);
-        }
-        
-        if (navigate) {
-            // record this note in the page controller, before updating the note text
-            [self.pageController navigateForwardToObject:pageControllerObject];
-        }
-        
-    }
+//    id pageControllerObject = (note ? note : [NSNull null]);
+//    
+//    if (!self.swipeNavigating) {
+//        // we're not swiping, so take care of page controller here
+//        // init a flag
+//        BOOL navigate = NO;
+//        if (self.pageController.arrangedObjects.count == 0) {
+//            if (note) {
+//                // empty page controller so we must record this note
+//                navigate = YES;
+//            }
+//        } else if (self.pageController.arrangedObjects[self.pageController.selectedIndex] != pageControllerObject) {
+//            // this note is not the one currently selected in the page controller so we must record it
+//            navigate = YES;
+//        } else {
+//            // this note is the one currently selected in the page controller so we don't want to record it again
+//            //                NSLog(@"Note '%@' already in History", [(NPNote *)note noteTitle]);
+//        }
+//        
+//        if (navigate) {
+//            // record this note in the page controller, before updating the note text
+//            [self.pageController navigateForwardToObject:pageControllerObject];
+//        }
+//        
+//    }
 
     if (note) {
         
-//        if (!self.swipeNavigating) {
-//            // we're not swiping, so take care of page controller here
-//            // init a flag
-//            BOOL navigate = NO;
-//            if (self.pageController.arrangedObjects.count == 0) {
-//                // empty page controller so we must record this note
-//                navigate = YES;
-//            } else if (self.pageController.arrangedObjects[self.pageController.selectedIndex] != note) {
-//                // this note is not the one currently selected in the page controller so we must record it
-//                navigate = YES;
-//            } else {
-//                // this note is the one currently selected in the page controller so we don't want to record it again
-////                NSLog(@"Note '%@' already in History", [(NPNote *)note noteTitle]);
-//            }
-//            
-//            if (navigate) {
-//                // record this note in the page controller, before updating the note text
-//                [self.pageController navigateForwardToObject:note];
-//            }
-//            
-//        }
+        if (!self.swipeNavigating) {
+            // we're not swiping, so take care of page controller here
+            // init a flag
+            BOOL navigate = NO;
+            if (self.pageController.arrangedObjects.count == 0) {
+                // empty page controller so we must record this note
+                navigate = YES;
+            } else if (self.pageController.arrangedObjects[self.pageController.selectedIndex] != note) {
+                // this note is not the one currently selected in the page controller so we must record it
+                navigate = YES;
+            } else {
+                // this note is the one currently selected in the page controller so we don't want to record it again
+//                NSLog(@"Note '%@' already in History", [(NPNote *)note noteTitle]);
+            }
+            
+            if (navigate) {
+                // record this note in the page controller, before updating the note text
+                [self.pageController navigateForwardToObject:note];
+            }
+            
+        }
         
         // put the note contents on display
         [self setNoteText:note];
@@ -2052,10 +2130,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     if (value) {
-        [item setImage:[NSImage imageNamed:@"TB_Locked_Template"]];
+        [item setImage:[NSImage imageNamed:NSImageNameLockLockedTemplate]];
 //        [item setLabel:NSLocalizedString(@"Notes Protected", @"Notes Protected")];
     } else {
-        [item setImage:[NSImage imageNamed:@"TB_Unlocked_Template"]];
+        [item setImage:[NSImage imageNamed:NSImageNameLockUnlockedTemplate]];
 //        [item setLabel:NSLocalizedString(@"Protect Notes", @"Protect Notes")];
     }
 
@@ -2126,16 +2204,34 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem
 {
-    
+     
+    if (menuItem.action == @selector(exportSelectedNotes:)) {
+        
+        NSInteger count = self.selectedNotes.count;
+        NSString *title;
+        
+        if (count > 1) {
+            title = NSLocalizedString(@"Export Notes…", @"Export Notes Menu Action");
+        } else {
+            title = NSLocalizedString(@"Export Note…", @"Export Note Menu Action");
+        }
+        
+        menuItem.title = title;
+        
+        return count > 0;
+        
+    }
+   
     if (menuItem.action == @selector(addNote:)) {
         // enable note add only if the note controller can add
         return [self.notesController canAdd];
     }
     
-//    if (menuItem.action == @selector(deleteSelectedNotes:)) {
-//        // enable selection deletion only if some note is selected
-//        return [self.notesController canRemove];
-//    }
+    if (menuItem.action == @selector(deleteSelectedNotes:)) {
+        menuItem.title = [self titleForDeleteMenu];
+        // enable selection deletion only if some note is selected
+        return [self.notesController canDelete];
+    }
 
     if (menuItem.action == @selector(exportSelectedNotes:)) {
         // enable selection export only if some note is selected
@@ -2206,8 +2302,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         
         // update the title
 		[menuItem setTitle:[self.bottomBarController isBarVisible] ?
-		 NSLocalizedString(@"Hide Tags", @"Hide Tags Title") :
-		 NSLocalizedString(@"Show Tags", @"Show Tags Title")];
+		 NSLocalizedString(@"Hide Tags", @"Hide Tags") :
+		 NSLocalizedString(@"Show Tags", @"Show Tags")];
         
         // Tags bar menu item enabled only if lists not collapsed
         return !self.listsCollapsed;
@@ -2789,7 +2885,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         
     } else {
         
-        selectedString = [self.noteTextView attributedSubstringFromRange:self.noteTextView.selectedRange];
+        selectedString = [self.noteTextView attributedSubstringForProposedRange:self.noteTextView.selectedRange
+                                                                    actualRange:nil];
         
         if (!selectedString) {
             selectedString = [self.noteTextView attributedString];
@@ -3109,6 +3206,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (BOOL)selectNotes:(NSArray *)notes scrollingToSelection:(BOOL)scrollToSelection
 {
 
+    if (![self endEditing]) {
+        
+        return NO;
+        
+    }
+    
     // ask the controller
     BOOL success = [self.notesController selectObjects:notes scrollingToSelection:scrollToSelection];
     
@@ -3255,6 +3358,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // we're about to close the window
     
+    // remove here observation of document since dealloc may be too late
+    [self removeObservations];
+    
     // if focus is in Note text we may need to save the selection range
     BOOL shouldSaveSelectionRange = (self.window.firstResponder == self.noteTextView);
     
@@ -3272,10 +3378,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // save the document status here
     [self savePreferences];
     
-    // remove here observation of document since dealloc may be too late
-    [self.document removeObserver:self
-                       forKeyPath:@"requirePassword"
-                          context:KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED];
+//    // remove here observation of document since dealloc may be too late
+//    [self.document removeObserver:self
+//                       forKeyPath:@"requirePassword"
+//                          context:KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED];
 
 }
 
@@ -3465,6 +3571,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         [self.splitView setPosition:self.dividerPosition ofDividerAtIndex:0];
 	}
     
+}
+
+- (NSString *)titleForDeleteMenu
+{
+    
+    return [self.notesController titleForDeleteMenu];
+
 }
 
 #pragma mark - NPTableManagedObjectsArrayController delegate

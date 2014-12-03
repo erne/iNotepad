@@ -67,7 +67,7 @@
 
 // updates pane
 
-@property (strong, nonatomic) NSString *updateDetails;
+@property (strong, nonatomic) NSAttributedString *updateDetails;
 
 // registration pane
 

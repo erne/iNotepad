@@ -17,7 +17,7 @@
 
 @property (strong, nonatomic) NSDictionary *contextInfo;
 
-@property BOOL viewLoaded;
+//@property BOOL viewLoaded;
 
 @end
 
@@ -45,7 +45,7 @@
     
     [super loadView];
     
-    self.viewLoaded = YES;
+//    self.viewLoaded = YES;
     
     NSString *labelText = [NSString stringWithFormat:NSLocalizedString(@"Create new “%@” category?", @"Create new category?"), self.categoryDictionary[@"categoryName"]];
     [self setLabelText:labelText];
@@ -90,7 +90,7 @@
         
     }
     
-    if (self.viewLoaded) {
+    if (self.isViewLoaded) {
         NSString *labelText = [NSString stringWithFormat:NSLocalizedString(@"Create new “%@” category?", @"Create new category?"), self.categoryDictionary[@"categoryName"]];
         [self setLabelText:labelText];
     }

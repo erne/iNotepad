@@ -19,6 +19,12 @@
 - (void)updateAvailable
 {
     
+    NSString *versionToSkip = [[NSUserDefaults standardUserDefaults] valueForKey:kSkipUpdateVersion];
+    if ([versionToSkip isEqualToString:[self lastVersion]]) {
+        // user decided to skip this version update
+        return;
+    }
+    
     if (!self.versionCheckWindowController) {
         
 		// init the about controller
@@ -29,15 +35,18 @@
     
     if (self.versionCheckWindowController.window) {
         
-        self.versionCheckWindowController.titleLabel.stringValue = self.versionDictionary[kVersionCheckTitleTextKey];
-        
-        NSString *lastAppVersionString = self.versionDictionary[kVersionCheckLastVersionKey];
-        NSString *appVersionString = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
-        NSString *detailsString = NSLocalizedStringFromTable(@"New version is %@, you have %@.", @"Registration", @"New version description");
-        detailsString = [NSString stringWithFormat:detailsString, lastAppVersionString, appVersionString];
-        self.versionCheckWindowController.detailsLabel.stringValue = detailsString;
-        
+        self.versionCheckWindowController.window.title = self.versionDictionary[kVersionCheckTitleTextKey];
         self.versionCheckWindowController.messageTextField.stringValue = self.versionDictionary[kVersionCheckInfoTextKey];
+        
+//        self.versionCheckWindowController.titleLabel.stringValue = self.versionDictionary[kVersionCheckTitleTextKey];
+//        
+//        NSString *lastAppVersionString = self.versionDictionary[kVersionCheckLastVersionKey];
+//        NSString *appVersionString = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+//        NSString *detailsString = NSLocalizedStringFromTable(@"New version is %@, you have %@.", @"Registration", @"New version description");
+//        detailsString = [NSString stringWithFormat:detailsString, lastAppVersionString, appVersionString];
+//        self.versionCheckWindowController.detailsLabel.stringValue = detailsString;
+//        
+//        self.versionCheckWindowController.messageTextField.stringValue = self.versionDictionary[kVersionCheckInfoTextKey];
         
         [self.versionCheckWindowController showWindow:self];
         
@@ -75,6 +84,13 @@
                                }
                            }
                             onCancel:nil];
+    
+}
+
+- (NSString *)lastVersion
+{
+    
+    return self.versionDictionary[kVersionCheckLastVersionKey];
     
 }
 

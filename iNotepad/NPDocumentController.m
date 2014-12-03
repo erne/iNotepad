@@ -9,6 +9,7 @@
 #import "NPDocumentController.h"
 #import "NPNoteDataProvider.h"
 #import "NPWelcomeWindowController.h"
+#import "NPRecentDocumentsWindowController.h"
 #import "NPPreferencesWindowController.h"
 #import "NPAboutPanelController.h"
 #import "NPMessageWindowController.h"
@@ -44,6 +45,7 @@
 #endif // !XSTORE
 
 @property (strong, nonatomic) NPWelcomeWindowController *welcomeWindowController;
+@property (strong, nonatomic) NPRecentDocumentsWindowController *recentDocumentsWindowController;
 @property (strong, nonatomic) NPPreferencesWindowController *preferencesWindowController;
 @property (strong, nonatomic) NPAboutPanelController *aboutPanelController;
 @property (strong, nonatomic) NPMessageWindowController *licenseAgreementController;
@@ -83,6 +85,10 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	[defaults setObject:defaultFontData forKey:kDefaultFontKey];
     NSData *defaultFontColor = [NSKeyedArchiver archivedDataWithRootObject:[NSColor blackColor]];
 	[defaults setObject:defaultFontColor forKey:kDefaultFontColorKey];
+    
+    // init default paragraph style
+    NSData *defaultParagraphStyle = [NSKeyedArchiver archivedDataWithRootObject:[NSParagraphStyle defaultParagraphStyle]];
+    [defaults setObject:defaultParagraphStyle forKey:kDefaultParagraphStyleKey];
 
 	// store an initial value for ruler units identifier
 	[defaults setObject:@"Inches" forKey:kRulerUnitsKey];
@@ -102,6 +108,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
 #ifndef XSTORE
     
     [defaults setObject:[NSNumber numberWithBool:YES] forKey:kAutoCheckForUpdates];
+    [defaults setObject:@"" forKey:kSkipUpdateVersion];
 //    [defaults setObject:nil forKey:kLastUpdatesCheck];
     
 #endif // !XSTORE
@@ -133,6 +140,8 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
     // we don't want no Welcome window when a document is open
     [self.welcomeWindowController close];
+    // we don't want no Recents window when a document is open
+    [self.recentDocumentsWindowController close];
  
     // now let super do the job
     [super addDocument:sender];
@@ -177,6 +186,10 @@ NSString * const kApplicationFolderName = @"iNotepad";
     if (!defaultFontColor) {
         defaultFontColor = self.defaultStringAttributes[NSForegroundColorAttributeName];
     }
+//    NSParagraphStyle *defaultParagraphStyle = attributes[NSParagraphStyleAttributeName];
+//    if (!defaultParagraphStyle) {
+//        defaultParagraphStyle = self.defaultStringAttributes[NSParagraphStyleAttributeName];
+//    }
     
     self.defaultStringAttributes = @{NSFontAttributeName : defaultFont,
                                      NSForegroundColorAttributeName : defaultFontColor};
@@ -396,8 +409,27 @@ NSString * const kApplicationFolderName = @"iNotepad";
     if (error) {
         // error found, display it in an alert
         NSAlert *alert = [NSAlert alertWithError:error];
-        alert.informativeText = error.localizedFailureReason;
-        [alert runModal];
+//        NSAlert *alert = [NSAlert alertWithMessageText:error.localizedDescription
+//                                         defaultButton:NSLocalizedString(@"Go to Download Page", Go to Download Page)
+//                                       alternateButton:NSLocalizedString(@"Cancel", @"Cancel")
+//                                           otherButton:nil
+//                             informativeTextWithFormat:@"%@.\n%@.", error.localizedFailureReason, NSLocalizedString(@"Please check if there is an update for iNotepad in the download page of our website", @"Please check download page")];
+        NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
+        NSString *moreText = @"";
+        BOOL showMore = (error.code != kVersionCheckErrorNoUpdates);
+        if (showMore) {
+            moreText = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Please check if there is an update for %@ in the download page of our website.", @"Registration", @"Please check download page"),appName];
+            [alert addButtonWithTitle:NSLocalizedStringFromTable(@"Go to Download Page", @"Registration", @"Go to Download Page")];
+            [alert addButtonWithTitle:NSLocalizedString(@"Cancel", @"Cancel")];
+        } else {
+            alert.alertStyle = NSInformationalAlertStyle;
+        }
+        alert.informativeText = [NSString stringWithFormat:@"%@",
+                                 moreText]; // error.localizedFailureReason;
+        NSModalResponse response = [alert runModal];
+        if (showMore && response == NSAlertFirstButtonReturn) {
+            [self openURL:[[NPTagMessenger alloc] initWithTag:downloadURL]];
+        }
     }
     
     // job done, make sure to remove us as delegate of the kCheckVersion shared instance
@@ -414,13 +446,13 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	NSString *URLString = nil;
 	
 	switch ([sender tag]) {
-		case 0:
+		case helpURL:
 			URLString = kHelpUrl;
 			break;
-		case 1:
+		case siteURL:
 			URLString = kApimacSiteUrl;
 			break;
-		case 2:
+		case storeURL:
 			URLString = kSecureOrderFormUrl;
 			break;
 	}
@@ -493,6 +525,9 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	NSFont *defaultFont = [NSKeyedUnarchiver unarchiveObjectWithData:data];
     data = [userDefaults objectForKey:kDefaultFontColorKey];
     NSColor *defaultFontColor = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+    
+//    data = [userDefaults objectForKey:kDefaultParagraphStyleKey];
+//    NSParagraphStyle *defaultParagraphStyle = [NSKeyedUnarchiver unarchiveObjectWithData:data];
 
     self.defaultStringAttributes = @{NSFontAttributeName : defaultFont,
                                      NSForegroundColorAttributeName : defaultFontColor};
@@ -523,10 +558,10 @@ NSString * const kApplicationFolderName = @"iNotepad";
               options:NSKeyValueObservingOptionNew
               context:nil];
     
-    if ([[NSUserDefaults standardUserDefaults] boolForKey:kShowWelcomeKey]) {
-        // user wants to see the Welcome at startup
-        [self showWelcome:nil];
-    }
+//    if ([[NSUserDefaults standardUserDefaults] boolForKey:kShowWelcomeKey]) {
+//        // user wants to see the Welcome at startup
+    [self showWelcome:nil];
+//    }
     
 }
 
@@ -566,6 +601,20 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	
 	return YES;
 	
+}
+
+- (void)reopenDocumentForURL:(NSURL *)urlOrNil withContentsOfURL:(NSURL *)contentsURL display:(BOOL)displayDocument completionHandler:(void (^)(NSDocument *document, BOOL documentWasAlreadyOpen, NSError *error))completionHandler
+{
+    
+    if (self.recentDocumentsWindowController) {
+        [self.recentDocumentsWindowController close];
+    }
+    
+    [super reopenDocumentForURL:urlOrNil
+              withContentsOfURL:contentsURL
+                        display:displayDocument
+              completionHandler:completionHandler];
+    
 }
 
 // here we get notified when frontmost document changes
@@ -742,16 +791,26 @@ NSString * const kApplicationFolderName = @"iNotepad";
 
 - (IBAction)showWelcome:(id)sender
 {
+
+    if (!self.recentDocumentsWindowController) {
+        // init the welcome controller
+        self.recentDocumentsWindowController = [[NPRecentDocumentsWindowController alloc] init];
+        self.recentDocumentsWindowController.delegate = self;
+    } else {
+        [self.recentDocumentsWindowController updateRecentsList];
+    }
     
-	if (!self.welcomeWindowController) {
-		// init the welcome controller
-		self.welcomeWindowController = [[NPWelcomeWindowController alloc] init];
-        self.welcomeWindowController.delegate = self;
-	} else {
-		[self.welcomeWindowController updateRecentsList];
-	}
-    
-	[self.welcomeWindowController showWindow:self];
+    [self.recentDocumentsWindowController showWindow:self];
+
+//	if (!self.welcomeWindowController) {
+//		// init the welcome controller
+//		self.welcomeWindowController = [[NPWelcomeWindowController alloc] init];
+//        self.welcomeWindowController.delegate = self;
+//	} else {
+//		[self.welcomeWindowController updateRecentsList];
+//	}
+//    
+//	[self.welcomeWindowController showWindow:self];
 	
 }
 

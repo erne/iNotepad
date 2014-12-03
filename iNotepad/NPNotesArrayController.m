@@ -427,6 +427,23 @@ const NSInteger kBatchCount = 15;
     
 }
 
+- (BOOL)validateToolbarItem:(NSToolbarItem *)theItem
+{
+    
+    if ([[theItem itemIdentifier] isEqualToString:kDeleteToolIdentifier]) {
+        if (self.selectedObjects.count > 1) {
+            theItem.label = NSLocalizedString(@"Delete Notes", @"Delete Notes");
+        } else {
+            theItem.label = NSLocalizedString(@"Delete Note", @"Delete Note");
+        }
+        // Tags toolbar item enabled only if lists not collapsed
+        return [self canDelete];
+    }
+
+    return theItem.isEnabled;
+    
+}
+
 #pragma mark utility column methods
 // private
 
@@ -647,54 +664,92 @@ const NSInteger kBatchCount = 15;
 
     // make action discardable and set ourselves as the target, later we may want to discard it
     [undoManager setActionIsDiscardable:YES];
-    [[undoManager prepareWithInvocationTarget:self] newNoteEditingName:NO];
-    [undoManager setActionName:NSLocalizedString(@"Add Note", @"Add Note Undo")];
+//    [[undoManager prepareWithInvocationTarget:self] newNoteEditingName:NO];
+    [[undoManager prepareWithInvocationTarget:self] removeNewNote];
+    if (![undoManager isUndoing]) {
+        [undoManager setActionName:NSLocalizedString(@"Add Note", @"Add Note Undo")];
+    }
     
     // process changes here since we're about to disable the undo registration
     [context processPendingChanges];
     // disable core data undo registration here, we have already set this method to handle the undo calls
     [undoManager disableUndoRegistration];
 
-    if ([undoManager isUndoing]) {
-        
-        // we're undoing adding a note, let's check if there's one around
-        if (self.emptyNote) {
-            
-            // found one, remove it from the list of wanted objects
-            [self.notesToIncludeInFilter removeObject:self.emptyNote];
-            // remove it from the controller
-            [self removeObject:self.emptyNote];
-
-        }
-        
-    } else {
-        
-        // create a note if needed, this method call will handle eventual existing empty notes
-        NPNote *newNote = [self newNoteWithName:nil];
-        
-        // add it to the controller, will be selected as set in IB
-        [self addObject:newNote];
-        
-        if (editName) {
-            double delayInSeconds = .0;
-            dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-            dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-                // sanity check
-                if ([self indexValid:self.selectionIndex]) {
-                    [self.tableView editColumn:0
-                                           row:self.selectionIndex
-                                     withEvent:nil
-                                        select:YES];
-                }
-            });
-        }
-
+//    if ([undoManager isUndoing]) {
+//        
+//        // we're undoing adding a note, let's check if there's one around
+//        if (self.emptyNote) {
+//            
+//            // found one, remove it from the list of wanted objects
+//            [self.notesToIncludeInFilter removeObject:self.emptyNote];
+//            // remove it from the controller
+//            [self removeObject:self.emptyNote];
+//
+//        }
+//        
+//    } else {
+    
+    // create a note if needed, this method call will handle eventual existing empty notes
+    NPNote *newNote = [self newNoteWithName:nil];
+    
+    // add it to the controller, will be selected as set in IB
+    [self addObject:newNote];
+    
+    if (editName) {
+        double delayInSeconds = .0;
+        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+            // sanity check
+            if ([self indexValid:self.selectionIndex]) {
+                [self.tableView editColumn:0
+                                       row:self.selectionIndex
+                                 withEvent:nil
+                                    select:YES];
+            }
+        });
     }
+
+//    }
     
     // reenable undo registration  before leaving
     [context processPendingChanges];
     [undoManager enableUndoRegistration];
 
+}
+
+- (void)removeNewNote
+{
+    
+    // context
+    NSManagedObjectContext *context = self.managedObjectContext;
+    // undo
+    NSUndoManager *undoManager = context.undoManager;
+    
+    // make action discardable and set ourselves as the target, later we may want to discard it
+    [undoManager setActionIsDiscardable:YES];
+    [[undoManager prepareWithInvocationTarget:self] newNoteEditingName:NO];
+    if (![undoManager isUndoing]) {
+        [undoManager setActionName:NSLocalizedString(@"Remove New Note", @"Remove New Note Undo")];
+    }
+    
+    // process changes here since we're about to disable the undo registration
+    [context processPendingChanges];
+    // disable core data undo registration here, we have already set this method to handle the undo calls
+    [undoManager disableUndoRegistration];
+    
+    if (self.emptyNote) {
+        
+        // found one, remove it from the list of wanted objects
+        [self.notesToIncludeInFilter removeObject:self.emptyNote];
+        // remove it from the controller
+        [self removeObject:self.emptyNote];
+        
+    }
+    
+    // reenable undo registration  before leaving
+    [context processPendingChanges];
+    [undoManager enableUndoRegistration];
+    
 }
 
 - (void)deleteArrangedObjects
@@ -746,7 +801,8 @@ const NSInteger kBatchCount = 15;
             message = NSLocalizedString(@"Do you want to delete ALL the found notes or remove them from the selected category?", @"Remove found from Category Message");
         } else if (notes.count == 1) {
             NPNote *note = notes[0];
-            message = [NSString stringWithFormat:NSLocalizedString(@"Do you want to delete the note “%@” or remove it from the selected category?", @"Remove Note from Category Message"), note.noteTitle];
+            NSString *noteTitle = (note.noteTitle ? note.noteTitle : NSLocalizedString(@"New Note", @"New Note"));
+            message = [NSString stringWithFormat:NSLocalizedString(@"Do you want to delete the note “%@” or remove it from the selected category?", @"Remove Note from Category Message"), noteTitle];
         } else {
             message = NSLocalizedString(@"Do you want to delete the selected notes or remove them from the selected category?", @"Remove Selected from Category Message");
         }
@@ -791,7 +847,8 @@ const NSInteger kBatchCount = 15;
                 message = NSLocalizedString(@"Do you want to delete ALL the found notes?", @"Delete Found Notes Message");
             } else if (notes.count == 1) {
                 NPNote *note = notes[0];
-                message = [NSString stringWithFormat:NSLocalizedString(@"Do you want to delete the note “%@”?", @"Delete Note Message"), note.noteTitle];
+                NSString *noteTitle = (note.noteTitle ? note.noteTitle : NSLocalizedString(@"New Note", @"New Note"));
+                message = [NSString stringWithFormat:NSLocalizedString(@"Do you want to delete the note “%@”?", @"Delete Note Message"), noteTitle];
             } else {
                 message = NSLocalizedString(@"Do you want to delete the selected notes?", @"Delete Selected Notes Message");
             }
@@ -825,7 +882,11 @@ const NSInteger kBatchCount = 15;
 
 - (void)deleteNotes:(NSArray *)notes
 {
-
+    
+    NSManagedObjectContext *context = self.managedObjectContext;
+    
+    NSUndoManager *undoManager = context.undoManager;
+    
     // handle the undo
     NSString *actionName;
     if (notes.count == 1) {
@@ -833,7 +894,45 @@ const NSInteger kBatchCount = 15;
     } else {
         actionName = NSLocalizedString(@"Delete Notes", @"Delete Notes Undo");
     }
-    [self.managedObjectContext.undoManager setActionName:actionName];
+    [undoManager setActionName:actionName];
+    
+    // let's check if there's one empty note around
+    if (self.emptyNote) {
+
+        NSUInteger emptyNoteIndex = [notes indexOfObject:self.emptyNote];
+        if (emptyNoteIndex != NSNotFound) {
+            
+            // found one,
+            // make action discardable and set ourselves as the target, later we may want to discard it
+            [undoManager setActionIsDiscardable:YES];
+            [[undoManager prepareWithInvocationTarget:self] newNoteEditingName:NO];
+
+            // disable undo for this steps
+            [context processPendingChanges];
+            [undoManager disableUndoRegistration];
+            
+            // remove it from the list of wanted objects
+            [self.notesToIncludeInFilter removeObject:self.emptyNote];
+            // remove it from the controller
+            [self removeObject:self.emptyNote];
+            
+            // re-enable undo
+            [context processPendingChanges];
+            [undoManager enableUndoRegistration];
+
+            if (notes.count > 1) {
+                // remove it from the array
+                NSMutableArray *newNotes = [notes mutableCopy];
+                [newNotes removeObjectAtIndex:emptyNoteIndex];
+                notes = [NSArray arrayWithArray:newNotes];
+            } else {
+                // job done already
+                return;
+            }
+
+        }
+        
+    }
     
     if ([self.delegate respondsToSelector:@selector(deleteNotes:)]) {
         
@@ -845,6 +944,9 @@ const NSInteger kBatchCount = 15;
         // talk to the MOC ourselves
         NSManagedObjectContext *context = self.managedObjectContext;
         for (NPNote *note in notes) {
+            if ([note isEqualTo:self.emptyNote]) {
+                self.emptyNote = nil;
+            }
             // kill relationships
             [note setCategories:nil];
             // delete the note
@@ -1606,7 +1708,7 @@ const NSInteger kBatchCount = 15;
 		[item setAction:@selector(openSelectedNotesInSeparateWindow:)];
 		
 		item = [menu itemWithTag:kNotesListContextMenuDeleteTag];
-		[item setTitle:NSLocalizedString(@"Delete Selected Notes…", @"Delete Selected Notes")];
+		[item setTitle:[self titleForDeleteMenu]];
 		[item setAction:@selector(deleteSelectedNotes:)];
 		
 		item = [menu itemWithTag:kNotesListContextMenuRemoveTag];
@@ -1630,7 +1732,7 @@ const NSInteger kBatchCount = 15;
 		[item setAction:@selector(openClickedNoteInSeparateWindow:)];
 		
 		item = [menu itemWithTag:kNotesListContextMenuDeleteTag];
-		[item setTitle:NSLocalizedString(@"Delete Note…", @"Delete Note")];
+		[item setTitle:NSLocalizedString(@"Delete Note…", @"Delete Note Menu Action")];
 		[item setAction:@selector(deleteClickedNote:)];
 		
 		item = [menu itemWithTag:kNotesListContextMenuRemoveTag];
@@ -1653,6 +1755,21 @@ const NSInteger kBatchCount = 15;
     }
     
     return menuItem.isEnabled;
+    
+}
+
+- (NSString *)titleForDeleteMenu
+{
+    
+    NSString *title;
+    
+    if (self.selectedObjects.count > 1) {
+        title = NSLocalizedString(@"Delete Notes…", @"Delete Notes Menu Action");
+    } else {
+        title = NSLocalizedString(@"Delete Note…", @"Delete Note Menu Action");
+    }
+    
+    return title;
     
 }
 

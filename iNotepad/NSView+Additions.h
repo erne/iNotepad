@@ -16,4 +16,6 @@
  */
 - (BOOL)isFirstResponder;
 
+- (instancetype)insertVibrancyViewBlendingMode:(NSVisualEffectBlendingMode)mode;
+
 @end

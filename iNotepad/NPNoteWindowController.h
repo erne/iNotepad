@@ -84,7 +84,7 @@
 /*!
  Action method to export as text file the Note object the window refers to.
  */
-- (IBAction)exportCurrentNote:(id)sender;
+- (IBAction)exportSelectedNotes:(id)sender;
 
 /*!
  Action method to apply the default text style to the selected text.

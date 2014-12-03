@@ -60,6 +60,23 @@ typedef NS_ENUM(NSUInteger, searchScope) {
 
 // links
 /*!
+ * Enum type defining URL tags.
+ *
+ * helpURL = 0 - triggers the Help URL.
+ *
+ * siteURL = 1 - triggers the Apimac site URL.
+ *
+ * storeURL = 2 - triggers the Apimac store URL.
+ */
+typedef NS_ENUM(NSUInteger, URLTag) {
+    // options used by scope bar
+    helpURL = 0,  // triggers the Help URL
+    siteURL = 1,   // triggers the Apimac site URL
+    storeURL = 2, // triggers the Apimac store URL
+    downloadURL = 3 // triggers the Apimac download page URL
+};
+
+/*!
  Web address of Apimac.
  */
 extern NSString * const kApimacSiteUrl;
@@ -71,6 +88,10 @@ extern NSString * const kHelpUrl;
  Web address of Apimac Store.
  */
 extern NSString * const kSecureOrderFormUrl;
+/*!
+ Web address of Apimac Store.
+ */
+extern NSString * const kDownloadPageUrl;
 
 // Notes handling
 /*!
@@ -113,6 +134,10 @@ extern NSString * const kSmartCategoryIdentifier;
  Identifier for the toolbar item used to create a new note.
  */
 extern NSString * const kNewNoteToolIdentifier;
+/*!
+ Identifier for the toolbar item used to create a new note.
+ */
+extern NSString * const kDeleteToolIdentifier;
 /*!
  Identifier for the toolbar item handling history navigation.
  */
@@ -218,6 +243,10 @@ extern NSString * const kDefaultFontKey;
  */
 extern NSString * const kDefaultFontColorKey;
 /*!
+ Key for the preferences data value determining which default paragraph style should be used for the Note text.
+ */
+extern NSString * const kDefaultParagraphStyleKey;
+/*!
  Identifier for the notification sent when the default font to be used for the Note text must be changed.
  */
 extern NSString * const kDefaultFontChangeNotification;
@@ -253,6 +282,10 @@ extern NSString * const kUserName;
  */
 extern NSString * const kPref;
 
+/*!
+ Key for the preferences bool value determining if the user wants to skip the update for a version.
+ */
+extern NSString * const kSkipUpdateVersion;
 /*!
  Key for the preferences bool value determining if the user wants to enable the automatic version check feature.
  */

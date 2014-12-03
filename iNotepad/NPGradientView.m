@@ -66,10 +66,10 @@
 		[NSGraphicsContext saveGraphicsState];
 		
 		// flip the reflex before locking the focus on it
-		[reflex setFlipped:YES];
+//		[reflex setFlipped:YES];
         
 		// let's draw into the reflex
-		[reflex lockFocus];
+		[reflex lockFocusFlipped:YES];
 		
 		// create a gradient based on the inverse of the background gradient
 		NSGradient *reflexGradient = [[NSGradient alloc] initWithStartingColor:[gradient interpolatedColorAtLocation:(0.75)]

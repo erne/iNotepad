@@ -340,6 +340,21 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         
         if (!_awaken) {
             
+            // setup findbar
+//            self.tableScrollView.findBarView = self.bottomBarView;
+//            self.tableScrollView.findBarVisible = YES;
+            
+            // setup for vibrancy
+//            Class vibrantClass = NSClassFromString(@"NSVisualEffectView");
+//            if (vibrantClass)
+//            {
+//                NSVisualEffectView *vibrant = [[vibrantClass alloc] initWithFrame:self.bottomBarView.bounds];
+//                [vibrant setBlendingMode:mode];
+//                [self addSubview:vibrant positioned:NSWindowBelow relativeTo:nil];
+//                
+//            }
+
+            
             // observe context
             [[NSNotificationCenter defaultCenter] addObserver:self
                                                      selector:@selector(contextChanged:)

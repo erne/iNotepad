@@ -148,6 +148,12 @@
 /* Exporting to File Message */
 "Exporting to file:" = "Exporting to file:";
 
+/* Export Note Menu Action */
+"Export Note…" = "Export Note…";
+
+/* Export Notes Menu Action */
+"Export Notes…" = "Export Notes…";
+
 /* Export Note Panel Title */
 "Export Note" = "Export Note";
 
@@ -229,8 +235,11 @@
 /* Delete Selected Notes */
 "Delete Selected Notes…" = "Delete Selected Notes…";
 
-/* Delete Note */
+/* Delete Note Menu Action */
 "Delete Note…" = "Delete Note…";
+
+/* Delete Notes Menu Action */
+"Delete Notes…" = "Delete Notes…";
 
 /* Remove Selected Notes */
 "Remove Selected Notes From Category" = "Remove Tag From Selected Notes";
@@ -267,10 +276,10 @@
 "All Notes" = "All Notes";
 
 /* Recent Notes */
-"Recent Notes" = "Recent Notes";
+"Recent Notes" = "Recents";
 
 /* No Category */
-"No Category" = "No Tag";
+"No Category" = "Untagged";
 
 /* New Category Name */
 "New Category" = "New Tag";
@@ -356,7 +365,10 @@
 "Selected categories are" = "Selected tags are";
 
 /* Show Tags */
-"Show Tags" = "Show Tags";
+"Show Tags" = "Show Tags Field";
+
+/* Hide Tags */
+"Hide Tags" = "Hide Tags Field";
 
 /* --------------------------------------------------------------------------- */
 

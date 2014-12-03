@@ -18,6 +18,8 @@
  */
 @interface NPCategoriesArrayController : NPTableManagedObjectsArrayController <NSMenuDelegate>
 
+@property (weak) IBOutlet NSView *bottomBarView;
+
 /*!
  Hook to the Notes Controller.
  */

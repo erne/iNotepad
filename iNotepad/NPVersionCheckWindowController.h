@@ -23,14 +23,19 @@
  */
 - (void)disableVersionCheck;
 
+/*!
+ Required method to tell which version update the user wants to skip.
+ */
+- (NSString *)lastVersion;
+
 @end
 
 
 @interface NPVersionCheckWindowController : NSWindowController
 
 @property (weak) IBOutlet NSTextField *messageTextField;
-@property (weak) IBOutlet NSTextField *titleLabel;
-@property (weak) IBOutlet NSTextField *detailsLabel;
+//@property (weak) IBOutlet NSTextField *titleLabel;
+//@property (weak) IBOutlet NSTextField *detailsLabel;
 @property (weak) IBOutlet NSButton *checkButton;
 
 /*!
@@ -39,6 +44,7 @@
 @property (weak) IBOutlet id<NPVersionCheckWindowControllerDelegate> delegate;
 
 - (IBAction)toggleVersionCheck:(id)sender;
+- (IBAction)skipThisVersionAction:(id)sender;
 - (IBAction)laterAction:(id)sender;
 - (IBAction)downloadAction:(id)sender;
 

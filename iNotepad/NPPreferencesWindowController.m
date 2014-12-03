@@ -546,17 +546,42 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
     NSError *error = versionDictionary[kVersionCheckErrorKey];
     if (error) {
         // error found, store its info into the update details property bound to the details text view
-        self.updateDetails = [NSString stringWithFormat:@"%@ %@", error.localizedDescription, error.localizedFailureReason];
+        NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
+        NSString *string = [NSString stringWithFormat:@"%@ %@\n", error.localizedDescription, error.localizedFailureReason];
+        NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:string];
+        string = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Please check if there is an update for %@ in the download page of our website.", @"Registration", @"Please check download page"), appName];
+        [attributedString beginEditing];
+        
+        [attributedString appendAttributedString:[[NSAttributedString alloc] initWithString:string]];
+        
+        NSRange range = [attributedString.string rangeOfString:NSLocalizedStringFromTable(@"download page", @"Registration", @"download page")];
+        
+        [attributedString addAttribute:NSLinkAttributeName
+                                 value:kApimacSiteUrl
+                                 range:range];
+        [attributedString addAttribute:NSForegroundColorAttributeName
+                                 value:[NSColor blueColor]
+                                 range:range];
+        [attributedString addAttribute:NSUnderlineStyleAttributeName
+                                 value:@(NSSingleUnderlineStyle)
+                                 range:range];
+        
+        [attributedString endEditing];
+        
+        self.updateDetails = attributedString;
+        
     } else {
         // no error, a new version has been found
         // get its version number
         NSString *versionString = versionDictionary[kVersionCheckLastVersionKey];
         if (versionString) {
             // use it to build a string to be stored into the update details property bound to the details text view
-            self.updateDetails = [NSString stringWithFormat:NSLocalizedStringFromTable(@"New version %@ available.", @"Registration", @"New version available"), versionString];
+            NSString *string = [NSString stringWithFormat:NSLocalizedStringFromTable(@"New version %@ available.", @"Registration", @"New version available"), versionString];
+            NSAttributedString *attributedString = [[NSAttributedString alloc] initWithString:string];
+            self.updateDetails = attributedString;
         } else {
             // just in case no version string was found
-            versionString = nil;
+            self.updateDetails = [[NSAttributedString alloc] initWithString:@""];
         }
     }
     

@@ -148,6 +148,12 @@
 /* Exporting to File Message */
 "Exporting to file:" = "Esporto su file:";
 
+/* Export Note Menu Action */
+"Export Note…" = "Esporta nota…";
+
+/* Export Notes Menu Action */
+"Export Notes…" = "Esporta note…";
+
 /* Export Note Panel Title */
 "Export Note" = "Esporta nota";
 
@@ -229,8 +235,11 @@
 /* Delete Selected Notes */
 "Delete Selected Notes…" = "Elimina le note selezionate…";
 
-/* Delete Note */
+/* Delete Note Menu Action */
 "Delete Note…" = "Elimina nota…";
+
+/* Delete Notes Menu Action */
+"Delete Notes…" = "Elimina note…";
 
 /* Remove Selected Notes */
 "Remove Selected Notes From Category" = "Rimuovi tag dalle note selezionate";
@@ -267,7 +276,7 @@
 "All Notes" = "Tutte le note";
 
 /* Recent Notes */
-"Recent Notes" = "Note recenti";
+"Recent Notes" = "Recenti";
 
 /* No Category */
 "No Category" = "Nessun tag";
@@ -356,7 +365,7 @@
 "Selected categories are" = "I tag selezionati sono";
 
 /* Show Tags */
-"Show Tags" = "Mostra tag";
+"Show Tags" = "Mostra campo tag";
 
 /* Hide Tags */
 "Hide Tags" = "Nascondi tag";

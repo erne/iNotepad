@@ -51,6 +51,15 @@
 /* No data found */
 "No data found." = "No data found.";
 
+/* Please check download page */
+"Please check if there is an update for %@ in the download page of our website." = "Please check if there is an update for %@ in the download page of our website.";
+
+/* Go to Download Page */
+"Go to Download Page" = "Go to Download Page";
+
+/* download page */
+"download page" = "download page";
+
 /* No updates available */
 "No updates available for %@." = "No updates available for %@.";
 

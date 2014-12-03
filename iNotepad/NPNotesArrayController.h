@@ -82,6 +82,16 @@ NPTableManagedObjectsArrayController subclass managing an array of NPNote object
  */
 - (void)newNoteEditingName:(BOOL)editName;
 
+/*!
+ Public method to remove a new Note object
+ */
+- (void)removeNewNote;
+
+/*!
+ Public method to get an appropriate title for the Delete menu
+ */
+- (NSString *)titleForDeleteMenu;
+
 // categories handling
 /*!
  Returns an array of the plain categories in the Category Controller selected objects. Plain categories are user defined categories with plain relationship to Note objects.

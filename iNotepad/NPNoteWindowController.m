@@ -861,7 +861,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     if (focusOnNoteText) {
         
-        NSAttributedString *selectedString = [self.noteTextView attributedSubstringFromRange:self.noteTextView.selectedRange];
+        NSAttributedString *selectedString = [self.noteTextView attributedSubstringForProposedRange:self.noteTextView.selectedRange
+                                                                                        actualRange:nil];
         
         if (!selectedString) {
             selectedString = [self.noteTextView attributedString];
@@ -926,12 +927,18 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem
 {
     
+    if (menuItem.action == @selector(exportSelectedNotes:)) {
+        
+        menuItem.title = NSLocalizedString(@"Export Note…", @"Export Note Menu Action");
+        
+    }
+    
     if (menuItem.action == @selector(toggleTagsBar:)) {
 
         // update the title
 		[menuItem setTitle:[self.bottomBarController.view isHidden] ?
-		 NSLocalizedString(@"Show Tags", @"Show Tags Title") :
-		 NSLocalizedString(@"Hide Tags", @"Hide Tags Title")];
+		 NSLocalizedString(@"Show Tags", @"Show Tags") :
+		 NSLocalizedString(@"Hide Tags", @"Hide Tags")];
         
     }
 
@@ -1078,7 +1085,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	double widthToAdd = newFrame.size.width - frame.size.width;
 	double heightToAdd = newFrame.size.height - frame.size.height;
 	// add some width and height to accomodate scrollers and things
-	bestFrame.size.width += ([NSScroller scrollerWidth] + [self.noteTextView textContainerInset].width + widthToAdd);
+    NSScroller *scroller = self.noteTextView.enclosingScrollView.verticalScroller;
+    bestFrame.size.width += ([NSScroller scrollerWidthForControlSize:scroller.controlSize
+                                                       scrollerStyle:scroller.scrollerStyle] +
+                             [self.noteTextView textContainerInset].width +
+                             widthToAdd);
 	bestFrame.size.height += heightToAdd;
 	// constrain in minimum size
 	bestFrame.size.width = fmax(bestFrame.size.width, [window minSize].width);
@@ -1249,7 +1260,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	
 }
 
-- (IBAction)exportCurrentNote:(id)sender
+- (IBAction)exportSelectedNotes:(id)sender
 {
     
 	// our custom document controller will do the export
