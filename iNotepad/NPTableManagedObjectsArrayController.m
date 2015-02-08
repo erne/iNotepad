@@ -106,10 +106,17 @@
  
     if (objectsAvailable && scrollToSelection) {
         // caller wants the selection to be visible in table
-        [self.tableView scrollRowToVisible:self.tableView.selectedRow];
+        [self scrollToSelection];
     }
 
     return objectsAvailable;
+    
+}
+
+- (void)scrollToSelection
+{
+    
+    [self.tableView scrollRowToVisible:self.tableView.selectedRow];
     
 }
 

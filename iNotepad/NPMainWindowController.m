@@ -699,31 +699,32 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // Toolbar stuff
 	// the menu for text size segmented tool in text only view
-	NSMenu *textSizeMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Text Size", @"Text Size Title")];
-    
-	NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Bigger", @"Bigger Size Title")
-												   action:@selector(modifyFont:)
-											keyEquivalent:@""];
-	[item setTag:3];
-	[item setTarget:[NSFontManager sharedFontManager]];
-	
-	[textSizeMenu addItem:item];
-	
-	item = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Smaller", @"Smaller Size Title")
-                                       action:@selector(modifyFont:)
-                                keyEquivalent:@""];
-	[item setTag:4];
-	[item setTarget:[NSFontManager sharedFontManager]];
-	
-	[textSizeMenu addItem:item];
-	
-	item = [[NSMenuItem alloc] initWithTitle:[textSizeMenu title]
-									   action:NULL
-								keyEquivalent:@""];
-	
-	[item setSubmenu:textSizeMenu];
-    
-	[self.textSizeTool setMenuFormRepresentation:item];
+//	NSMenu *textSizeMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Text Size", @"Text Size Title")];
+//    
+//	NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Bigger", @"Bigger Size Title")
+//												   action:@selector(modifyFont:)
+//											keyEquivalent:@""];
+//	[item setTag:3];
+//	[item setTarget:[NSFontManager sharedFontManager]];
+//	
+//	[textSizeMenu addItem:item];
+//	
+//	item = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Smaller", @"Smaller Size Title")
+//                                       action:@selector(modifyFont:)
+//                                keyEquivalent:@""];
+//	[item setTag:4];
+//	[item setTarget:[NSFontManager sharedFontManager]];
+//	
+//	[textSizeMenu addItem:item];
+//	
+//	item = [[NSMenuItem alloc] initWithTitle:[textSizeMenu title]
+//									   action:NULL
+//								keyEquivalent:@""];
+//	
+//	[item setSubmenu:textSizeMenu];
+//    
+//	[self.textSizeTool setMenuFormRepresentation:item];
+//
     
 //    NSToolbarItem *toolBarItem = [self.window.toolbar itemForIdentifier:kShareToolIdentifier];
 //    NSButton *button = (NSButton *)toolBarItem.view;
@@ -1233,7 +1234,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		[self.window setFrameFromString:savedWindowFrame];
 		// ensure window visibility
 		[self.window validateWindowPosition];
-	}
+    } else {
+        [self.window setFrame:NSMakeRect(0.0, 0.0, 1000.0, 720.0) display:NO];
+        [self.window center];
+    }
     
     // the splitters settings
 	[self loadSplitterFramesPreferences];
@@ -2232,6 +2236,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // enable selection deletion only if some note is selected
         return [self.notesController canDelete];
     }
+    
+    if (menuItem.action == @selector(deleteFoundNotes:)) {
+        // enable deletion only if the controller allows for it
+        return [self.notesController canDelete];
+    }
 
     if (menuItem.action == @selector(exportSelectedNotes:)) {
         // enable selection export only if some note is selected
@@ -2375,19 +2384,19 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		return focusOnNoteText;
 	}
     
-	if ([[theItem itemIdentifier] isEqualToString:kImageToolIdentifier]) {
-        // enable image tool if Note text has focus
-        if (focusOnNoteText) {
-            
-            return ([self.noteTextView indexOfSelectedImage] != nil);
-
-        } else {
-            
-            return NO;
-        
-        }
-        
-	}
+//	if ([[theItem itemIdentifier] isEqualToString:kImageToolIdentifier]) {
+//        // enable image tool if Note text has focus
+//        if (focusOnNoteText) {
+//            
+//            return ([self.noteTextView indexOfSelectedImage] != nil);
+//
+//        } else {
+//            
+//            return NO;
+//        
+//        }
+//        
+//	}
     
     // never called here since we're not its target
 //	if ([[theItem itemIdentifier] isEqualToString:kSpellCheckToolIdentifier]) {
@@ -2536,19 +2545,24 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         NSString *invalidValue = error.userInfo[@"NSInvalidValue"];
         if (invalidValue) {
             // remove punctuations from the invalid value
-            invalidValue = [invalidValue stringByTrimmingCharactersInSet:[NSCharacterSet punctuationCharacterSet]];
+//            invalidValue = [invalidValue stringByTrimmingCharactersInSet:[NSCharacterSet punctuationCharacterSet]];
+            invalidValue = [NPGlobalConstants guessRegex:invalidValue];
         } else {
             // no invalid value, use a default one
             invalidValue = NSLocalizedString(@"String I'm looking for", @"Search Value Example");
         }
         
         // format a message with error description and an easy regex pattern example
-        NSString *messageString = [NSString stringWithFormat:NSLocalizedString(@"Regex search error: %@\nExample: “.*%@.*”.", @"Regex Search Error"), error.localizedDescription, invalidValue];
+        NSString *messageString = [NSString stringWithFormat:NSLocalizedString(@"Regex search error: %@\nExample: “%@”", @"Regex Search Error"), error.localizedDescription, invalidValue];
         
         // ask our globals to show the message in a popover
         [NPGlobalConstants showMessagePopover:messageString
                                      fromView:self.searchField
                                       inFrame:self.searchField.bounds];
+        
+    } else {
+        
+        [NPGlobalConstants closeMessagePopover];
         
     }
     
@@ -3434,7 +3448,39 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // we're done
         return;
 	}
-    
+ 
+//    if ([[item itemIdentifier] isEqualToString:kTextSizeToolIdentifier]) {
+//        // it's the Text size tool, set up its menu appropriately
+//        NSMenu *textSizeMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Text Size", @"Text Size Title")];
+//        
+//        NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Bigger", @"Bigger Size Title")
+//                                                      action:@selector(modifyFont:)
+//                                               keyEquivalent:@""];
+//        [menuItem setTag:3];
+//        [menuItem setTarget:[NSFontManager sharedFontManager]];
+//        
+//        [textSizeMenu addItem:menuItem];
+//        
+//        menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Smaller", @"Smaller Size Title")
+//                                          action:@selector(modifyFont:)
+//                                   keyEquivalent:@""];
+//        [menuItem setTag:4];
+//        [menuItem setTarget:[NSFontManager sharedFontManager]];
+//        
+//        [textSizeMenu addItem:menuItem];
+//        
+//        menuItem = [[NSMenuItem alloc] initWithTitle:[textSizeMenu title]
+//                                          action:NULL
+//                                   keyEquivalent:@""];
+//        
+//        [menuItem setSubmenu:textSizeMenu];
+//        
+//        [item setMenuFormRepresentation:menuItem];
+//        
+//        // we're done
+//        return;
+//    }
+
 //	if ([[item itemIdentifier] isEqualToString:kShareToolIdentifier]) {
 //        // it's the Share tool, update its menu appropriately
 //        item.menuFormRepresentation setSubmenu:<#(NSMenu *)#>
@@ -3852,6 +3898,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     if (self.swipeNavigating) {
         
+        [self.noteTextView setHidden:YES];
+        
         self.navigationObject = object;
         
 //        if ([object isEqualTo:[NSNull null]]) {
@@ -3897,6 +3945,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                     NSBeep();
                     self.notesController.selectionIndex = NSNotFound;
                 }
+
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.01 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            
+                [self.notesController scrollToSelection];
+                [self.noteTextView.animator setHidden:NO];
+                
+            });
             
         }
         
@@ -4330,15 +4385,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
-- (IBAction)editImage:(id)sender {
-    
-    // set up an object representing the image selected in the Note text view, if any
-    NPObjectMessenger *messenger = [[NPObjectMessenger alloc] initWithObject:[self.noteTextView indexOfSelectedImage]];
-    
-    // defer the handling to our text view subclass
-    [self.noteTextView editImage:messenger];
-    
-}
+//- (IBAction)editImage:(id)sender {
+//    
+//    // set up an object representing the image selected in the Note text view, if any
+//    NPObjectMessenger *messenger = [[NPObjectMessenger alloc] initWithObject:[self.noteTextView indexOfSelectedImage]];
+//    
+//    // defer the handling to our text view subclass
+//    [self.noteTextView editImage:messenger];
+//    
+//}
 
 
 - (IBAction)toggleTagsBar:(id)sender {

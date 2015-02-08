@@ -933,6 +933,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         
     }
     
+    
+    if (menuItem.action == @selector(deleteSelectedNotes:)) {
+        menuItem.title = NSLocalizedString(@"Delete Note", @"Delete Note");
+    }
+
     if (menuItem.action == @selector(toggleTagsBar:)) {
 
         // update the title
@@ -1205,7 +1210,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 #pragma mark Actions
 
 // NPTextViewDelegate method
-- (IBAction)deleteCurrentNote:(id)sender {
+- (IBAction)deleteSelectedNotes:(id)sender {
 	
 	if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
 		// no option key pressed, ask for confirmation

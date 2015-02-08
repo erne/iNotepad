@@ -546,13 +546,13 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
     NSError *error = versionDictionary[kVersionCheckErrorKey];
     if (error) {
         // error found, store its info into the update details property bound to the details text view
-        NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
-        NSString *string = [NSString stringWithFormat:@"%@ %@\n", error.localizedDescription, error.localizedFailureReason];
+//        NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
+        NSString *string = [NSString stringWithFormat:@"%@\n%@", error.localizedDescription, error.localizedRecoverySuggestion];
         NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:string];
-        string = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Please check if there is an update for %@ in the download page of our website.", @"Registration", @"Please check download page"), appName];
+//        string = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Please check if there is an update for %@ in the download page of our website.", @"Registration", @"Please check download page"), appName];
         [attributedString beginEditing];
         
-        [attributedString appendAttributedString:[[NSAttributedString alloc] initWithString:string]];
+//        [attributedString appendAttributedString:[[NSAttributedString alloc] initWithString:string]];
         
         NSRange range = [attributedString.string rangeOfString:NSLocalizedStringFromTable(@"download page", @"Registration", @"download page")];
         

@@ -75,24 +75,24 @@
     
 }
 
-//- (id)representedObject
-//{
-//    // get our control
-//    NSControl *control = (NSControl *)self.view;
-//    NSCell *cell = control.cell;
-//
-//    return [cell representedObject];
-//    
-//}
-//
-//- (void)setRepresentedObject:(id)object
-//{
-//    // get our control
-//    NSControl *control = (NSControl *)self.view;
-//    NSCell *cell = control.cell;
-//    
-//    [cell setRepresentedObject:object];
-//    
-//}
+- (id)representedObject
+{
+    // get our control
+    NSControl *control = (NSControl *)self.view;
+    NSCell *cell = control.cell;
+
+    return [cell representedObject];
+    
+}
+
+- (void)setRepresentedObject:(id)object
+{
+    // get our control
+    NSControl *control = (NSControl *)self.view;
+    NSCell *cell = control.cell;
+    
+    [cell setRepresentedObject:object];
+    
+}
 
 @end

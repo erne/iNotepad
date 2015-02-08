@@ -205,6 +205,11 @@
 - (BOOL)selectObjects:(NSArray *)objects scrollingToSelection:(BOOL)scrollToSelection;
 
 /*!
+ Scrolls to make the selection visible.
+ */
+- (void)scrollToSelection;
+
+/*!
  Returns YES if our managed array contains all the passed objects.
 */
 - (BOOL)containsObjects:(NSArray *)objects;

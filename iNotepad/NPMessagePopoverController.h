@@ -29,4 +29,6 @@
            fromView:(NSView *)view
             inFrame:(NSRect)frame;
 
+- (void)closePopover;
+
 @end

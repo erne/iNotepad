@@ -401,20 +401,35 @@
         // start with selection tool
         self.imageView.currentToolMode = IKToolModeSelect;
         
-        // get our view fame
+        // get the view containing the image view (needed to avoid image leaking outside bounds)
+        NSView *containerView = [self.imageView superview];
+        
+        // get layout top constraint to define a margin for the image view
+        NSArray *constraints = self.view.constraints;
+        NSUInteger margin = 0;
+        for (NSLayoutConstraint *constraint in constraints) {
+            if ([constraint.firstItem isEqualTo:containerView]) {
+                NSLayoutAttribute attribute = constraint.firstAttribute;
+                if (attribute == NSLayoutAttributeTop) {
+                    margin = constraint.constant;
+                    break;
+                }
+            }
+        }
+        // get our view frame
         NSRect viewRect = self.view.frame;
         // get our editor view frame
-        NSRect imageRect = self.imageView.frame;
+        NSRect imageRect = containerView.frame;
         // calculate the bottom margin
         CGFloat verticalMargin = (viewRect.size.height - imageRect.size.height);
         // get the full size of the image
         NSSize size = self.imageView.imageSize;
         // we want to show a square popover so get the maximum side value
-        CGFloat square = fmax(size.width, size.height);
+        CGFloat square = fmax(size.width, size.height) + (margin * 2);
         // make a square size
         size = NSMakeSize(square, square);
         // add the bottom margin and a constant value for borders
-        size.height += verticalMargin + 7;
+        size.height += verticalMargin + margin;
         
         // finally apply the size to the popover
         self.popover.contentSize = size;

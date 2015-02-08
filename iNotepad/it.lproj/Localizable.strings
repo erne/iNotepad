@@ -409,7 +409,7 @@
 "String I'm looking for" = "Testo da cercare";
 
 /* Regex Search Error */
-"Regex search error: %@\nExample: “.*%@.*”." = "Errore nella ricerca regex: %@\nExample: “.*%@.*”.";
+"Regex search error: %@\nExample: “%@”" = "Regex search error: %@\nExample: “%@”";
 
 /* Search  scope button tip */
 "Search in the notes of the “%@” category" = "Cerca nelle note associate al tag “%@”";

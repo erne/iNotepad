@@ -59,7 +59,16 @@
     
     // cast the proper segmented control
 	NSSegmentedControl *navigationButton = (NSSegmentedControl *)[toolItem view];
-	
+
+    
+    // Separated segment style is OS 10 + only
+    if (floor(NSAppKitVersionNumber) > NSAppKitVersionNumber10_9) {
+        NSSize minSize = toolItem.minSize;
+        minSize.width += 4;
+        [toolItem setMinSize:minSize];
+        [navigationButton setSegmentStyle:NSSegmentStyleSeparated];
+    }
+
     // create two menus for Back and Forward navigation
 	NSMenu *backwardMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Back", @"Back Title")];
 	NSMenu *forwardMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Forward", @"Forward Title")];

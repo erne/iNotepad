@@ -90,7 +90,7 @@
         
     }
     
-    if (self.isViewLoaded) {
+    if (self.view) {
         NSString *labelText = [NSString stringWithFormat:NSLocalizedString(@"Create new “%@” category?", @"Create new category?"), self.categoryDictionary[@"categoryName"]];
         [self setLabelText:labelText];
     }

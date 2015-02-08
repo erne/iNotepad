@@ -17,6 +17,28 @@ typedef void (^AnimationCompletionBlock)();
  */
 @interface NPGlobalConstants : NSObject
 
+#ifndef XSTORE
+
+// registration
+
+#define	MAX_NOTES_LIMIT	2	// max notes allowed for unregistered app
+#define	MAX_FILES_LIMIT	2	// max notepad files allowed for unregistered app
+
+/*!
+ * Enum type defining unregistred features.
+ *
+ * addNoteFeature = 1
+ *
+ * addFileFeature = 2
+ */
+typedef NS_ENUM(NSUInteger, unregisteredFeature) {
+    // options used by registration warnings
+    addNoteFeature = 1,  // limit note creation
+    addFileFeature = 2   // limit file creation
+};
+
+#endif  // !XSTORE
+
 // Search properties
 /*!
  * @enum searchStyle
@@ -48,9 +70,9 @@ typedef NS_ENUM(NSUInteger, searchMode) {
 /*!
  * Enum type defining search scope.
  *
- * searchScopeCurrent = 1 - limit search only to the notes in the current category.
+ * searchScopeCurrent = 0 - limit search only to the notes in the current category.
  *
- * searchScopeAll = 2 - search in all notes.
+ * searchScopeAll = 1 - search in all notes.
  */
 typedef NS_ENUM(NSUInteger, searchScope) {
 	// options used by scope bar
@@ -67,9 +89,11 @@ typedef NS_ENUM(NSUInteger, searchScope) {
  * siteURL = 1 - triggers the Apimac site URL.
  *
  * storeURL = 2 - triggers the Apimac store URL.
+ *
+ * downloadURL = 3 - triggers the Apimac download page URL.
  */
 typedef NS_ENUM(NSUInteger, URLTag) {
-    // options used by scope bar
+    // options used by open URL
     helpURL = 0,  // triggers the Help URL
     siteURL = 1,   // triggers the Apimac site URL
     storeURL = 2, // triggers the Apimac store URL
@@ -211,6 +235,10 @@ extern NSString * const kRegistrationPane;
  */
 extern NSString * const kTimesLaunched;
 /*!
+ Key for the preferences number value recording how many times the application has been run.
+ */
+extern NSString * const kTimesCreated;
+/*!
  Key for the preferences bool value determining whether the user wants the Welcome window to be always opened on application launch.
  */
 extern NSString * const kShowWelcomeKey;
@@ -310,6 +338,15 @@ extern NSString * const kLastUpdatesCheck;
 + (BOOL)regexValid:(NSString *)regexString error:(NSError *__autoreleasing*)error ;
 
 /*!
+ Class method to try to build a valid regex syntax based on the passed string.
+ @param regexString
+ The regex string to evaluate.
+  @result
+ A valid regex string.
+ */
++ (NSString *)guessRegex:(NSString *)regexString;
+
+/*!
  Class method to check whether the passed index is within the bounds of the passed array.
  @param index
  The index to evaluate.
@@ -372,6 +409,10 @@ extern NSString * const kLastUpdatesCheck;
  */
 + (void)showMessagePopover:(NSString *)message fromView:(NSView *)view inFrame:(NSRect)frame;
 
+/*!
+ Class method to close the popover with a message.
+*/
++ (void)closeMessagePopover;
 
 /*!
  Class method to composite the passed image with a down arrow at bottom right, used to represent a pull down menu.

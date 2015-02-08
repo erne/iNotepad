@@ -20,7 +20,7 @@
 #import "NPSavePanelController.h"
 #import "NSFileManager+Additions.h"
 
-#define	MAX_NOTES_LIMIT	8	// max notes allowed for unregistered app
+//#define	MAX_NOTES_LIMIT	8	// max notes allowed for unregistered app
 
 @interface NPDocument ()
 
@@ -599,25 +599,27 @@ const NSInteger BATCH_COUNT = 15;
         
         if (notesCount + notesToAdd > MAX_NOTES_LIMIT) {
             
-            NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
-            NSString *message = NSLocalizedStringFromTable(@"Add this feature", @"Registration", @"Add this feature");
-            NSString *infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page.", @"Registration", @"Add this feature message"), appName, appName];
-            [NSAlert showSheetModalForWindow:[self mainWindow]
-                                     message:message
-                             informativeText:infoString
-                                  alertStyle:NSWarningAlertStyle
-                           cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
-                           otherButtonTitles:@[[NSString stringWithFormat:NSLocalizedStringFromTable(@"Purchase %@…", @"Registration", @"Purchase button"), appName]]
-                      suppressionButtonTitle:nil
-                                   onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
-                                       
-                                       if (buttonIndex == 0) {
-                                           NPTagMessenger *messenger = [[NPTagMessenger alloc] init];
-                                           [[self documentController] openURL:messenger];
-                                       }
-                                       
-                                   }
-                                    onCancel:nil];
+            [[self documentController] unregisteredFeatureWarning:addNoteFeature];
+
+//            NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
+//            NSString *message = NSLocalizedStringFromTable(@"Create an unlimited number of notes", @"Registration", @"Create an unlimited number of notes");
+//            NSString *infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the unregistered version of %@ you can create up to %d notes for each notepad file. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notes"), appName, MAX_NOTES_LIMIT];
+//            [NSAlert showSheetModalForWindow:[self mainWindow]
+//                                     message:message
+//                             informativeText:infoString
+//                                  alertStyle:NSWarningAlertStyle
+//                           cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
+//                           otherButtonTitles:@[[NSString stringWithFormat:NSLocalizedStringFromTable(@"Purchase %@…", @"Registration", @"Purchase button"), appName]]
+//                      suppressionButtonTitle:nil
+//                                   onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
+//                                       
+//                                       if (buttonIndex == 0) {
+//                                           NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:storeURL];
+//                                           [[self documentController] openURL:messenger];
+//                                       }
+//                                       
+//                                   }
+//                                    onCancel:nil];
             
             return NO;
             

@@ -74,7 +74,7 @@
 /*!
  Action method to delete the Note object the window refers to.
  */
-- (IBAction)deleteCurrentNote:(id)sender;
+- (IBAction)deleteSelectedNotes:(id)sender;
 
 /*!
  Action method to select the Note object the window refers to in the main window notes list.

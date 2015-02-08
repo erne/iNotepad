@@ -118,12 +118,20 @@
  The search field in the toolbar.
  */
 @property (weak) IBOutlet NSSearchField *searchField;
-/*!
- @var textSizeTool
- 
- The segmented toolbar item handling the size of the selected text in the note.
- */
-@property (weak) IBOutlet NSToolbarItem *textSizeTool;
+
+///*!
+// @var navigationTool
+// 
+// The segmented control in the toolbar item handling the recent notes navigation.
+// */
+//@property (weak) IBOutlet NSSegmentedControl *navigationTool;
+//
+///*!
+// @var textSizeTool
+// 
+// The segmented toolbar item handling the size of the selected text in the note.
+// */
+//@property (weak) IBOutlet NSToolbarItem *textSizeTool;
 
 // Sidebar properties
 /*!
@@ -520,7 +528,7 @@
 /*!
  Presents the editing window for the image currently selected in the Note text view.
  */
-- (IBAction)editImage:(id)sender;
+//- (IBAction)editImage:(id)sender;
 
 /*!
  Show or hide the bottom bar holding the tags info.

@@ -13,7 +13,7 @@
  */
 @interface NPControlToolBarItem : NSToolbarItem
 
-//- (id)representedObject;
-//- (void)setRepresentedObject:(id)object;
+- (id)representedObject;
+- (void)setRepresentedObject:(id)object;
 
 @end

@@ -69,6 +69,9 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	// init launches info
 	[defaults setObject:[NSNumber numberWithInteger:0] forKey:kTimesLaunched];
 	
+    // init file creation info
+    [defaults setObject:[NSNumber numberWithInteger:0] forKey:kTimesCreated];
+    
 	// init show Welcome
 	[defaults setObject:[NSNumber numberWithBool:YES] forKey:kShowWelcomeKey];
 	
@@ -331,7 +334,6 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 }
 
-
 #pragma mark - version check
 
 - (void)setCheckTimer:(BOOL)activate
@@ -409,23 +411,28 @@ NSString * const kApplicationFolderName = @"iNotepad";
     if (error) {
         // error found, display it in an alert
         NSAlert *alert = [NSAlert alertWithError:error];
+        alert.alertStyle = NSInformationalAlertStyle;
 //        NSAlert *alert = [NSAlert alertWithMessageText:error.localizedDescription
 //                                         defaultButton:NSLocalizedString(@"Go to Download Page", Go to Download Page)
 //                                       alternateButton:NSLocalizedString(@"Cancel", @"Cancel")
 //                                           otherButton:nil
 //                             informativeTextWithFormat:@"%@.\n%@.", error.localizedFailureReason, NSLocalizedString(@"Please check if there is an update for iNotepad in the download page of our website", @"Please check download page")];
-        NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
-        NSString *moreText = @"";
         BOOL showMore = (error.code != kVersionCheckErrorNoUpdates);
-        if (showMore) {
-            moreText = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Please check if there is an update for %@ in the download page of our website.", @"Registration", @"Please check download page"),appName];
-            [alert addButtonWithTitle:NSLocalizedStringFromTable(@"Go to Download Page", @"Registration", @"Go to Download Page")];
-            [alert addButtonWithTitle:NSLocalizedString(@"Cancel", @"Cancel")];
-        } else {
-            alert.alertStyle = NSInformationalAlertStyle;
-        }
-        alert.informativeText = [NSString stringWithFormat:@"%@",
-                                 moreText]; // error.localizedFailureReason;
+//        if (showMore) {
+//            NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
+//            NSString *moreText = @"";
+//            moreText = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Please check if there is an update for %@ in the download page of our website.", @"Registration", @"Please check download page"),appName];
+//            
+//            [alert addButtonWithTitle:NSLocalizedStringFromTable(@"Go to Download Page", @"Registration", @"Go to Download Page")];
+//            [alert addButtonWithTitle:NSLocalizedString(@"Cancel", @"Cancel")];
+//            alert.informativeText = [NSString stringWithFormat:@"%@",
+//                                     moreText]; // error.localizedFailureReason;
+//            
+////        } else {
+////            alert.alertStyle = NSInformationalAlertStyle;
+//        } else {
+//            
+//        }
         NSModalResponse response = [alert runModal];
         if (showMore && response == NSAlertFirstButtonReturn) {
             [self openURL:[[NPTagMessenger alloc] initWithTag:downloadURL]];
@@ -437,6 +444,47 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 }
 
+- (void)unregisteredFeatureWarning:(unregisteredFeature)feature
+{
+
+    NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
+    NSString *message = nil;
+    NSString *infoString = nil;
+    NSWindow *window = nil;
+    
+    if (feature == addNoteFeature) {
+        
+        message = NSLocalizedStringFromTable(@"Create an unlimited number of notes", @"Registration", @"Create an unlimited number of notes");
+        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the unregistered version of %@ you can create up to %d notes for each notepad file. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notes"), appName, MAX_NOTES_LIMIT];
+        window = [self.currentDocument mainWindow];
+        
+    } else if (feature == addFileFeature) {
+        
+        message = NSLocalizedStringFromTable(@"Create an unlimited number of notepad files", @"Registration", @"Create an unlimited number of notepad files");
+        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the unregistered version of %@ you can create up to %d notepad files per day. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notepad files message"), appName, MAX_FILES_LIMIT];
+        
+    }
+    
+    [NSAlert showSheetModalForWindow:window
+                             message:message
+                     informativeText:infoString
+                          alertStyle:NSWarningAlertStyle
+                   cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
+                   otherButtonTitles:@[[NSString stringWithFormat:NSLocalizedStringFromTable(@"Purchase %@…", @"Registration", @"Purchase button"), appName]]
+              suppressionButtonTitle:nil
+                           onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
+                               
+                               if (buttonIndex == 0) {
+                                   NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:storeURL];
+                                   [self openURL:messenger];
+                               }
+                               
+                           }
+                            onCancel:nil];
+
+    
+}
+
 #endif // !XSTORE
 
 - (IBAction)openURL:(id)sender
@@ -444,8 +492,10 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 	// the sender tag will determine which URL
 	NSString *URLString = nil;
+    
+    URLTag tag = [sender tag];
 	
-	switch ([sender tag]) {
+	switch (tag) {
 		case helpURL:
 			URLString = kHelpUrl;
 			break;
@@ -455,6 +505,9 @@ NSString * const kApplicationFolderName = @"iNotepad";
 		case storeURL:
 			URLString = kSecureOrderFormUrl;
 			break;
+        case downloadURL:
+            URLString = kDownloadPageUrl;
+            break;
 	}
 	
 	NSURL *siteURL = [NSURL URLWithString:URLString];
@@ -788,6 +841,50 @@ NSString * const kApplicationFolderName = @"iNotepad";
 }
 
 #pragma mark - actions
+
+#ifndef XSTORE
+
+- (IBAction)newDocument:(id)sender
+{
+    
+    if (!self.isCool) {
+        
+        // the app is not registered so check how many documents have been created
+        NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+        
+        NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
+        formatter.dateFormat = @"MMdd";
+        NSUInteger todayNumber = [[formatter stringFromDate:[NSDate date]] integerValue];
+        
+//        static BOOL test = YES;
+//        if (test) {
+//            test = NO;
+//            [defaults setInteger:todayNumber - 1 forKey:kTimesLaunched];
+//        }
+        
+        if ([defaults integerForKey:kTimesLaunched] == todayNumber) {
+            NSInteger createCount = [defaults integerForKey:kTimesCreated];
+            if (createCount >= MAX_FILES_LIMIT) {
+                // limit encountered
+                [self unregisteredFeatureWarning:addFileFeature];
+                
+                return;
+                
+            } else {
+                [defaults setInteger:(createCount + 1) forKey:kTimesCreated];
+            }
+        } else {
+            [defaults setInteger:1 forKey:kTimesCreated];
+            [defaults setInteger:todayNumber forKey:kTimesLaunched];
+        }
+        
+    }
+    
+    [super newDocument:sender];
+    
+}
+
+#endif // !XSTORE
 
 - (IBAction)showWelcome:(id)sender
 {

@@ -8,6 +8,7 @@
 
 #import "NPTextView.h"
 #import "NSFileManager+Additions.h"
+#import "NPControlToolBarItem.h"
 
 @interface NPTextView ()
 
@@ -152,13 +153,19 @@
     
 }
 
-//#pragma mark - Toolbar validation
-//
-//- (BOOL)validateToolbarItem:(NSToolbarItem *)theItem
-//{
-//    
-//    if (theItem.action == @selector(editImage:)) {
-//        
+#pragma mark - Toolbar validation
+
+- (BOOL)validateToolbarItem:(NSToolbarItem *)theItem
+{
+    
+    if (theItem.action == @selector(editImage:)) {
+        
+        NSNumber *index = [self indexOfSelectedImage];
+        
+        [(NPControlToolBarItem *)theItem setRepresentedObject:index];
+        
+        return (index != nil);
+ 
 //        NSRange selectedRange = self.selectedRange;
 //        NSUInteger charIndex = self.selectedRange.location;
 //        
@@ -175,12 +182,12 @@
 //            return NO;
 //            
 //        }
-//        
-//    }
-//    
-//    return [super validateToolbarItem:theItem];
-//    
-//}
+        
+    }
+    
+    return [super validateToolbarItem:theItem];
+    
+}
 
 #pragma mark - Editing support
 
@@ -378,7 +385,7 @@
     
 }
 
-- (NPImageViewController *) editingViewController
+- (NPImageViewController *)editingViewController
 {
     
     return self.imageViewController;
@@ -391,6 +398,10 @@
           atIndex:(NSUInteger)charIndex
 {
     
+    if (self.imageViewController.popoverVisible) {
+        return;
+    }
+
     if ([self.delegate respondsToSelector:@selector(textShouldBeginEditing:)]) {
         // ask the delegate if we can proceed
         if (![self.delegate textShouldBeginEditing:self]) {

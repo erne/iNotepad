@@ -2,7 +2,7 @@
 #import <Cocoa/Cocoa.h>
 #import <string.h>
 
-#define APP_TAG			65847626 // iNotepad
+#define APP_TAG			65847636 // iNotepad
 #define TEST_TAG		10000000
 
 @interface kCheckPreferences : NSObject {

@@ -6,11 +6,25 @@
   Copyright (c) 2014 Ernesto Giannotta. All rights reserved.
 */
 
-/* Add this feature */
+/* Add this feature
 "Add this feature" = "Aggiungi questa funzionalità";
+ */
+
+/* Add this feature */
+"Add this feature" = "Crea un numero illimitato di note";
+
+/* Add this feature message
+"The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page." = "La possibilità di aggiungere altre note è disponibile acquistando %@. Fai click sul pulsante “Acquista %@…” per aprire la pagina internet del negozio Apimac.";
+ */
 
 /* Add this feature message */
-"The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page." = "La possibilità di aggiungere altre note è disponibile acquistando %@. Fai click sul pulsante “Acquista %@…” per aprire la pagina internet del negozio Apimac.";
+"The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page." = "Con la versione non registrata di %@ si possono creare fino a %d note per ogni documento notepad. Puoi rimuovere questa limitazione acquistando la versione completa.";
+
+/* Create an unlimited number of notepad files */
+"Create an unlimited number of notepad files" = "Crea un numero illimitato di doumenti notepad";
+
+/* Create an unlimited number of notepad files message */
+"With the unregistered version of %@ you can create up to 2 notepad files per day. You can remove this limitation by upgrading to full version." = "Con la versione non registrata di %@ si possono creare fino a %d file notepad al giorno. Puoi rimuovere questa limitazione acquistando la versione completa.";
 
 /* Purchase button */
 "Purchase %@…" = "Acquista %@…";
@@ -62,6 +76,12 @@
 
 /* No updates available */
 "No updates available for %@." = "Nessun aggiornamento disponibile per %@.";
+
+/* You're up-to-date */
+"You're up-to-date." = "Sei già aggiornato.";
+
+/* This is currently the newest version available */
+"%@ is currently the newest version available." = "%@ è al momento la più recente versione disponibile.";
 
 /* Application is up to date */
 "Application is up to date." = "L'applicazione è aggiornata.";

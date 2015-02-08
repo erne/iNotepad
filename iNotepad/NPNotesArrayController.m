@@ -1068,14 +1068,15 @@ const NSInteger kBatchCount = 15;
         } else {
             
             if (![NPGlobalConstants regexValid:findString error:error]) {
-                if (error != NULL) {
-                    NSLog(@"Regex Error: %@", [*error localizedDescription]);
-                }
+//                if (error != NULL) {
+//                    NSLog(@"Regex Error: %@", [*error localizedDescription]);
+//                }
                 NSBeep();
                 return NO;
             }
             
             // search both the text and the title of the note
+            findString = [NSString stringWithFormat:@".*(%@).*", findString];
             filterPredicate = [NSPredicate predicateWithFormat:@"(trashFlag = NO AND (noteText MATCHES[cd] %@ OR noteName MATCHES[cd] %@)) OR (self IN %@)", findString, findString, self.notesToIncludeInFilter];
             
         }
@@ -1313,7 +1314,7 @@ const NSInteger kBatchCount = 15;
 {
     
     // ask for category removal only if not called from menu since menu uses different items for deleting and removing
-    [self attemptNotesDeletion:self.selectedObjects askForCategoryRemoval:![sender isKindOfClass:[NSMenuItem class]]];
+    [self attemptNotesDeletion:self.selectedObjects askForCategoryRemoval:YES]; //![sender isKindOfClass:[NSMenuItem class]]];
 
 }
 

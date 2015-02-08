@@ -49,6 +49,7 @@ NSString * const kGeneralPane = @"GeneralPane";
 NSString * const kUpdatesPane = @"UpdatesPane";
 NSString * const kRegistrationPane = @"RegistrationPane";
 NSString * const kTimesLaunched = @"MenuIDS";  // hide this info with fake name
+NSString * const kTimesCreated = @"ItemIDS";  // hide this info with fake name
 NSString * const kShowWelcomeKey = @"ShowWelcome";
 NSString * const kNumberPagesWhenPrinting = @"NumberPagesWhenPrinting";
 NSString * const kTopBottomPrintMargins = @"TopBottomPrintMargins";
@@ -96,6 +97,23 @@ NSString * const kLastUpdatesCheck = @"LastUpdatesCheck";
     }
 
     return YES;
+    
+}
+
++ (NSString *)guessRegex:(NSString *)regexString
+{
+    // somewhat primitive attempt to guess a valis regex pattern from a passed string
+    
+    // replace the pipe (logical or) character with a dot so it can be used as component separator
+    NSString *guessedRegex = [regexString stringByReplacingOccurrencesOfString:@"|" withString:@"."];
+    // build an array containing the components in the string which are separated by a punctuation character
+    NSArray *components = [guessedRegex componentsSeparatedByCharactersInSet:[NSCharacterSet punctuationCharacterSet]];
+    // remove the empty strings from the array
+    components = [components filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF != %@", @""]];
+    // build the string by joining the components with the pipe (logical or) character
+    guessedRegex = [components componentsJoinedByString:@"|"];
+
+    return guessedRegex;
     
 }
 
@@ -185,14 +203,57 @@ NSString * const kLastUpdatesCheck = @"LastUpdatesCheck";
     
 }
 
+static NPMessagePopoverController *_controller;
+
++ (NPMessagePopoverController *)messagePopoverController
+{
+    
+    @synchronized(self) {
+        return _controller;
+    }
+    
+    
+}
+
++ (void)setMessagePopoverController:(NPMessagePopoverController *)controller
+{
+    
+    @synchronized(self) {
+        _controller = controller;
+    }
+    
+    
+}
+
 + (void)showMessagePopover:(NSString *)message fromView:(NSView *)view inFrame:(NSRect)frame
 {
     
-    // init a message popover controller
-    NPMessagePopoverController *controller = [[NPMessagePopoverController alloc] init];
+    NPMessagePopoverController *controller = [self messagePopoverController];
     
+    if (!controller) {
+        controller = [[NPMessagePopoverController alloc] init];
+        [self setMessagePopoverController:controller];
+    }
+
+//    [self closeMessagePopover];
+//
+//    // init a new message popover controller
+//    NPMessagePopoverController *controller = [[NPMessagePopoverController alloc] init];
+//    [self setMessagePopoverController:controller];
+
     // ask it to do its job
     [controller showMessage:message fromView:view inFrame:frame];
+    
+}
+
++ (void)closeMessagePopover
+{
+
+    NPMessagePopoverController *controller = self.messagePopoverController;
+    
+    if (controller) {
+        [controller closePopover];
+    }
     
 }
 

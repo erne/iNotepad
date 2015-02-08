@@ -68,6 +68,9 @@
 
 // registration
 
+// unregistered feature warning
+- (void)unregisteredFeatureWarning:(unregisteredFeature)feature;
+
 /*!
  Flag to retrieve the registered status of the app.
  */
