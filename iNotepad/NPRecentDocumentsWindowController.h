@@ -11,7 +11,7 @@
 
 @class NPScopeBar;
 
-@interface NPRecentDocumentsWindowController : NSWindowController
+@interface NPRecentDocumentsWindowController : NSWindowController <NSWindowDelegate>
 
 /*!
  Public method to trigger the update of the recent files list.

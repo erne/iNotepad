@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="6254" systemVersion="14B25" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="7706" systemVersion="14D136" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="6254"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="7706"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NPMainWindowController">
@@ -259,7 +259,8 @@
                                                     <rect key="frame" x="0.0" y="0.0" width="113" height="801"/>
                                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                     <subviews>
-                                                        <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" selectionHighlightStyle="sourceList" columnReordering="NO" columnResizing="NO" emptySelection="NO" autosaveColumns="NO" rowHeight="20" rowSizeStyle="automatic" viewBased="YES" id="101144" userLabel="Categories Table View" customClass="NPTableView">
+                                                        <tableView appearanceType="vibrantLight" verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" selectionHighlightStyle="sourceList" columnReordering="NO" columnResizing="NO" emptySelection="NO" autosaveColumns="NO" rowHeight="20" rowSizeStyle="automatic" viewBased="YES" id="101144" userLabel="Categories Table View" customClass="NPTableView">
+                                                            <rect key="frame" x="0.0" y="0.0" width="150" height="0.0"/>
                                                             <autoresizingMask key="autoresizingMask"/>
                                                             <size key="intercellSpacing" width="3" height="2"/>
                                                             <color key="backgroundColor" name="_sourceListBackgroundColor" catalog="System" colorSpace="catalog"/>
@@ -369,14 +370,15 @@
                                         <subviews>
                                             <scrollView borderType="none" autohidesScrollers="YES" horizontalLineScroll="19" horizontalPageScroll="10" verticalLineScroll="19" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="101189" userLabel="Scroll View - Notes Table View">
                                                 <rect key="frame" x="0.0" y="0.0" width="279" height="800"/>
-                                                <clipView key="contentView" misplaced="YES" id="zmr-3j-8JY">
+                                                <clipView key="contentView" id="zmr-3j-8JY">
                                                     <rect key="frame" x="0.0" y="17" width="150" height="784"/>
                                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                     <subviews>
                                                         <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" alternatingRowBackgroundColors="YES" autosaveColumns="NO" rowSizeStyle="automatic" headerView="101192" viewBased="YES" id="101190" userLabel="Notes Table View" customClass="NPTableView">
+                                                            <rect key="frame" x="0.0" y="0.0" width="445" height="0.0"/>
                                                             <autoresizingMask key="autoresizingMask"/>
                                                             <size key="intercellSpacing" width="3" height="2"/>
-                                                            <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
+                                                            <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
                                                             <color key="gridColor" name="gridColor" catalog="System" colorSpace="catalog"/>
                                                             <tableColumns>
                                                                 <tableColumn identifier="noteTitle" width="150" minWidth="150" maxWidth="500" id="101194">
@@ -1055,9 +1057,9 @@
                     </toolbarItem>
                     <toolbarItem implicitItemIdentifier="90629C30-18C7-4D1E-9B67-EFD8688E551E" explicitItemIdentifier="com.apimac.inotepad.spellchecktool" label="Spelling" paletteLabel="Check Spelling" toolTip="Show Spelling Panel" image="TB_Spelling_Template" id="104020" customClass="NPControlToolBarItem">
                         <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                        <size key="maxSize" width="42" height="28"/>
                         <button key="view" verticalHuggingPriority="750" id="104021">
-                            <rect key="frame" x="23" y="14" width="42" height="25"/>
+                            <rect key="frame" x="23" y="14" width="42" height="28"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="TB_Spelling_Template" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="104022">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -1414,7 +1416,7 @@
         <image name="TB_Print_Template" width="22" height="18"/>
         <image name="TB_Ruler_Template" width="16" height="16"/>
         <image name="TB_Sidebar_Light_Template" width="20" height="15"/>
-        <image name="TB_Spelling_Template" width="32" height="22"/>
+        <image name="TB_Spelling_Template" width="28" height="16"/>
         <image name="Tags_Template" width="20" height="10"/>
         <image name="TurnAround" width="128" height="128"/>
     </resources>

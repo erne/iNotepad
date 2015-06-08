@@ -1210,7 +1210,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         note.selectedRange = selectedRange;
         // save right away
         if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
-            [self.managedObjectContext processPendingChanges];
             [self.managedObjectContext save:nil];
         }
         
@@ -2786,7 +2785,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 						}
 						
 						// the string to search - get it from database
-						sourceString = [self noteForRow:index].noteText;
+                        NPNote *note = [self noteForRow:index];
+						sourceString = note.noteText;
                         // get the length of the note text
 						textLength = [sourceString length];
                         // ask for a range that matches
@@ -2797,8 +2797,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                                          backwardSearch:backwardSearch];
 						
 						if (!NSEqualRanges(matchedRange, NSNotFoundRange)) {
-							//  well, some match found - let's select that row
-							self.notesController.selectionIndex = index;
+                            // well, some match found - let's select this note
+                            [self selectNotes:@[note] scrollingToSelection:YES];
 							if (turnAround) {
                                 // we've turned around, give visual feedback
 								[self.turnaroundView setFlipped:(backwardSearch ? YES : NO)];
@@ -3006,13 +3006,19 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     BOOL result = YES;
     
-    for (id editor in self.registeredEditors) {
+    // copy registered editors in an immutable array since the loop may want to discard editors from array
+    NSArray *registeredEditors = [NSArray arrayWithArray:self.registeredEditors];
+    for (id editor in registeredEditors) {
         // try to commit all our editors, likely the Note text
         if (!result) {
             // if one editor can't be committed, we're done
             break;
         }
-        result = [editor commitEditing];
+        if (editor == self.noteTextView) {
+            result = [self.noteTextView endEditing];
+        } else {
+            result = [editor commitEditing];    
+        }
     }
     
     if (result) {
@@ -3026,6 +3032,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     }
     
     return result;
+    
+}
+
+- (void)updateSyncEditing:(BOOL)sync
+{
+    
+    if (sync) {
+        [self objectDidBeginEditing:self.noteTextView];
+    } else {
+        [self objectDidEndEditing:self.noteTextView];
+    }
     
 }
 
@@ -3816,8 +3833,30 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (NSDictionary *)convertAttributes:(NSDictionary *)attributes
 {
     
+    NSDictionary *defaultAttributes = self.document.defaultStringAttributes;
+    NSMutableDictionary *newAttributes = [attributes mutableCopy];
+    
+    NSEnumerator *keyEnumerator = attributes.keyEnumerator;
+    id key;
+    while (key = [keyEnumerator nextObject]) {
+        if (key != NSAttachmentAttributeName) {
+            id defaultAttribute = defaultAttributes[key];
+            if (defaultAttribute) {
+                newAttributes[key] = defaultAttribute;
+            } else {
+                [newAttributes removeObjectForKey:key];
+            }
+        }
+    }
+    
+//    newAttributes[NSFontAttributeName] = defaultAttributes[NSFontAttributeName];
+//    newAttributes[NSForegroundColorAttributeName] = defaultAttributes[NSForegroundColorAttributeName];
+//    newAttributes[NSUnderlineStyleAttributeName] = defaultAttributes[NSUnderlineStyleAttributeName];
+//    newAttributes[NSBaselineOffsetAttributeName] = defaultAttributes[NSBaselineOffsetAttributeName];
+    
+    
 	// used by the changeAttributes method of NSTextView
-	return self.document.defaultStringAttributes;
+	return newAttributes;
 	
 }
 
@@ -3893,12 +3932,16 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)pageController:(NSPageController *)pageController didTransitionToObject:(id)object
 {
     
+    if (!(object && [self itemAvailable:object])) {
+        return;
+    }
+    
     // set this flag to tell the pageControllerDidEndLiveTransition event that there's some UI job to do
     self.swipeTransitionConfirmed = YES;
     
     if (self.swipeNavigating) {
         
-        [self.noteTextView setHidden:YES];
+//        [self.noteTextView setHidden:YES];
         
         self.navigationObject = object;
         
@@ -3935,7 +3978,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             
             if (!self.navigationObject || [self.navigationObject isEqualTo:[NSNull null]]) {
                 
-                self.notesController.selectionIndex = NSNotFound;
+//                self.notesController.selectionIndex = NSNotFound;
                 
             } else
                 // select here the wanted note, but defer scrolling the table to avoid blocking the animation
@@ -3949,7 +3992,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.01 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             
                 [self.notesController scrollToSelection];
-                [self.noteTextView.animator setHidden:NO];
+//                [self.noteTextView.animator setHidden:NO];
                 
             });
             
@@ -4324,6 +4367,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (IBAction)setDefaultStyle:(id)sender {
     
+//    // use this custom method to work around changeAttributes losing image info where present
+//    [self.noteTextView setSelectedTextAttributes:self.document.defaultStringAttributes];
+
 	// invoke the changeAttributes method of NSTextView which in turn will invoke our convertAttributes method
 	[self.noteTextView changeAttributes:self];
     

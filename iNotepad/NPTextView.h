@@ -54,6 +54,13 @@
  */
 @property (weak) id<NPTextViewDelegate> delegate;
 
+// editing support
+
+/*!
+ End any editing in progress, this implementation will accomplish it by giving up the first responder status.
+ */
+- (BOOL)endEditing;
+
 // image editing support
 
 /*!
@@ -113,6 +120,16 @@
  Utility method to set the attributed string of our text storage.
  */
 - (void)setAttributedString:(NSAttributedString *)attributedString;
+
+/*!
+ Utility method to set the style attributes in a range of text.
+ */
+- (void)setTextAttributes:(NSDictionary *)attributes inRange:(NSRange)range;
+
+/*!
+ Utility method to set the style attributes of our selected text.
+ */
+- (void)setSelectedTextAttributes:(NSDictionary *)attributes;
 
 /*!
  Edit the image located at the index passed as NSNumber in the represented object of the sender.

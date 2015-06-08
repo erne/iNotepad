@@ -638,11 +638,19 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // time to save our text selection range
     [self.noteTextView saveSelection];
-    
+
+    if (self.window.isMainWindow) {
+        // make sure our item is committed
+        [self.window makeFirstResponder:nil];
+        [self.window makeFirstResponder:self.noteTextView];
+    }
+
 }
 
 - (void)noteSelected:(id)note syncSelection:(BOOL)syncSelection
 {
+    
+//    [self updateSyncEditing:(self.noteItem == note) syncSelection:syncSelection];
     
     // handle text storage to sync with main window
     if (self.noteItem == note) {
@@ -846,8 +854,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (NSDictionary *)convertAttributes:(NSDictionary *)attributes
 {
     
+    NSDictionary *defaultAttributes = self.document.defaultStringAttributes;
+    NSMutableDictionary *newAttributes = [attributes mutableCopy];
+    
+    newAttributes[NSFontAttributeName] = defaultAttributes[NSFontAttributeName];
+    newAttributes[NSForegroundColorAttributeName] = defaultAttributes[NSForegroundColorAttributeName];
+
 	// used by the changeAttributes method of NSTextView
-	return self.document.defaultStringAttributes;
+	return newAttributes;
 	
 }
 
@@ -1275,7 +1289,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (IBAction)setDefaultStyle:(id)sender {
     
-	// invoke the changeAttributes method of NSTextView which in turn will invoke our convertAttributes method
+//    // use this custom method to work around changeAttributes losing image info where present
+//    [self.noteTextView setSelectedTextAttributes:self.document.defaultStringAttributes];
+
+    // invoke the changeAttributes method of NSTextView which in turn will invoke our convertAttributes method
 	[self.noteTextView changeAttributes:self];
     
 }

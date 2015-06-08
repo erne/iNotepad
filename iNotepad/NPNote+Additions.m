@@ -202,12 +202,18 @@ NSString *emptyNoteName = nil;
     
 	// remove the eventual token objects in title (strange that the scanner can't handle these)
 	noteTitle = [inTitle stringByReplacingOccurrencesOfString:@"\ufffc" withString:@""];
+    // check how many attachments were removed
+    NSInteger attachmentsRemoved = inTitle.length - noteTitle.length;
     
     // trim the string
     noteTitle = [noteTitle stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     
-    if (inTitle.length == 0) {
-        return emptyNoteName;
+    if (noteTitle.length == 0) {
+        if (attachmentsRemoved > 0) {
+            return attachmentsRemoved == 1 ? NSLocalizedString(@"Picture", @"PictureTitle") : NSLocalizedString(@"Pictures", @"PicturesTitle");
+        } else {
+            return emptyNoteName;
+        }
     }
     
 	// the scanner

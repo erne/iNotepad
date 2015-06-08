@@ -7,6 +7,7 @@
 //
 
 #import "NPTableView.h"
+#import "NPTableRowPasteboardItem.h"
 
 @implementation NPTableView
 
@@ -154,6 +155,25 @@
     if (currentValue != displayedValue) {
         // user canceled the edit but the diplayed value has not been correctly reverted to the object value
         tableCellView.textField.stringValue = currentValue;
+    }
+    
+}
+
+- (NSDragOperation)draggingSession:(NSDraggingSession *)session
+sourceOperationMaskForDraggingContext:(NSDraggingContext)context
+{
+    
+    switch (context) {
+        case NSDraggingContextOutsideApplication:
+            
+            return NSDragOperationCopy;
+            break;
+            
+            case NSDraggingContextWithinApplication:
+            default:
+            
+            return NSDragOperationAll;
+            break;
     }
     
 }

@@ -11,6 +11,7 @@
 #import "NPNotesArraySortDescriptor.h"
 #import "NPCategoriesArrayController.h"
 #import "NPProgressPanelController.h"
+#import "NPTableRowPasteboardItem.h"
 
 @interface NPNotesArrayController ()
 
@@ -432,9 +433,9 @@ const NSInteger kBatchCount = 15;
     
     if ([[theItem itemIdentifier] isEqualToString:kDeleteToolIdentifier]) {
         if (self.selectedObjects.count > 1) {
-            theItem.label = NSLocalizedString(@"Delete Notes", @"Delete Notes");
+            theItem.label = NSLocalizedString(@"Delete Notes Caption", @"Delete Notes Caption");
         } else {
-            theItem.label = NSLocalizedString(@"Delete Note", @"Delete Note");
+            theItem.label = NSLocalizedString(@"Delete Note Caption", @"Delete Note Caption");
         }
         // Tags toolbar item enabled only if lists not collapsed
         return [self canDelete];
@@ -1161,7 +1162,9 @@ const NSInteger kBatchCount = 15;
 	
 	if (progressPanel) {
 		// we have a progress panel to handle
-		[progressPanel setMessage:NSLocalizedString(@"Importing note:", @"Importing Note Message")];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [progressPanel setMessage:NSLocalizedString(@"Importing note:", @"Importing Note Message")];
+        });
 	}
     
     // init an array ready to hold the added note items
@@ -1182,17 +1185,19 @@ const NSInteger kBatchCount = 15;
                 count++;
                 if (progressPanel) {
                     // handle the progress panel
-                    double delta = (count * 100)/notesCount;
-                    if (delta > [progressPanel progressBarValue]) {
-                        [progressPanel setProgressBarValue:delta];
-                    }
-                    
-                    NSString *noteTitle = note.noteTitle;
-                    if (!noteTitle) {
-                        noteTitle = kEmptyNoteName;
-                    }
-                    
-                    [progressPanel setDetails:noteTitle];
+                    dispatch_async(dispatch_get_main_queue(), ^{
+                        double delta = (count * 100)/notesCount;
+                        if (delta > [progressPanel progressBarValue]) {
+                            [progressPanel setProgressBarValue:delta];
+                        }
+                        
+                        NSString *noteTitle = note.noteTitle;
+                        if (!noteTitle) {
+                            noteTitle = kEmptyNoteName;
+                        }
+                        
+                        [progressPanel setDetails:noteTitle];
+                    });
                     
                     if ([progressPanel stopped]) {
                         // user stopped the import, set count var to exit the add loop
@@ -1564,15 +1569,42 @@ const NSInteger kBatchCount = 15;
 	
 }
 
+- (NSArray *)imageComponentsForDragAtIndex:(NSUInteger)index
+{
+    NSImage *image;
+    NSDraggingImageComponent *imageComponent;
+    NSMutableArray *components = [NSMutableArray arrayWithCapacity:2];
+    
+    imageComponent = [NSDraggingImageComponent draggingImageComponentWithKey:NSDraggingImageComponentIconKey];
+    image = [NSImage imageNamed:@"Note"];
+    NSRect imageFrame = NSMakeRect(0, 0, image.size.width, image.size.height);
+    imageComponent.frame = imageFrame;
+    imageComponent.contents = image;
+    [components addObject:imageComponent];
+    
+    imageComponent = [NSDraggingImageComponent draggingImageComponentWithKey:NSDraggingImageComponentLabelKey];
+    NSPoint offset = NSZeroPoint;
+    image = [self.tableView dragImageForRowsWithIndexes:[NSIndexSet indexSetWithIndex:index]
+                                           tableColumns:@[self.tableView.tableColumns[0]]
+                                                  event:[NSApp currentEvent]
+                                                 offset:&offset];
+    imageComponent.frame = NSMakeRect(imageFrame.size.width + 5, (imageFrame.size.height - image.size.height) / 2, image.size.width, image.size.height);
+    imageComponent.contents = image;
+    [components addObject:imageComponent];
+    
+    return components;
+}
+
 // Returns a Boolean value that indicates whether a drag operation is allowed.
 - (BOOL)tableView:(NSTableView *)aTableView writeRowsWithIndexes:(NSIndexSet *)rowIndexes toPasteboard:(NSPasteboard *)pboard
 {
-	
+    
     // declare valid types for our drag
-	[pboard declareTypes:@[kRowIndexesDataType, NSFilesPromisePboardType] owner:nil];
+    [pboard declareTypes:@[kRowIndexesDataType, NSFilenamesPboardType] owner:nil];
     
 	// we drag the indexes for internal use and the file promises for external
 	NSData *data = [NSKeyedArchiver archivedDataWithRootObject:rowIndexes];
+    
 	[pboard setData:data forType:kRowIndexesDataType];
 	
 	[pboard setPropertyList:[NSArray arrayWithObject:[[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey]]

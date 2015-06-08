@@ -73,6 +73,12 @@
 /* Empty Note Title */
 "Empty note" = "Nota vuota";
 
+/* PictureTitle */
+"Picture" = "Immagine";
+
+/* PicturesTitle */
+"Pictures" = "Immagini";
+
 /* Deleted Note Token */
 " (deleted)" = " (eliminata)";
 
@@ -90,6 +96,12 @@
 
 /* Delete Notes Undo */
 "Delete Notes" = "elimina note";
+
+/* Delete Note Caption */
+"Delete Note Caption" = "Elimina nota";
+
+/* Delete Notes Caption */
+"Delete Notes Caption" = "Elimina note";
 
 /* Delete Note in Window Message */
 "Do you want to delete the note contained in this window?" = "Vuoi eliminare la nota contenuta in questa finestra?";

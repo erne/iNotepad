@@ -35,7 +35,7 @@ Boolean GetMetadataForFile(void *thisInterface, CFMutableDictionaryRef attribute
     @autoreleasepool {
         NSError * __autoreleasing error = nil;
         
-        if ([(__bridge NSString *)contentTypeUTI isEqualToString:@"YOUR_STORE_FILE_UTI"]) {
+        if ([(__bridge NSString *)contentTypeUTI isEqualToString:@"com.apimac.inotepad.inotepadfile"]) {
             // import from store file metadata
             
             // Create the URL, then attempt to get the meta-data from the store

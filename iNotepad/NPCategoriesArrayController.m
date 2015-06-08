@@ -16,6 +16,7 @@
 #import "NPControllerObjectProxy.h"
 #import "NSFileManager+Additions.h"
 #import "NPAddCategoryPopoverViewController.h"
+#import "NPTableRowPasteboardItem.h"
 
 @interface NPCategoriesArrayController ()
 
@@ -413,10 +414,10 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
                 if ([self.managedObjectContext hasChanges]) {
                     [self.managedObjectContext processPendingChanges];
                     if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
-                        if (![self.managedObjectContext save:&error]) {
-                            NSLog(@"save failed in categories controller: %@\n%@", error.localizedDescription, error.localizedFailureReason);
-                            
-                        }
+                            if (![self.managedObjectContext save:&error]) {
+                                NSLog(@"save failed in categories controller: %@\n%@", error.localizedDescription, error.localizedFailureReason);
+                                
+                            }
                     }
                     // we're done
                     break;
@@ -1296,9 +1297,10 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
             }
         } else {
             // source is our own document
-            if ([self.selectionIndexes containsIndex:row]
-                || [self isCalculatedCategoryAtIndex:row]) {
-                // can't drop on a currently selected or any calculated category if source is our own document
+            if ([self isCalculatedCategoryAtIndex:row]
+//                || ([self.selectionIndexes containsIndex:row] && self.searchScope != searchScopeAll)
+                || row >= aTableView.numberOfRows) {
+                // accept drop on a currently selected but not on any calculated category if source is our own document
                 acceptDrop = NO;
             }
         }
@@ -1402,7 +1404,10 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     
 }
 
-- (BOOL)tableView:(NSTableView *)aTableView acceptDrop:(id < NSDraggingInfo >)info row:(NSInteger)row dropOperation:(NSTableViewDropOperation)operation
+- (BOOL)tableView:(NSTableView *)aTableView
+       acceptDrop:(id<NSDraggingInfo>)info
+              row:(NSInteger)row
+    dropOperation:(NSTableViewDropOperation)operation
 {
     
     // get the data for the row index type
@@ -1500,7 +1505,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 
         // assign the undo title
         [self.managedObjectContext.undoManager setActionName:actionName];
-
+        
         // we're done
 		return YES;
 		
@@ -1550,10 +1555,10 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 // Returns a Boolean value that indicates whether a drag operation is allowed.
 - (BOOL)tableView:(NSTableView *)aTableView writeRowsWithIndexes:(NSIndexSet *)rowIndexes toPasteboard:(NSPasteboard *)pboard
 {
-	
-    // declare valid types for our drag
-	[pboard declareTypes:@[kRowIndexesDataType, NSFilesPromisePboardType, NSStringPboardType] owner:nil];
     
+    // declare valid types for our drag
+    [pboard declareTypes:@[kRowIndexesDataType, NSFilesPromisePboardType, NSStringPboardType] owner:nil];
+
 	// we drag the indexes for internal use and the file promises for external
 	NSData *data = [NSKeyedArchiver archivedDataWithRootObject:rowIndexes];
 	[pboard setData:data forType:kRowIndexesDataType];

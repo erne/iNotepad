@@ -1158,8 +1158,10 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	
 	if (progressPanel) {
 		// we have a progress panel to handle
-		//[progressPanel setWindowTitle:NSLocalizedString(@"Import", @"Import")];
-		[progressPanel setMessage:NSLocalizedString(@"Adding note:", @"Adding Note Message")];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            //[progressPanel setWindowTitle:NSLocalizedString(@"Import", @"Import")];
+            [progressPanel setMessage:NSLocalizedString(@"Adding note:", @"Adding Note Message")];
+        });
 	}
 	
     //#ifndef XSTORE
@@ -1193,17 +1195,19 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                 count++;
                 if (progressPanel) {
                     // handle the progress panel
-                    double delta = (count * 100)/notesCount;
-                    if (delta > [progressPanel progressBarValue]) {
-                        [progressPanel setProgressBarValue:delta];
-                    }
-                    
-                    NSString *noteTitle = note.noteTitle;
-                    if (!noteTitle) {
-                        noteTitle = kEmptyNoteName;
-                    }
-
-                    [progressPanel setDetails:noteTitle];
+                    dispatch_async(dispatch_get_main_queue(), ^{
+                        double delta = (count * 100)/notesCount;
+                        if (delta > [progressPanel progressBarValue]) {
+                            [progressPanel setProgressBarValue:delta];
+                        }
+                        
+                        NSString *noteTitle = note.noteTitle;
+                        if (!noteTitle) {
+                            noteTitle = kEmptyNoteName;
+                        }
+                        
+                        [progressPanel setDetails:noteTitle];
+                    });
                     
                     if ([progressPanel stopped]) {
                         // user stopped the import, set count var to exit the add loop
@@ -1303,6 +1307,17 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
         // Retrieve whether a directory. From NSURLIsDirectoryKey
         NSNumber *isDirectory;
         [noteURL getResourceValue:&isDirectory forKey:NSURLIsDirectoryKey error:NULL];
+        
+        if (isDirectory.boolValue) {
+            // check if it's a package
+            NSNumber *isPackage;
+            [noteURL getResourceValue:&isPackage forKey:NSURLIsPackageKey error:NULL];
+            if (isPackage.boolValue) {
+                // it's a package so treat it as a file
+                isDirectory = @(NO);
+            }
+            
+        }
 
         if (isDirectory.boolValue) {
             
@@ -1558,10 +1573,12 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	
 	if (progressPanel) {
 		// we have a progress panel to handle
-		[progressPanel setWindowTitle:NSLocalizedString(@"Import", @"Import Window Title")];
-		// show the barber pole while reading the files
-		[progressPanel setProgressBarValue:-1];
-		[progressPanel setMessage:NSLocalizedString(@"Importing file:", @"Importing File Message")];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [progressPanel setWindowTitle:NSLocalizedString(@"Import", @"Import Window Title")];
+            // show the barber pole while reading the files
+            [progressPanel setProgressBarValue:-1];
+            [progressPanel setMessage:NSLocalizedString(@"Importing file:", @"Importing File Message")];
+        });
 	}
     
 	// vars needed to handle the progress panel
@@ -1600,17 +1617,21 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                     count++;
                     if (progressPanel) {
                         // handle the progress panel
-                        double delta = (count * 100)/URLsCount;
-                        if (delta > [progressPanel progressBarValue]) {
-                            [progressPanel setProgressBarValue:delta];
-                        }
+                        dispatch_async(dispatch_get_main_queue(), ^{
+                            double delta = (count * 100)/URLsCount;
+                            if (delta > [progressPanel progressBarValue]) {
+                                [progressPanel setProgressBarValue:delta];
+                            }
+                            
+                            [progressPanel setDetails:[[noteURL path] lastPathComponent]];
+                        });
                         
-                        [progressPanel setDetails:[[noteURL path] lastPathComponent]];
                         if ([progressPanel stopped]) {
                             // user stopped the import
                             //					NSLog(@"Stop executed");
                             break;
                         }
+                        
                     }
                     
                     // get the note info into a dictionary
@@ -1846,7 +1867,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
         if (boolResult.boolValue) {
             
 			// get a name for the file
-			noteName = note.noteTitle;
+			noteName = [[note.noteTitle stringByReplacingOccurrencesOfString:@":" withString:@"-"] stringByReplacingOccurrencesOfString:@"/" withString:@"-"];
 			if (ext) {
 				// add the extension if we got one
 				noteName = [noteName stringByAppendingPathExtension:ext];
@@ -1974,13 +1995,15 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     
 	if (progressPanel) {
 		// we have a progress panel to handle
-		[progressPanel setWindowTitle:NSLocalizedString(@"Export", @"Export Window Title")];
-		[progressPanel setMessage:NSLocalizedString(@"Exporting to file:", @"Exporting to File Message")];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [progressPanel setWindowTitle:NSLocalizedString(@"Export", @"Export Window Title")];
+            [progressPanel setMessage:NSLocalizedString(@"Exporting to file:", @"Exporting to File Message")];
+        });
 	}
 	
 	// vars needed to handle the progress panel
 	NSUInteger notesCount = [notesToExport count];
-	NSUInteger count = 1;
+	__block NSUInteger count = 1;
 	
 	for (NPNote *note in notesToExport) {
 		
@@ -1993,12 +2016,15 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 			// export succeeded
 			if (progressPanel) {
 				// handle the progress panel
-				double delta = (count++*100)/notesCount;
-				if (delta > [progressPanel progressBarValue]) {
-					// progress bar needs update
-					[progressPanel setProgressBarValue:delta];
-				}
-				[progressPanel setDetails:noteName];
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    double delta = (count++*100)/notesCount;
+                    if (delta > [progressPanel progressBarValue]) {
+                        // progress bar needs update
+                        [progressPanel setProgressBarValue:delta];
+                    }
+                    [progressPanel setDetails:noteName];
+                });
+                
 				if ([progressPanel stopped]) {
 					// user stopped the export
 					//					NSLog(@"Stop executed");

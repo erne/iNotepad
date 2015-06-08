@@ -590,11 +590,25 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
                     
                 } else {
                     // no place on disk yet, configure this one
-                    [self configurePersistentStoreCoordinatorForURL:newStoreURL
-                                                             ofType:NSSQLiteStoreType
-                                                 modelConfiguration:nil
-                                                       storeOptions:nil
-                                                              error:&error];
+                    [self saveToURL:url
+                             ofType:self.fileType //@"com.apimac.inotepad.inotepadfile"
+                   forSaveOperation:NSSaveAsOperation
+                  completionHandler:^(NSError *errorOrNil) {
+                      if (errorOrNil) {
+                          NSLog(@"Error moving url %@, %@",newStoreURL, errorOrNil.localizedDescription);
+                      };
+                  }];
+
+                    //                    [self writeSafelyToURL:newStoreURL
+//                                    ofType:NSSQLiteStoreType
+//                          forSaveOperation:NSSaveAsOperation
+//                                     error:&error];
+
+//                    [self configurePersistentStoreCoordinatorForURL:newStoreURL
+//                                                             ofType:NSSQLiteStoreType
+//                                                 modelConfiguration:nil
+//                                                       storeOptions:nil
+//                                                              error:&error];
                 }
             }
             
@@ -621,6 +635,5 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
     }];
     
 }
-
 
 @end

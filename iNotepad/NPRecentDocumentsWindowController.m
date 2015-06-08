@@ -191,6 +191,9 @@
 - (void)windowWillClose:(NSNotification *)notification
 {
     
+    // remove observation while closed
+    [[[NSWorkspace sharedWorkspace] notificationCenter] removeObserver:self];
+
     [self.delegate controllerWillCloseWindow:self];
     
 }

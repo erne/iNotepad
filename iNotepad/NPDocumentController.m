@@ -810,6 +810,13 @@ NSString * const kApplicationFolderName = @"iNotepad";
         
     }
     
+    if (controller == self.recentDocumentsWindowController) {
+        
+        self.recentDocumentsWindowController = nil;
+        return;
+        
+    }
+    
     if (controller == self.preferencesWindowController) {
         
         self.preferencesWindowController = nil;
@@ -893,8 +900,6 @@ NSString * const kApplicationFolderName = @"iNotepad";
         // init the welcome controller
         self.recentDocumentsWindowController = [[NPRecentDocumentsWindowController alloc] init];
         self.recentDocumentsWindowController.delegate = self;
-    } else {
-        [self.recentDocumentsWindowController updateRecentsList];
     }
     
     [self.recentDocumentsWindowController showWindow:self];

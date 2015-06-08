@@ -134,6 +134,37 @@
     
 }
 
+- (void)setTextAttributes:(NSDictionary *)attributes inRange:(NSRange)range
+{
+    
+    NSTextStorage *textStorage = self.textStorage;
+
+    if (NSMaxRange(range) > textStorage.length) {
+        return;
+    }
+    
+    if ([self shouldChangeTextInRange:range replacementString:nil]) {
+        [textStorage enumerateAttributesInRange:range
+                                        options:0
+                                     usingBlock:^(NSDictionary *attrs, NSRange range, BOOL *stop) {
+                                         NSMutableDictionary *newAttributes = [attrs mutableCopy];
+                                         newAttributes[NSFontAttributeName] = attributes[NSFontAttributeName];
+                                         newAttributes[NSForegroundColorAttributeName] = attributes[NSForegroundColorAttributeName];
+                                         [textStorage setAttributes:newAttributes range:range];
+                                     }];
+        [self didChangeText];
+    }
+
+    
+}
+
+- (void)setSelectedTextAttributes:(NSDictionary *)attributes
+{
+    
+    [self setTextAttributes:attributes inRange:self.selectedRange];
+
+}
+
 #pragma mark - Menu validation
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem
@@ -185,20 +216,42 @@
         
     }
     
-    return [super validateToolbarItem:theItem];
+    return theItem.isEnabled;
     
 }
 
 #pragma mark - Editing support
 
+- (BOOL)endEditing
+{
+ 
+    // the sanctioned way to give up editing in a view seems to give up it's first responder status
+    NSWindow *window = self.window;
+    if ([window firstResponder] == self) {
+        if ([window makeFirstResponder:nil]) {
+ 
+            [window makeFirstResponder:self];
+ 
+        } else {
+            
+            return NO;
+            
+        }
+        
+    }
+
+    return YES;
+    
+}
+
 - (BOOL)commitEditing
 {
     
     if ([self.delegate commitTextViewEditing:self]) {
-        // the delegate did commit changes, tell it that editing has ended
+        // the delegate did commit changes
+        // tell it to the delegate
         [(id)self.delegate objectDidEndEditing:self];
-        
-        return YES;
+         return YES;
         
     }
     
@@ -736,5 +789,12 @@
 	return namesArray;
 	
 }
+
+//- (void)updateDraggingItemsForDrag:(id<NSDraggingInfo>)sender
+//{
+//    
+////    [super updateDraggingItemsForDrag:sender];
+//    
+//}
 
 @end
