@@ -76,7 +76,6 @@
 		105006041912AF2C009CCBFE /* NPAboutPanelController.m in Sources */ = {isa = PBXBuildFile; fileRef = 107797781823C7D20031920C /* NPAboutPanelController.m */; };
 		105006051912AF2C009CCBFE /* NPRTFDataToAttributedStringTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CAAF7416C900AB00C505FD /* NPRTFDataToAttributedStringTransformer.m */; };
 		105006061912AF2C009CCBFE /* NPDocumentController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CAAF7716C904F500C505FD /* NPDocumentController.m */; };
-		105006071912AF2C009CCBFE /* kCheckPreferences.m in Sources */ = {isa = PBXBuildFile; fileRef = 105005C11912616C009CCBFE /* kCheckPreferences.m */; };
 		105006081912AF2C009CCBFE /* NPCategoriesArrayController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D4893116DA31F300CB5EEA /* NPCategoriesArrayController.m */; };
 		105006091912AF2C009CCBFE /* NPCategoriesArraySortDescriptor.m in Sources */ = {isa = PBXBuildFile; fileRef = 10572BF216DA641500DD34CF /* NPCategoriesArraySortDescriptor.m */; };
 		1050060A1912AF2C009CCBFE /* NPTableView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CAF58416DB691200F8D7BF /* NPTableView.m */; };
@@ -220,6 +219,8 @@
 		10A6A3F319058E6A00747DE7 /* PrintPanelAccessory.strings in Resources */ = {isa = PBXBuildFile; fileRef = 10A6A3F519058E6A00747DE7 /* PrintPanelAccessory.strings */; };
 		10A751161709DE15004A00BA /* NSWindow+Additions.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A751151709DE15004A00BA /* NSWindow+Additions.m */; };
 		10A751191709E316004A00BA /* NPNotesArraySortDescriptor.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A751181709E316004A00BA /* NPNotesArraySortDescriptor.m */; };
+		10B89B1C1B64CFBB0048ACB2 /* NPRecentsWindowOpenOtherBoolToStringValueTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10862FBE1A222FBC00D90003 /* NPRecentsWindowOpenOtherBoolToStringValueTransformer.m */; };
+		10B89B1D1B64D1200048ACB2 /* NPCategoriesScrollView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A1C50519F403F200CF0A23 /* NPCategoriesScrollView.m */; };
 		10BAAFBD17C9EC9800C84E6C /* Model4to5.xcmappingmodel in Sources */ = {isa = PBXBuildFile; fileRef = 10BAAFBC17C9EC9800C84E6C /* Model4to5.xcmappingmodel */; };
 		10BAAFC617CA418A00C84E6C /* NPFetchedNotesCategory.m in Sources */ = {isa = PBXBuildFile; fileRef = 10BAAFC517CA418A00C84E6C /* NPFetchedNotesCategory.m */; };
 		10BB84081839222200F72D29 /* NPControllerObjectProxy.m in Sources */ = {isa = PBXBuildFile; fileRef = 10BB84071839222200F72D29 /* NPControllerObjectProxy.m */; };
@@ -1237,6 +1238,16 @@
 				CLASSPREFIX = NP;
 				LastUpgradeCheck = 0510;
 				ORGANIZATIONNAME = "Ernesto Giannotta";
+				TargetAttributes = {
+					105005F81912AF2C009CCBFE = {
+						DevelopmentTeam = C3HLT7SVE4;
+						SystemCapabilities = {
+							com.apple.iCloud = {
+								enabled = 1;
+							};
+						};
+					};
+				};
 			};
 			buildConfigurationList = 10CAAF0316C7FDED00C505FD /* Build configuration list for PBXProject "iNotepad" */;
 			compatibilityVersion = "Xcode 3.2";
@@ -1393,6 +1404,7 @@
 				105005FA1912AF2C009CCBFE /* main.m in Sources */,
 				105005FB1912AF2C009CCBFE /* NPDocument.m in Sources */,
 				1070D14D199B6E5800C1A6E4 /* NPNotesListHeaderValueTransformer.m in Sources */,
+				10B89B1C1B64CFBB0048ACB2 /* NPRecentsWindowOpenOtherBoolToStringValueTransformer.m in Sources */,
 				105005FC1912AF2C009CCBFE /* EncodingManager.m in Sources */,
 				105005FD1912AF2C009CCBFE /* NPNote+Additions.m in Sources */,
 				105005FE1912AF2C009CCBFE /* NPCategory.m in Sources */,
@@ -1405,7 +1417,6 @@
 				105006041912AF2C009CCBFE /* NPAboutPanelController.m in Sources */,
 				105006051912AF2C009CCBFE /* NPRTFDataToAttributedStringTransformer.m in Sources */,
 				105006061912AF2C009CCBFE /* NPDocumentController.m in Sources */,
-				105006071912AF2C009CCBFE /* kCheckPreferences.m in Sources */,
 				105006081912AF2C009CCBFE /* NPCategoriesArrayController.m in Sources */,
 				105006091912AF2C009CCBFE /* NPCategoriesArraySortDescriptor.m in Sources */,
 				10429A75193B3E55004E6E0F /* NPMouseDownActionControlToolBarItem.m in Sources */,
@@ -1437,6 +1448,7 @@
 				105006221912AF2C009CCBFE /* NPMessageWindowController.m in Sources */,
 				105006231912AF2C009CCBFE /* NSAlert+Blocks.m in Sources */,
 				105006261912AF2C009CCBFE /* NPPasswordController.m in Sources */,
+				10B89B1D1B64D1200048ACB2 /* NPCategoriesScrollView.m in Sources */,
 				105006271912AF2C009CCBFE /* iNotepad.xcdatamodeld in Sources */,
 				105006281912AF2C009CCBFE /* NPNote.m in Sources */,
 				105006291912AF2C009CCBFE /* NSView+Additions.m in Sources */,
@@ -1806,6 +1818,8 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_X86_VECTOR_INSTRUCTIONS = default;
 				CODE_SIGN_ENTITLEMENTS = iNotepad/iNotepad.entitlements;
+				CODE_SIGN_IDENTITY = "Mac Developer";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
@@ -1826,6 +1840,8 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_X86_VECTOR_INSTRUCTIONS = default;
 				CODE_SIGN_ENTITLEMENTS = iNotepad/iNotepad.entitlements;
+				CODE_SIGN_IDENTITY = "Mac Developer";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
 				GCC_OPTIMIZATION_LEVEL = fast;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;

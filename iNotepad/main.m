@@ -15,17 +15,17 @@
 int main(int argc, char *argv[])
 {
  
-//#ifdef XSTORE
-//    
-//#ifdef VERIFY_RECEIPT
-//
-//    @autoreleasepool {
-//        return RVNValidateAndRunApplication(argc, argv);
-//    }
-//
-//#endif /* VERIFY_RECEIPT */
-//	
-//#endif /* XSTORE */
+#ifdef XSTORE
+    
+#ifdef VERIFY_RECEIPT
+
+    @autoreleasepool {
+        return RVNValidateAndRunApplication(argc, argv);
+    }
+
+#endif /* VERIFY_RECEIPT */
+	
+#endif /* XSTORE */
 
     return NSApplicationMain(argc, (const char **)argv);
     

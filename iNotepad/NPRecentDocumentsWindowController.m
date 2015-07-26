@@ -182,7 +182,9 @@
 {
     
     // something changed, refresh the list
-    [self updateRecentsList];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self updateRecentsList];
+    });
     
 }
 

@@ -1305,12 +1305,12 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
         // URL approach
         
         // Retrieve whether a directory. From NSURLIsDirectoryKey
-        NSNumber *isDirectory;
+        NSNumber * __autoreleasing isDirectory = @(NO);
         [noteURL getResourceValue:&isDirectory forKey:NSURLIsDirectoryKey error:NULL];
         
         if (isDirectory.boolValue) {
             // check if it's a package
-            NSNumber *isPackage;
+            NSNumber * __autoreleasing isPackage = @(NO);
             [noteURL getResourceValue:&isPackage forKey:NSURLIsPackageKey error:NULL];
             if (isPackage.boolValue) {
                 // it's a package so treat it as a file
@@ -1336,6 +1336,31 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                                 error:nil];
                 
                 if (boolResult.boolValue) {
+                    // check if it's a package
+                    NSNumber * __autoreleasing isPackage = @(NO);
+                    [URL getResourceValue:&isPackage forKey:NSURLIsPackageKey error:NULL];
+                    
+                    if (isPackage.boolValue) {
+                        // it's a package so treat it as a file
+                        boolResult = @(NO);
+                    }
+                    
+                } else {
+
+                    NSString * __autoreleasing stringResult = nil;
+                    
+                    // filter out not regular files
+                    [URL getResourceValue:&stringResult
+                                   forKey:NSURLFileResourceTypeKey
+                                    error:nil];
+                    
+                    if (stringResult != NSURLFileResourceTypeRegular) {
+                        boolResult = @(YES);
+                    }
+                    
+                }
+
+                if (boolResult.boolValue) {
                     continue;
                 }
                 
@@ -1348,16 +1373,16 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                     continue;
                 }
                 
-                NSString * __autoreleasing stringResult = nil;
-                
-                // filter out not regular files
-                [URL getResourceValue:&stringResult
-                               forKey:NSURLFileResourceTypeKey
-                                error:nil];
-                
-                if (stringResult != NSURLFileResourceTypeRegular) {
-                    continue;
-                }
+//                NSString * __autoreleasing stringResult = nil;
+//                
+//                // filter out not regular files
+//                [URL getResourceValue:&stringResult
+//                               forKey:NSURLFileResourceTypeKey
+//                                error:nil];
+//                
+//                if (stringResult != NSURLFileResourceTypeRegular) {
+//                    continue;
+//                }
                 
                 // at last add the file to the array to process
                 [flattenedURLS addObject:URL];
