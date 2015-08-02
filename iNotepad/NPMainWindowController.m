@@ -3465,47 +3465,16 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // we're done
         return;
 	}
- 
-//    if ([[item itemIdentifier] isEqualToString:kTextSizeToolIdentifier]) {
-//        // it's the Text size tool, set up its menu appropriately
-//        NSMenu *textSizeMenu = [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Text Size", @"Text Size Title")];
-//        
-//        NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Bigger", @"Bigger Size Title")
-//                                                      action:@selector(modifyFont:)
-//                                               keyEquivalent:@""];
-//        [menuItem setTag:3];
-//        [menuItem setTarget:[NSFontManager sharedFontManager]];
-//        
-//        [textSizeMenu addItem:menuItem];
-//        
-//        menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Smaller", @"Smaller Size Title")
-//                                          action:@selector(modifyFont:)
-//                                   keyEquivalent:@""];
-//        [menuItem setTag:4];
-//        [menuItem setTarget:[NSFontManager sharedFontManager]];
-//        
-//        [textSizeMenu addItem:menuItem];
-//        
-//        menuItem = [[NSMenuItem alloc] initWithTitle:[textSizeMenu title]
-//                                          action:NULL
-//                                   keyEquivalent:@""];
-//        
-//        [menuItem setSubmenu:textSizeMenu];
-//        
-//        [item setMenuFormRepresentation:menuItem];
-//        
-//        // we're done
-//        return;
-//    }
-
-//	if ([[item itemIdentifier] isEqualToString:kShareToolIdentifier]) {
-//        // it's the Share tool, update its menu appropriately
-//        item.menuFormRepresentation setSubmenu:<#(NSMenu *)#>
-//        [self setLockImage:self.document.requirePassword forToolbarItem:item];
-//        // we're done
-//        return;
-//	}
 	
+}
+
+- (NSToolbarItem *)toolbar:(NSToolbar *)toolbar
+     itemForItemIdentifier:(NSString *)itemIdentifier
+ willBeInsertedIntoToolbar:(BOOL)flag
+{
+    
+    
+    
 }
 
 #pragma mark - Split View delegate

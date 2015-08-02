@@ -75,10 +75,10 @@
 @end
 
 
-#ifndef XSTORE
+//#ifndef XSTORE
 static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_CHANGED";
-static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED";
-#endif // !XSTORE
+//static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED";
+//#endif // !XSTORE
 
 @implementation NPPreferencesWindowController
 
@@ -89,7 +89,7 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
 	NSMutableDictionary *defaults = [NSMutableDictionary dictionary];
 	
 	// store an initial value for selected pane identifier
-	[defaults setObject:@"GeneralPane" forKey:kSelectedPaneKey];
+	[defaults setObject:kGeneralPane forKey:kSelectedPaneKey];
     
 	// register the value
 	[[NSUserDefaults standardUserDefaults] registerDefaults:defaults];
@@ -111,13 +111,12 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
     if (self) {
         // Initialization code here.
         
-#ifndef XSTORE
-        
+//        [self addObserver:self
+//               forKeyPath:@"registrationTabIndex"
+//                  options:NSKeyValueObservingOptionNew
+//                  context:KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED];
+
         NPDocumentController *documentController = [self documentController];
-        [self addObserver:self
-               forKeyPath:@"registrationTabIndex"
-                  options:NSKeyValueObservingOptionNew
-                  context:KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED];
         
         self.registrationTabIndex = documentController.isCool;
         
@@ -125,6 +124,8 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
                              forKeyPath:@"isCool"
                                 options:NSKeyValueObservingOptionNew
                                 context:KVO_CONTEXT_IS_COOL_CHANGED];
+        
+#ifndef XSTORE
         
         [[NSNotificationCenter defaultCenter] addObserver:self
                                                  selector:@selector(versionCheckDidRun:)
@@ -201,13 +202,13 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
 - (void)dealloc
 {
     
-#ifndef XSTORE
-    
     // remove observations
-    [self removeObserver:self forKeyPath:@"registrationTabIndex"];
+//    [self removeObserver:self forKeyPath:@"registrationTabIndex"];
     
     id documentController = [NSDocumentController sharedDocumentController];
     [documentController removeObserver:self forKeyPath:@"isCool"];
+    
+#ifndef XSTORE
     
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     
@@ -259,12 +260,21 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
 	[[[self window] toolbar] removeItemAtIndex:1];
 	[[[self window] toolbar] removeItemAtIndex:1];
 	
-	// only 1 pane in dictionary
-	self.panesDictionary = @{@"GeneralPane": self.generalPane};
+	// 2 panes in dictionary
+	self.panesDictionary = @{kGeneralPane: self.generalPane,
+                             kAppStorePane: self.appStorePane};
+    
+    // the store needs to be checked for availability and price
+    self.registrationTabIndex = 2;
+    self.transactionStatusLabelText = NSLocalizedString(@"Waiting for the App Store…", @"Waiting for the App Store");
+    [[NPStoreKitManager sharedInstance] checkAvailableProducts:self];
     
 #else
 	
-	// 3 panes in dictionary
+    // MacStore will not allow in app purchase
+    [[[self window] toolbar] removeItemAtIndex:3];
+
+    // 3 panes in dictionary
 	self.panesDictionary = @{kGeneralPane: self.generalPane,
                              kUpdatesPane: self.updatesPane,
                              kRegistrationPane: self.registrationPane};
@@ -297,6 +307,19 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
     // the selected prefs pane
 	[self selectPane:[userDefaults stringForKey:kSelectedPaneKey]];
 
+}
+
++ (NSSet *)keyPathsForValuesAffectingValueForKey:(NSString *)key
+{
+    
+    NSPredicate *predicate = [NSPredicate predicateWithFormat:@"SELF IN %@", @[@"registrationButtonEnabled", @"registrationButtonTitle", @"registrationButtonTip", @"animateActivity"]];
+    
+    if ([predicate evaluateWithObject:key]) {
+        return [NSSet setWithObjects:@"registrationTabIndex", nil];
+    }
+    
+    return [super keyPathsForValuesAffectingValueForKey:key];
+    
 }
 
 #pragma mark - public methods
@@ -534,6 +557,58 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
 	
 }
 
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
+{
+    
+    NSInteger intChange = [change[NSKeyValueChangeNewKey] integerValue];
+    
+//    if (context == KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED) {
+    
+        //        [self willChangeValueForKey:@"registrationButtonEnabled"];
+        //        [self didChangeValueForKey:@"registrationButtonEnabled"];
+        
+        //        if (intChange == 0) {
+        //
+        ////            self.registrationButtonTitle = NSLocalizedString(@"Register", @"Register");
+        ////            self.registrationButtonEnabled = self.registrationButtonEnabled = (self.nameTextField.stringValue.length > 0) && (self.codeTextField.stringValue.length >= 13);
+        //
+        //        } else {
+        //
+        //            self.registrationButtonTitle = NSLocalizedString(@"Unregister This Copy", @"Unregister This Copy");
+        //            self.re @"Remove the registration license"
+        //            self.registrationButtonEnabled = YES;
+        //
+        //        }
+        
+//    } else
+    
+    if (context == KVO_CONTEXT_IS_COOL_CHANGED) {
+        
+        self.registrationTabIndex = intChange;
+        
+    }
+    
+}
+
+- (IBAction)buy:(id)sender {
+    
+#ifndef XSTORE
+    
+    NPDocumentController *documentController = [self documentController];
+    
+    // make a dummy object
+    NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:2];
+    [documentController openURL:messenger];
+    
+#else
+    
+    self.window.hidesOnDeactivate = NO;
+    self.registrationTabIndex = 2;
+    [[NPStoreKitManager sharedInstance] purchaseProduct:self.product withDelegate:self];
+    
+#endif
+}
+
 #ifndef XSTORE
 
 - (void)versionCheckDidRun:(NSNotification *)aNotification
@@ -626,49 +701,6 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
     
 }
 
-- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
-{
-    
-    NSInteger intChange = [change[NSKeyValueChangeNewKey] integerValue];
-    
-    if (context == KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED) {
-        
-//        [self willChangeValueForKey:@"registrationButtonEnabled"];
-//        [self didChangeValueForKey:@"registrationButtonEnabled"];
-        
-//        if (intChange == 0) {
-//            
-////            self.registrationButtonTitle = NSLocalizedString(@"Register", @"Register");
-////            self.registrationButtonEnabled = self.registrationButtonEnabled = (self.nameTextField.stringValue.length > 0) && (self.codeTextField.stringValue.length >= 13);
-//            
-//        } else {
-//            
-//            self.registrationButtonTitle = NSLocalizedString(@"Unregister This Copy", @"Unregister This Copy");
-//            self.re @"Remove the registration license"
-//            self.registrationButtonEnabled = YES;
-//            
-//        }
-        
-    } else if (context == KVO_CONTEXT_IS_COOL_CHANGED) {
-        
-        self.registrationTabIndex = intChange;
-        
-    }
-    
-}
-
-- (IBAction)buy:(id)sender {
-
-    NPDocumentController *documentController = [self documentController];
-    
-    // make a dummy object
-    NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:2];
-    [documentController openURL:messenger];
-    
-//	[[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:kSecureOrderFormUrl]];
-
-}
-
 - (IBAction)toggleCool:(id)sender {
     
     NPDocumentController *documentController = [self documentController];
@@ -708,24 +740,148 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
     
 }
 
-+ (NSSet *)keyPathsForValuesAffectingValueForKey:(NSString *)key
-{
-    
-    NSPredicate *predicate = [NSPredicate predicateWithFormat:@"SELF IN %@", @[@"registrationButtonEnabled", @"registrationButtonTitle", @"registrationButtonTip"]];
-    
-    if ([predicate evaluateWithObject:key]) {
-        return [NSSet setWithObjects:@"registrationTabIndex", nil];
-    }
-    
-    return [super keyPathsForValuesAffectingValueForKey:key];
-    
-}
-
 //- (IBAction)checkVersion:(id)sender {
 //    
 //    [[self documentController] checkVersion:sender];
 //    
 //}
+
+#else
+
+- (BOOL)animateActivity
+{
+    return (self.registrationTabIndex == 2);
+}
+
+- (IBAction)restorePurchase:(id)sender
+{
+    
+    self.window.hidesOnDeactivate = NO;
+    self.registrationTabIndex = 2;
+    self.transactionStatusLabelText = NSLocalizedString(@"Restoring purchase…", @"Restoring purchase…");
+    [[NPStoreKitManager sharedInstance] restorePurchasesWithDelegate:self];
+    
+}
+
+#pragma mark - Storekit manager delegate
+
+- (void)requestComplete:(NSDictionary *)result
+{
+
+    NSError *error = result[@"error"];
+    if (error) {
+        NSLog(@"request error: %@", error.localizedDescription);
+        if ([error.domain  isEqual: @"StoreKitManagerErrorDomain"]) {
+            if (error.code == 666) {
+                // something wrong in our setup, let's free the app
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    [self documentController].isCool = YES;
+                });
+            } else {
+                NSString *messageText = [NSString stringWithFormat:@"%@\n%@", error.localizedDescription, error.localizedFailureReason];
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    self.transactionResultLabelText = messageText;
+                    self.transactionStatusLabelText = @"";
+                    self.registrationTabIndex = 0;
+                });
+           }
+        } else {
+            NSString *messageText = nil;
+            SKRequest *request = result[@"request"];
+            if ([request isKindOfClass:[SKProductsRequest class]]) {
+                messageText = NSLocalizedString(@"Product not found", @"Product not found");
+            } else {
+                messageText = NSLocalizedString(@"Restore not done", @"Restore not done");
+            }
+            if (error.code != SKErrorUnknown && error.code != -128) {
+                // try to describe the problem
+                messageText = [messageText stringByAppendingFormat:@"\n%@", error.localizedDescription];
+            }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                self.transactionResultLabelText = messageText;
+                self.transactionStatusLabelText = @"";
+                self.registrationTabIndex = 0;
+            });
+        }
+        return;
+    }
+    
+    NSNumber *purchased = result[@"purchased"];
+    if (purchased) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self documentController].isCool = [purchased boolValue];
+       });
+        return;
+    }
+    
+    NSArray *products = result[@"products"];
+    if (products.count > 0) {
+        // currently manage just 1 product
+        SKProduct *product = products[0];
+        [[self.priceTag formatter] setLocale:product.priceLocale];
+        self.product = product;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.transactionStatusLabelText = @"";
+            self.registrationTabIndex = 0;
+        });
+    }
+
+}
+
+- (void)transactionUpdate:(SKPaymentTransaction *)transaction
+{
+    
+    if (transaction.transactionState == SKPaymentTransactionStatePurchasing) {
+        // make sure our interface is waiting for purchase
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.registrationTabIndex = 2;
+            self.transactionStatusLabelText = NSLocalizedString(@"Purchasing…", @"Purchasing…");
+        });
+
+    } else if (transaction.transactionState == SKPaymentTransactionStateDeferred) {
+        // make sure our interface is waiting for purchase
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.registrationTabIndex = 2;
+            self.transactionStatusLabelText = NSLocalizedString(@"Waiting for the App Store…", @"Waiting for the App Store…");
+        });
+        
+    } else if (transaction.transactionState == SKPaymentTransactionStateFailed) {
+        // alert the user
+        NSError *error = transaction.error;
+        NSString *messageText = NSLocalizedString(@"Purchase not done", @"Purchase not done");
+        if (error.code != SKErrorUnknown) {
+            // try to describe the problem
+            messageText = [messageText stringByAppendingFormat:@"\n%@", error.localizedDescription];
+        }
+
+        // do it on main thread
+        dispatch_async(dispatch_get_main_queue(), ^{
+            // disable alert since conflicts with some core animation stuff (apple bug?)
+//             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+//                [alert runModal];
+//            });
+            
+            self.transactionResultLabelText = messageText;
+             self.transactionStatusLabelText = @"";
+            // return our interface to the unregistered tab
+            self.registrationTabIndex = 0;
+        });
+        
+    } else if (transaction.transactionState == SKPaymentTransactionStatePurchased) {
+        // did it! should be handled by document controller
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.transactionStatusLabelText = @"";
+        });
+
+    } else if (transaction.transactionState == SKPaymentTransactionStateRestored) {
+        // did it! should be handled by document controller
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.transactionStatusLabelText = @"";
+        });
+        
+    }
+    
+}
 
 #endif // !XStore
 
@@ -735,6 +891,14 @@ static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CO
 {
     
     [self.delegate controllerWillCloseWindow:self];
+    
+}
+
+- (void)windowDidBecomeKey:(NSNotification *)notification
+{
+    
+    // stupid hack to deal with weird behavior of window when returning from storekit alert dialogs (hopefully no one will notice ;-)
+    self.window.hidesOnDeactivate = YES;
     
 }
 

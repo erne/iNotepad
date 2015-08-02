@@ -48,6 +48,7 @@ NSString * const kNoteModifiedColumnIdentifier = @"noteModified";
 NSString * const kGeneralPane = @"GeneralPane";
 NSString * const kUpdatesPane = @"UpdatesPane";
 NSString * const kRegistrationPane = @"RegistrationPane";
+NSString * const kAppStorePane = @"AppStorePane";
 NSString * const kTimesLaunched = @"MenuIDS";  // hide this info with fake name
 NSString * const kTimesCreated = @"ItemIDS";  // hide this info with fake name
 NSString * const kShowWelcomeKey = @"ShowWelcome";
@@ -76,6 +77,11 @@ NSString * const kPref = @"pref";
 NSString * const kSkipUpdateVersion = @"SkipUpdateVersion";
 NSString * const kAutoCheckForUpdates = @"AutoCheckForUpdates";
 NSString * const kLastUpdatesCheck = @"LastUpdatesCheck";
+
+#else
+
+NSString * const iNotepadActivation = @"iNotepadActivation";
+NSString * const kAppStoreStatusChangeNotification = @"AppStoreStatusChangeNotification";
 
 #endif // !XSTORE
 

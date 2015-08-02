@@ -14,6 +14,9 @@
 @interface NPSharewareReminderWindowController : NSWindowController
 
 @property (weak) IBOutlet NPGradientView *gradientView;
+@property (weak) IBOutlet NSTextField *reminderTextField;
+@property (weak) IBOutlet NSButton *registrationButton;
+@property (weak) IBOutlet NSButton *buyButton;
 
 - (void)showWindow:(NPDocumentController *)controller;
 

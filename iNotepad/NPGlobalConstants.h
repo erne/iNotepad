@@ -17,7 +17,7 @@ typedef void (^AnimationCompletionBlock)();
  */
 @interface NPGlobalConstants : NSObject
 
-#ifndef XSTORE
+//#ifndef XSTORE
 
 // registration
 
@@ -37,7 +37,7 @@ typedef NS_ENUM(NSUInteger, unregisteredFeature) {
     addFileFeature = 2   // limit file creation
 };
 
-#endif  // !XSTORE
+//#endif  // !XSTORE
 
 // Search properties
 /*!
@@ -231,6 +231,10 @@ extern NSString * const kUpdatesPane;
  */
 extern NSString * const kRegistrationPane;
 /*!
+ Key for the preferences in app purchase pane identifier.
+ */
+extern NSString * const kAppStorePane;
+/*!
  Key for the preferences number value recording how many times the application has been run.
  */
 extern NSString * const kTimesLaunched;
@@ -323,6 +327,16 @@ extern NSString * const kAutoCheckForUpdates;
  */
 extern NSString * const kLastUpdatesCheck;
 
+#else
+
+/*!
+The in app purchase identifier.
+ */
+extern NSString * const iNotepadActivation;
+/*!
+ Identifier for the notification sent when the app store status changed.
+ */
+extern NSString * const kAppStoreStatusChangeNotification;
 
 #endif // !XSTORE
 

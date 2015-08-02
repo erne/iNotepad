@@ -15,10 +15,13 @@
 #import "NPMessageWindowController.h"
 #import "NPDocument.h"
 
+//#import "NPSharewareReminderWindowController.h"
+#import "NPTeaser.h"
 #ifndef XSTORE
 #import "kCheckPreferences.h"
 #import "NPVersionCheck.h"
-#import "NPSharewareReminderWindowController.h"
+#else
+#import "NPStoreKitManager.h"
 #endif
 
 @interface NPDocumentController ()
@@ -30,9 +33,9 @@
 // Font handling
 - (void)handleDefaultFontChange:(NSNotification *)aNotification;
 
-#ifndef XSTORE
-
 // registration
+
+#ifndef XSTORE
 - (NSURL *)coolFileUrl;
 - (NSURL *)applicationSupportFolder;
 - (BOOL)checkPreferences:(NSURL *)preferencesURL;
@@ -41,6 +44,10 @@
 - (void)setCheckTimer:(BOOL)activate;
 - (void)checkTimerAction;
 @property (strong, nonatomic) NSTimer *versionCheckTimer;
+
+#else
+- (BOOL)checkInAppPurchase;
+- (void)AppStoreStateChanged:(NSNotification *)notification;
 
 #endif // !XSTORE
 
@@ -199,9 +206,71 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	
 }
 
-#ifndef XSTORE
-
 #pragma mark - registration
+
+- (void)unregisteredFeatureWarning:(unregisteredFeature)feature
+{
+    
+    NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
+    NSString *message = nil;
+    NSString *infoString = nil;
+    NSWindow *window = nil;
+    
+    if (feature == addNoteFeature) {
+        
+        message = NSLocalizedStringFromTable(@"Create an unlimited number of notes", @"Registration", @"Create an unlimited number of notes");
+        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the unregistered version of %@ you can create up to %d notes for each notepad file. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notes"), appName, MAX_NOTES_LIMIT];
+        window = [self.currentDocument mainWindow];
+        
+    } else if (feature == addFileFeature) {
+        
+        message = NSLocalizedStringFromTable(@"Create an unlimited number of notepad files", @"Registration", @"Create an unlimited number of notepad files");
+        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the unregistered version of %@ you can create up to %d notepad files per day. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notepad files message"), appName, MAX_FILES_LIMIT];
+        
+    }
+    
+    [NSAlert showSheetModalForWindow:window
+                             message:message
+                     informativeText:infoString
+                          alertStyle:NSWarningAlertStyle
+                   cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
+                   otherButtonTitles:@[[NSString stringWithFormat:NSLocalizedStringFromTable(@"Purchase %@…", @"Registration", @"Purchase button"), appName]]
+              suppressionButtonTitle:nil
+                           onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
+                               
+                               if (buttonIndex == 0) {
+                                   NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:storeURL];
+                                   [self openURL:messenger];
+                               }
+                               
+                           }
+                            onCancel:nil];
+    
+    
+}
+
+#ifdef XSTORE
+
+- (BOOL)checkInAppPurchase
+{
+    
+    return [[NPStoreKitManager sharedInstance] purchased];
+    
+}
+
+- (void)AppStoreStateChanged:(NSNotification *)notification
+{
+    
+    SKPaymentTransaction *transaction = notification.object;
+    if (transaction.transactionState == SKPaymentTransactionStatePurchased ||
+        transaction.transactionState == SKPaymentTransactionStateRestored) {
+        // register the app
+        self.isCool = YES;
+    }
+    
+}
+
+#else
 
 - (NSURL *)applicationSupportFolder
 {
@@ -444,48 +513,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 }
 
-- (void)unregisteredFeatureWarning:(unregisteredFeature)feature
-{
-
-    NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
-    NSString *message = nil;
-    NSString *infoString = nil;
-    NSWindow *window = nil;
-    
-    if (feature == addNoteFeature) {
-        
-        message = NSLocalizedStringFromTable(@"Create an unlimited number of notes", @"Registration", @"Create an unlimited number of notes");
-        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the unregistered version of %@ you can create up to %d notes for each notepad file. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notes"), appName, MAX_NOTES_LIMIT];
-        window = [self.currentDocument mainWindow];
-        
-    } else if (feature == addFileFeature) {
-        
-        message = NSLocalizedStringFromTable(@"Create an unlimited number of notepad files", @"Registration", @"Create an unlimited number of notepad files");
-        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the unregistered version of %@ you can create up to %d notepad files per day. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notepad files message"), appName, MAX_FILES_LIMIT];
-        
-    }
-    
-    [NSAlert showSheetModalForWindow:window
-                             message:message
-                     informativeText:infoString
-                          alertStyle:NSWarningAlertStyle
-                   cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
-                   otherButtonTitles:@[[NSString stringWithFormat:NSLocalizedStringFromTable(@"Purchase %@…", @"Registration", @"Purchase button"), appName]]
-              suppressionButtonTitle:nil
-                           onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
-                               
-                               if (buttonIndex == 0) {
-                                   NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:storeURL];
-                                   [self openURL:messenger];
-                               }
-                               
-                           }
-                            onCancel:nil];
-
-    
-}
-
-#endif // !XSTORE
+#endif // XSTORE
 
 - (IBAction)openURL:(id)sender
 {
@@ -524,6 +552,17 @@ NSString * const kApplicationFolderName = @"iNotepad";
 
 #ifdef XSTORE
     
+    self.isCool = [self checkInAppPurchase];
+
+    if (!self.isCool) {
+        [[NSNotificationCenter defaultCenter] addObserver:self
+                                                 selector:@selector(AppStoreStateChanged:)
+                                                     name:kAppStoreStatusChangeNotification
+                                                   object:nil];
+
+    }
+    // observe the app store events
+
     // remove unnecessary menus
 	NSMenu *theMenu;
 	
@@ -534,7 +573,9 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	// Buy
 	[theMenu removeItem:[theMenu itemWithTag:2]];
 	// Register
-	[theMenu removeItem:[theMenu itemWithTag:3]];
+    NSMenuItem *registerMenu = [theMenu itemWithTag:3];
+    registerMenu.title = NSLocalizedString(@"Purchase", @"Purchase");
+//	[theMenu removeItem:[theMenu itemWithTag:3]];
 	
 	// the Help menu
 	theMenu = [[[NSApp mainMenu] itemWithTag:102] submenu];
@@ -621,15 +662,21 @@ NSString * const kApplicationFolderName = @"iNotepad";
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
     
-#ifndef XSTORE
+//#ifndef XSTORE
     
     if (!self.isCool) {
         
         // the app is not registered so show a reminder window
-        NPSharewareReminderWindowController *reminderController = [[NPSharewareReminderWindowController alloc] init];
-        [reminderController showWindow:self];
+        NPTeaser *teaser = [[NPTeaser alloc] init];
+        [teaser showWindow:self];
+//        NPSharewareReminderWindowController *reminderController = [[NPSharewareReminderWindowController alloc] init];
+//        [reminderController showWindow:self];
 
     }
+    
+#ifdef XSTORE
+    
+    [[SKPaymentQueue defaultQueue] addTransactionObserver:[NPStoreKitManager sharedInstance]];
     
 #endif // !XSTORE
     
@@ -849,7 +896,23 @@ NSString * const kApplicationFolderName = @"iNotepad";
 
 #pragma mark - actions
 
-#ifndef XSTORE
+#ifdef XSTORE
+
+- (void)purchase
+{
+    
+    [NPStoreKitManager purchase];
+    
+}
+
+- (void)restorePurchase
+{
+    
+    [[NPStoreKitManager sharedInstance] restorePurchasesWithDelegate:nil];
+    
+}
+
+#endif
 
 - (IBAction)newDocument:(id)sender
 {
@@ -891,7 +954,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 }
 
-#endif // !XSTORE
+//#endif // !XSTORE
 
 - (IBAction)showWelcome:(id)sender
 {
@@ -926,13 +989,16 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	}
 	
 	[self.preferencesWindowController showWindow:self];
-    
-#ifndef XSTORE
 	if ([sender tag] == 3) {
 		// use tag to identify the pane to show
+        
+#ifndef XSTORE
 		[self.preferencesWindowController selectPane:kRegistrationPane];
-	}
+#else
+        [self.preferencesWindowController selectPane:kAppStorePane];
 #endif
+
+    }
 
 }
 

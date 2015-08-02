@@ -503,3 +503,46 @@
 
 /* About iNotepad Title */
 "About iNotepad" = "About iNotepad";
+
+/* --------------------------------------------------------------------------- */
+
+/* App Store locales */
+
+/* Continue */
+"Continue" = "Continue";
+
+/* Restore Purchase */
+"Restore Purchase" = "Restore Purchase";
+
+/* Waiting for the App Store */
+"Waiting for the App Store…" = "Waiting for the App Store…";
+
+/* Cannot find iNotepad activation product */
+"Cannot find iNotepad activation product." = "Cannot find “iNotepad Full” activation product.";
+
+/* Apple Store does not respond */
+"Apple Store does not respond." = "Apple Store does not respond.";
+
+/* Invalid purchase identifier */
+"Invalid purchase identifier." = "Invalid purchase identifier.";
+
+/* Product not found */
+"Product not found" = "Product not found";
+
+/* Restoring purchase…  */
+"Restoring purchase……" = "Restoring purchase…";
+
+/* Restore not done */
+"Restore not done" = "Restore not done";
+
+/* Purchase  */
+"Purchase…" = "Purchase…";
+
+/* Purchasing…  */
+"Purchasing…" = "Purchasing…";
+
+/* Purchase not done  */
+"Purchase not done" = "Purchase not done";
+
+/* Not purchased yet message  */
+"This copy of iNotepad has not been purchased yet and some features are not available. To obtain a full version please purchase." = "This copy of iNotepad has not been purchased yet and some features are not available. To obtain a full version please purchase.";

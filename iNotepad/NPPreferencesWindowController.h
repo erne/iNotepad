@@ -7,11 +7,19 @@
 //
 
 #import "NPWindowControllerDelegate.h"
-
+#ifdef XSTORE
+#import "NPStoreKitManager.h"
 /*!
  NSWindowController subclass to handle a preferences window.
  */
-@interface NPPreferencesWindowController : NSWindowController
+@interface NPPreferencesWindowController : NSWindowController <NSWindowDelegate, NPStoreKitManagerRequestDelegate, NPStoreKitManagerTransactionDelegate>
+#else
+/*!
+ NSWindowController subclass to handle a preferences window.
+ */
+@interface NPPreferencesWindowController : NSWindowController <NSWindowDelegate,>
+#endif
+//@interface NPPreferencesWindowController : NSWindowController <NPStoreKitManagerDelegate>
 
 /*!
  An object conforming to the NPWindowControllerDelegate protocol.
@@ -37,6 +45,11 @@
  Hook to the view containing the Registration Prefs pane controls.
  */
 @property (strong) IBOutlet NSView *registrationPane;
+
+/*!
+ Hook to the view containing the In App Purchase pane controls.
+ */
+@property (strong) IBOutlet NSView *appStorePane;
 
 /*!
  Hook to the view displaying the font to be used as default on any new note.
@@ -80,6 +93,16 @@
  Hook to the field where the registration code is typed.
  */
 @property (weak) IBOutlet NSTextField *codeTextField;
+
+/*!
+ Hook to the field where the price is displayed.
+ */
+@property (weak) IBOutlet NSTextField *priceTag;
+
+///*!
+// Hook to the label used to display status of IAP requests.
+// */
+//@property (weak) IBOutlet NSTextField *requestStatusLabel;
 
 ///*!
 // Hook to the button used to register or unregister the app.
@@ -130,12 +153,39 @@
  */
 @property (readonly) NSString *registrationButtonTip;
 
-#ifndef XSTORE
+/*!
+ Property observed by the registration pane to set the animation of the activity indicator.
+ */
+@property (readonly) BOOL animateActivity;
+
+/*!
+ Property observed by the registration pane to set the transaction status.
+ */
+@property (readwrite) NSString *transactionStatusLabelText;
+
+/*!
+ Property observed by the registration pane to set the transaction status.
+ */
+@property (readwrite) NSString *transactionResultLabelText;
+
+///*!
+// Property observed by the registration pane to set the name for the product.
+// */
+//@property (readonly) NSString *productName;
+//
+///*!
+// Property observed by the registration pane to set the price fir the product.
+// */
+//@property (readonly) NSNumber *productPrice;
 
 /*!
  Action method to open the Apimac Store Web page in the default browser.
  */
 - (IBAction)buy:(id)sender;
+
+@property (strong, nonatomic) SKProduct *product;
+
+#ifndef XSTORE
 
 /*!
  Action method to register/unregister the app.
@@ -145,6 +195,10 @@
 // updates pane methods
 
 //- (IBAction)checkVersion:(id)sender;
+
+#else
+
+- (IBAction)restorePurchase:(id)sender;
 
 #endif // !XStore
 

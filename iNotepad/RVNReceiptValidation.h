@@ -14,3 +14,20 @@
 //#endif
 
 int RVNValidateAndRunApplication(int argc, char *argv[]);
+
+NSDictionary* RVNReceiptInfo(void);
+
+extern NSString * const kRVNReceiptInfoKeyBundleID;
+extern NSString * const kRVNReceiptInfoKeyBundleIDData;
+extern NSString * const kRVNReceiptInfoKeyApplicationVersion;
+extern NSString * const kRVNReceiptInfoKeyApplicationVersionData;
+extern NSString * const kRVNReceiptInfoKeyOpaqueValue;
+extern NSString * const kRVNReceiptInfoKeySHA1Hash;
+extern NSString * const kRVNReceiptInfoKeyInAppPurchaseReceipt;
+
+extern NSString * const kRVNReceiptInfoKeyInAppProductID;
+extern NSString * const kRVNReceiptInfoKeyInAppTransactionID;
+extern NSString * const kRVNReceiptInfoKeyInAppOriginalTransactionID;
+extern NSString * const kRVNReceiptInfoKeyInAppPurchaseDate;
+extern NSString * const kRVNReceiptInfoKeyInAppOriginalPurchaseDate;
+extern NSString * const kRVNReceiptInfoKeyInAppQuantity;

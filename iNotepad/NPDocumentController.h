@@ -64,17 +64,17 @@
  */
 @property (strong, nonatomic) NSString *userName;
 
-#ifndef XSTORE
-
 // registration
-
-// unregistered feature warning
-- (void)unregisteredFeatureWarning:(unregisteredFeature)feature;
 
 /*!
  Flag to retrieve the registered status of the app.
  */
 @property (readwrite) BOOL isCool;
+
+// unregistered feature warning
+- (void)unregisteredFeatureWarning:(unregisteredFeature)feature;
+
+#ifndef XSTORE
 
 /*!
  Method to remove the app registration.
@@ -92,6 +92,11 @@
  Method to check if the app is up to date.
  */
 - (IBAction)checkVersion:(id)sender;
+
+#else
+
+- (void)purchase;
+- (void)restorePurchase;
 
 #endif // !XSTORE
 

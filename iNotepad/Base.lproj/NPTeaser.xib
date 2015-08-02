@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="7706" systemVersion="14E46" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="7706"/>
+    </dependencies>
+    <objects>
+        <customObject id="-2" userLabel="File's Owner" customClass="NPTeaser">
+            <connections>
+                <outlet property="primaryButton" destination="LBj-RL-Osa" id="ctJ-3d-6Fy"/>
+                <outlet property="secondaryButton" destination="8u0-xv-WeC" id="XC4-VJ-0A3"/>
+                <outlet property="window" destination="80x-dz-6hc" id="nzF-0V-DJX"/>
+            </connections>
+        </customObject>
+        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
+        <customObject id="-3" userLabel="Application" customClass="NSObject"/>
+        <window allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" oneShot="NO" showsToolbarButton="NO" visibleAtLaunch="NO" animationBehavior="default" id="80x-dz-6hc">
+            <windowStyleMask key="styleMask" titled="YES"/>
+            <windowCollectionBehavior key="collectionBehavior" fullScreenAuxiliary="YES"/>
+            <rect key="contentRect" x="196" y="240" width="660" height="260"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1417"/>
+            <view key="contentView" id="S5s-I7-kK6">
+                <rect key="frame" x="0.0" y="-1" width="660" height="260"/>
+                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                <subviews>
+                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="nuJ-EH-sk4">
+                        <rect key="frame" x="144" y="53" width="466" height="154"/>
+                        <subviews>
+                            <box verticalHuggingPriority="750" title="Box" boxType="separator" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="ajr-PW-26i">
+                                <rect key="frame" x="20" y="93" width="426" height="5"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="1" id="93J-aM-h6r"/>
+                                </constraints>
+                                <color key="borderColor" white="0.0" alpha="0.41999999999999998" colorSpace="calibratedWhite"/>
+                                <color key="fillColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
+                                <font key="titleFont" metaFont="system"/>
+                            </box>
+                            <box horizontalHuggingPriority="750" title="Box" boxType="separator" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="1of-Qh-B77">
+                                <rect key="frame" x="18" y="20" width="5" height="113"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="113" id="Guh-o8-kIa"/>
+                                    <constraint firstAttribute="width" constant="1" id="uCI-hm-tBc"/>
+                                </constraints>
+                                <color key="borderColor" white="0.0" alpha="0.41999999999999998" colorSpace="calibratedWhite"/>
+                                <color key="fillColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
+                                <font key="titleFont" metaFont="system"/>
+                            </box>
+                            <box verticalHuggingPriority="750" title="Box" boxType="separator" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="KOe-Wz-3xA">
+                                <rect key="frame" x="20" y="17" width="426" height="5"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="1" id="eHg-di-Pra"/>
+                                </constraints>
+                                <color key="borderColor" white="0.0" alpha="0.41999999999999998" colorSpace="calibratedWhite"/>
+                                <color key="fillColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
+                                <font key="titleFont" metaFont="system"/>
+                            </box>
+                            <box verticalHuggingPriority="750" title="Box" boxType="separator" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="DjQ-y5-MPo">
+                                <rect key="frame" x="20" y="55" width="426" height="5"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="1" id="yEe-an-dyS"/>
+                                </constraints>
+                                <color key="borderColor" white="0.0" alpha="0.41999999999999998" colorSpace="calibratedWhite"/>
+                                <color key="fillColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
+                                <font key="titleFont" metaFont="system"/>
+                            </box>
+                            <box horizontalHuggingPriority="750" title="Box" boxType="separator" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="C8q-hg-hhu">
+                                <rect key="frame" x="73" y="21" width="5" height="113"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="113" id="LB2-G7-co1"/>
+                                    <constraint firstAttribute="width" constant="1" id="x93-Jt-Pbr"/>
+                                </constraints>
+                                <color key="borderColor" white="0.0" alpha="0.41999999999999998" colorSpace="calibratedWhite"/>
+                                <color key="fillColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
+                                <font key="titleFont" metaFont="system"/>
+                            </box>
+                            <box horizontalHuggingPriority="750" title="Box" boxType="separator" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="sGi-T0-Gak">
+                                <rect key="frame" x="443" y="20" width="5" height="113"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="113" id="i2Q-zL-WDJ"/>
+                                    <constraint firstAttribute="width" constant="1" id="qja-J5-BvI"/>
+                                </constraints>
+                                <color key="borderColor" white="0.0" alpha="0.41999999999999998" colorSpace="calibratedWhite"/>
+                                <color key="fillColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
+                                <font key="titleFont" metaFont="system"/>
+                            </box>
+                            <box verticalHuggingPriority="750" title="Box" boxType="separator" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="tCK-BB-3hA">
+                                <rect key="frame" x="20" y="131" width="426" height="5"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="1" id="HSY-tI-7To"/>
+                                </constraints>
+                                <color key="borderColor" white="0.0" alpha="0.41999999999999998" colorSpace="calibratedWhite"/>
+                                <color key="fillColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
+                                <font key="titleFont" metaFont="system"/>
+                            </box>
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="vN4-Ra-cRW">
+                                <rect key="frame" x="85" y="107" width="243" height="18"/>
+                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Create an unlimited number of notes" id="16b-Sp-Uuk">
+                                    <font key="font" metaFont="system" size="14"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="hOF-9A-UZ9">
+                                <rect key="frame" x="85" y="68" width="235" height="18"/>
+                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Create an unlimited number of tags" id="lna-fX-GlQ">
+                                    <font key="font" metaFont="system" size="14"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="1x0-sO-et3">
+                                <rect key="frame" x="85" y="31" width="189" height="18"/>
+                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Enable Password Protection" id="49p-SZ-HxV">
+                                    <font key="font" metaFont="system" size="14"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="vvf-Nb-iXl">
+                                <rect key="frame" x="29" y="104" width="36" height="25"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="36" id="Vf9-I9-Oq2"/>
+                                </constraints>
+                                <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="checkmark" id="H8a-uW-0ve"/>
+                            </imageView>
+                            <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="DGT-y5-25c">
+                                <rect key="frame" x="29" y="28" width="36" height="25"/>
+                                <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="checkmark" id="3He-zM-ycE"/>
+                            </imageView>
+                            <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="C3X-eb-JIO">
+                                <rect key="frame" x="29" y="65" width="36" height="25"/>
+                                <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="checkmark" id="1sL-UB-AP5"/>
+                            </imageView>
+                        </subviews>
+                        <constraints>
+                            <constraint firstItem="vvf-Nb-iXl" firstAttribute="leading" secondItem="1of-Qh-B77" secondAttribute="trailing" constant="8" symbolic="YES" id="0O5-Fd-MnQ"/>
+                            <constraint firstItem="C3X-eb-JIO" firstAttribute="top" secondItem="ajr-PW-26i" secondAttribute="bottom" constant="5" id="0gh-dr-QTh"/>
+                            <constraint firstItem="DjQ-y5-MPo" firstAttribute="top" secondItem="C3X-eb-JIO" secondAttribute="bottom" constant="7" id="0jr-br-w2V"/>
+                            <constraint firstAttribute="trailing" secondItem="sGi-T0-Gak" secondAttribute="trailing" constant="20" symbolic="YES" id="1S7-Pd-WsV"/>
+                            <constraint firstItem="KOe-Wz-3xA" firstAttribute="top" secondItem="DjQ-y5-MPo" secondAttribute="bottom" constant="37" id="6YD-uW-hTX"/>
+                            <constraint firstItem="vN4-Ra-cRW" firstAttribute="top" secondItem="tCK-BB-3hA" secondAttribute="bottom" constant="8" symbolic="YES" id="9Pg-LZ-RgR"/>
+                            <constraint firstAttribute="width" constant="466" id="9g7-pN-Rbm"/>
+                            <constraint firstAttribute="height" constant="154" id="BGf-AR-vBA"/>
+                            <constraint firstItem="1of-Qh-B77" firstAttribute="top" secondItem="tCK-BB-3hA" secondAttribute="top" constant="1" id="BUU-nA-ThO"/>
+                            <constraint firstItem="KOe-Wz-3xA" firstAttribute="trailing" secondItem="sGi-T0-Gak" secondAttribute="trailing" id="Bso-gg-7Vn"/>
+                            <constraint firstItem="DGT-y5-25c" firstAttribute="top" secondItem="DjQ-y5-MPo" secondAttribute="bottom" constant="4" id="C2c-5r-crJ"/>
+                            <constraint firstItem="tCK-BB-3hA" firstAttribute="top" secondItem="nuJ-EH-sk4" secondAttribute="top" constant="20" id="C90-VC-Y3X"/>
+                            <constraint firstItem="DGT-y5-25c" firstAttribute="leading" secondItem="C3X-eb-JIO" secondAttribute="leading" id="CAG-g6-8RB"/>
+                            <constraint firstItem="DjQ-y5-MPo" firstAttribute="leading" secondItem="nuJ-EH-sk4" secondAttribute="leading" constant="20" id="CXi-2A-vLw"/>
+                            <constraint firstItem="ajr-PW-26i" firstAttribute="leading" secondItem="nuJ-EH-sk4" secondAttribute="leading" constant="20" id="DJZ-Ua-XOV"/>
+                            <constraint firstItem="ajr-PW-26i" firstAttribute="top" secondItem="vvf-Nb-iXl" secondAttribute="bottom" constant="8" symbolic="YES" id="Dx7-y8-cfE"/>
+                            <constraint firstItem="1x0-sO-et3" firstAttribute="top" secondItem="DjQ-y5-MPo" secondAttribute="bottom" constant="8" symbolic="YES" id="E8Z-sb-Fc8"/>
+                            <constraint firstItem="vN4-Ra-cRW" firstAttribute="leading" secondItem="C8q-hg-hhu" secondAttribute="trailing" constant="11" id="M5R-nr-hGf"/>
+                            <constraint firstItem="C3X-eb-JIO" firstAttribute="trailing" secondItem="vvf-Nb-iXl" secondAttribute="trailing" id="MjJ-U9-TBZ"/>
+                            <constraint firstItem="C8q-hg-hhu" firstAttribute="top" secondItem="1of-Qh-B77" secondAttribute="top" constant="-1" id="Qi8-60-MrO"/>
+                            <constraint firstItem="tCK-BB-3hA" firstAttribute="top" secondItem="sGi-T0-Gak" secondAttribute="top" constant="-1" id="RIh-0Z-yOB"/>
+                            <constraint firstItem="KOe-Wz-3xA" firstAttribute="leading" secondItem="nuJ-EH-sk4" secondAttribute="leading" constant="20" id="SS0-oQ-Bbg"/>
+                            <constraint firstItem="DjQ-y5-MPo" firstAttribute="top" secondItem="ajr-PW-26i" secondAttribute="bottom" constant="37" id="ThS-qQ-kxA"/>
+                            <constraint firstItem="hOF-9A-UZ9" firstAttribute="leading" secondItem="vN4-Ra-cRW" secondAttribute="leading" id="Wic-B0-v8W"/>
+                            <constraint firstItem="KOe-Wz-3xA" firstAttribute="top" secondItem="DGT-y5-25c" secondAttribute="bottom" constant="8" symbolic="YES" id="d70-12-VHg"/>
+                            <constraint firstItem="1x0-sO-et3" firstAttribute="leading" secondItem="hOF-9A-UZ9" secondAttribute="leading" id="eCy-Tg-xC3"/>
+                            <constraint firstItem="C8q-hg-hhu" firstAttribute="leading" secondItem="1of-Qh-B77" secondAttribute="trailing" constant="54" id="ewO-cu-ECm"/>
+                            <constraint firstItem="sGi-T0-Gak" firstAttribute="trailing" secondItem="ajr-PW-26i" secondAttribute="trailing" id="fLq-up-kif"/>
+                            <constraint firstItem="DjQ-y5-MPo" firstAttribute="trailing" secondItem="sGi-T0-Gak" secondAttribute="trailing" id="nDG-Nw-7ak"/>
+                            <constraint firstItem="tCK-BB-3hA" firstAttribute="leading" secondItem="1of-Qh-B77" secondAttribute="leading" id="ofW-Ui-WBB"/>
+                            <constraint firstItem="C3X-eb-JIO" firstAttribute="leading" secondItem="vvf-Nb-iXl" secondAttribute="leading" id="pby-pz-6oJ"/>
+                            <constraint firstItem="tCK-BB-3hA" firstAttribute="trailing" secondItem="sGi-T0-Gak" secondAttribute="trailing" id="rZR-q6-d3t"/>
+                            <constraint firstItem="vvf-Nb-iXl" firstAttribute="top" secondItem="tCK-BB-3hA" secondAttribute="bottom" constant="4" id="sbC-Pa-Sky"/>
+                            <constraint firstItem="DGT-y5-25c" firstAttribute="trailing" secondItem="C3X-eb-JIO" secondAttribute="trailing" id="uSe-DV-n4T"/>
+                            <constraint firstItem="ajr-PW-26i" firstAttribute="top" secondItem="tCK-BB-3hA" secondAttribute="bottom" constant="37" id="vAV-fw-ax3"/>
+                            <constraint firstItem="tCK-BB-3hA" firstAttribute="leading" secondItem="nuJ-EH-sk4" secondAttribute="leading" constant="20" id="wBX-wW-uN1"/>
+                            <constraint firstItem="hOF-9A-UZ9" firstAttribute="centerY" secondItem="C8q-hg-hhu" secondAttribute="centerY" id="wzD-hG-0Bx"/>
+                        </constraints>
+                    </customView>
+                    <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="nnS-rg-Fpr">
+                        <rect key="frame" x="423" y="13" width="83" height="32"/>
+                        <buttonCell key="cell" type="push" title="Cancel" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="O4L-IS-9jq">
+                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                            <font key="font" metaFont="system"/>
+                            <string key="keyEquivalent" base64-UTF8="YES">
+Gw
+</string>
+                        </buttonCell>
+                        <connections>
+                            <action selector="cancel:" target="-2" id="jf3-OY-ARf"/>
+                        </connections>
+                    </button>
+                    <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="LBj-RL-Osa">
+                        <rect key="frame" x="506" y="13" width="120" height="32"/>
+                        <buttonCell key="cell" type="push" title="   Buy Now   " bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="L8D-tC-W1j">
+                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                            <font key="font" metaFont="system"/>
+                            <string key="keyEquivalent" base64-UTF8="YES">
+DQ
+</string>
+                        </buttonCell>
+                        <connections>
+                            <action selector="primaryButtonAction:" target="-2" id="4T2-Fw-Xun"/>
+                        </connections>
+                    </button>
+                    <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="8u0-xv-WeC">
+                        <rect key="frame" x="34" y="13" width="201" height="32"/>
+                        <buttonCell key="cell" type="push" title="Enter Registration Code…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="0l5-eh-dhq">
+                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                            <font key="font" metaFont="system"/>
+                        </buttonCell>
+                        <connections>
+                            <action selector="secondaryButtonAction:" target="-2" id="euo-bb-Yxb"/>
+                        </connections>
+                    </button>
+                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="NyD-Tb-I0t">
+                        <rect key="frame" x="169" y="208" width="213" height="24"/>
+                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Upgrade to Full Version" id="nHL-Oy-4W4">
+                            <font key="font" metaFont="system" size="20"/>
+                            <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                        </textFieldCell>
+                    </textField>
+                    <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="n1Y-xv-r1i">
+                        <rect key="frame" x="20" y="92" width="128" height="128"/>
+                        <constraints>
+                            <constraint firstAttribute="height" constant="128" id="7d5-mv-ep8"/>
+                            <constraint firstAttribute="width" constant="128" id="BBh-vv-P45"/>
+                        </constraints>
+                        <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="NSApplicationIcon" id="zE7-aQ-SxJ"/>
+                    </imageView>
+                    <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="sLb-BT-jPd">
+                        <rect key="frame" x="544" y="147" width="110" height="110"/>
+                        <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="blueBadge" id="5Pb-al-tme"/>
+                    </imageView>
+                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="aDf-T9-SlD">
+                        <rect key="frame" x="566" y="185" width="67" height="34"/>
+                        <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="center" id="Ox5-tN-Vpo">
+                            <font key="font" metaFont="system"/>
+                            <string key="title">FULL
+VERSION</string>
+                            <color key="textColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                        </textFieldCell>
+                    </textField>
+                </subviews>
+                <constraints>
+                    <constraint firstItem="sLb-BT-jPd" firstAttribute="top" secondItem="nuJ-EH-sk4" secondAttribute="top" constant="-50" id="2JB-ES-YxQ"/>
+                    <constraint firstItem="sLb-BT-jPd" firstAttribute="trailing" secondItem="nuJ-EH-sk4" secondAttribute="trailing" constant="44" id="2NC-h3-0z9"/>
+                    <constraint firstAttribute="centerY" secondItem="nuJ-EH-sk4" secondAttribute="centerY" id="3Y3-KM-ZgD"/>
+                    <constraint firstItem="NyD-Tb-I0t" firstAttribute="leading" secondItem="nuJ-EH-sk4" secondAttribute="leading" constant="27" id="4XM-y1-Xlg"/>
+                    <constraint firstItem="8u0-xv-WeC" firstAttribute="leading" secondItem="S5s-I7-kK6" secondAttribute="leading" constant="40" id="5ey-Dj-6P0"/>
+                    <constraint firstItem="nuJ-EH-sk4" firstAttribute="leading" secondItem="S5s-I7-kK6" secondAttribute="leading" constant="144" id="7ZD-m4-NLD"/>
+                    <constraint firstItem="aDf-T9-SlD" firstAttribute="centerX" secondItem="sLb-BT-jPd" secondAttribute="centerX" id="HbX-WL-tqL"/>
+                    <constraint firstAttribute="trailing" secondItem="aDf-T9-SlD" secondAttribute="trailing" constant="29" id="I3t-Yj-OuH"/>
+                    <constraint firstItem="n1Y-xv-r1i" firstAttribute="leading" secondItem="S5s-I7-kK6" secondAttribute="leading" constant="20" id="Ovt-OX-uqs"/>
+                    <constraint firstItem="nuJ-EH-sk4" firstAttribute="top" secondItem="NyD-Tb-I0t" secondAttribute="bottom" constant="1" id="Sts-8l-aFF"/>
+                    <constraint firstItem="nnS-rg-Fpr" firstAttribute="baseline" secondItem="LBj-RL-Osa" secondAttribute="baseline" id="WPP-Ak-CvR"/>
+                    <constraint firstItem="LBj-RL-Osa" firstAttribute="baseline" secondItem="8u0-xv-WeC" secondAttribute="baseline" id="aAu-nO-rdC"/>
+                    <constraint firstItem="n1Y-xv-r1i" firstAttribute="top" secondItem="NyD-Tb-I0t" secondAttribute="top" constant="12" id="ckp-Mw-RP9"/>
+                    <constraint firstAttribute="trailing" secondItem="LBj-RL-Osa" secondAttribute="trailing" constant="40" id="cz9-c4-FPI"/>
+                    <constraint firstItem="aDf-T9-SlD" firstAttribute="top" secondItem="NyD-Tb-I0t" secondAttribute="top" constant="13" id="fSG-j6-AAm"/>
+                    <constraint firstAttribute="bottom" secondItem="8u0-xv-WeC" secondAttribute="bottom" constant="20" symbolic="YES" id="kaP-8Z-Svh"/>
+                    <constraint firstItem="LBj-RL-Osa" firstAttribute="leading" secondItem="nnS-rg-Fpr" secondAttribute="trailing" constant="12" symbolic="YES" id="oub-KW-162"/>
+                </constraints>
+            </view>
+            <point key="canvasLocation" x="93" y="-148"/>
+        </window>
+    </objects>
+    <resources>
+        <image name="NSApplicationIcon" width="128" height="128"/>
+        <image name="blueBadge" width="110" height="110"/>
+        <image name="checkmark" width="19" height="18"/>
+    </resources>
+</document>

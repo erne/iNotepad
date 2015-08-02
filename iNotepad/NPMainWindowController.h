@@ -119,6 +119,8 @@
  */
 @property (weak) IBOutlet NSSearchField *searchField;
 
+@property (weak) IBOutlet NSToolbarItem *lockTool;
+
 ///*!
 // @var navigationTool
 // 

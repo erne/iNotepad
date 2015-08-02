@@ -20,8 +20,6 @@
 #import "NPSavePanelController.h"
 #import "NSFileManager+Additions.h"
 
-//#define	MAX_NOTES_LIMIT	8	// max notes allowed for unregistered app
-
 @interface NPDocument ()
 
 // Document handling
@@ -493,7 +491,7 @@ const NSInteger BATCH_COUNT = 15;
 
 	// we want our custom window controller to be set
 	[self addWindowController:[[NPMainWindowController alloc] init]];
-
+    
     // restore the saved status
     [self loadPreferences];
     
@@ -587,7 +585,7 @@ const NSInteger BATCH_COUNT = 15;
 - (BOOL)checkAddNoteRegistrationLimit:(NSInteger)notesToAdd
 {
     
-#ifndef XSTORE
+//#ifndef XSTORE
     
     if (![[self documentController] isCool]) {
         NSFetchRequest *request = [[NSFetchRequest alloc] initWithEntityName:@"Note"];
@@ -627,7 +625,7 @@ const NSInteger BATCH_COUNT = 15;
         
     }
     
-#endif //!XSTORE
+//#endif //!XSTORE
     
     
     return YES;

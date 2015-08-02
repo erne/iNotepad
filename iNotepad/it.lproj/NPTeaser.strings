@@ -1,0 +1,45 @@
+
+/* Class = "NSButtonCell"; title = "Enter Registration Code…"; ObjectID = "0l5-eh-dhq"; */
+"0l5-eh-dhq.title" = "Inserisci il codice di registrazione…";
+
+/* Class = "NSTextFieldCell"; title = "Create an unlimited number of notes"; ObjectID = "16b-Sp-Uuk"; */
+"16b-Sp-Uuk.title" = "Crea un numero illimitato di note";
+
+/* Class = "NSBox"; title = "Box"; ObjectID = "1of-Qh-B77"; */
+"1of-Qh-B77.title" = "Box";
+
+/* Class = "NSTextFieldCell"; title = "Enable Password Protection"; ObjectID = "49p-SZ-HxV"; */
+"49p-SZ-HxV.title" = "Abilita la protezione via password";
+
+/* Class = "NSBox"; title = "Box"; ObjectID = "C8q-hg-hhu"; */
+"C8q-hg-hhu.title" = "Box";
+
+/* Class = "NSBox"; title = "Box"; ObjectID = "DjQ-y5-MPo"; */
+"DjQ-y5-MPo.title" = "Box";
+
+/* Class = "NSBox"; title = "Box"; ObjectID = "KOe-Wz-3xA"; */
+"KOe-Wz-3xA.title" = "Box";
+
+/* Class = "NSButtonCell"; title = "   Buy Now   "; ObjectID = "L8D-tC-W1j"; */
+"L8D-tC-W1j.title" = "Acquista adesso";
+
+/* Class = "NSButtonCell"; title = "Cancel"; ObjectID = "O4L-IS-9jq"; */
+"O4L-IS-9jq.title" = "Annulla";
+
+/* Class = "NSTextFieldCell"; title = "FULL\nVERSION"; ObjectID = "Ox5-tN-Vpo"; */
+"Ox5-tN-Vpo.title" = "FULL\nVERSION";
+
+/* Class = "NSBox"; title = "Box"; ObjectID = "ajr-PW-26i"; */
+"ajr-PW-26i.title" = "Box";
+
+/* Class = "NSTextFieldCell"; title = "Create an unlimited number of tags"; ObjectID = "lna-fX-GlQ"; */
+"lna-fX-GlQ.title" = "Crea un numero illimitato di tag";
+
+/* Class = "NSTextFieldCell"; title = "Upgrade to Full Version"; ObjectID = "nHL-Oy-4W4"; */
+"nHL-Oy-4W4.title" = "Attiva la versione completa";
+
+/* Class = "NSBox"; title = "Box"; ObjectID = "sGi-T0-Gak"; */
+"sGi-T0-Gak.title" = "Box";
+
+/* Class = "NSBox"; title = "Box"; ObjectID = "tCK-BB-3hA"; */
+"tCK-BB-3hA.title" = "Box";

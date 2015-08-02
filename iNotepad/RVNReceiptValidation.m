@@ -37,6 +37,8 @@
 
 #import <IOKit/IOKitLib.h>
 
+#import "NPGlobalConstants.h"
+
 
 static NSString *kRVNBundleID = @"com.apimac.iNotepadMac";
 static NSString *kRVNBundleVersion = @"1.0.0";
@@ -89,20 +91,21 @@ enum {
 };
 
 
-static NSString *kRVNReceiptInfoKeyBundleID                     = @"Bundle ID";
-static NSString *kRVNReceiptInfoKeyBundleIDData                 = @"Bundle ID Data";
-static NSString *kRVNReceiptInfoKeyApplicationVersion           = @"Application Version";
-static NSString *kRVNReceiptInfoKeyApplicationVersionData       = @"Application Version Data";
-static NSString *kRVNReceiptInfoKeyOpaqueValue                  = @"Opaque Value";
-static NSString *kRVNReceiptInfoKeySHA1Hash                     = @"SHA-1 Hash";
-static NSString *kRVNReceiptInfoKeyInAppPurchaseReceipt         = @"In App Purchase Receipt";
+NSString * const kRVNReceiptInfoKeyBundleID                     = @"Bundle ID";
+NSString * const kRVNReceiptInfoKeyBundleIDData                 = @"Bundle ID Data";
+NSString * const kRVNReceiptInfoKeyApplicationVersion           = @"Application Version";
+NSString * const kRVNReceiptInfoKeyApplicationVersionData       = @"Application Version Data";
+NSString * const kRVNReceiptInfoKeyOpaqueValue                  = @"Opaque Value";
+NSString * const kRVNReceiptInfoKeySHA1Hash                     = @"SHA-1 Hash";
+NSString * const kRVNReceiptInfoKeyInAppPurchaseReceipt         = @"In App Purchase Receipt";
 
-static NSString *kRVNReceiptInfoKeyInAppProductID               = @"In App Product ID";
-static NSString *kRVNReceiptInfoKeyInAppTransactionID           = @"In App Transaction ID";
-static NSString *kRVNReceiptInfoKeyInAppOriginalTransactionID   = @"In App Original Transaction ID";
-static NSString *kRVNReceiptInfoKeyInAppPurchaseDate            = @"In App Purchase Date";
-static NSString *kRVNReceiptInfoKeyInAppOriginalPurchaseDate    = @"In App Original Purchase Date";
-static NSString *kRVNReceiptInfoKeyInAppQuantity                = @"In App Quantity";
+//static NSString *kRVNReceiptInfoKeyInAppProductID               = @"In App Product ID";
+NSString * const kRVNReceiptInfoKeyInAppProductID               = @"In App Product ID";
+NSString * const kRVNReceiptInfoKeyInAppTransactionID           = @"In App Transaction ID";
+NSString * const kRVNReceiptInfoKeyInAppOriginalTransactionID   = @"In App Original Transaction ID";
+NSString * const kRVNReceiptInfoKeyInAppPurchaseDate            = @"In App Purchase Date";
+NSString * const kRVNReceiptInfoKeyInAppOriginalPurchaseDate    = @"In App Original Purchase Date";
+NSString * const kRVNReceiptInfoKeyInAppQuantity                = @"In App Quantity";
 
 
 inline static void RVNCheckBundleIDAndVersion(void)
@@ -199,7 +202,7 @@ inline static NSData *RVNDecodeReceiptData(NSData *receiptData)
         size_t numSigners;
         status = CMSDecoderGetNumSigners(decoder, &numSigners);
         if (status) {
-            [NSException raise:@"MacAppStore Receipt Validation Error" format:@"Failed to check receipt signature: Get singer count", nil];
+            [NSException raise:@"MacAppStore Receipt Validation Error" format:@"Failed to check receipt signature: Get signer count", nil];
         }
         if (numSigners == 0) {
             [NSException raise:@"MacAppStore Receipt Validation Error" format:@"Failed to check receipt signature: No signer found", nil];
@@ -461,6 +464,8 @@ int RVNValidateAndRunApplication(int argc, char *argv[])
         NSLog(@"receiptInfo=%@", receiptInfo);
 #endif
         
+        
+        
         RVNCheckReceiptIDAndVersion(receiptInfo);
         RVNCheckReceiptHash(receiptInfo);
         
@@ -472,6 +477,19 @@ int RVNValidateAndRunApplication(int argc, char *argv[])
     }
 }
 
+NSDictionary* RVNReceiptInfo(void)
+{
+    
+    ///// Check the receipt information
+    NSData *receiptData = RVNGetReceiptData();
+    
+    NSData *receiptDataDecoded = RVNDecodeReceiptData(receiptData);
+    
+    NSDictionary *receiptInfo = RVNGetReceiptPayload(receiptDataDecoded);
+        
+    return receiptInfo;
+    
+}
 
 //int main(int argc, char *argv[])
 //{
