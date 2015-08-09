@@ -11,6 +11,7 @@
 #import "NPNotesArrayController.h"
 #import "NPCategoriesArrayController.h"
 #import "NPNote.h"
+#import "NPDocumentController.h"
 
 @interface NPTagsController ()
 
@@ -98,7 +99,6 @@
  A copy of object value array of the token field, to avoid unnecessary processing.
  */
 @property (strong,readwrite) NSArray *initialObjectValue;
-
 
 @end
 
@@ -536,24 +536,48 @@ completionsForSubstring:(NSString *)substring
 {
     
     id representedObject = [self tokenForString:editingString];
-    
-//    NPCategoriesArrayController *categoriesController = self.categoriesController;
-//    
-//    // get only the plain categories
-//    NSArray *objects = [categoriesController plainCategories];
-//    
-//    // filter the ones whose name matches the passed editingString
-//    objects = [[categoriesController plainCategories] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"categoryName LIKE[cd] %@", editingString]];
-//    
-//    // get first matching item, does not handle duplicate category names
-//    NPCategory *category = objects.firstObject;
-//    if (category) {
-//        // create a token tag
-//        representedObject = [[NPCategoryToken alloc] initWithCategory:category];  // [objects.firstObject categoryName];
-//    }
 
     if (!representedObject) {
         // we ain't got a matching category, ask if a new one should be added
+        
+        NPDocumentController *controller = (NPDocumentController *)[NSDocumentController sharedDocumentController];
+        if (!controller.isCool) {
+            
+            if (![controller checkAddCategoryRegistrationLimit:1 showWarning:NO]) {
+                
+                // delay action until the new token has been created
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                
+                    // get its current object value array
+                    NSMutableArray *objectValue = [NSMutableArray arrayWithArray:[tokenField objectValue]];
+                    // get the index of just added token
+                    NSUInteger tokenIndex = [objectValue indexOfObject:editingString];
+                    if (tokenIndex != NSNotFound) {
+                        // remove the corresponding string object from the array
+                        [objectValue removeObjectAtIndex:tokenIndex];
+                        
+                        // refresh our content
+                        NSMutableDictionary *content = [NSMutableDictionary dictionaryWithDictionary:@{@"categories": [NSArray arrayWithArray:objectValue]}];
+                        
+                        [self setContent:content];
+                        
+                        // force the insertion point after the added token
+                        [tokenField.window makeFirstResponder:tokenField];
+                        NSText *fieldEditor = [tokenField currentEditor];
+                        [fieldEditor setSelectedRange:NSMakeRange([[fieldEditor string] length], 0)];
+                        
+                        // time to show the warning
+                        [controller unregisteredFeatureWarning:addCategoryFeature];
+                        
+                    }
+
+                });
+          
+                return nil;
+
+            }
+        
+        }
         
         // try to avoid duplicates
        
@@ -565,7 +589,7 @@ completionsForSubstring:(NSString *)substring
             [self.addCategoryPopoverItems addObject:@{@"categoryName": editingString,
                                                       @"tokenField": tokenField}];
             
-            // update the count od items to be added
+            // update the count of items to be added
             self.addCategoryCount += 1;
             
             // create the popover if needed
@@ -699,7 +723,7 @@ completionsForSubstring:(NSString *)substring
         [[self tagsManagedObjectContext].undoManager setActionName:NSLocalizedString(@"Add Category", @"Add Category Undo")];
         
         // create a new category here
-        NPCategory *category = [self.categoriesController newCategoryWithName:controller.categoryDictionary[@"categoryName"]];
+        NPCategory *category = [self.categoriesController newCategoryWithName:controller.categoryDictionary[@"categoryName"] selectIt:NO];
         
         if (tokenIndex != NSNotFound) {
             // replace the corresponding string with a proper token object

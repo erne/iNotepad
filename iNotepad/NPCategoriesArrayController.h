@@ -63,7 +63,7 @@
 /*!
  Creates and returns a new Category object with the passed name.
  */
-- (NPCategory *)newCategoryWithName:(NSString *)name;
+- (NPCategory *)newCategoryWithName:(NSString *)name selectIt:(BOOL)selectIt;
 
 /*!
  Method to add a new Category object, if required intitiates name editing in tableView.

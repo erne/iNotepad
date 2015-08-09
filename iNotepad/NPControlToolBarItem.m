@@ -8,7 +8,19 @@
 
 #import "NPControlToolBarItem.h"
 
+@interface NPControlToolBarItem ()
+
+- (void)setMenu;
+
+@end
+
 @implementation NPControlToolBarItem
+
+NSString * const kIdentifier = @"identifier";
+NSString * const klabel = @"label";
+NSString * const kPaletteLabel = @"paletteLabel";
+NSString * const kAction = @"action";
+NSString * const kView = @"view";
 
 - (void)awakeFromNib
 {
@@ -20,17 +32,23 @@
         return;
     }
    
+    [self setMenu];
+    
+}
+
+- (void)setMenu
+{
+    
     // create our own menu representation
     NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:self.label
                                                       action:self.action
                                                keyEquivalent:@""];
     
-    
     // get our control
     NSControl *control = (NSControl *)self.view;
     // check for a menu attached to control
     NSMenu *submenu = control.menu;
-
+    
     if (submenu) {
         
         [menuItem setSubmenu:submenu];
@@ -40,8 +58,25 @@
         menuItem.target = self.target;
         
     }
-
+    
     self.menuFormRepresentation = menuItem;
+
+}
+
+- (id)initWithDescritption:(NSDictionary *)itemDescritption
+{
+    
+    if (self = [super initWithItemIdentifier:itemDescritption[kIdentifier]]) {
+        self.view = itemDescritption[kView];
+        self.label = itemDescritption[klabel];
+        self.paletteLabel = itemDescritption[kPaletteLabel];
+        self.action = NSSelectorFromString(itemDescritption[kAction]);
+        
+        [self setMenu];
+    }
+    
+    
+    return self;
     
 }
 

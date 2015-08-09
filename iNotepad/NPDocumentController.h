@@ -71,6 +71,15 @@
  */
 @property (readwrite) BOOL isCool;
 
+/*!
+ Method to check if Category creation limit for unregistered app has been reached.
+ @param categoriesToAdd
+ The number of categories user wants to add.
+ @param showWarning
+ Flag whether a warning should be displayed.
+ */
+- (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning;
+
 // unregistered feature warning
 - (void)unregisteredFeatureWarning:(unregisteredFeature)feature;
 

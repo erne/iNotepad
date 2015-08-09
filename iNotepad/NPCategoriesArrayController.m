@@ -17,6 +17,7 @@
 #import "NSFileManager+Additions.h"
 #import "NPAddCategoryPopoverViewController.h"
 #import "NPTableRowPasteboardItem.h"
+#import "NPDocumentController.h"
 
 @interface NPCategoriesArrayController ()
 
@@ -258,6 +259,15 @@
  The popover controller to handle category creation from the tags token field.
  */
 @property (strong, nonatomic) NPAddCategoryPopoverViewController *addCategoryPopoverViewController;
+
+/*!
+ Method to check if Category creation limit for unregistered app has been reached.
+ @param categoriesToAdd
+ The number of categories user wants to add.
+ @param showWarning
+ Flag whether a warning should be displayed.
+ */
+- (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning;
 
 @end
 
@@ -828,41 +838,25 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     
 }
 
-- (NPCategory *)newCategoryWithName:(NSString *)name
-{
-    
-	// Create new category
-	NPCategory *newCategory = [NSEntityDescription insertNewObjectForEntityForName:@"Category"
-                                                            inManagedObjectContext:self.managedObjectContext];
-    
-    // assign the name to the category
-    newCategory.categoryName = name;
-	
-	// add new object to controller, will be selected as set in IB
-    self.selectsInsertedObjects = NO;
-    [self addCategories:@[newCategory]];
-    self.selectsInsertedObjects = YES;
-    
-    return newCategory;
-    
-}
-
 - (NPCategory *)newCategory{
     
     // set a default name for the new category
     NSString *categoryName = NSLocalizedString(@"New Category", @"New Category Name");
     
-	// Create new category
-	NPCategory *newCategory = [NSEntityDescription insertNewObjectForEntityForName:@"Category"
-                                                          inManagedObjectContext:self.managedObjectContext];
+    // call utility method
+    return [self newCategoryWithName:categoryName selectIt:YES];
     
-    // assign the name to the category
-    newCategory.categoryName = categoryName;
-	
-	// add new object to controller, will be selected as set in IB
-    [self addCategories:@[newCategory]];
-    
-    return newCategory;
+//	// Create new category
+//	NPCategory *newCategory = [NSEntityDescription insertNewObjectForEntityForName:@"Category"
+//                                                          inManagedObjectContext:self.managedObjectContext];
+//    
+//    // assign the name to the category
+//    newCategory.categoryName = categoryName;
+//	
+//	// add new object to controller, will be selected as set in IB
+//    [self addCategories:@[newCategory]];
+//    
+//    return newCategory;
     
 }
 
@@ -1035,6 +1029,24 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     }];
     
     return categoriesSet.allObjects;
+    
+}
+
+- (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning
+{
+    
+    NPDocumentController *controller = (NPDocumentController *)[NSDocumentController sharedDocumentController];
+    if (!controller.isCool) {
+        
+        if (![controller checkAddCategoryRegistrationLimit:categoriesToAdd showWarning:showWarning]) {
+            
+            return NO;
+            
+        }
+        
+    }
+    
+    return YES;
     
 }
 
@@ -1435,7 +1447,16 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
                 // incoming categories
                 if (row < 0) {
                     // destination is the list as a whole, add the dragged categories and fill them with their note contents
+                    
+                    // check registration limitations
+                    if (![self checkAddCategoryRegistrationLimit:draggedObjects.count showWarning:YES]) {
+                        
+                        return NO;
+                        
+                    }
+                    
                     for (NPCategory *category in draggedObjects) {
+                        
                         // create a new category
                         NPCategory *newCategory = [self newCategory];
                         // name it same as the dragged one
@@ -1523,6 +1544,13 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         
         if (row < 0) {
             // dropped on the whole list, add folders as categories and their contents as notes
+            // check registration limitations
+            if (![self checkAddCategoryRegistrationLimit:filePaths.count showWarning:YES]) {
+                
+                return NO;
+                
+            }
+
             [self importCategoriesAtURLS:URLs];
             
         } else {
@@ -1594,6 +1622,34 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 }
 
 #pragma mark - public methods
+
+- (NPCategory *)newCategoryWithName:(NSString *)name selectIt:(BOOL)selectIt
+{
+    
+    // Create new category
+    NPCategory *newCategory = [NSEntityDescription insertNewObjectForEntityForName:@"Category"
+                                                            inManagedObjectContext:self.managedObjectContext];
+    
+    // assign the name to the category
+    newCategory.categoryName = name;
+    
+    // add new object to controller, handle selection parameter
+    BOOL changedSelectionBehavior = NO;
+    if (self.selectsInsertedObjects != selectIt) {
+        changedSelectionBehavior = YES;
+        self.selectsInsertedObjects = selectIt;
+    }
+    
+    [self addCategories:@[newCategory]];
+    
+    if (changedSelectionBehavior) {
+        // restore IB setting
+        self.selectsInsertedObjects = !self.selectsInsertedObjects;
+    }
+    
+    return newCategory;
+    
+}
 
 - (void)newCategoryEditingName:(BOOL)editName;
 {

@@ -9,6 +9,12 @@
 #import "NPStoreKitManager.h"
 #import "RVNReceiptValidation.h"
 
+@interface NPStoreKitManager ()
+
+@property (readwrite) StoreKitStatus status;
+
+@end
+
 @implementation NPStoreKitManager
 
 + (instancetype)sharedInstance
@@ -27,10 +33,19 @@
     
 }
 
++ (BOOL)canMakePurchases
+{
+ 
+    return [SKPaymentQueue canMakePayments];
+    
+}
+
 + (void)purchase{
     
-    NPStoreKitManager *instance = [self sharedInstance];
-    [instance checkAvailableProducts:instance];
+    if ([self canMakePurchases]) {
+        NPStoreKitManager *instance = [self sharedInstance];
+        [instance checkAvailableProducts:instance];
+    }
     
 }
 
@@ -66,6 +81,7 @@
 - (void)checkAvailableProducts:(id<NPStoreKitManagerRequestDelegate>)requestDelegate
 {
     
+    self.status = requesting;
     self.requestDelegate = requestDelegate;
     SKProductsRequest *request = [[SKProductsRequest alloc] initWithProductIdentifiers:[NSSet setWithObject:iNotepadActivation]];
     request.delegate = self;
@@ -76,10 +92,15 @@
 - (void)purchaseProduct:(SKProduct *)product withDelegate:(id<NPStoreKitManagerTransactionDelegate>)transactionDelegate;
 {
     
+    if (![self.class canMakePurchases]) {
+        return;
+    }
+    
     if (!product) {
         return;
     }
     
+    self.status = purchasing;
     self.transactionDelegate = transactionDelegate;
     SKMutablePayment *payment = [SKMutablePayment paymentWithProduct:product];
     [[SKPaymentQueue defaultQueue] addPayment:payment];
@@ -89,6 +110,7 @@
 - (void)restorePurchasesWithDelegate:(id<NPStoreKitManagerRequestDelegate>)requestDelegate
 {
     
+    self.status = requesting;
     self.requestDelegate = requestDelegate;
     SKReceiptRefreshRequest *request = [[SKReceiptRefreshRequest alloc] init];
     request.delegate = self;
@@ -101,6 +123,8 @@
 - (void)requestDidFinish:(SKRequest *)request
 {
     [self.requestDelegate requestComplete:@{@"purchased": @([self purchased])}];
+    // set status
+    self.status = idle;
     // done with our delegate
     self.requestDelegate = nil;
 }
@@ -109,13 +133,15 @@
 {
     if (!error) {
         // error is not guaranteed to be passed, weird given the name of the method
-        // buil our own
-        NSDictionary *errorDictionary = @{NSLocalizedDescriptionKey: NSLocalizedString(@"Cannot find iNotepad activation product.", @"Cannot find iNotepad activation product"),
+        // build our own
+        NSDictionary *errorDictionary = @{NSLocalizedDescriptionKey: NSLocalizedString(@"Some error occurred", @"Some error occurred"),
                                           NSLocalizedFailureReasonErrorKey: NSLocalizedString(@"Apple Store does not respond.", @"Apple Store does not respond")};
         error = [NSError errorWithDomain:@"StoreKitManagerErrorDomain" code:0 userInfo:errorDictionary];
     }
     [self.requestDelegate requestComplete:@{@"error": error,
                                             @"request": request}];
+    // set status
+    self.status = idle;
     // done with our delegate
     self.requestDelegate = nil;
 }
@@ -133,6 +159,8 @@
     } else {
         [self.requestDelegate requestComplete:@{@"products": response.products}];
     }
+    // set status
+    self.status = idle;
      // done with our delegate
      self.requestDelegate = nil;
     
@@ -144,31 +172,63 @@
 - (void)paymentQueue:(SKPaymentQueue *)queue updatedTransactions:(NSArray *)transactions
 {
     
+    NSMutableSet *disposableProducts = [NSMutableSet set];
+    
     for (SKPaymentTransaction *transaction in transactions) {
         
+        // let delegate deal here with the transaction
         [self.transactionDelegate transactionUpdate:transaction];
         
         switch (transaction.transactionState) {
-            case SKPaymentTransactionStateFailed:
-                [queue finishTransaction:transaction];
+            case SKPaymentTransactionStatePurchasing:
+                // something still to do, wait for the next one
+                break;
+                
+            case SKPaymentTransactionStateDeferred:
+                // something still to do, wait for the next one
                 break;
  
-            case SKPaymentTransactionStatePurchased:
+            case SKPaymentTransactionStateFailed:
+                // nothing to see here - finish
+                [disposableProducts addObject:transaction.payment.productIdentifier];
+                [queue finishTransaction:transaction];
+                break;
+                
+           case SKPaymentTransactionStatePurchased:
+                // success, tell it to the world
+                [disposableProducts addObject:transaction.payment.productIdentifier];
                 [[NSNotificationCenter defaultCenter] postNotificationName:kAppStoreStatusChangeNotification object:transaction];
+                // finish
                 [queue finishTransaction:transaction];
                 break;
 
             case SKPaymentTransactionStateRestored:
+                // success, tell it to the world
                 [[NSNotificationCenter defaultCenter] postNotificationName:kAppStoreStatusChangeNotification object:transaction];
+                [disposableProducts addObject:transaction.payment.productIdentifier];
+                // finish
                [queue finishTransaction:transaction];
                 break;
                 
             default:
+                // how to deal with this? will this thing hang around forever?
                 break;
         }
     }
     
-    if (queue.transactions.count == 0) {
+    // convolute hack to deal with multiple transaction hanging around, is it worth it?
+    NSMutableSet *productIdentifiers = [NSMutableSet set];
+    for (SKPaymentTransaction *transaction in queue.transactions) {
+        [productIdentifiers addObject:transaction.payment.productIdentifier];
+    }
+    
+    for (NSString *productIdentifier in disposableProducts) {
+        [productIdentifiers removeObject:productIdentifier];
+    }
+    
+    if (productIdentifiers.count == 0) {
+        // set status
+        self.status = idle;
         // done with our delegate
         self.transactionDelegate = nil;
     }

@@ -17,14 +17,28 @@
 "The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page." = "The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page.";
  */
 
+/* Create an unlimited number of notes message
+"With the unregistered version of %@ you can create up to %d notes for each notepad file. You can remove this limitation by upgrading to full version." = "With the free version of %@ you can create up to %d notes for each notepad file. You can remove this limitation by upgrading to full version.";
+ */
+
 /* Create an unlimited number of notes message */
-"With the unregistered version of %@ you can create up to %d notes for each notepad file. You can remove this limitation by upgrading to full version." = "With the unregistered version of %@ you can create up to %d notes for each notepad file. You can remove this limitation by upgrading to full version.";
+"With the basic version of %@ you can create a limited number of notes for each notepad file. You can remove this limitation by upgrading to full version." = "With basic free version of %@ you can create a limited number of notes for each notepad file. You can remove this limitation by upgrading to full version.";
 
 /* Create an unlimited number of notepad files */
 "Create an unlimited number of notepad files" = "Create an unlimited number of notepad files";
 
 /* Create an unlimited number of notepad files message */
-"With the unregistered version of %@ you can create up to %d notepad files per day. You can remove this limitation by upgrading to full version." = "With the unregistered version of %@ you can create up to %d notepad files per day. You can remove this limitation by upgrading to full version.";
+"With the unregistered version of %@ you can create up to %d notepad files per day. You can remove this limitation by upgrading to full version." = "With the free version of %@ you can create up to %d notepad files per day. You can remove this limitation by upgrading to full version.";
+
+/* Create an unlimited number of tags */
+"Create an unlimited number of tags" = "Create an unlimited number of tags";
+
+/* Create an unlimited number of tags message
+"With the unregistered version of %@ you can create up to %d tags for each notepad file. You can remove this limitation by upgrading to full version." = "With the free version of %@ you can create up to %d tags for each notepad file. You can remove this limitation by upgrading to full version.";
+ */
+
+/* Create an unlimited number of tags message */
+"With the basic version of %@ you can create a limited number of tags for each notepad file. You can remove this limitation by upgrading to full version." = "With the basic version of %@ you can create a limited number of tags for each notepad file. You can remove this limitation by upgrading to full version.";
 
 /* Purchase button */
 "Purchase %@…" = "Purchase %@…";

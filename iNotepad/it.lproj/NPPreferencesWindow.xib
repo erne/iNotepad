@@ -7,7 +7,7 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NPPreferencesWindowController">
             <connections>
-                <outlet property="appStorePane" destination="utR-oK-pRi" id="puW-D6-mPf"/>
+                <outlet property="appStorePane" destination="xfB-mc-zrh" id="soa-qV-As8"/>
                 <outlet property="codeTextField" destination="p2l-cT-ds2" id="dCd-iM-Hpn"/>
                 <outlet property="contentBox" destination="tYU-rs-gyl" id="bJx-c1-p9W"/>
                 <outlet property="defaultFontColorWell" destination="BeG-iB-bHX" id="8Ki-K1-uTi"/>
@@ -51,7 +51,7 @@
                             <action selector="panelSelected:" target="-2" id="d6H-IQ-o4K"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="EE4F6057-73EF-4C02-A299-3B1816D10E88" explicitItemIdentifier="AppStorePane" label="Acquisti" paletteLabel="Acquisti" tag="2" image="preferenceStore" selectable="YES" id="Mgu-Dh-JM3">
+                    <toolbarItem implicitItemIdentifier="EE4F6057-73EF-4C02-A299-3B1816D10E88" explicitItemIdentifier="AppStorePane" label="Store" paletteLabel="Store" tag="2" image="preferenceStore" selectable="YES" id="Mgu-Dh-JM3">
                         <connections>
                             <action selector="panelSelected:" target="-2" id="ccE-Ch-Jid"/>
                         </connections>
@@ -425,29 +425,29 @@
                 <constraint firstItem="scP-Jc-PDJ" firstAttribute="centerX" secondItem="tGv-cQ-mQ9" secondAttribute="centerX" id="tPG-Ha-iPf"/>
             </constraints>
         </customView>
-        <customView id="utR-oK-pRi" userLabel="AppStore Pane">
+        <customView id="utR-oK-pRi" userLabel="AppStore Pane Old">
             <rect key="frame" x="0.0" y="5" width="540" height="278"/>
             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
             <subviews>
-                <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Lso-pW-v9X" userLabel="iNotepad Purchase">
-                    <rect key="frame" x="326" y="241" width="66" height="17"/>
-                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="Acquista" id="YRn-6h-3N8">
+                <textField hidden="YES" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Lso-pW-v9X" userLabel="iNotepad Purchase">
+                    <rect key="frame" x="337" y="241" width="44" height="17"/>
+                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="Store" id="YRn-6h-3N8">
                         <font key="font" metaFont="systemBold"/>
                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                         <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                     </textFieldCell>
                 </textField>
                 <tabView drawsBackground="NO" type="noTabsNoBorder" translatesAutoresizingMaskIntoConstraints="NO" id="T6d-G9-YYc">
-                    <rect key="frame" x="199" y="101" width="321" height="120"/>
+                    <rect key="frame" x="199" y="103" width="321" height="118"/>
                     <font key="font" metaFont="system"/>
                     <tabViewItems>
                         <tabViewItem label="Tab" identifier="1" id="Xul-ff-rxq" userLabel="Tab 0">
                             <view key="view" id="FmG-Mi-Fhl">
-                                <rect key="frame" x="0.0" y="0.0" width="321" height="120"/>
+                                <rect key="frame" x="0.0" y="0.0" width="321" height="118"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 <subviews>
                                     <button toolTip="Accedi all'Apple Store" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="jXG-fX-mvI">
-                                        <rect key="frame" x="76" y="72" width="168" height="32"/>
+                                        <rect key="frame" x="76" y="70" width="168" height="32"/>
                                         <buttonCell key="cell" type="push" title="Acquista iNotepad…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="tE1-7w-vpG">
                                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                             <font key="font" metaFont="system"/>
@@ -459,18 +459,17 @@
                                                     <string key="NSValueTransformerName">NSIsNotNil</string>
                                                 </dictionary>
                                             </binding>
-                                            <binding destination="-2" name="title" keyPath="self.product.localizedTitle" id="Nth-HI-6Bd">
+                                            <binding destination="-2" name="title" keyPath="self.product.localizedTitle" id="9U8-rS-ZVv">
                                                 <dictionary key="options">
                                                     <string key="NSNullPlaceholder">Attiva iNotepad…</string>
-                                                    <string key="NSValueTransformerName">NPAddEllipsisValueTransformer</string>
                                                 </dictionary>
                                             </binding>
                                         </connections>
                                     </button>
                                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="SBN-BF-OSb">
-                                        <rect key="frame" x="137" y="54" width="46" height="17"/>
-                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="€14,90" id="qj9-iS-9dV">
-                                            <numberFormatter key="formatter" formatterBehavior="default10_4" numberStyle="currency" usesGroupingSeparator="NO" groupingSize="0" minimumIntegerDigits="0" maximumIntegerDigits="42" id="Gk9-v1-drD"/>
+                                        <rect key="frame" x="137" y="52" width="46" height="17"/>
+                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="€14.90" id="qj9-iS-9dV">
+                                            <numberFormatter key="formatter" formatterBehavior="custom10_4" numberStyle="currency" usesGroupingSeparator="NO" groupingSize="0" minimumIntegerDigits="0" maximumIntegerDigits="42" maximumFractionDigits="2" id="Gk9-v1-drD"/>
                                             <font key="font" metaFont="system"/>
                                             <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
@@ -480,7 +479,7 @@
                                         </connections>
                                     </textField>
                                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Bly-J5-hOY">
-                                        <rect key="frame" x="100" y="29" width="120" height="17"/>
+                                        <rect key="frame" x="100" y="27" width="120" height="17"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="transaction Result" id="5SY-xS-eyX">
                                             <font key="font" metaFont="system"/>
                                             <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
@@ -503,7 +502,7 @@
                         </tabViewItem>
                         <tabViewItem label="View" identifier="2" id="xww-h9-IEv" userLabel="Tab 1">
                             <view key="view" id="3EG-NQ-gC9">
-                                <rect key="frame" x="0.0" y="0.0" width="321" height="119"/>
+                                <rect key="frame" x="0.0" y="0.0" width="321" height="118"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 <subviews>
                                     <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="adR-1R-LBb">
@@ -568,7 +567,7 @@
                         <font key="font" metaFont="system"/>
                     </buttonCell>
                     <connections>
-                        <action selector="restorePurchase:" target="-2" id="k51-u5-QK1"/>
+                        <action selector="restorePurchase:" target="-1" id="Hnp-xz-u1C"/>
                         <binding destination="-2" name="hidden" keyPath="documentController.isCool" previousBinding="14Y-1x-e8F" id="aq5-va-xfL"/>
                         <binding destination="-2" name="enabled" keyPath="self.product" id="14Y-1x-e8F">
                             <dictionary key="options">
@@ -595,10 +594,10 @@ Accertati di utilizzare lo stesso Apple ID usato per l'acquisto iniziale.</strin
                     <imageCell key="cell" refusesFirstResponder="YES" alignment="left" image="NSApplicationIcon" id="sg2-Dn-e17"/>
                 </imageView>
                 <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="fUt-ZJ-9W2" userLabel="Already purchased">
-                    <rect key="frame" x="305" y="79" width="109" height="15"/>
+                    <rect key="frame" x="224" y="79" width="113" height="17"/>
                     <constraints>
-                        <constraint firstAttribute="height" constant="15" id="CZy-rJ-wHw"/>
-                        <constraint firstAttribute="width" constant="105" id="JPo-CR-deC"/>
+                        <constraint firstAttribute="height" constant="17" id="CZy-rJ-wHw"/>
+                        <constraint firstAttribute="width" constant="109" id="JPo-CR-deC"/>
                     </constraints>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="Già Acquistato?" id="mdn-95-7pB">
                         <font key="font" metaFont="systemBold"/>
@@ -618,7 +617,6 @@ Accertati di utilizzare lo stesso Apple ID usato per l'acquisto iniziale.</strin
                 <constraint firstItem="ABK-BM-a2R" firstAttribute="top" secondItem="utR-oK-pRi" secondAttribute="top" constant="30" id="Oo4-Sw-sbG"/>
                 <constraint firstItem="T6d-G9-YYc" firstAttribute="leading" secondItem="utR-oK-pRi" secondAttribute="leading" constant="199" id="PJ7-nf-uzI"/>
                 <constraint firstAttribute="bottom" secondItem="4sK-g7-mlP" secondAttribute="bottom" constant="20" symbolic="YES" id="Toe-6X-31f"/>
-                <constraint firstItem="fUt-ZJ-9W2" firstAttribute="centerX" secondItem="T6d-G9-YYc" secondAttribute="centerX" id="XNX-sk-QzE"/>
                 <constraint firstItem="QMA-bm-9YH" firstAttribute="top" secondItem="ABK-BM-a2R" secondAttribute="bottom" constant="59" id="Y3v-17-laW"/>
                 <constraint firstItem="4sK-g7-mlP" firstAttribute="top" secondItem="fUt-ZJ-9W2" secondAttribute="bottom" constant="8" symbolic="YES" id="YzY-nL-9tc"/>
                 <constraint firstAttribute="trailing" secondItem="T6d-G9-YYc" secondAttribute="trailing" constant="20" symbolic="YES" id="ZGy-52-Gfh"/>
@@ -626,10 +624,214 @@ Accertati di utilizzare lo stesso Apple ID usato per l'acquisto iniziale.</strin
                 <constraint firstItem="4sK-g7-mlP" firstAttribute="trailing" secondItem="T6d-G9-YYc" secondAttribute="trailing" id="d8O-SG-REh"/>
                 <constraint firstItem="QMA-bm-9YH" firstAttribute="baseline" secondItem="4sK-g7-mlP" secondAttribute="baseline" id="ka7-ZI-cRI"/>
                 <constraint firstItem="ABK-BM-a2R" firstAttribute="leading" secondItem="utR-oK-pRi" secondAttribute="leading" constant="45" id="rtp-S6-OzB"/>
+                <constraint firstItem="4sK-g7-mlP" firstAttribute="leading" secondItem="fUt-ZJ-9W2" secondAttribute="leading" id="uxM-Rj-LGR"/>
                 <constraint firstItem="fUt-ZJ-9W2" firstAttribute="top" secondItem="T6d-G9-YYc" secondAttribute="bottom" constant="7" id="vSP-iD-sLN"/>
                 <constraint firstItem="Lso-pW-v9X" firstAttribute="top" secondItem="utR-oK-pRi" secondAttribute="top" constant="20" symbolic="YES" id="wYV-sf-zPm"/>
             </constraints>
-            <point key="canvasLocation" x="391" y="1147"/>
+            <point key="canvasLocation" x="358" y="779"/>
+        </customView>
+        <customView id="xfB-mc-zrh" userLabel="AppStore Pane">
+            <rect key="frame" x="0.0" y="0.0" width="540" height="305"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+            <subviews>
+                <imageView translatesAutoresizingMaskIntoConstraints="NO" id="Ofq-L4-y3Z">
+                    <rect key="frame" x="45" y="140" width="129" height="133"/>
+                    <constraints>
+                        <constraint firstAttribute="height" constant="133" id="OAL-tR-Jq5"/>
+                        <constraint firstAttribute="width" constant="129" id="dO3-q8-icW"/>
+                    </constraints>
+                    <imageCell key="cell" refusesFirstResponder="YES" alignment="left" image="NSApplicationIcon" id="xQn-t7-mtT"/>
+                </imageView>
+                <tabView drawsBackground="NO" type="noTabsNoBorder" translatesAutoresizingMaskIntoConstraints="NO" id="1bV-xh-rbk">
+                    <rect key="frame" x="209" y="151" width="311" height="134"/>
+                    <font key="font" metaFont="system"/>
+                    <tabViewItems>
+                        <tabViewItem label="Tab" identifier="1" id="wcN-8q-dyU" userLabel="Tab 0">
+                            <view key="view" id="7N7-Of-JvR">
+                                <rect key="frame" x="0.0" y="0.0" width="311" height="134"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                <subviews>
+                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="2xd-dK-sNT">
+                                        <rect key="frame" x="-2" y="104" width="128" height="17"/>
+                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Versione Completa" id="Vn7-3k-Ws5">
+                                            <font key="font" metaFont="systemBold"/>
+                                            <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                        </textFieldCell>
+                                    </textField>
+                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Gia-XD-Ths">
+                                        <rect key="frame" x="-2" y="45" width="315" height="51"/>
+                                        <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="Crea un numero illimitato di note, crea un numero illimitato di tag e abilita la protezione con password." id="GE7-eo-XdY">
+                                            <font key="font" metaFont="system"/>
+                                            <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                        </textFieldCell>
+                                    </textField>
+                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="r9p-wL-xoJ">
+                                        <rect key="frame" x="-2" y="0.0" width="153" height="37"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="149" id="urE-JS-65N"/>
+                                        </constraints>
+                                        <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="left" title="transaction Result" id="O99-1p-Vdl">
+                                            <font key="font" metaFont="system"/>
+                                            <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                        </textFieldCell>
+                                        <connections>
+                                            <binding destination="-2" name="value" keyPath="self.transactionResultLabelText" id="6AM-RW-ZNp"/>
+                                        </connections>
+                                    </textField>
+                                    <textField hidden="YES" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="5pd-8i-4Pa">
+                                        <rect key="frame" x="223" y="12" width="70" height="17"/>
+                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Acquistata" id="iXb-wV-lzH">
+                                            <font key="font" metaFont="system"/>
+                                            <color key="textColor" red="0.23529411759999999" green="0.62745098040000002" blue="0.82352941180000006" alpha="1" colorSpace="calibratedRGB"/>
+                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                        </textFieldCell>
+                                        <connections>
+                                            <binding destination="-2" name="hidden" keyPath="documentController.isCool" id="Rcy-Nx-FFA">
+                                                <dictionary key="options">
+                                                    <string key="NSValueTransformerName">NSNegateBoolean</string>
+                                                </dictionary>
+                                            </binding>
+                                        </connections>
+                                    </textField>
+                                    <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="mh1-Xl-FoE" customClass="NPRolloverButton">
+                                        <rect key="frame" x="151" y="1" width="166" height="32"/>
+                                        <buttonCell key="cell" type="push" title="ACQUISTA ADESSO" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="7Xv-kL-Acw">
+                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                            <font key="font" metaFont="system"/>
+                                        </buttonCell>
+                                        <connections>
+                                            <action selector="buy:" target="-2" id="owO-JX-fWn"/>
+                                            <binding destination="-2" name="enabled" keyPath="self.product" id="rny-hb-xL1">
+                                                <dictionary key="options">
+                                                    <string key="NSValueTransformerName">NSIsNotNil</string>
+                                                </dictionary>
+                                            </binding>
+                                            <binding destination="-2" name="hidden" keyPath="documentController.isCool" previousBinding="rny-hb-xL1" id="VmW-l9-HQM"/>
+                                            <binding destination="-2" name="title" keyPath="self.purchaseButtonLabel" id="lV0-GS-KPP"/>
+                                            <outlet property="delegate" destination="-2" id="wPj-Ys-6gc"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="Gia-XD-Ths" firstAttribute="leading" secondItem="r9p-wL-xoJ" secondAttribute="leading" id="2an-p5-Uig"/>
+                                    <constraint firstItem="2xd-dK-sNT" firstAttribute="leading" secondItem="7N7-Of-JvR" secondAttribute="leading" id="3bc-Lt-mnm"/>
+                                    <constraint firstItem="2xd-dK-sNT" firstAttribute="leading" secondItem="Gia-XD-Ths" secondAttribute="leading" id="3t2-FO-LXg"/>
+                                    <constraint firstAttribute="trailing" secondItem="5pd-8i-4Pa" secondAttribute="trailing" constant="20" id="3uf-EW-uxb"/>
+                                    <constraint firstItem="mh1-Xl-FoE" firstAttribute="top" secondItem="5pd-8i-4Pa" secondAttribute="top" id="EEM-q9-nQn"/>
+                                    <constraint firstItem="2xd-dK-sNT" firstAttribute="top" secondItem="7N7-Of-JvR" secondAttribute="top" constant="13" id="Tqd-48-M8I"/>
+                                    <constraint firstItem="mh1-Xl-FoE" firstAttribute="trailing" secondItem="Gia-XD-Ths" secondAttribute="trailing" id="b3L-7f-akM"/>
+                                    <constraint firstAttribute="bottom" secondItem="r9p-wL-xoJ" secondAttribute="bottom" id="cG6-WY-t70"/>
+                                    <constraint firstItem="mh1-Xl-FoE" firstAttribute="centerY" secondItem="r9p-wL-xoJ" secondAttribute="centerY" id="e9G-yq-nD5"/>
+                                    <constraint firstItem="Gia-XD-Ths" firstAttribute="top" secondItem="2xd-dK-sNT" secondAttribute="bottom" constant="8" symbolic="YES" id="hNj-5y-8oB"/>
+                                    <constraint firstItem="mh1-Xl-FoE" firstAttribute="top" secondItem="Gia-XD-Ths" secondAttribute="bottom" constant="16" id="nGA-8s-nib"/>
+                                    <constraint firstItem="r9p-wL-xoJ" firstAttribute="top" secondItem="Gia-XD-Ths" secondAttribute="bottom" constant="8" symbolic="YES" id="oTm-j9-bcN"/>
+                                    <constraint firstAttribute="trailing" secondItem="Gia-XD-Ths" secondAttribute="trailing" id="sxA-Yh-2ts"/>
+                                    <constraint firstAttribute="bottom" secondItem="5pd-8i-4Pa" secondAttribute="bottom" constant="12" id="yGH-j8-HL8"/>
+                                </constraints>
+                            </view>
+                        </tabViewItem>
+                        <tabViewItem label="Item 2" identifier="" id="332-Dg-hG1" userLabel="Tab 1">
+                            <view key="view" id="Qs9-Vb-cjw">
+                                <rect key="frame" x="0.0" y="0.0" width="311" height="134"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                <subviews>
+                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="qAH-X9-3Io" userLabel="Request Status Label">
+                                        <rect key="frame" x="90" y="39" width="131" height="17"/>
+                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Waiting for purchase" id="Mc7-xO-xRF">
+                                            <font key="font" metaFont="system"/>
+                                            <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                        </textFieldCell>
+                                        <connections>
+                                            <binding destination="-2" name="value" keyPath="self.transactionStatusLabelText" id="WMo-Sv-2sz"/>
+                                        </connections>
+                                    </textField>
+                                    <progressIndicator horizontalHuggingPriority="750" verticalHuggingPriority="750" maxValue="100" bezeled="NO" indeterminate="YES" style="spinning" translatesAutoresizingMaskIntoConstraints="NO" id="xba-Q9-UEP">
+                                        <rect key="frame" x="139" y="64" width="32" height="32"/>
+                                        <connections>
+                                            <binding destination="-2" name="animate" keyPath="self.animateActivity" id="OSJ-bJ-MSy"/>
+                                        </connections>
+                                    </progressIndicator>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="xba-Q9-UEP" firstAttribute="top" secondItem="Qs9-Vb-cjw" secondAttribute="top" constant="38" id="O7j-Dg-BQH"/>
+                                    <constraint firstAttribute="bottom" secondItem="qAH-X9-3Io" secondAttribute="bottom" constant="39" id="Sb1-V9-paq"/>
+                                    <constraint firstItem="qAH-X9-3Io" firstAttribute="top" secondItem="xba-Q9-UEP" secondAttribute="bottom" constant="8" symbolic="YES" id="gcc-BM-P4c"/>
+                                    <constraint firstItem="xba-Q9-UEP" firstAttribute="centerX" secondItem="qAH-X9-3Io" secondAttribute="centerX" id="wsH-Sr-s3L"/>
+                                    <constraint firstItem="xba-Q9-UEP" firstAttribute="centerX" secondItem="Qs9-Vb-cjw" secondAttribute="centerX" id="z7E-K9-K0Z"/>
+                                </constraints>
+                            </view>
+                        </tabViewItem>
+                    </tabViewItems>
+                    <connections>
+                        <binding destination="-2" name="selectedIndex" keyPath="self.registrationTabIndex" id="z35-WR-ndm"/>
+                    </connections>
+                </tabView>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="H6C-lf-KsI">
+                    <rect key="frame" x="207" y="56" width="303" height="51"/>
+                    <constraints>
+                        <constraint firstAttribute="width" constant="299" id="ci6-oX-OAm"/>
+                    </constraints>
+                    <textFieldCell key="cell" sendsActionOnEndEditing="YES" id="RGI-kp-XIc">
+                        <font key="font" metaFont="system"/>
+                        <string key="title">You can restore your purchases. 
+Please make sure to use the same Apple ID 
+you used for your initial purchase.</string>
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                    <connections>
+                        <binding destination="-2" name="hidden" keyPath="documentController.isCool" id="cMb-lF-0fR"/>
+                    </connections>
+                </textField>
+                <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="6ve-p9-Ugj" userLabel="Already purchased">
+                    <rect key="frame" x="207" y="115" width="138" height="17"/>
+                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="Already purchased?" id="FZf-KK-X1N">
+                        <font key="font" metaFont="systemBold"/>
+                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                    <connections>
+                        <binding destination="-2" name="hidden" keyPath="documentController.isCool" id="LeW-A1-Zke"/>
+                    </connections>
+                </textField>
+                <button verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="TaR-ol-qN1" userLabel="Restore purchased">
+                    <rect key="frame" x="377" y="13" width="149" height="32"/>
+                    <buttonCell key="cell" type="push" title="Restore Purchase" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="OLm-mG-DdC">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <action selector="restorePurchase:" target="-1" id="6Wx-iH-S2k"/>
+                        <binding destination="-2" name="enabled" keyPath="self.product" id="v0g-RW-8ku">
+                            <dictionary key="options">
+                                <string key="NSValueTransformerName">NSIsNotNil</string>
+                            </dictionary>
+                        </binding>
+                        <binding destination="-2" name="hidden" keyPath="documentController.isCool" previousBinding="v0g-RW-8ku" id="YeC-U3-bLm"/>
+                    </connections>
+                </button>
+            </subviews>
+            <constraints>
+                <constraint firstAttribute="centerX" secondItem="Ofq-L4-y3Z" secondAttribute="centerX" constant="160.5" id="4xI-Sq-IEt"/>
+                <constraint firstItem="H6C-lf-KsI" firstAttribute="top" secondItem="6ve-p9-Ugj" secondAttribute="bottom" constant="8" symbolic="YES" id="HXh-Zg-W7X"/>
+                <constraint firstItem="6ve-p9-Ugj" firstAttribute="leading" secondItem="H6C-lf-KsI" secondAttribute="leading" id="IZh-et-bCv"/>
+                <constraint firstAttribute="centerY" secondItem="Ofq-L4-y3Z" secondAttribute="centerY" constant="54" id="NjC-YV-s8w"/>
+                <constraint firstItem="TaR-ol-qN1" firstAttribute="trailing" secondItem="1bV-xh-rbk" secondAttribute="trailing" id="Txc-GN-aTn"/>
+                <constraint firstItem="6ve-p9-Ugj" firstAttribute="top" secondItem="1bV-xh-rbk" secondAttribute="bottom" constant="19" id="UK8-Ek-PD6"/>
+                <constraint firstAttribute="trailing" secondItem="1bV-xh-rbk" secondAttribute="trailing" constant="20" symbolic="YES" id="X8Y-uT-VI8"/>
+                <constraint firstAttribute="trailing" secondItem="H6C-lf-KsI" secondAttribute="trailing" constant="32" id="qIt-T1-Fpj"/>
+                <constraint firstItem="6ve-p9-Ugj" firstAttribute="leading" secondItem="1bV-xh-rbk" secondAttribute="leading" id="vul-n6-h8d"/>
+                <constraint firstItem="TaR-ol-qN1" firstAttribute="top" secondItem="H6C-lf-KsI" secondAttribute="bottom" constant="15" id="wSO-ZA-IQ2"/>
+                <constraint firstAttribute="bottom" secondItem="TaR-ol-qN1" secondAttribute="bottom" constant="20" symbolic="YES" id="yrf-gZ-g5J"/>
+            </constraints>
+            <connections>
+                <binding destination="-2" name="toolTip" keyPath="self.transactionResultLabelText" id="I9w-ri-feI"/>
+            </connections>
+            <point key="canvasLocation" x="353" y="383.5"/>
         </customView>
     </objects>
     <resources>

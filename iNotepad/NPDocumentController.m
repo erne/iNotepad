@@ -207,6 +207,12 @@ NSString * const kApplicationFolderName = @"iNotepad";
 }
 
 #pragma mark - registration
+- (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning
+{
+    
+    return [self.currentDocument checkAddCategoryRegistrationLimit:categoriesToAdd showWarning:showWarning];
+    
+}
 
 - (void)unregisteredFeatureWarning:(unregisteredFeature)feature
 {
@@ -219,7 +225,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     if (feature == addNoteFeature) {
         
         message = NSLocalizedStringFromTable(@"Create an unlimited number of notes", @"Registration", @"Create an unlimited number of notes");
-        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the unregistered version of %@ you can create up to %d notes for each notepad file. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notes"), appName, MAX_NOTES_LIMIT];
+        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the basic version of %@ you can create a limited number of notes for each notepad file. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notes message"), appName]; //, MAX_NOTES_LIMIT];
         window = [self.currentDocument mainWindow];
         
     } else if (feature == addFileFeature) {
@@ -227,20 +233,43 @@ NSString * const kApplicationFolderName = @"iNotepad";
         message = NSLocalizedStringFromTable(@"Create an unlimited number of notepad files", @"Registration", @"Create an unlimited number of notepad files");
         infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the unregistered version of %@ you can create up to %d notepad files per day. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notepad files message"), appName, MAX_FILES_LIMIT];
         
+    } else if (feature == addCategoryFeature) {
+        
+        message = NSLocalizedStringFromTable(@"Create an unlimited number of tags", @"Registration", @"Create an unlimited number of tags");
+        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the basic version of %@ you can create a limited number of tags for each notepad file. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of tags message"), appName]; //, MAX_CATEGORIES_LIMIT];
+        window = [self.currentDocument keyWindow];
+        
     }
+    
+#ifdef XSTORE
+    NSString *purchaseButtonText = NSLocalizedString(@"More Info…", @"More Info…");
+#else
+    NSString *purchaseButtonText = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Purchase %@…", @"Registration", @"Purchase button"), appName];
+#endif
     
     [NSAlert showSheetModalForWindow:window
                              message:message
                      informativeText:infoString
                           alertStyle:NSWarningAlertStyle
                    cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
-                   otherButtonTitles:@[[NSString stringWithFormat:NSLocalizedStringFromTable(@"Purchase %@…", @"Registration", @"Purchase button"), appName]]
+                   otherButtonTitles:@[purchaseButtonText]
               suppressionButtonTitle:nil
                            onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
                                
                                if (buttonIndex == 0) {
+#ifdef XSTORE
+                                   NPTeaser *teaser = [[NPTeaser alloc] init];
+                                   [teaser showWindow:self];
+//                                   [self purchase];
+//                                   // make a dummy item to set its tag and pass it as sender to the app controller
+//                                   NPTagMessenger *messenger = [[NPTagMessenger alloc] init];
+//                                    // purchase
+//                                   [messenger setTag:3];
+//                                   [self showPreferencesPanel:messenger];
+#else
                                    NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:storeURL];
                                    [self openURL:messenger];
+#endif
                                }
                                
                            }
@@ -264,8 +293,10 @@ NSString * const kApplicationFolderName = @"iNotepad";
     SKPaymentTransaction *transaction = notification.object;
     if (transaction.transactionState == SKPaymentTransactionStatePurchased ||
         transaction.transactionState == SKPaymentTransactionStateRestored) {
-        // register the app
-        self.isCool = YES;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            // register the app
+            self.isCool = YES;
+        });
     }
     
 }
@@ -386,6 +417,9 @@ NSString * const kApplicationFolderName = @"iNotepad";
     self.isCool = NO;
     self.userName = @"";
     [self removePrefsInfo];
+    for (NPDocument *document in self.documents) {
+        [document removeLockToolbarItem];
+    }
     
 }
 
@@ -574,7 +608,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	[theMenu removeItem:[theMenu itemWithTag:2]];
 	// Register
     NSMenuItem *registerMenu = [theMenu itemWithTag:3];
-    registerMenu.title = NSLocalizedString(@"Purchase", @"Purchase");
+    registerMenu.title = NSLocalizedString(@"Store…", @"Store…");
 //	[theMenu removeItem:[theMenu itemWithTag:3]];
 	
 	// the Help menu
@@ -664,15 +698,30 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 //#ifndef XSTORE
     
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    NSInteger timesLaunched = [defaults integerForKey:kTimesLaunched];
+    if (timesLaunched == NSIntegerMax - 1) {
+        // well you really love this app!
+        timesLaunched = 1;
+    }
+    
     if (!self.isCool) {
         
         // the app is not registered so show a reminder window
-        NPTeaser *teaser = [[NPTeaser alloc] init];
-        [teaser showWindow:self];
-//        NPSharewareReminderWindowController *reminderController = [[NPSharewareReminderWindowController alloc] init];
-//        [reminderController showWindow:self];
+        if (timesLaunched > 0) {
+            // show teaser from second launch on
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.25 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                // wait a cycle so the modal is guaranteed on top
+                NPTeaser *teaser = [[NPTeaser alloc] init];
+                [teaser showWindow:self];
+                //        NPSharewareReminderWindowController *reminderController = [[NPSharewareReminderWindowController alloc] init];
+                //        [reminderController showWindow:self];
+            });
+        }
 
     }
+    
+    [defaults setInteger:++timesLaunched forKey:kTimesLaunched];
     
 #ifdef XSTORE
     
@@ -917,38 +966,33 @@ NSString * const kApplicationFolderName = @"iNotepad";
 - (IBAction)newDocument:(id)sender
 {
     
-    if (!self.isCool) {
-        
-        // the app is not registered so check how many documents have been created
-        NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-        
-        NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
-        formatter.dateFormat = @"MMdd";
-        NSUInteger todayNumber = [[formatter stringFromDate:[NSDate date]] integerValue];
-        
-//        static BOOL test = YES;
-//        if (test) {
-//            test = NO;
-//            [defaults setInteger:todayNumber - 1 forKey:kTimesLaunched];
+    // remove documents creation limitation
+//    if (!self.isCool) {
+//        
+//        // the app is not registered so check how many documents have been created
+//        NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+//        
+//        NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
+//        formatter.dateFormat = @"MMdd";
+//        NSUInteger todayNumber = [[formatter stringFromDate:[NSDate date]] integerValue];
+//        
+//        if ([defaults integerForKey:kTimesLaunched] == todayNumber) {
+//            NSInteger createCount = [defaults integerForKey:kTimesCreated];
+//            if (createCount >= MAX_FILES_LIMIT) {
+//                // limit encountered
+//                [self unregisteredFeatureWarning:addFileFeature];
+//                
+//                return;
+//                
+//            } else {
+//                [defaults setInteger:(createCount + 1) forKey:kTimesCreated];
+//            }
+//        } else {
+//            [defaults setInteger:1 forKey:kTimesCreated];
+//            [defaults setInteger:todayNumber forKey:kTimesLaunched];
 //        }
-        
-        if ([defaults integerForKey:kTimesLaunched] == todayNumber) {
-            NSInteger createCount = [defaults integerForKey:kTimesCreated];
-            if (createCount >= MAX_FILES_LIMIT) {
-                // limit encountered
-                [self unregisteredFeatureWarning:addFileFeature];
-                
-                return;
-                
-            } else {
-                [defaults setInteger:(createCount + 1) forKey:kTimesCreated];
-            }
-        } else {
-            [defaults setInteger:1 forKey:kTimesCreated];
-            [defaults setInteger:todayNumber forKey:kTimesLaunched];
-        }
-        
-    }
+//        
+//    }
     
     [super newDocument:sender];
     

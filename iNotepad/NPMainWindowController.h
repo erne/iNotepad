@@ -119,7 +119,12 @@
  */
 @property (weak) IBOutlet NSSearchField *searchField;
 
-@property (weak) IBOutlet NSToolbarItem *lockTool;
+/*!
+ @var lockToolbarButton
+ 
+ The button to be used as the view of the lock item in the toolbar.
+ */
+@property (strong) IBOutlet NSButton *lockToolbarButton;
 
 ///*!
 // @var navigationTool
@@ -282,6 +287,11 @@
  Return YES if the search scope bar is hidden, useful for fine tuning menus in bindings.
  */
 - (BOOL)isSearchScopeBarHidden;
+
+/*!
+ Removes the lock item from the toolbar interface.
+ */
+- (void)removeLockToolbarItem;
 
 // Notes handling
 /*!

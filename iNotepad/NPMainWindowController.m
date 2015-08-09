@@ -23,6 +23,7 @@
 #import "NPNote+Additions.h"
 #import "NPCategory+Additions.h"
 #import "NSToolbar+Additions.h"
+#import "NPControlToolBarItem.h"
 
 //#import "NPImageViewController.h"
 
@@ -1783,6 +1784,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+- (void)removeLockToolbarItem
+{
+
+    [self.window.toolbar removeItemWithIdentifier:kLockToolIdentifier];
+
+}
+
 - (void)refreshNoteText
 {
     
@@ -3473,9 +3481,50 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
  willBeInsertedIntoToolbar:(BOOL)flag
 {
     
+    if ([itemIdentifier isEqualToString:kLockToolIdentifier]) {
+        
+        NSDictionary *itemDescription = @{kIdentifier: itemIdentifier,
+                                          klabel: NSLocalizedString(@"Password", @"Password"),
+                                          kPaletteLabel: NSLocalizedString(@"Password", @"Password"),
+                                          kAction: @"toggleLock:",
+                                          kView: self.lockToolbarButton};
+        
+        NPControlToolBarItem *lockItem = [[NPControlToolBarItem alloc] initWithDescritption:itemDescription];
+
+        return lockItem;
+    }
     
+    return nil;
     
 }
+
+- (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar
+{
+    
+#ifdef XSTORE
+    
+    return (self.document.isCool ? @[kLockToolIdentifier] : nil);
+    
+#else
+    
+    return @[kLockToolIdentifier];
+    
+#endif
+    
+}
+
+//- (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar
+//{
+//    
+//#ifndef XSTORE
+//    
+//    return @[kLockToolIdentifier];
+//   
+//#endif
+//    
+//    return nil;
+//    
+//}
 
 #pragma mark - Split View delegate
 
@@ -4017,7 +4066,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 // category actions
 - (IBAction)addCategory:(id)sender {
     
-    [self addCategory];
+    if ([[self document] checkAddCategoryRegistrationLimit:1 showWarning:YES]) {
+    
+        [self addCategory];
+        
+    }
     
 }
 
@@ -4051,7 +4104,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 // note actions
 - (IBAction)addNote:(id)sender {
     
-    if ([[self document] checkAddNoteRegistrationLimit:1]) {
+    if ([[self document] checkAddNoteRegistrationLimit:1 showWarning:YES]) {
         
         [self addEmptyNoteEditingName:YES];
 

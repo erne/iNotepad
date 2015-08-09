@@ -21,7 +21,8 @@ typedef void (^AnimationCompletionBlock)();
 
 // registration
 
-#define	MAX_NOTES_LIMIT	2	// max notes allowed for unregistered app
+#define	MAX_NOTES_LIMIT	10	// max notes allowed for unregistered app
+#define	MAX_CATEGORIES_LIMIT	10	// max tags allowed for unregistered app
 #define	MAX_FILES_LIMIT	2	// max notepad files allowed for unregistered app
 
 /*!
@@ -34,7 +35,8 @@ typedef void (^AnimationCompletionBlock)();
 typedef NS_ENUM(NSUInteger, unregisteredFeature) {
     // options used by registration warnings
     addNoteFeature = 1,  // limit note creation
-    addFileFeature = 2   // limit file creation
+    addFileFeature = 2,   // limit file creation
+    addCategoryFeature = 3   // limit category creation
 };
 
 //#endif  // !XSTORE

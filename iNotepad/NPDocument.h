@@ -58,7 +58,8 @@ extern NSString * const NPDocumentDeactivateNotification;
  */
 @property NSStringEncoding encodingForExport;
 
-- (BOOL)checkAddNoteRegistrationLimit:(NSInteger)notesToAdd;
+- (BOOL)checkAddNoteRegistrationLimit:(NSInteger)notesToAdd showWarning:(BOOL)showWarning;
+- (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning;
 
 /*!
  Public method to export an array of Note objects into separate files on disk. It will display a Save panel allowing the user to choose the format, encoding and location on disk of the exported the files.
@@ -253,6 +254,16 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  Returns YES if the search scope bar is visible, this implementation will get the info from the Main window controller. Useful for menu bindings.
  */
 - (BOOL)isSearchScopeBarVisible;
+
+/*!
+ Removes the lock item from the toolbar interface.
+ */
+- (void)removeLockToolbarItem;
+
+/*!
+ Returns YES if the app had been registered, useful for handling the toolbar interface.
+ */
+- (BOOL)isCool;
 
 /*!
  The predicate used to filter the notes categories to be shown as tags which should be not fetched categories. Useful for bindings.

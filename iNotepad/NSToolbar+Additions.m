@@ -30,4 +30,31 @@
 	
 }
 
+- (NSUInteger)indexForIdentifier:(NSString *)identifier
+{
+    
+    NSArray *toolbarItems = self.items;
+    NSUInteger index = [toolbarItems indexOfObjectPassingTest:^BOOL(id obj, NSUInteger idx, BOOL *stop) {
+        NSToolbarItem *item = (NSToolbarItem *)obj;
+        if ([item.itemIdentifier isEqualToString:kLockToolIdentifier]) {
+            *stop = YES;
+            return YES;
+        }
+        return NO;
+    }];
+    
+    return index;
+    
+}
+
+- (void)removeItemWithIdentifier:(NSString *)identifier
+{
+    
+    NSUInteger index = [self indexForIdentifier:identifier];
+    if (index != NSNotFound) {
+        [self removeItemAtIndex:index];
+    }
+    
+}
+
 @end

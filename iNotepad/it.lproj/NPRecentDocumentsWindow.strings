@@ -1,9 +1,11 @@
-
 /* Class = "NSWindow"; title = "iNotepad"; ObjectID = "F0z-JX-Cv5"; */
 "F0z-JX-Cv5.title" = "iNotepad";
 
 /* Class = "NSTextFieldCell"; title = "Text Cell"; ObjectID = "HdN-il-pBv"; */
 "HdN-il-pBv.title" = "Text Cell";
+
+/* Class = "NSButton"; ibShadowedToolTip = "Remove from recents"; ObjectID = "J8E-pA-Gh7"; */
+"J8E-pA-Gh7.ibShadowedToolTip" = "Rimuovi dai recenti";
 
 /* Class = "NSTextFieldCell"; title = "Table View Cell"; ObjectID = "Nvm-4X-Znn"; */
 "Nvm-4X-Znn.title" = "Table View Cell";
@@ -22,6 +24,9 @@
 
 /* Class = "NSButtonCell"; title = "New Document"; ObjectID = "jIF-B8-Zba"; */
 "jIF-B8-Zba.title" = "Nuovo documento";
+
+/* Class = "NSButton"; ibShadowedToolTip = "Show document in Finder"; ObjectID = "mx9-dc-vyw"; */
+"mx9-dc-vyw.ibShadowedToolTip" = "Mostra il documento nel Finder";
 
 /* Class = "NSTextFieldCell"; title = "Table View Cell"; ObjectID = "tYY-t1-0bB"; */
 "tYY-t1-0bB.title" = "Table View Cell";

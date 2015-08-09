@@ -449,6 +449,11 @@
 
 /* --------------------------------------------------------------------------- */
 
+/* Toolbar locales */
+
+/* Password */
+"Password" = "Password";
+
 /* Navigation locales */
 
 /* Back Title */
@@ -508,6 +513,15 @@
 
 /* App Store locales */
 
+/* An error occurred */
+"An error occurred" = "Si è verificato un errore";
+
+/* You're not connected to the internet */
+"You're not connected to the internet" = "Non sei connesso a internet";
+
+/* More Info… */
+"More Info" = "Più informazioni";
+
 /* Continue */
 "Continue" = "Continua";
 
@@ -535,8 +549,17 @@
 /* Restore not done */
 "Restore not done" = "Ripristino non eseguito";
 
+/* try again later */
+"Please try again later." = "Riprova più tardi.";
+
+/* BUY NOW */
+"BUY NOW" = "ACQUISTA ADESSO";
+
 /* Purchase  */
 "Purchase…" = "Acquista…";
+
+/* Store  */
+"Store…" = "Store…";
 
 /* Purchasing…  */
 "Purchasing…" = "Acquisto in corso…";

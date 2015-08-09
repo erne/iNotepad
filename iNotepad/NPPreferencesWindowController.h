@@ -7,17 +7,20 @@
 //
 
 #import "NPWindowControllerDelegate.h"
+#import "NPRolloverButton.h"
+
 #ifdef XSTORE
 #import "NPStoreKitManager.h"
+#import "SKProduct+Additions.h"
 /*!
  NSWindowController subclass to handle a preferences window.
  */
-@interface NPPreferencesWindowController : NSWindowController <NSWindowDelegate, NPStoreKitManagerRequestDelegate, NPStoreKitManagerTransactionDelegate>
+@interface NPPreferencesWindowController : NSWindowController <NSWindowDelegate, NPStoreKitManagerRequestDelegate, NPStoreKitManagerTransactionDelegate, NPRolloverButtonDelegate>
 #else
 /*!
  NSWindowController subclass to handle a preferences window.
  */
-@interface NPPreferencesWindowController : NSWindowController <NSWindowDelegate,>
+@interface NPPreferencesWindowController : NSWindowController <NSWindowDelegate>
 #endif
 //@interface NPPreferencesWindowController : NSWindowController <NPStoreKitManagerDelegate>
 
@@ -158,6 +161,8 @@
  */
 @property (readonly) BOOL animateActivity;
 
+@property (readwrite) NSString *purchaseButtonLabel;
+
 /*!
  Property observed by the registration pane to set the transaction status.
  */
@@ -183,8 +188,6 @@
  */
 - (IBAction)buy:(id)sender;
 
-@property (strong, nonatomic) SKProduct *product;
-
 #ifndef XSTORE
 
 /*!
@@ -196,8 +199,16 @@
 
 //- (IBAction)checkVersion:(id)sender;
 
+// dummy product var to silence binding warning
+@property (strong) NSDictionary *product;
+
 #else
 
+@property (strong, nonatomic) SKProduct *product;
+
+/*!
+ Action method to restore the app purchases.
+ */
 - (IBAction)restorePurchase:(id)sender;
 
 #endif // !XStore

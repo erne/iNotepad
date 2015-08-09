@@ -13,18 +13,42 @@
 /* Add this feature */
 "Add this feature" = "Crea un numero illimitato di note";
 
+/* Create an unlimited number of notes */
+"Create an unlimited number of notes" = "Crea un numero illimitato di note";
+
+/* Add this feature message
+ "The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page." = "The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page.";
+ */
+
+/* Create an unlimited number of notes message
+"With the unregistered version of %@ you can create up to %d notes for each notepad file. You can remove this limitation by upgrading to full version." = "Con la versione base di %@ si possono creare fino a %d note per ogni documento notepad. Puoi rimuovere questa limitazione acquistando la versione completa.";
+ */
+
+/* Create an unlimited number of notes message */
+"With the basic version of %@ you can create a limited number of notes for each notepad file. You can remove this limitation by upgrading to full version." = "Con la versione base di %@ puoi creare un numero limitato di note per ogni documento notepad. Puoi rimuovere questa limitazione acquistando la versione completa.";
+
 /* Add this feature message
 "The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page." = "La possibilità di aggiungere altre note è disponibile acquistando %@. Fai click sul pulsante “Acquista %@…” per aprire la pagina internet del negozio Apimac.";
  */
 
 /* Add this feature message */
-"The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page." = "Con la versione non registrata di %@ si possono creare fino a %d note per ogni documento notepad. Puoi rimuovere questa limitazione acquistando la versione completa.";
+"The power to add more notes is available if you purchase %@. Click on the “Purchase %@…” button to open the Apimac store online page." = "Con la versione base di %@ si possono creare fino a %d note per ogni documento notepad. Puoi rimuovere questa limitazione facendo l'upgrade alla versione completa.";
 
 /* Create an unlimited number of notepad files */
 "Create an unlimited number of notepad files" = "Crea un numero illimitato di doumenti notepad";
 
 /* Create an unlimited number of notepad files message */
 "With the unregistered version of %@ you can create up to 2 notepad files per day. You can remove this limitation by upgrading to full version." = "Con la versione non registrata di %@ si possono creare fino a %d file notepad al giorno. Puoi rimuovere questa limitazione acquistando la versione completa.";
+
+/* Create an unlimited number of tags */
+"Create an unlimited number of tags" = "Crea un numero illimitato di tag";
+
+/* Create an unlimited number of tags message
+"With the unregistered version of %@ you can create up to %d tags for each notepad file. You can remove this limitation by upgrading to full version." = "Con la versione base di %@ si possono creare fino a %d tag per ogni documento notepad. Puoi rimuovere questa limitazione acquistando la versione completa.";
+ */
+
+/* Create an unlimited number of tags message */
+"With the basic version of %@ you can create a limited number of tags for each notepad file. You can remove this limitation by upgrading to full version." = "Con la versione base di %@ puoi creare un numero limitato di tag per ogni documento notepad. Puoi rimuovere questa limitazione facendo l'upgrade alla versione completa.";
 
 /* Purchase button */
 "Purchase %@…" = "Acquista %@…";

@@ -21,4 +21,14 @@
  */
 - (NSString *)selectedItemLabel;
 
+/*!
+ Returns the index of the toolbar item with the passed identifier, returns NSNotFound if no item in the toolbar matches the identifier.
+ */
+- (NSUInteger)indexForIdentifier:(NSString *)identifier;
+
+/*!
+ Removes from the toolbar the toolbar item with the passed identifier, if any.
+ */
+- (void)removeItemWithIdentifier:(NSString *)identifier;
+
 @end

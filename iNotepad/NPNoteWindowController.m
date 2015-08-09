@@ -600,7 +600,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     note.windowTagsVisible = @(!self.bottomBarController.view.isHidden);
 
     // save right away
-    [managedObjectContext save:nil];
+    if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
+        NSError * __autoreleasing error;
+       if (![self.managedObjectContext save:&error]) {
+            NSLog(@"save failed in Notewindow controller: %@\n%@", error.localizedDescription, error.localizedFailureReason);            
+        }
+    }
     
     // re-enable the undo registration
     [managedObjectContext processPendingChanges];

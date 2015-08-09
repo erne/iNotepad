@@ -174,7 +174,9 @@
 {
 	
     // animate the progress bar
-	[self.progressBar startAnimation:self];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self.progressBar startAnimation:self];
+    });
 	
 	if (target) {
         // got a target

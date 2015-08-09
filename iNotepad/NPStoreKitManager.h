@@ -23,6 +23,20 @@
 
 @end
 
+/*!
+ * Enum type defining the store status.
+ *
+ * addNoteFeature = 1
+ *
+ * addFileFeature = 2
+ */
+typedef NS_ENUM(NSUInteger, StoreKitStatus) {
+    idle = 0,  // waiting for action
+    requesting = 1,   // request in progress
+    purchasing = 2,   // transaction in progress
+};
+
+
 @interface NPStoreKitManager : NSObject <SKProductsRequestDelegate, SKPaymentTransactionObserver, NPStoreKitManagerRequestDelegate>
 
 /*!
@@ -34,7 +48,11 @@
  */
 @property (weak) id<NPStoreKitManagerTransactionDelegate> transactionDelegate;
 
+
+@property (readonly) StoreKitStatus status;
+
 + (NPStoreKitManager *)sharedInstance;
++ (BOOL)canMakePurchases;
 + (void)purchase;
 
 - (BOOL)purchased;

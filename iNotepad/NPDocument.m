@@ -582,7 +582,7 @@ const NSInteger BATCH_COUNT = 15;
     
 }
 
-- (BOOL)checkAddNoteRegistrationLimit:(NSInteger)notesToAdd
+- (BOOL)checkAddNoteRegistrationLimit:(NSInteger)notesToAdd showWarning:(BOOL)showWarning
 {
     
 //#ifndef XSTORE
@@ -597,27 +597,45 @@ const NSInteger BATCH_COUNT = 15;
         
         if (notesCount + notesToAdd > MAX_NOTES_LIMIT) {
             
-            [[self documentController] unregisteredFeatureWarning:addNoteFeature];
+            if (showWarning) {
 
-//            NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
-//            NSString *message = NSLocalizedStringFromTable(@"Create an unlimited number of notes", @"Registration", @"Create an unlimited number of notes");
-//            NSString *infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the unregistered version of %@ you can create up to %d notes for each notepad file. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notes"), appName, MAX_NOTES_LIMIT];
-//            [NSAlert showSheetModalForWindow:[self mainWindow]
-//                                     message:message
-//                             informativeText:infoString
-//                                  alertStyle:NSWarningAlertStyle
-//                           cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
-//                           otherButtonTitles:@[[NSString stringWithFormat:NSLocalizedStringFromTable(@"Purchase %@…", @"Registration", @"Purchase button"), appName]]
-//                      suppressionButtonTitle:nil
-//                                   onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
-//                                       
-//                                       if (buttonIndex == 0) {
-//                                           NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:storeURL];
-//                                           [[self documentController] openURL:messenger];
-//                                       }
-//                                       
-//                                   }
-//                                    onCancel:nil];
+                [[self documentController] unregisteredFeatureWarning:addNoteFeature];
+
+            }
+                        
+            return NO;
+            
+        }
+        
+    }
+   
+//#endif //!XSTORE
+    
+    
+    return YES;
+    
+}
+
+- (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning
+{
+    
+    //#ifndef XSTORE
+    
+    if (![[self documentController] isCool]) {
+        NSFetchRequest *request = [[NSFetchRequest alloc] initWithEntityName:@"Category"];
+        
+        NSError * __autoreleasing error;
+        NSUInteger categoriesCount = [self.managedObjectContext countForFetchRequest:request
+                                                                               error:&error];
+        
+        // take into count the built-in categories
+        if (categoriesCount + categoriesToAdd > (MAX_CATEGORIES_LIMIT + [[NPCategory builtInCategoryIdentifiers] count])) {
+            
+            if (showWarning) {
+                // display alert to user
+                [[self documentController] unregisteredFeatureWarning:addCategoryFeature];
+                
+            }
             
             return NO;
             
@@ -625,7 +643,7 @@ const NSInteger BATCH_COUNT = 15;
         
     }
     
-//#endif //!XSTORE
+    //#endif //!XSTORE
     
     
     return YES;
@@ -644,11 +662,13 @@ const NSInteger BATCH_COUNT = 15;
         && context.persistentStoreCoordinator == self.managedObjectContext.persistentStoreCoordinator
         && context != self.prefsContext) {
         // sync the changes
-        [self.managedObjectContext processPendingChanges];
-        [self.managedObjectContext.undoManager disableUndoRegistration];
-        [self.managedObjectContext mergeChangesFromContextDidSaveNotification:notification];
-        [self.managedObjectContext processPendingChanges];
-        [self.managedObjectContext.undoManager enableUndoRegistration];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self.managedObjectContext processPendingChanges];
+            [self.managedObjectContext.undoManager disableUndoRegistration];
+            [self.managedObjectContext mergeChangesFromContextDidSaveNotification:notification];
+            [self.managedObjectContext processPendingChanges];
+            [self.managedObjectContext.undoManager enableUndoRegistration];
+        });
     }
     
 }
@@ -1537,7 +1557,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
         return;
     }
     
-    if (![self checkAddNoteRegistrationLimit:URLs.count]) {
+    if (![self checkAddNoteRegistrationLimit:URLs.count showWarning:YES]) {
         return;
     }
     
@@ -2729,6 +2749,21 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     return ![[self mainWindowController] isSearchScopeBarHidden];
     
 }
+
+- (void)removeLockToolbarItem
+{
+    
+    [[self mainWindowController] removeLockToolbarItem];
+    
+}
+
+- (BOOL)isCool
+{
+    
+    return self.documentController.isCool;
+    
+}
+
 
 - (NSPredicate *)tagsPredicate
 {

@@ -13,6 +13,14 @@
  */
 @interface NPControlToolBarItem : NSToolbarItem
 
+extern NSString * const kIdentifier;
+extern NSString * const klabel;
+extern NSString * const kPaletteLabel;
+extern NSString * const kAction;
+extern NSString * const kView;
+
+- (id)initWithDescritption:(NSDictionary *)itemDescritption;
+
 - (id)representedObject;
 - (void)setRepresentedObject:(id)object;
 

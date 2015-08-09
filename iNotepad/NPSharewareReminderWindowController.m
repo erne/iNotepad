@@ -37,8 +37,7 @@
     
 #ifdef XSTORE
     // deal with Apple store semantics
-    NSString *reminderText = [self.reminderTextField stringValue];
-    reminderText = NSLocalizedString(@"This copy of iNotepad has not been purchased yet and some features are not available. To obtain a full version please purchase.", @"Not purchased yet message");
+    NSString *reminderText = NSLocalizedString(@"This copy of iNotepad has not been purchased yet and some features are not available. To obtain a full version please purchase.", @"Not purchased yet message");
     self.reminderTextField.stringValue = reminderText;
     SEL action = self.registrationButton.action;
     [self.registrationButton setHidden:YES];

@@ -14,6 +14,8 @@
 
 #ifndef XSTORE
 #import "NPVersionCheck.h"
+#else
+#import "Reachability.h"
 #endif
 
 @interface NPPreferencesWindowController ()
@@ -57,28 +59,25 @@
  */
 @property (strong, nonatomic) NSArray *formatsArray;
 
-// disabled support for fonts popup, default font is chosen via the font panel
-///*!
-// Private array to store the available fonts to be displayed in the fonts popup.
-// */
-//@property (strong, nonatomic) NSArray *fontsArray;
-//
-///*!
-// Private array to store the available font sizes to be displayed in the font sizes popup.
-// */
-//@property (strong, nonatomic) NSArray *fontSizesArray;
-
 #ifndef XSTORE
+/*!
+ Private method to observe the version check in the site version.
+ */
 - (void)versionCheckDidRun:(NSNotification *)aNotification;
+#else
+/*!
+ Private property to store a network watcher for the MAS version.
+ */
+@property (strong, nonatomic) Reachability *reach;
 #endif // !XSTORE
 
 @end
 
 
-//#ifndef XSTORE
+/*!
+ Observation context constant to identify the app registration event.
+ */
 static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_CHANGED";
-//static void* const KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED = (void *)@"KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED";
-//#endif // !XSTORE
 
 @implementation NPPreferencesWindowController
 
@@ -111,15 +110,10 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     if (self) {
         // Initialization code here.
         
-//        [self addObserver:self
-//               forKeyPath:@"registrationTabIndex"
-//                  options:NSKeyValueObservingOptionNew
-//                  context:KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED];
-
+        // get our document controller, which is also the app delegate
         NPDocumentController *documentController = [self documentController];
         
-        self.registrationTabIndex = documentController.isCool;
-        
+        // observe changes in the registered status of the app
         [documentController addObserver:self
                              forKeyPath:@"isCool"
                                 options:NSKeyValueObservingOptionNew
@@ -127,33 +121,27 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
         
 #ifndef XSTORE
         
+        // in the site app the tab to show when registered is 1
+        self.registrationTabIndex = documentController.isCool;
+
+        // install an observer for the version check
         [[NSNotificationCenter defaultCenter] addObserver:self
                                                  selector:@selector(versionCheckDidRun:)
                                                      name:kVersionCheckNotification
                                                    object:nil];
+         
+#else
+        
+        // in the MAS app the tab to show when registered is 0
+        self.registrationTabIndex = 0;
         
 #endif // !XSTORE
-        
+
         // we bind these arrays to popups in the nib
 		self.unitsArray = @[@{@"title" : NSLocalizedString(@"Inches", @"Inches"), @"object" : @"Inches"},
                             @{@"title" : NSLocalizedString(@"Centimeters", @"Centimeters"), @"object" : @"Centimeters"},
                             @{@"title" : NSLocalizedString(@"Points", @"Points"), @"object" : @"Points"},
                             @{@"title" : NSLocalizedString(@"Picas", @"Picas"), @"object" : @"Picas"}];
-
-        // disabled support for fonts popup, default font is chosen via the font panel
-//        self.fontsArray = [[NSFontManager sharedFontManager] availableFontFamilies];
-//
-//        self.fontSizesArray = @[@(9),
-//                                @(10),
-//                                @(11),
-//                                @(12),
-//                                @(13),
-//                                @(14),
-//                                @(18),
-//                                @(24),
-//                                @(36),
-//                                @(48),
-//                                @(72)];
         
         NSMutableArray *formats = [NSMutableArray arrayWithCapacity:5];
         
@@ -183,6 +171,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
                 NSDictionary *typeDictionary = @{@"title" : typeDescription,
                                                  @"object" : type};
                 if (![formats containsObject:typeDictionary]) {
+                    // try to avoid duplicates
                     [formats addObject:typeDictionary];
                 }
  
@@ -203,14 +192,17 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 {
     
     // remove observations
-//    [self removeObserver:self forKeyPath:@"registrationTabIndex"];
-    
-    id documentController = [NSDocumentController sharedDocumentController];
-    [documentController removeObserver:self forKeyPath:@"isCool"];
+    [[self documentController] removeObserver:self forKeyPath:@"isCool"];
     
 #ifndef XSTORE
     
+    // the site version was observing the version check
     [[NSNotificationCenter defaultCenter] removeObserver:self];
+    
+#else
+    
+    // make sure to stop any network watching in the MAS version
+    [self.reach stopNotifier];
     
 #endif // !XSTORE
 
@@ -223,13 +215,6 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     
     // get the user defaults
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
-    
-	// the selected units (now selected via bindings to user defaults) 
-//	NSString *selectedUnits = [userDefaults stringForKey:kRulerUnitsKey];
-//    NSUInteger index = [self.unitsArray indexOfObjectPassingTest:^BOOL(id obj, NSUInteger idx, BOOL *stop) {
-//        return [selectedUnits isEqualToString:[obj objectForKey:@"object"]];
-//    }];
-//	[self.unitsPopup selectItemAtIndex:index];
 	
 	// the selected font
 	NSFont *defaultFont = [NSKeyedUnarchiver unarchiveObjectWithData:[userDefaults objectForKey:kDefaultFontKey]];
@@ -242,17 +227,6 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     }
     self.defaultFontText.stringValue = [NSString stringWithFormat:@"%@ - %.1f", fontName, defaultFont.pointSize];
     [self.defaultFontColorWell setColor:defaultColor];
-
-    // disabled support for fonts popup, using fonts panel
-//	[fontsPopup selectItemWithTitle:[defaultFont familyName]];
-//	[fontSizeCombo setObjectValue:[NSNumber numberWithFloat:[defaultFont pointSize]]];
-
-//    // register to observe the isRegistered property of the app controller
-//    [userDefaults addObserver:self
-//                   forKeyPath:kDefaultFontColorKey
-//                      options:NSKeyValueObservingOptionNew
-//                      context:KVO_CONTEXT_DEFAULT_COLOR_CHANGED];
-
     
 #ifdef XSTORE
 	
@@ -260,51 +234,74 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 	[[[self window] toolbar] removeItemAtIndex:1];
 	[[[self window] toolbar] removeItemAtIndex:1];
 	
+    // default text for the buy button
+    self.purchaseButtonLabel = NSLocalizedString(@"BUY NOW", @"BUY NOW");
+    
 	// 2 panes in dictionary
 	self.panesDictionary = @{kGeneralPane: self.generalPane,
                              kAppStorePane: self.appStorePane};
     
-    // the store needs to be checked for availability and price
-    self.registrationTabIndex = 2;
-    self.transactionStatusLabelText = NSLocalizedString(@"Waiting for the App Store…", @"Waiting for the App Store");
-    [[NPStoreKitManager sharedInstance] checkAvailableProducts:self];
+    if (![[self documentController] isCool]) {
+        // app is not registered, setup the store
+        NPStoreKitManager *store = [NPStoreKitManager sharedInstance];
+        // show the activity pane
+        self.registrationTabIndex = 1;
+       // init a default status message
+        self.transactionStatusLabelText = NSLocalizedString(@"Waiting for the App Store…", @"Waiting for the App Store");
+        if (store.status == idle) {
+            // the store is idle
+            // check for the internet connection
+            self.reach = [Reachability reachabilityWithHostname:@"www.appple.com"];
+            
+            // set the reachability callback blocks
+            __weak NPPreferencesWindowController *weakSelf = self;
+            self.reach.reachableBlock = ^(Reachability *reachability) {
+                // the web is on, check the store for availability and price
+                weakSelf.transactionResultLabelText = nil;
+                [[NPStoreKitManager sharedInstance] checkAvailableProducts:weakSelf];
+                // stop watching here, we assume from now on that we have a web connection
+                [reachability stopNotifier];
+            };
+            self.reach.unreachableBlock = ^(Reachability *reachability) {
+                // no web connection found, keep watching
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    weakSelf.registrationTabIndex = 0;
+                    weakSelf.transactionResultLabelText = @"You're not connected to the internet";
+                });
+            };
+            
+            // start watching the network
+            [self.reach startNotifier];
+            
+        } else {
+            // the store is busy
+            // hack to keep our window visible while Store kit does its job
+            self.window.hidesOnDeactivate = NO;
+            if (store.status == purchasing) {
+                // purchasing, update the interface
+                self.transactionStatusLabelText = NSLocalizedString(@"Purchasing…", @"Purchasing…");
+                // set the transaction delegte
+                store.transactionDelegate = self;
+            } else if (store.status == requesting) {
+                // set the request delegate
+                store.requestDelegate = self;
+            }
+        }
+    }
     
 #else
 	
-    // MacStore will not allow in app purchase
+    // site app does not support in app purchase
     [[[self window] toolbar] removeItemAtIndex:3];
 
     // 3 panes in dictionary
 	self.panesDictionary = @{kGeneralPane: self.generalPane,
                              kUpdatesPane: self.updatesPane,
                              kRegistrationPane: self.registrationPane};
-	
-//	NSString *updateStatusString;
-//    
-//	// not available for 10.5
-//	//[dateFormatter setDoesRelativeDateFormatting:YES];
-//	
-//	// the update pane
-//	NSDate *lastUpdateChekDate = [[SUUpdater sharedUpdater] lastUpdateCheckDate];
-//	if (lastUpdateChekDate) {
-//		// create a date formatter
-//		NSDateFormatter *dateFormatter = [[NSDateFormatter alloc] init];
-//		[dateFormatter setTimeStyle:NSDateFormatterShortStyle];
-//		[dateFormatter setDateStyle:NSDateFormatterLongStyle];
-//		updateStatusString = [NSString stringWithFormat:NSLocalizedString(@"Last update check run on %@", "Last update status"),
-//                              [dateFormatter stringFromDate:lastUpdateChekDate]];
-//		
-//		[dateFormatter release];
-//		
-//	} else {
-//		updateStatusString = NSLocalizedString(@"Update check never run", "Update check never run");
-//	}
-//    
-//	[updateStatus setStringValue:updateStatusString];
     
 #endif
 
-    // the selected prefs pane
+    // the last selected prefs pane
 	[self selectPane:[userDefaults stringForKey:kSelectedPaneKey]];
 
 }
@@ -312,6 +309,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 + (NSSet *)keyPathsForValuesAffectingValueForKey:(NSString *)key
 {
     
+    // all the values for these keys are affected by registrationTabIndex
     NSPredicate *predicate = [NSPredicate predicateWithFormat:@"SELF IN %@", @[@"registrationButtonEnabled", @"registrationButtonTitle", @"registrationButtonTip", @"animateActivity"]];
     
     if ([predicate evaluateWithObject:key]) {
@@ -560,31 +558,25 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
 {
     
-    NSInteger intChange = [change[NSKeyValueChangeNewKey] integerValue];
-    
-//    if (context == KVO_CONTEXT_REGISTRATION_TAB_INDEX_CHANGED) {
-    
-        //        [self willChangeValueForKey:@"registrationButtonEnabled"];
-        //        [self didChangeValueForKey:@"registrationButtonEnabled"];
-        
-        //        if (intChange == 0) {
-        //
-        ////            self.registrationButtonTitle = NSLocalizedString(@"Register", @"Register");
-        ////            self.registrationButtonEnabled = self.registrationButtonEnabled = (self.nameTextField.stringValue.length > 0) && (self.codeTextField.stringValue.length >= 13);
-        //
-        //        } else {
-        //
-        //            self.registrationButtonTitle = NSLocalizedString(@"Unregister This Copy", @"Unregister This Copy");
-        //            self.re @"Remove the registration license"
-        //            self.registrationButtonEnabled = YES;
-        //
-        //        }
-        
-//    } else
-    
     if (context == KVO_CONTEXT_IS_COOL_CHANGED) {
+        // a change in the registered staus of the app
+        
+#ifndef XSTORE
+        
+        // for the site app version the registration tab to select is
+        // 0 for unregistered
+        // 1 for registered
+        // so get the integer value of the bool in the change dictionary and use it to set the tab index
+        NSInteger intChange = [change[NSKeyValueChangeNewKey] integerValue];
         
         self.registrationTabIndex = intChange;
+        
+#else
+      
+        // for the MAS version of the app the registration tab to select is always 0
+        self.registrationTabIndex = 0;
+        
+#endif
         
     }
     
@@ -594,16 +586,25 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     
 #ifndef XSTORE
     
+    // the site version of the app goes the site web page
+    
+    // get the document controller
     NPDocumentController *documentController = [self documentController];
     
-    // make a dummy object
-    NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:2];
+    // make a dummy object, tag 2 stands for the site store page
+    NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:storeURL];
+    // pass
     [documentController openURL:messenger];
     
 #else
     
+    // reset the buy button label to the price of the app
+    self.purchaseButtonLabel = [self.product localizedPrice];
+    // keep the window visible while the App Store sends its dialogs
     self.window.hidesOnDeactivate = NO;
-    self.registrationTabIndex = 2;
+    // move to the progress indicator tab
+    self.registrationTabIndex = 1;
+    // finally ask the Store to purchase the product
     [[NPStoreKitManager sharedInstance] purchaseProduct:self.product withDelegate:self];
     
 #endif
@@ -621,14 +622,11 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     NSError *error = versionDictionary[kVersionCheckErrorKey];
     if (error) {
         // error found, store its info into the update details property bound to the details text view
-//        NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
         NSString *string = [NSString stringWithFormat:@"%@\n%@", error.localizedDescription, error.localizedRecoverySuggestion];
         NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:string];
-//        string = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Please check if there is an update for %@ in the download page of our website.", @"Registration", @"Please check download page"), appName];
         [attributedString beginEditing];
         
-//        [attributedString appendAttributedString:[[NSAttributedString alloc] initWithString:string]];
-        
+        // get the download page string and make it a link
         NSRange range = [attributedString.string rangeOfString:NSLocalizedStringFromTable(@"download page", @"Registration", @"download page")];
         
         [attributedString addAttribute:NSLinkAttributeName
@@ -665,7 +663,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 - (BOOL)registrationButtonEnabled
 {
     
-    // unregister always enabled
+    // unregister always enabled when the app is registered
     if (self.registrationTabIndex) {
         return YES;
     }
@@ -733,44 +731,72 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 - (void)controlTextDidChange:(NSNotification *)aNotification
 {
     
+    // just trigger the observations for the registration button enabled key
     [self willChangeValueForKey:@"registrationButtonEnabled"];
     [self didChangeValueForKey:@"registrationButtonEnabled"];
     
-//    self.registrationButtonEnabled = (self.nameTextField.stringValue.length > 0) && (self.codeTextField.stringValue.length >= 13);
-    
 }
-
-//- (IBAction)checkVersion:(id)sender {
-//    
-//    [[self documentController] checkVersion:sender];
-//    
-//}
 
 #else
 
 - (BOOL)animateActivity
 {
-    return (self.registrationTabIndex == 2);
+    // animate the wheel when the registration tab index is 1
+    return (self.registrationTabIndex == 1);
 }
 
 - (IBAction)restorePurchase:(id)sender
 {
     
+    // keep the window visible while the App Store sends its dialogs
     self.window.hidesOnDeactivate = NO;
-    self.registrationTabIndex = 2;
+    // move to the progress indicator tab
+    self.registrationTabIndex = 1;
+    // update the status label
     self.transactionStatusLabelText = NSLocalizedString(@"Restoring purchase…", @"Restoring purchase…");
+    // ask the store to restore
     [[NPStoreKitManager sharedInstance] restorePurchasesWithDelegate:self];
+    
+}
+
+#pragma mark - NPRolloverButton Delegate
+
+- (void)mouseEnteredInButton:(NSButton *)button
+{
+ 
+    self.purchaseButtonLabel = NSLocalizedString(@"BUY NOW", @"BUY NOW");
+    
+}
+
+- (void)mouseExitedFromButton:(NSButton *)button
+{
+    
+    if (self.product) {
+
+        self.purchaseButtonLabel = [self.product localizedPrice];
+
+    }
     
 }
 
 #pragma mark - Storekit manager delegate
 
+- (void)storekitAlertWithMessage:(NSString *)messageText informativeText:(NSString *)informativeText
+{
+    
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.messageText = messageText;
+    alert.informativeText = informativeText;
+    [alert runModal];
+    
+}
+
 - (void)requestComplete:(NSDictionary *)result
 {
-
+    
     NSError *error = result[@"error"];
     if (error) {
-        NSLog(@"request error: %@", error.localizedDescription);
+//        NSLog(@"request error: %@", error.localizedDescription);
         if ([error.domain  isEqual: @"StoreKitManagerErrorDomain"]) {
             if (error.code == 666) {
                 // something wrong in our setup, let's free the app
@@ -778,29 +804,35 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
                     [self documentController].isCool = YES;
                 });
             } else {
-                NSString *messageText = [NSString stringWithFormat:@"%@\n%@", error.localizedDescription, error.localizedFailureReason];
+//                NSString *messageText = [NSString stringWithFormat:@"%@\n%@", error.localizedDescription, error.localizedFailureReason];
                 dispatch_async(dispatch_get_main_queue(), ^{
-                    self.transactionResultLabelText = messageText;
-                    self.transactionStatusLabelText = @"";
+//                    self.transactionResultLabelText = messageText;
+                     self.transactionStatusLabelText = @"";
                     self.registrationTabIndex = 0;
-                });
+                    // message to the user
+                    [self storekitAlertWithMessage:NSLocalizedString(@"An error occurred", @"An error occurred")
+                                   informativeText:NSLocalizedString(@"Please try again later.", @"try again later.")];
+               });
            }
         } else {
             NSString *messageText = nil;
+            NSString *informativeText = NSLocalizedString(@"Please try again later.", @"try again later.");
             SKRequest *request = result[@"request"];
             if ([request isKindOfClass:[SKProductsRequest class]]) {
                 messageText = NSLocalizedString(@"Product not found", @"Product not found");
             } else {
                 messageText = NSLocalizedString(@"Restore not done", @"Restore not done");
             }
-            if (error.code != SKErrorUnknown && error.code != -128) {
-                // try to describe the problem
-                messageText = [messageText stringByAppendingFormat:@"\n%@", error.localizedDescription];
-            }
+//            if (error.code != SKErrorUnknown && error.code != -128) {
+//                // try to describe the problem
+//                informativeText = [informativeText stringByAppendingFormat:@"\n%@", error.localizedDescription];
+//            }
             dispatch_async(dispatch_get_main_queue(), ^{
-                self.transactionResultLabelText = messageText;
+//                self.transactionResultLabelText = messageText;
                 self.transactionStatusLabelText = @"";
                 self.registrationTabIndex = 0;
+                [self storekitAlertWithMessage:messageText
+                               informativeText:informativeText];
             });
         }
         return;
@@ -808,6 +840,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     
     NSNumber *purchased = result[@"purchased"];
     if (purchased) {
+        // product restored, unlock the app
         dispatch_async(dispatch_get_main_queue(), ^{
             [self documentController].isCool = [purchased boolValue];
        });
@@ -820,8 +853,9 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
         SKProduct *product = products[0];
         [[self.priceTag formatter] setLocale:product.priceLocale];
         self.product = product;
+        self.purchaseButtonLabel = [self.product localizedPrice];
         dispatch_async(dispatch_get_main_queue(), ^{
-            self.transactionStatusLabelText = @"";
+            self.transactionStatusLabelText = nil;
             self.registrationTabIndex = 0;
         });
     }
@@ -834,49 +868,49 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     if (transaction.transactionState == SKPaymentTransactionStatePurchasing) {
         // make sure our interface is waiting for purchase
         dispatch_async(dispatch_get_main_queue(), ^{
-            self.registrationTabIndex = 2;
+            self.registrationTabIndex = 1;
             self.transactionStatusLabelText = NSLocalizedString(@"Purchasing…", @"Purchasing…");
         });
 
     } else if (transaction.transactionState == SKPaymentTransactionStateDeferred) {
         // make sure our interface is waiting for purchase
         dispatch_async(dispatch_get_main_queue(), ^{
-            self.registrationTabIndex = 2;
+            self.registrationTabIndex = 1;
             self.transactionStatusLabelText = NSLocalizedString(@"Waiting for the App Store…", @"Waiting for the App Store…");
         });
         
     } else if (transaction.transactionState == SKPaymentTransactionStateFailed) {
         // alert the user
-        NSError *error = transaction.error;
+//        NSError *error = transaction.error;
         NSString *messageText = NSLocalizedString(@"Purchase not done", @"Purchase not done");
-        if (error.code != SKErrorUnknown) {
-            // try to describe the problem
-            messageText = [messageText stringByAppendingFormat:@"\n%@", error.localizedDescription];
-        }
+        NSString *informativeText = NSLocalizedString(@"Please try again later.", @"try again later.");
+//        if (error.code != SKErrorUnknown) {
+//            // try to describe the problem
+//            messageText = [messageText stringByAppendingFormat:@"\n%@", error.localizedDescription];
+//        }
 
         // do it on main thread
         dispatch_async(dispatch_get_main_queue(), ^{
-            // disable alert since conflicts with some core animation stuff (apple bug?)
-//             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-//                [alert runModal];
-//            });
-            
-            self.transactionResultLabelText = messageText;
-             self.transactionStatusLabelText = @"";
+//            self.transactionResultLabelText = messageText;
+             self.transactionStatusLabelText = nil;
             // return our interface to the unregistered tab
             self.registrationTabIndex = 0;
-        });
+            // display an alert to the user
+            [self storekitAlertWithMessage:messageText informativeText:informativeText];
+       });
         
     } else if (transaction.transactionState == SKPaymentTransactionStatePurchased) {
         // did it! should be handled by document controller
         dispatch_async(dispatch_get_main_queue(), ^{
-            self.transactionStatusLabelText = @"";
-        });
+            // clear the status message
+            self.transactionStatusLabelText = nil;
+       });
 
     } else if (transaction.transactionState == SKPaymentTransactionStateRestored) {
         // did it! should be handled by document controller
         dispatch_async(dispatch_get_main_queue(), ^{
-            self.transactionStatusLabelText = @"";
+            // clear the status message
+           self.transactionStatusLabelText = nil;
         });
         
     }
@@ -898,7 +932,11 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 {
     
     // stupid hack to deal with weird behavior of window when returning from storekit alert dialogs (hopefully no one will notice ;-)
-    self.window.hidesOnDeactivate = YES;
+#ifdef XSTORE
+    if ([[NPStoreKitManager sharedInstance] status] == idle) {
+        self.window.hidesOnDeactivate = YES;
+    }
+#endif
     
 }
 

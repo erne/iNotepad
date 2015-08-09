@@ -18,7 +18,7 @@
             <windowStyleMask key="styleMask" titled="YES"/>
             <windowCollectionBehavior key="collectionBehavior" fullScreenAuxiliary="YES"/>
             <rect key="contentRect" x="196" y="240" width="660" height="260"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1417"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1177"/>
             <view key="contentView" id="S5s-I7-kK6">
                 <rect key="frame" x="0.0" y="-1" width="660" height="260"/>
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -229,7 +229,7 @@ DQ
                         <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="blueBadge" id="5Pb-al-tme"/>
                     </imageView>
                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="aDf-T9-SlD">
-                        <rect key="frame" x="566" y="185" width="67" height="34"/>
+                        <rect key="frame" x="566" y="189" width="67" height="34"/>
                         <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="center" id="Ox5-tN-Vpo">
                             <font key="font" metaFont="system"/>
                             <string key="title">FULL
@@ -242,19 +242,18 @@ VERSION</string>
                 <constraints>
                     <constraint firstItem="sLb-BT-jPd" firstAttribute="top" secondItem="nuJ-EH-sk4" secondAttribute="top" constant="-50" id="2JB-ES-YxQ"/>
                     <constraint firstItem="sLb-BT-jPd" firstAttribute="trailing" secondItem="nuJ-EH-sk4" secondAttribute="trailing" constant="44" id="2NC-h3-0z9"/>
+                    <constraint firstItem="aDf-T9-SlD" firstAttribute="centerY" secondItem="sLb-BT-jPd" secondAttribute="centerY" constant="-4" id="3Hr-jF-DN2"/>
                     <constraint firstAttribute="centerY" secondItem="nuJ-EH-sk4" secondAttribute="centerY" id="3Y3-KM-ZgD"/>
                     <constraint firstItem="NyD-Tb-I0t" firstAttribute="leading" secondItem="nuJ-EH-sk4" secondAttribute="leading" constant="27" id="4XM-y1-Xlg"/>
                     <constraint firstItem="8u0-xv-WeC" firstAttribute="leading" secondItem="S5s-I7-kK6" secondAttribute="leading" constant="40" id="5ey-Dj-6P0"/>
                     <constraint firstItem="nuJ-EH-sk4" firstAttribute="leading" secondItem="S5s-I7-kK6" secondAttribute="leading" constant="144" id="7ZD-m4-NLD"/>
                     <constraint firstItem="aDf-T9-SlD" firstAttribute="centerX" secondItem="sLb-BT-jPd" secondAttribute="centerX" id="HbX-WL-tqL"/>
-                    <constraint firstAttribute="trailing" secondItem="aDf-T9-SlD" secondAttribute="trailing" constant="29" id="I3t-Yj-OuH"/>
                     <constraint firstItem="n1Y-xv-r1i" firstAttribute="leading" secondItem="S5s-I7-kK6" secondAttribute="leading" constant="20" id="Ovt-OX-uqs"/>
                     <constraint firstItem="nuJ-EH-sk4" firstAttribute="top" secondItem="NyD-Tb-I0t" secondAttribute="bottom" constant="1" id="Sts-8l-aFF"/>
                     <constraint firstItem="nnS-rg-Fpr" firstAttribute="baseline" secondItem="LBj-RL-Osa" secondAttribute="baseline" id="WPP-Ak-CvR"/>
                     <constraint firstItem="LBj-RL-Osa" firstAttribute="baseline" secondItem="8u0-xv-WeC" secondAttribute="baseline" id="aAu-nO-rdC"/>
                     <constraint firstItem="n1Y-xv-r1i" firstAttribute="top" secondItem="NyD-Tb-I0t" secondAttribute="top" constant="12" id="ckp-Mw-RP9"/>
                     <constraint firstAttribute="trailing" secondItem="LBj-RL-Osa" secondAttribute="trailing" constant="40" id="cz9-c4-FPI"/>
-                    <constraint firstItem="aDf-T9-SlD" firstAttribute="top" secondItem="NyD-Tb-I0t" secondAttribute="top" constant="13" id="fSG-j6-AAm"/>
                     <constraint firstAttribute="bottom" secondItem="8u0-xv-WeC" secondAttribute="bottom" constant="20" symbolic="YES" id="kaP-8Z-Svh"/>
                     <constraint firstItem="LBj-RL-Osa" firstAttribute="leading" secondItem="nnS-rg-Fpr" secondAttribute="trailing" constant="12" symbolic="YES" id="oub-KW-162"/>
                 </constraints>
