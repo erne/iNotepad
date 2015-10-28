@@ -13,10 +13,14 @@
 #import "NPDocumentController.h"
 
 #ifndef XSTORE
+
 #import "NPVersionCheck.h"
-#else
+
+#elif defined XSTORE_LITE
+
 #import "Reachability.h"
-#endif
+
+#endif  // !XSTORE
 
 @interface NPPreferencesWindowController ()
 
@@ -60,15 +64,19 @@
 @property (strong, nonatomic) NSArray *formatsArray;
 
 #ifndef XSTORE
+
 /*!
  Private method to observe the version check in the site version.
  */
 - (void)versionCheckDidRun:(NSNotification *)aNotification;
-#else
+
+#elif defined XSTORE_LITE
+
 /*!
  Private property to store a network watcher for the MAS version.
  */
 @property (strong, nonatomic) Reachability *reach;
+
 #endif // !XSTORE
 
 @end
@@ -130,7 +138,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
                                                      name:kVersionCheckNotification
                                                    object:nil];
          
-#else
+#elif defined XSTORE_LITE
         
         // in the MAS app the tab to show when registered is 0
         self.registrationTabIndex = 0;
@@ -199,7 +207,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     // the site version was observing the version check
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     
-#else
+#elif defined XSTORE_LITE
     
     // make sure to stop any network watching in the MAS version
     [self.reach stopNotifier];
@@ -228,7 +236,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     self.defaultFontText.stringValue = [NSString stringWithFormat:@"%@ - %.1f", fontName, defaultFont.pointSize];
     [self.defaultFontColorWell setColor:defaultColor];
     
-#ifdef XSTORE
+#ifdef XSTORE_LITE
 	
 	// MacStore will not allow registration or update check
 	[[[self window] toolbar] removeItemAtIndex:1];
@@ -289,6 +297,17 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
         }
     }
     
+#elif defined XSTORE_FULL
+    
+    // MacStore Full will not allow store, registration or update check
+    [[[self window] toolbar] removeItemAtIndex:1];
+    [[[self window] toolbar] removeItemAtIndex:1];
+    [[[self window] toolbar] removeItemAtIndex:1];
+    
+    // 1 pane in dictionary
+    self.panesDictionary = @{kGeneralPane: self.generalPane};
+    
+  
 #else
 	
     // site app does not support in app purchase
@@ -571,12 +590,12 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
         
         self.registrationTabIndex = intChange;
         
-#else
+#elif defined XSTORE_LITE
       
         // for the MAS version of the app the registration tab to select is always 0
         self.registrationTabIndex = 0;
         
-#endif
+#endif  // !XSTORE
         
     }
     
@@ -596,7 +615,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     // pass
     [documentController openURL:messenger];
     
-#else
+#elif defined XSTORE_LITE
     
     // reset the buy button label to the price of the app
     self.purchaseButtonLabel = [self.product localizedPrice];
@@ -607,7 +626,8 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     // finally ask the Store to purchase the product
     [[NPStoreKitManager sharedInstance] purchaseProduct:self.product withDelegate:self];
     
-#endif
+#endif  // !XSTORE
+    
 }
 
 #ifndef XSTORE
@@ -737,7 +757,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     
 }
 
-#else
+#elif defined XSTORE_LITE
 
 - (BOOL)animateActivity
 {
@@ -928,16 +948,18 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     
 }
 
+#ifdef XSTORE_LITE
+
 - (void)windowDidBecomeKey:(NSNotification *)notification
 {
     
     // stupid hack to deal with weird behavior of window when returning from storekit alert dialogs (hopefully no one will notice ;-)
-#ifdef XSTORE
     if ([[NPStoreKitManager sharedInstance] status] == idle) {
         self.window.hidesOnDeactivate = YES;
     }
-#endif
     
 }
+
+#endif  // XSTORE_LITE
 
 @end

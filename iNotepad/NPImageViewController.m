@@ -31,6 +31,11 @@
 @property BOOL cancel;
 
 /*!
+ Flag to signal that the IKEditPanel has been opened.
+ */
+@property BOOL editPanelWasOpened;
+
+/*!
  The rotation degrees to be applied.
  */
 @property NSUInteger degrees;
@@ -312,14 +317,21 @@
     self.popover = nil;
     
     // init the edited flag
-    BOOL edited = NO;
+    BOOL edited = self.editPanelWasOpened;  // assume image was edited if the editPanel has been opened
     
     // get the edit panel
     IKImageEditPanel *editPanel = [IKImageEditPanel sharedImageEditPanel];
-    if (editPanel.undoManager.canUndo) {
-        // it has some changes registered in its undo manager, set the edited flag
-        edited = YES;
-    }
+    // remove us as its delegate
+    editPanel.delegate = nil;
+
+    // remove all attempts to guess if image was edited, assume it was
+////    NSArray *filters = editPanel.filterArray;  // always returns empty array
+//    if (editPanel.undoManager.canUndo) {
+//        // it has some changes registered in its undo manager, set the edited flag
+//        edited = YES;
+//        [editPanel.undoManager removeAllActions];
+//    }
+    
     if ([editPanel isVisible]) {
         // it is visible
         // time to close it
@@ -351,6 +363,16 @@
     
     // make sure we manage the image kit undos
     return self.undoManager;
+    
+}
+
+#pragma mark - Window delegate
+
+- (void)windowDidBecomeKey:(NSNotification *)notification
+{
+    
+    // we're the delegate only of IKPanel, let's assume some edit will be done
+    self.editPanelWasOpened = YES;
     
 }
 
@@ -448,6 +470,11 @@
               withKeyPath:@"zoomFactor"
                   options:@{NSConditionallySetsEnabledBindingOption : @(YES),
                             NSRaisesForNotApplicableKeysBindingOption : @(YES)}];
+    
+    // get the edit panel
+    IKImageEditPanel *editPanel = [IKImageEditPanel sharedImageEditPanel];
+    // let we be its delegate
+    editPanel.delegate = self;
     
 }
 

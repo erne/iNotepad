@@ -16,13 +16,22 @@
 #import "NPDocument.h"
 
 //#import "NPSharewareReminderWindowController.h"
+#ifndef XSTORE_FULL
+
 #import "NPTeaser.h"
+
+#endif  // XSTORE_FULL
+
 #ifndef XSTORE
+
 #import "kCheckPreferences.h"
 #import "NPVersionCheck.h"
-#else
+
+#elif defined XSTORE_LITE
+
 #import "NPStoreKitManager.h"
-#endif
+
+#endif // !XSTORE
 
 @interface NPDocumentController ()
 
@@ -36,6 +45,7 @@
 // registration
 
 #ifndef XSTORE
+
 - (NSURL *)coolFileUrl;
 - (NSURL *)applicationSupportFolder;
 - (BOOL)checkPreferences:(NSURL *)preferencesURL;
@@ -45,7 +55,8 @@
 - (void)checkTimerAction;
 @property (strong, nonatomic) NSTimer *versionCheckTimer;
 
-#else
+#elif defined XSTORE_LITE
+
 - (BOOL)checkInAppPurchase;
 - (void)AppStoreStateChanged:(NSNotification *)notification;
 
@@ -209,10 +220,18 @@ NSString * const kApplicationFolderName = @"iNotepad";
 #pragma mark - registration
 - (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning
 {
-    
+
+#ifdef REG_REQUIRED
+
     return [self.currentDocument checkAddCategoryRegistrationLimit:categoriesToAdd showWarning:showWarning];
     
+#endif // #if REG_REQUIRED
+
+    return YES;
+    
 }
+
+#ifdef REG_REQUIRED
 
 - (void)unregisteredFeatureWarning:(unregisteredFeature)feature
 {
@@ -225,7 +244,8 @@ NSString * const kApplicationFolderName = @"iNotepad";
     if (feature == addNoteFeature) {
         
         message = NSLocalizedStringFromTable(@"Create an unlimited number of notes", @"Registration", @"Create an unlimited number of notes");
-        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the basic version of %@ you can create a limited number of notes for each notepad file. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notes message"), appName]; //, MAX_NOTES_LIMIT];
+        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the basic version of %@ you can create a limited number of notes for each notepad file. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of notes message"), appName];
+        //, MAX_NOTES_LIMIT];
         window = [self.currentDocument mainWindow];
         
     } else if (feature == addFileFeature) {
@@ -241,10 +261,14 @@ NSString * const kApplicationFolderName = @"iNotepad";
         
     }
     
-#ifdef XSTORE
+#ifdef XSTORE_LITE
+    
     NSString *purchaseButtonText = NSLocalizedString(@"More Info…", @"More Info…");
+    
 #else
+
     NSString *purchaseButtonText = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Purchase %@…", @"Registration", @"Purchase button"), appName];
+    
 #endif
     
     [NSAlert showSheetModalForWindow:window
@@ -257,18 +281,17 @@ NSString * const kApplicationFolderName = @"iNotepad";
                            onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
                                
                                if (buttonIndex == 0) {
-#ifdef XSTORE
-                                   NPTeaser *teaser = [[NPTeaser alloc] init];
-                                   [teaser showWindow:self];
-//                                   [self purchase];
-//                                   // make a dummy item to set its tag and pass it as sender to the app controller
-//                                   NPTagMessenger *messenger = [[NPTagMessenger alloc] init];
-//                                    // purchase
-//                                   [messenger setTag:3];
-//                                   [self showPreferencesPanel:messenger];
+#ifdef XSTORE_LITE
+                                   
+                                   [self showPreferencesPanel:[[NPTagMessenger alloc] initWithTag:3]];
+//                                   NPTeaser *teaser = [[NPTeaser alloc] init];
+//                                   [teaser showWindow:self];
+
 #else
+                                   
                                    NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:storeURL];
                                    [self openURL:messenger];
+                                   
 #endif
                                }
                                
@@ -278,7 +301,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 }
 
-#ifdef XSTORE
+#ifdef XSTORE_LITE
 
 - (BOOL)checkInAppPurchase
 {
@@ -515,27 +538,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
         // error found, display it in an alert
         NSAlert *alert = [NSAlert alertWithError:error];
         alert.alertStyle = NSInformationalAlertStyle;
-//        NSAlert *alert = [NSAlert alertWithMessageText:error.localizedDescription
-//                                         defaultButton:NSLocalizedString(@"Go to Download Page", Go to Download Page)
-//                                       alternateButton:NSLocalizedString(@"Cancel", @"Cancel")
-//                                           otherButton:nil
-//                             informativeTextWithFormat:@"%@.\n%@.", error.localizedFailureReason, NSLocalizedString(@"Please check if there is an update for iNotepad in the download page of our website", @"Please check download page")];
         BOOL showMore = (error.code != kVersionCheckErrorNoUpdates);
-//        if (showMore) {
-//            NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
-//            NSString *moreText = @"";
-//            moreText = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Please check if there is an update for %@ in the download page of our website.", @"Registration", @"Please check download page"),appName];
-//            
-//            [alert addButtonWithTitle:NSLocalizedStringFromTable(@"Go to Download Page", @"Registration", @"Go to Download Page")];
-//            [alert addButtonWithTitle:NSLocalizedString(@"Cancel", @"Cancel")];
-//            alert.informativeText = [NSString stringWithFormat:@"%@",
-//                                     moreText]; // error.localizedFailureReason;
-//            
-////        } else {
-////            alert.alertStyle = NSInformationalAlertStyle;
-//        } else {
-//            
-//        }
         NSModalResponse response = [alert runModal];
         if (showMore && response == NSAlertFirstButtonReturn) {
             [self openURL:[[NPTagMessenger alloc] initWithTag:downloadURL]];
@@ -548,6 +551,8 @@ NSString * const kApplicationFolderName = @"iNotepad";
 }
 
 #endif // XSTORE
+
+#endif  // REG_REQUIRED
 
 - (IBAction)openURL:(id)sender
 {
@@ -586,8 +591,37 @@ NSString * const kApplicationFolderName = @"iNotepad";
 
 #ifdef XSTORE
     
+    // remove unnecessary menus
+    NSMenu *theMenu;
+    
+    // the Application menu
+    theMenu = [[[NSApp mainMenu] itemWithTag:101] submenu];
+    // Updates check
+    [theMenu removeItem:[theMenu itemWithTag:1]];
+    // Buy
+    [theMenu removeItem:[theMenu itemWithTag:2]];
+    // Register
+    NSMenuItem *registerMenu = [theMenu itemWithTag:3];
+#ifdef XSTORE_LITE
+    registerMenu.title = NSLocalizedString(@"Store…", @"Store…");
+#else
+    [theMenu removeItem:registerMenu];
+#endif // XSTORE_LITE
+    
+    // the Help menu
+    theMenu = [[[NSApp mainMenu] itemWithTag:102] submenu];
+    // the Apimac Store menu
+    [theMenu removeItem:[theMenu itemWithTag:2]];
+    
+#endif // XSTORE
+    
+#ifdef REG_REQUIRED
+    
+#ifdef XSTORE_LITE
+    
     self.isCool = [self checkInAppPurchase];
 
+    // observe the app store events
     if (!self.isCool) {
         [[NSNotificationCenter defaultCenter] addObserver:self
                                                  selector:@selector(AppStoreStateChanged:)
@@ -595,26 +629,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
                                                    object:nil];
 
     }
-    // observe the app store events
 
-    // remove unnecessary menus
-	NSMenu *theMenu;
-	
-	// the Application menu
-	theMenu = [[[NSApp mainMenu] itemWithTag:101] submenu];
-	// Updates check
-	[theMenu removeItem:[theMenu itemWithTag:1]];
-	// Buy
-	[theMenu removeItem:[theMenu itemWithTag:2]];
-	// Register
-    NSMenuItem *registerMenu = [theMenu itemWithTag:3];
-    registerMenu.title = NSLocalizedString(@"Store…", @"Store…");
-//	[theMenu removeItem:[theMenu itemWithTag:3]];
-	
-	// the Help menu
-	theMenu = [[[NSApp mainMenu] itemWithTag:102] submenu];
-	// the Apimac Store menu
-	[theMenu removeItem:[theMenu itemWithTag:2]];
     
 #else
     
@@ -629,7 +644,9 @@ NSString * const kApplicationFolderName = @"iNotepad";
                       options:NSKeyValueObservingOptionNew
                       context:NULL];
     
-#endif //XSTORE
+#endif //XSTORE_LITE
+    
+#endif  // REG_REQUIRED
     
     // build the share menu
 
@@ -696,7 +713,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
     
-//#ifndef XSTORE
+#ifndef XSTORE
     
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     NSInteger timesLaunched = [defaults integerForKey:kTimesLaunched];
@@ -723,11 +740,13 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
     [defaults setInteger:++timesLaunched forKey:kTimesLaunched];
     
-#ifdef XSTORE
+#endif // !XSTORE
+    
+#ifdef XSTORE_LITE
     
     [[SKPaymentQueue defaultQueue] addTransactionObserver:[NPStoreKitManager sharedInstance]];
     
-#endif // !XSTORE
+#endif  // XSTORE_LITE
     
 }
 
@@ -945,7 +964,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
 
 #pragma mark - actions
 
-#ifdef XSTORE
+#ifdef XSTORE_LITE
 
 - (void)purchase
 {
@@ -961,7 +980,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 }
 
-#endif
+#endif  // XSTORE_LITE
 
 - (IBAction)newDocument:(id)sender
 {
@@ -1037,9 +1056,13 @@ NSString * const kApplicationFolderName = @"iNotepad";
 		// use tag to identify the pane to show
         
 #ifndef XSTORE
+        
 		[self.preferencesWindowController selectPane:kRegistrationPane];
-#else
+        
+#elif XSTORE_LITE
+        
         [self.preferencesWindowController selectPane:kAppStorePane];
+        
 #endif
 
     }

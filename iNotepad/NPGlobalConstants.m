@@ -78,9 +78,9 @@ NSString * const kSkipUpdateVersion = @"SkipUpdateVersion";
 NSString * const kAutoCheckForUpdates = @"AutoCheckForUpdates";
 NSString * const kLastUpdatesCheck = @"LastUpdatesCheck";
 
-#else
+#elif defined XSTORE_LITE
 
-NSString * const iNotepadActivation = @"iNotepadActivation";
+NSString * const iNotepadActivation = @"iNotepadLiteToPro";
 NSString * const kAppStoreStatusChangeNotification = @"AppStoreStatusChangeNotification";
 
 #endif // !XSTORE

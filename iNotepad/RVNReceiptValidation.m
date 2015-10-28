@@ -39,9 +39,12 @@
 
 #import "NPGlobalConstants.h"
 
-
+#ifdef XSTORE_LITE
+static NSString *kRVNBundleID = @"com.apimac.iNotepadLiteMac";
+#else
 static NSString *kRVNBundleID = @"com.apimac.iNotepadMac";
-static NSString *kRVNBundleVersion = @"1.0.7";
+#endif
+static NSString *kRVNBundleVersion = @"1.0";
 
 
 typedef struct {

@@ -17,7 +17,7 @@ typedef void (^AnimationCompletionBlock)();
  */
 @interface NPGlobalConstants : NSObject
 
-//#ifndef XSTORE
+#ifdef REG_REQUIRED
 
 // registration
 
@@ -39,7 +39,7 @@ typedef NS_ENUM(NSUInteger, unregisteredFeature) {
     addCategoryFeature = 3   // limit category creation
 };
 
-//#endif  // !XSTORE
+#endif  // REG_REQUIRED
 
 // Search properties
 /*!

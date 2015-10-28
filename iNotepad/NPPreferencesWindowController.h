@@ -9,19 +9,24 @@
 #import "NPWindowControllerDelegate.h"
 #import "NPRolloverButton.h"
 
-#ifdef XSTORE
+#ifdef XSTORE_LITE
+
 #import "NPStoreKitManager.h"
 #import "SKProduct+Additions.h"
 /*!
  NSWindowController subclass to handle a preferences window.
  */
 @interface NPPreferencesWindowController : NSWindowController <NSWindowDelegate, NPStoreKitManagerRequestDelegate, NPStoreKitManagerTransactionDelegate, NPRolloverButtonDelegate>
+
 #else
+
 /*!
  NSWindowController subclass to handle a preferences window.
  */
 @interface NPPreferencesWindowController : NSWindowController <NSWindowDelegate>
-#endif
+
+#endif // XSTORE_LITE
+
 //@interface NPPreferencesWindowController : NSWindowController <NPStoreKitManagerDelegate>
 
 /*!
@@ -188,6 +193,11 @@
  */
 - (IBAction)buy:(id)sender;
 
+#ifndef XSTORE_LITE
+// dummy product var to silence binding warning
+@property (strong) NSDictionary *product;
+#endif  // !XSTORE_LITE
+
 #ifndef XSTORE
 
 /*!
@@ -199,10 +209,7 @@
 
 //- (IBAction)checkVersion:(id)sender;
 
-// dummy product var to silence binding warning
-@property (strong) NSDictionary *product;
-
-#else
+#elif defined XSTORE_LITE
 
 @property (strong, nonatomic) SKProduct *product;
 
@@ -211,6 +218,6 @@
  */
 - (IBAction)restorePurchase:(id)sender;
 
-#endif // !XStore
+#endif // !XSTORE
 
 @end

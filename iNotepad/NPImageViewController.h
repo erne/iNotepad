@@ -33,7 +33,7 @@
 /*!
  NSViewController subclass to handle the editing of an image in a popover.
  */
-@interface NPImageViewController : NSViewController <NSPopoverDelegate>
+@interface NPImageViewController : NSViewController <NSPopoverDelegate, NSWindowDelegate>
 
 /*!
  Hook to the image edit view.

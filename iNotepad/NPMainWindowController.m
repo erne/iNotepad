@@ -3501,7 +3501,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar
 {
     
-#ifdef XSTORE
+#ifdef XSTORE_LITE
     
     return (self.document.isCool ? @[kLockToolIdentifier] : nil);
     
@@ -3509,7 +3509,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     return @[kLockToolIdentifier];
     
-#endif
+#endif  // XSTORE_LITE
     
 }
 

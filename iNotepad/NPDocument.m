@@ -585,7 +585,7 @@ const NSInteger BATCH_COUNT = 15;
 - (BOOL)checkAddNoteRegistrationLimit:(NSInteger)notesToAdd showWarning:(BOOL)showWarning
 {
     
-//#ifndef XSTORE
+#ifdef REG_REQUIRED
     
     if (![[self documentController] isCool]) {
         NSFetchRequest *request = [[NSFetchRequest alloc] initWithEntityName:@"Note"];
@@ -609,7 +609,7 @@ const NSInteger BATCH_COUNT = 15;
         
     }
    
-//#endif //!XSTORE
+#endif // REG_REQUIRED
     
     
     return YES;
@@ -619,7 +619,7 @@ const NSInteger BATCH_COUNT = 15;
 - (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning
 {
     
-    //#ifndef XSTORE
+#ifdef REG_REQUIRED
     
     if (![[self documentController] isCool]) {
         NSFetchRequest *request = [[NSFetchRequest alloc] initWithEntityName:@"Category"];
@@ -643,7 +643,7 @@ const NSInteger BATCH_COUNT = 15;
         
     }
     
-    //#endif //!XSTORE
+#endif // REG_REQUIRED
     
     
     return YES;
@@ -1181,16 +1181,6 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
             [progressPanel setMessage:NSLocalizedString(@"Adding note:", @"Adding Note Message")];
         });
 	}
-	
-    //#ifndef XSTORE
-    //
-    //	if ([self checkAddNoteRegistrationLimit:[notesToAdd count]]) {
-    //		// max notes limit for unregistered app
-    //		return;
-    //
-    //	}
-    //
-    //#endif
     
 	// init an array ready to hold the added note items
 	NSMutableArray *addedNotes = [[NSMutableArray alloc] initWithCapacity:notes.count];

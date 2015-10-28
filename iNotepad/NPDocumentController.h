@@ -80,6 +80,8 @@
  */
 - (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning;
 
+#ifdef REG_REQUIRED
+
 // unregistered feature warning
 - (void)unregisteredFeatureWarning:(unregisteredFeature)feature;
 
@@ -102,11 +104,13 @@
  */
 - (IBAction)checkVersion:(id)sender;
 
-#else
+#elif defined XSTORE_LITE
 
 - (void)purchase;
 - (void)restorePurchase;
 
 #endif // !XSTORE
+
+#endif // REG_REQUIRED
 
 @end

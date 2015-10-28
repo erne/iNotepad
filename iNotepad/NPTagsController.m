@@ -540,6 +540,7 @@ completionsForSubstring:(NSString *)substring
     if (!representedObject) {
         // we ain't got a matching category, ask if a new one should be added
         
+#ifdef REG_REQUIRED
         NPDocumentController *controller = (NPDocumentController *)[NSDocumentController sharedDocumentController];
         if (!controller.isCool) {
             
@@ -578,6 +579,7 @@ completionsForSubstring:(NSString *)substring
             }
         
         }
+#endif // REG_REQUIRED
         
         // try to avoid duplicates
        

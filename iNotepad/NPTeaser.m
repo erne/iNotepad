@@ -26,12 +26,12 @@
     [super windowDidLoad];
     
     // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
-#ifdef XSTORE
+#ifdef XSTORE_LITE
     
     self.primaryButton.title = NSLocalizedString(@"More Info", @"More Info");
     self.secondaryButton.title = NSLocalizedString(@"Restore Purchase", @"Restore Purchase");
     
-#endif
+#endif // XSTORE_LITE
     
 }
 
@@ -47,23 +47,10 @@
         // make a dummy item to set its tag and pass it as sender to the app controller
         NPTagMessenger *messenger = [[NPTagMessenger alloc] init];
 
-#ifdef XSTORE
-        
+#ifdef XSTORE_LITE
         
         [messenger setTag:3];
         [controller showPreferencesPanel:messenger];
-        
-//        switch (result) {
-//            case 1:
-//                // restore purchase
-//                [controller restorePurchase];
-//                break;
-//                
-//            case 2:
-//                // purchase
-//                [controller purchase];
-//                break;
-//        }
 
 #else
         
