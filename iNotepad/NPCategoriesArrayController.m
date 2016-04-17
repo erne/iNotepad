@@ -16,7 +16,7 @@
 #import "NPControllerObjectProxy.h"
 #import "NSFileManager+Additions.h"
 #import "NPAddCategoryPopoverViewController.h"
-#import "NPTableRowPasteboardItem.h"
+//#import "NPTableRowPasteboardItem.h"
 #import "NPDocumentController.h"
 
 @interface NPCategoriesArrayController ()
@@ -260,14 +260,77 @@
  */
 @property (strong, nonatomic) NPAddCategoryPopoverViewController *addCategoryPopoverViewController;
 
+// drop helper methods
 /*!
- Method to check if Category creation limit for unregistered app has been reached.
- @param categoriesToAdd
- The number of categories user wants to add.
- @param showWarning
- Flag whether a warning should be displayed.
+ Private method to handle drop of row indexes coming from inside our app.
+ @param rowIndexes
+ The indexes of dragged objects.
+ @param dragSource
+ The drag source, typically one of our table array controllers.
+ @param atRow
+ The row that is destination of the drop.
+ @param dropOperation
+ The drop operation.
  */
-- (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning;
+- (BOOL)acceptDroppedIndexes:(NSIndexSet *)rowIndexes
+                  fromSource:(id)dragSource
+                       atRow:(NSInteger)row
+               dropOperation:(NSTableViewDropOperation)operation;
+
+/*!
+ Private method to handle drop of row indexes coming from another document of our app.
+ @param rowIndexes
+ The indexes of dragged objects.
+ @param fromSourceController
+ One of our table array controllers.
+ @param atRow
+ The row that is destination of the drop.
+ @param dropOperation
+ The drop operation.
+ */
+- (void)droppedExternalIndexes:(NSIndexSet *)rowIndexes
+          fromSourceController:(NPTableManagedObjectsArrayController *)sourceController
+                         atRow:(NSInteger)row
+                 dropOperation:(NSTableViewDropOperation)operation;
+
+/*!
+ Private method to handle drop of row indexes coming from our own document.
+ @param rowIndexes
+ The indexes of dragged objects.
+@param fromSourceController
+ One of our table array controllers.
+ @param atRow
+ The row that is destination of the drop.
+ @param dropOperation
+ The drop operation.
+ */
+- (void)droppedInternalIndexes:(NSIndexSet *)rowIndexes
+          fromSourceController:(NPTableManagedObjectsArrayController *)sourceController
+                         atRow:(NSInteger)row
+                 dropOperation:(NSTableViewDropOperation)operation;
+
+/*!
+ Private method to handle drop of files or folders.
+ @param filePaths
+ The paths to the dropped files.
+ @param atRow
+ The row that is destination of the drop.
+ @param dropOperation
+ The drop operation.
+ */
+- (BOOL)acceptDroppedFiles:(NSArray *)filePaths
+                     atRow:(NSInteger)row
+             dropOperation:(NSTableViewDropOperation)operation;
+
+
+///*!
+// Method to check if Category creation limit for unregistered app has been reached.
+// @param categoriesToAdd
+// The number of categories user wants to add.
+// @param showWarning
+// Flag whether a warning should be displayed.
+// */
+//- (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning;
 
 @end
 
@@ -441,7 +504,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
             } else {
                 // categoryName has been changed, set a proper undo title
                 NSUndoManager *undoManager = self.managedObjectContext.undoManager;
-                if (![undoManager isUndoing]) {
+                if ([undoManager isUndoRegistrationEnabled] && ![undoManager isUndoing]) {
                     [undoManager setActionName:NSLocalizedString(@"Change Category Name", @"Undo Change Category Name")];
                 }
                 // categoryName change will affect sort, we want to restore the selection
@@ -461,7 +524,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     // disable undo
     [self.managedObjectContext processPendingChanges];
     [self.managedObjectContext.undoManager disableUndoRegistration];
-
+    
     // check for the existence of the default "All Notes" fetched category
     NSFetchRequest *fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"FetchedNotesCategory"];
     [fetchRequest setPredicate:[NSPredicate predicateWithFormat:@"categoryID = %@", kAllNotesCategoryIdentifier]];
@@ -472,7 +535,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     if (fetchResult.count == 0) {
         // "All Notes" fetched category not found, must create it and store it into our property
         self.allNotesCategory = [NSEntityDescription insertNewObjectForEntityForName:@"FetchedNotesCategory"
-                                                                             inManagedObjectContext:self.managedObjectContext];
+                                                              inManagedObjectContext:self.managedObjectContext];
        
         // set the identifier
         self.allNotesCategory.categoryID = kAllNotesCategoryIdentifier;
@@ -495,7 +558,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     if (fetchResult.count == 0) {
         // "Recent Notes" fetched category not found, must create it and store it into our property
         self.recentNotesCategory = [NSEntityDescription insertNewObjectForEntityForName:@"FetchedNotesCategory"
-                                                                                    inManagedObjectContext:self.managedObjectContext];
+                                                                 inManagedObjectContext:self.managedObjectContext];
         // set the identifier
         self.recentNotesCategory.categoryID = kRecentNotesCategoryIdentifier;
 
@@ -504,7 +567,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         
         // the predicate to be used to fetch the related notes
         self.recentNotesCategory.predicate = [NSPredicate predicateWithFormat:@"noteModified >= $dateBeforeNow"];
-        
+
     } else {
         // "Recent Notes" fetched category found, just store it into our property
         self.recentNotesCategory = fetchResult[0];
@@ -520,7 +583,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     if (fetchResult.count == 0) {
         // "No Category" fetched category not found, must create it and store it into our property
         self.noCategory = [NSEntityDescription insertNewObjectForEntityForName:@"FetchedNotesCategory"
-                                                                                    inManagedObjectContext:self.managedObjectContext];
+                                                        inManagedObjectContext:self.managedObjectContext];
         // set the identifier
         self.noCategory.categoryID = kNoCategoryIdentifier;
 
@@ -528,17 +591,30 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         self.noCategory.categoryName = @"No Category";
         
         // we accomplish this with a subquery
-        self.noCategory.predicate = [NSPredicate predicateWithFormat:@"SUBQUERY(categories, $var, $var.categoryID = nil).@count = 0"];
-        
+        self.noCategory.predicate = [NSPredicate predicateWithFormat:@"SUBQUERY(categories, $var, $var.categoryID = nil).@count = 0", kDefaultCategoryIdentifier];
+
     } else {
         // "No Category" fetched category found, just store it into our property
         self.noCategory = fetchResult[0];
        
     }
 
-    // enable the undo
-    [self.managedObjectContext processPendingChanges];
-    [self.managedObjectContext.undoManager enableUndoRegistration];
+    // set the predicate here to fix documents created with default categories but predicate did not take it into account
+//    self.noCategory.predicate = [NSPredicate predicateWithFormat:@"SUBQUERY(categories, $var, ($var.categoryID = nil OR $var.categoryID = %@)).@count = 0", kDefaultCategoryIdentifier];
+    
+    
+    // check for the existence of categories with the default "Default Category" identifier, introduced on 1.2 but not used
+    fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"Category"];
+    [fetchRequest setPredicate:[NSPredicate predicateWithFormat:@"categoryID = %@", kDefaultCategoryIdentifier]];
+    
+    fetchResult = [self.managedObjectContext executeFetchRequest:fetchRequest error:&error];
+    
+    if (fetchResult.count > 0) {
+        for (NPCategory *category in fetchResult) {
+            // remove the category ID
+            category.categoryID = nil;
+        }
+    }
 
     // set up the fetch for the controller content
     fetchRequest = [[NSFetchRequest alloc] initWithEntityName:@"Category"];
@@ -554,6 +630,10 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     NPCategoriesArraySortDescriptor *categoriesArraySortDescriptor = [NPCategoriesArraySortDescriptor sortDescriptorWithKey:@"position" ascending:YES];
     NSSortDescriptor *categoriesArraySortDescriptor2 = [NSSortDescriptor sortDescriptorWithKey:@"categoryName" ascending:YES selector:@selector(localizedCaseInsensitiveCompare:)];
     [self setSortDescriptors:@[categoriesArraySortDescriptor, categoriesArraySortDescriptor2]];
+    
+    // enable the undo
+    [self.managedObjectContext processPendingChanges];
+    [self.managedObjectContext.undoManager enableUndoRegistration];
     
 }
 
@@ -862,10 +942,19 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 
 - (void)attemptCategoriesDeletion:(NSArray *)categories
 {
-   
+    
+    // ask the delegate
+    if ([self.delegate respondsToSelector:@selector(tableArrayController:canDeleteObjects:)]) {
+        if (![self.delegate tableArrayController:self
+                                canDeleteObjects:categories]) {
+            // the delegate denied the operation
+            return;
+        }
+    }
+
     // check for option key pressed
-    NSUInteger flags = [[NSApp currentEvent] modifierFlags] & NSDeviceIndependentModifierFlagsMask;
-    BOOL optionPressed = (flags == NSAlternateKeyMask);
+    NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
+    BOOL optionPressed = ((flags & NSAlternateKeyMask) == NSAlternateKeyMask);
     
 	if (optionPressed) {
 		// option key pressed so don't bother with the dialog
@@ -1032,21 +1121,161 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     
 }
 
-- (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning
+//- (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning
+//{
+//    
+//    if (![NPGlobalConstants isCool]) {
+//        
+//        if (![controller checkAddCategoryRegistrationLimit:categoriesToAdd showWarning:showWarning]) {
+//            
+//            return NO;
+//            
+//        }
+//        
+//    }
+//    
+//    return YES;
+//    
+//}
+
+- (void)moveCategoriesAtIndexes:(NSIndexSet *)rowIndexes
+                          atRow:(NSInteger)row
+           groupMovedCategories:(BOOL)groupMovedCategories
 {
     
-    NPDocumentController *controller = (NPDocumentController *)[NSDocumentController sharedDocumentController];
-    if (!controller.isCool) {
-        
-        if (![controller checkAddCategoryRegistrationLimit:categoriesToAdd showWarning:showWarning]) {
-            
-            return NO;
-            
-        }
-        
+    // temporarily disable the automatic sorting
+    self.automaticallyRearrangesObjects = NO;
+    
+    // keep handy the count of built-in categories
+    NSInteger builtInCount = [self builtInCategoriesInCategories:self.arrangedObjects].count;
+    
+    // get the moved categories, but only the user defined ones
+    NSIndexSet *moveableIndexes = [rowIndexes indexesPassingTest:^BOOL(NSUInteger idx, BOOL * _Nonnull stop) {
+        return [self isUserCategory:self.arrangedObjects[idx]];
+    }];
+    NSArray *categories = [self.arrangedObjects objectsAtIndexes:moveableIndexes];
+//    NSLog(@"Moving %@ to row %ld", categories, (long)row);
+    
+    for (NPCategory *category in categories) {
+        // make sure they get a new position,
+        // if groupMovedCategories is YES, set that positions to identical values thus resetting the alphabetic order inside of them
+        NSUInteger offset = (groupMovedCategories ? 0 : category.position.unsignedIntegerValue);
+        category.position = @(NSNotFound -1 - offset);
     }
     
-    return YES;
+    // get a mutable copy of our arranged objects
+    NSMutableArray *arrangedObjects = [NSMutableArray arrayWithArray:self.arrangedObjects];
+    // remove the built-in ones
+    [arrangedObjects removeObjectsInRange:NSMakeRange(0, builtInCount)];
+    // update the row index accordingly
+    NSUInteger __block rowIndex = row - builtInCount;
+    // check if we're moving rows down
+    [moveableIndexes enumerateIndexesUsingBlock:^(NSUInteger idx, BOOL * _Nonnull stop) {
+        if (idx < row) {
+            // we're moving this one down, decrement the row index
+            rowIndex--;
+        }
+    }];
+    // remove the ones we're moving
+    [arrangedObjects removeObjectsInArray:categories];
+    // insert the moved ones at the passed row
+    NSIndexSet *indexSet = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(rowIndex, categories.count)];
+    [arrangedObjects insertObjects:categories atIndexes:indexSet];
+//    NSLog(@"Old Positions: %@", [arrangedObjects valueForKey:@"position"]);
+    // get position ranges
+    NSMutableArray *ranges = [NSMutableArray array];
+    NSRange range = NSNotFoundRange;
+    NSUInteger previousPosition = 0;
+    for (NSUInteger i = 0; i < arrangedObjects.count; i++) {
+        // get the category position
+        NPCategory *category = arrangedObjects[i];
+        NSUInteger position = category.position.unsignedIntegerValue;
+        if (position == previousPosition) {
+            // must extend the range length
+            if (NSEqualRanges(range, NSNotFoundRange)) {
+                // init a valid range
+                range = NSMakeRange(i, 1);
+            } else {
+                // add length to existing range
+                range.length++;
+            }
+        } else {
+            if (!NSEqualRanges(range, NSNotFoundRange)) {
+                // add range to array
+                [ranges addObject:NSStringFromRange(range)];
+            }
+            // reset the range object
+            range = NSMakeRange(i, 1);
+            // update the last position
+            previousPosition = position;
+        }
+    }
+    if (!NSEqualRanges(range, NSNotFoundRange)) {
+        // make sure we add last range to array
+        [ranges addObject:NSStringFromRange(range)];
+    }
+//    NSLog(@"Ranges: %@", ranges);
+    
+    // set new positions
+    for (NSUInteger pos = 0; pos < ranges.count; pos++) {
+        NSString *rangeString = ranges[pos];
+        NSRange range = NSRangeFromString(rangeString);
+        for (NSUInteger i = range.location; i < NSMaxRange(range); i++) {
+            NPCategory *category = arrangedObjects[i];
+            category.position = @(pos);
+        }
+    }
+//    NSLog(@"New Positions: %@", [arrangedObjects valueForKey:@"position"]);
+    
+    // rearrange the list
+    [self rearrangeObjects];
+    
+    // re-enable the automatic sorting mechanism
+    self.automaticallyRearrangesObjects = YES;
+    
+}
+
+- (void)resetCategoriesOrder
+{
+    // count our category objects
+    NSUInteger count = [self.arrangedObjects count];
+    // count the built in ones
+    NSUInteger row = [self builtInCategoriesInCategories:self.arrangedObjects].count;
+    if (count == row) {
+        // no category other than built-in ones, bail out
+        return;
+    }
+
+    // make an index set starting at first user defined category and long to the end of the list
+    NSIndexSet *indexSet = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(row, count - row)];
+    //
+    [self moveCategoriesAtIndexes:indexSet
+                            atRow:row
+             groupMovedCategories:YES];
+    
+}
+
+- (void)resetSelectedCategoriesOrder
+{
+    
+    if ([self selectionIsContiguous]) {
+        // get the selection indexes
+        NSMutableIndexSet *selectionIndexes = [self.selectionIndexes mutableCopy];
+        // count the built in ones
+        NSUInteger count = [self builtInCategoriesInCategories:self.arrangedObjects].count;
+        // remove them from index set
+        while (selectionIndexes.firstIndex < count) {
+            [selectionIndexes removeIndex:selectionIndexes.firstIndex];
+        }
+        
+        if (selectionIndexes.count > 0) {
+            [self moveCategoriesAtIndexes:selectionIndexes
+                                    atRow:selectionIndexes.firstIndex
+                     groupMovedCategories:YES];
+
+        }
+
+    }
     
 }
 
@@ -1266,6 +1495,21 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
  
     
 //    NSLog(@"dragging on row %ld with operation %lu", (long)row, operation);
+    
+    // check for command key pressed
+    NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
+    BOOL commandPressed = ((flags & NSCommandKeyMask) == NSCommandKeyMask);
+
+    // init accept drop flag to YES
+    BOOL acceptDrop = YES;
+    // init a drop row var
+    NSInteger dropRow = row;
+    // init drag operation as link
+    NSDragOperation dragOperation = NSDragOperationLink;
+    // init drop operation as On
+    NSTableViewDropOperation dropOperation = operation;
+    // init drop from outside the document to NO
+    BOOL dropExternal = NO;
 
     // get the dragging source
     id dragSource = [info draggingSource];
@@ -1276,69 +1520,83 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         
         if (sourceController == self) {
             // we're the drag source, cool for reordering and outlining
-            // currently not supported
-            return NSDragOperationNone;
-        }
-        
-        // init drag operation as link
-        NSDragOperation dragOperation = NSDragOperationLink;
-        // init accept drop flag to YES
-        BOOL acceptDrop = YES;
-        // init drop from a different document flag to NO
-        BOOL dropFromOtherDocument = NO;
-        // init drop from a category list to NO
-        BOOL dropFromCategories = NO;
-        
-        if (sourceController.managedObjectContext != self.managedObjectContext) {
-            // source comes from another document, set the flag
-            dropFromOtherDocument = YES;
-            // check if source is a category list and set the flag accordingly
-            dropFromCategories = [sourceController isKindOfClass:[NPCategoriesArrayController class]];
-            // set the operation to copy
-            dragOperation = NSDragOperationCopy;
-        }
-        
-        if (dropFromOtherDocument) {
-            // source is a different document
-            if ([self isCalculatedCategoryAtIndex:row]) {
-                // drop is on a calculated category
-                if (self.arrangedObjects[row] != self.allNotesCategory) {
-                    // only the All Notes calculated category is allowed to accept drop from a different document
+            // currently not supported, bail out
+            if ([self isBuiltInCategoryAtIndex:dropRow]) {
+                return NSDragOperationNone;
+            }
+//            [aTableView setDropRow:dropRow dropOperation:NSTableViewDropAbove];
+            dropOperation = NSTableViewDropAbove;
+            dragOperation = NSDragOperationMove;
+            
+        } else {
+            
+            // init drop from a different document flag to NO
+            //        BOOL dropFromOtherDocument = NO;
+            // flag if drop comes from a category list
+            BOOL dropFromCategories = [sourceController isKindOfClass:[NPCategoriesArrayController class]];
+            
+            if (sourceController.managedObjectContext != self.managedObjectContext) {
+                // source comes from another document, set the flag
+                dropExternal = YES;
+                //            dropFromOtherDocument = YES;
+                //            // check if source is a category list and set the flag accordingly
+                //            dropFromCategories = [sourceController isKindOfClass:[NPCategoriesArrayController class]];
+                // set the operation to copy
+                dragOperation = NSDragOperationCopy;
+            }
+            
+            //        if (dropFromOtherDocument) {
+            if (dropExternal) {
+                // source is a different document
+                if ([self isCalculatedCategoryAtIndex:row]) {
+                    // drop is on a calculated category
+                    if (self.arrangedObjects[row] != self.allNotesCategory) {
+                        // only the All Notes calculated category is allowed to accept drop from a different document
+                        acceptDrop = NO;
+                    }
+                }
+            } else {
+                // source is our own document
+                if ([self isCalculatedCategoryAtIndex:row]
+                    //                || ([self.selectionIndexes containsIndex:row] && self.searchScope != searchScopeAll)
+                    || row >= aTableView.numberOfRows) {
+                    // accept drop on a currently selected but not on any calculated category if source is our own document
                     acceptDrop = NO;
                 }
             }
-        } else {
-            // source is our own document
-            if ([self isCalculatedCategoryAtIndex:row]
-//                || ([self.selectionIndexes containsIndex:row] && self.searchScope != searchScopeAll)
-                || row >= aTableView.numberOfRows) {
-                // accept drop on a currently selected but not on any calculated category if source is our own document
-                acceptDrop = NO;
-            }
-        }
-        
-        if (acceptDrop) {
-            // we're still accepting drop
-            if (dropFromCategories) {
-                if (operation == NSTableViewDropAbove) {
-                    // don't support ordering yet, accept it on the whole list
-                    [aTableView setDropRow:-1 dropOperation:NSTableViewDropOn];
+            
+            if (acceptDrop) {
+                // we're still accepting drop
+                
+                if (dropFromCategories) {
+                    if (!dropExternal) {
+                        // force drop above if drag comes from our very list
+                        dropOperation = NSTableViewDropAbove;
+                    }
+                    
+                    if (commandPressed) {
+                        // we want drop in blank space
+                        dropRow = -1;
+                    }
+
+                } else {
+                    if (!dropExternal) {
+                        // force drop on if drag are notes that come from our document
+                        dropOperation = NSTableViewDropOn;
+                    }
                 }
-            } else {
-                // don't allow drop above operations for notes, always force a drop on
-                [aTableView setDropRow:row dropOperation:NSTableViewDropOn];
+            
             }
-            
-            // ready to return the wanted operation
-            return dragOperation;
-            
+
         }
         
     } else {
         // should be files
         
-        // init the accept drop flag to YES
-        BOOL acceptDrop = YES;
+        // they come from outside our document
+        dropExternal = YES;
+        // operation should be copy
+        dragOperation = NSDragOperationCopy;
         
         // make sure we're dropping on a plain category or on the all notes placeholder
         if ([self isCalculatedCategoryAtIndex:row]) {
@@ -1386,29 +1644,43 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
                 [info setNumberOfValidItemsForDrop:filePaths.count];
                 
                 if (operation == NSTableViewDropAbove) {
-                    // we're in blank space
                     
-                    if ([self onlyFoldersInFilePaths:filePaths]) {
-                        // accept only folders on the whole list
-                        [aTableView setDropRow:-1 dropOperation:NSTableViewDropOn];
-                        
-                        // return the copy operation
-                        return NSDragOperationCopy;
-                        
+                    if (commandPressed) {
+                        // we want drop in blank space
+                        dropRow = -1;
                     }
                     
-                } else {
-                    
-                    // return the copy operation
-                    return NSDragOperationCopy;
+                    acceptDrop = [self onlyFoldersInFilePaths:filePaths];
                     
                 }
-                
+
             }
 
         }
         
         
+    }
+    
+    if (acceptDrop) {
+        
+        // check if delegate allows the drop handling
+        if ([self.delegate respondsToSelector:@selector(tableArrayController:canHandleDropOnRow:contextInfo:)]) {
+            if (![self.delegate tableArrayController:self
+                                  canHandleDropOnRow:dropRow
+                                         contextInfo:@{kDropOperation: @(operation),
+                                                       kDropExternal: @(dropExternal)}]) {
+                acceptDrop = NO;
+            }
+            
+        }
+
+    }
+    
+    if (acceptDrop) {
+        // don't allow drop above operations for notes, always force a drop on
+        [aTableView setDropRow:dropRow dropOperation:dropOperation];
+        // ready to return the wanted operation
+        return dragOperation;
     }
  	
     // if we reach here, drop is not accepted
@@ -1425,153 +1697,27 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     // get the data for the row index type
 	NSData *data = [[info draggingPasteboard] dataForType:kRowIndexesDataType];
 	if (data) {
-		
+
 		// data passed by drag was an index set, the notes list dragged rows want to be linked to category
 		NSIndexSet *rowIndexes = [NSKeyedUnarchiver unarchiveObjectWithData:data];
         // get the dragging source
         id dragSource = [info draggingSource];
-        // dragging source is one of our application tables, cast it properly and get its controller
-        NPTableManagedObjectsArrayController *sourceController = (NPTableManagedObjectsArrayController *)[(NSTableView *)dragSource dataSource];
-        // check if data come from another document
-        BOOL dropFromOtherDocument = (sourceController.managedObjectContext != self.managedObjectContext);
-        // get the dragged notes in an array
-        NSArray *draggedObjects = [[sourceController arrangedObjects] objectsAtIndexes:rowIndexes];
         
-        // Init a string for undo handling
-        NSString *actionName;
+        return [self acceptDroppedIndexes:rowIndexes
+                               fromSource:dragSource
+                                    atRow:row
+                            dropOperation:operation];
         
-        if (dropFromOtherDocument) {
-            // drop is from a different document
-            BOOL dropFromCategories = [sourceController isKindOfClass:[NPCategoriesArrayController class]];
-            if (dropFromCategories) {
-                // incoming categories
-                if (row < 0) {
-                    // destination is the list as a whole, add the dragged categories and fill them with their note contents
-                    
-                    // check registration limitations
-                    if (![self checkAddCategoryRegistrationLimit:draggedObjects.count showWarning:YES]) {
-                        
-                        return NO;
-                        
-                    }
-                    
-                    for (NPCategory *category in draggedObjects) {
-                        
-                        // create a new category
-                        NPCategory *newCategory = [self newCategory];
-                        // name it same as the dragged one
-                        newCategory.categoryName = category.categoryName;
-                        
-                        // import the note contents
-                        [self importNotes:category.notes.allObjects
-                           intoCategories:@[newCategory]];
-
-                        // handle the undo title
-                        if (draggedObjects.count == 1) {
-                            actionName = NSLocalizedString(@"Copy Category", @"Copy Category Undo");
-                        } else {
-                            actionName = NSLocalizedString(@"Copy Categories", @"Copy Categories Undo");
-                        }
-
-                    }
-                    
-                } else {
-                    // destination is a category, add categories contents as notes
-                    
-                    for (NPCategory *category in draggedObjects) {
-                        
-                        // import the note contents of the dragged category and link them to the dropped-on category
-                        [self importNotes:category.notes.allObjects
-                           intoCategories:@[self.arrangedObjects[row]]];
-                        
-                        // handle the undo title
-                        if (draggedObjects.count == 1) {
-                            actionName = NSLocalizedString(@"Copy Category Contents", @"Copy Category Contents Undo");
-                        } else {
-                            actionName = NSLocalizedString(@"Copy Categories Contents", @"Copy Categories Contents Undo");
-                        }
-                        
-                    }
-
-                }
-                
-            } else {
-                // incoming notes
-                // import them into the store and link them to the dropped-on category
-                [self importNotes:draggedObjects
-                   intoCategories:@[self.arrangedObjects[row]]];
-                
-                // handle the undo title
-                if (draggedObjects.count == 1) {
-                    actionName = NSLocalizedString(@"Copy Note into Category", @"Copy Note into Category Undo");
-                } else {
-                    actionName = NSLocalizedString(@"Copy Notes into Category", @"Copy Notes into Category Undo");
-                }
-
-            }
-            
-        } else {
-            // drop is from our own document, must be note objects
-            // link them to the dropped-on category
-            [self.arrangedObjects[row] addNotes:[NSSet setWithArray:draggedObjects]];
-            
-            // handle the undo title
-            if (draggedObjects.count == 1) {
-                actionName = NSLocalizedString(@"Add Note to Category", @"Add Note to Category Undo");
-            } else {
-                actionName = NSLocalizedString(@"Add Notes to Category", @"Add Notes to Category Undo");
-            }
-            
-       }
-
-        // assign the undo title
-        [self.managedObjectContext.undoManager setActionName:actionName];
-        
-        // we're done
-		return YES;
-		
 	}
 	
     // no row index data, check for files
     NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSFilenamesPboardType];
 	if (filePaths) {
-		
-		// need to pass an URLs array
-		NSMutableArray *URLs = [[NSMutableArray alloc] initWithCapacity:[filePaths count]];
-		for (NSString *filePath in filePaths) {
-			[URLs addObject:[NSURL fileURLWithPath:filePath]];
-		}
         
-        if (row < 0) {
-            // dropped on the whole list, add folders as categories and their contents as notes
-            // check registration limitations
-            if (![self checkAddCategoryRegistrationLimit:filePaths.count showWarning:YES]) {
-                
-                return NO;
-                
-            }
-
-            [self importCategoriesAtURLS:URLs];
-            
-        } else {
-            
-            // dropped on a category row, import files and folder contents as notes
-            
-            // init array of category objects to be linked as nil, this is equivalent to a drop on the All Notes category
-            NSArray *categories = nil;
-            if ([self isPlainCategoryAtIndex:row]) {
-                // if it's a plain category, add it to the array of category objects to be linked
-                categories = @[self.arrangedObjects[row]];
-            }
-            
-            // do the import
-            [self importNotesAtURLs:URLs
-                     intoCategories:categories];
-
-        }
-		
-        // we're done
-		return YES;
+        return [self acceptDroppedFiles:filePaths
+                                  atRow:row
+                          dropOperation:operation];
+        
 		
 	}
 
@@ -1619,6 +1765,316 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     // return the names of the created folders
 	return exportedFoldersNames;
 	
+}
+
+// drop helper methods
+- (BOOL)acceptDroppedIndexes:(NSIndexSet *)rowIndexes
+                  fromSource:(id)dragSource
+                       atRow:(NSInteger)row
+               dropOperation:(NSTableViewDropOperation)operation
+{
+    
+    // dragging source is one of our application tables, cast it properly and get its controller
+    NPTableManagedObjectsArrayController *sourceController = (NPTableManagedObjectsArrayController *)[(NSTableView *)dragSource dataSource];
+    
+    // check if data come from another document
+    BOOL dropFromOtherDocument = (sourceController.managedObjectContext != self.managedObjectContext);
+    
+    // check if delegate allows the external drop handling
+    if ([self.delegate respondsToSelector:@selector(tableArrayController:canHandleDropOnRow:contextInfo:)]) {
+        if (![self.delegate tableArrayController:self
+                              canHandleDropOnRow:row
+                                     contextInfo:@{kDropOperation: @(operation),
+                                                   kDropExternal: @(dropFromOtherDocument),
+                                                   kDropCount: @(rowIndexes.count)}]) {
+            return NO;
+        }
+    }
+    
+    if (dropFromOtherDocument) {
+        // drop is from a different document
+        
+        [self droppedExternalIndexes:rowIndexes
+                fromSourceController:sourceController
+                               atRow:row
+                       dropOperation:operation];
+        
+    } else {
+        // drop is from our own document
+        
+        [self droppedInternalIndexes:rowIndexes
+                fromSourceController:sourceController
+                               atRow:row
+                       dropOperation:operation];
+        
+    }
+    
+    // we're done
+    return YES;
+    
+}
+
+- (void)droppedExternalIndexes:(NSIndexSet *)rowIndexes
+          fromSourceController:(NPTableManagedObjectsArrayController *)sourceController
+                         atRow:(NSInteger)row
+                 dropOperation:(NSTableViewDropOperation)operation
+{
+
+    // get the dragged notes in an array
+    NSArray *draggedObjects = [[sourceController arrangedObjects] objectsAtIndexes:rowIndexes];
+    
+    // Init a string for undo handling
+    NSString *actionName;
+    
+    // drop is from a different document
+    BOOL dropFromCategories = [sourceController isKindOfClass:[NPCategoriesArrayController class]];
+    if (dropFromCategories) {
+        // incoming categories
+        if (operation == NSTableViewDropAbove) { //(row < 0) {
+            // destination is between rows, add the dragged categories and fill them with their note contents
+            
+            //                    // check registration limitations
+            //                    if (![self checkAddCategoryRegistrationLimit:draggedObjects.count showWarning:YES]) {
+            //
+            //                        return NO;
+            //
+            //                    }
+            
+            // check for option key pressed
+            NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
+            BOOL optionPressed = ((flags & NSAlternateKeyMask) == NSAlternateKeyMask);
+            
+            // init an index counter
+            NSUInteger index = 0;
+            // init an array to hold newly created category objects, we'll need it later to retrieve their indexes
+            NSMutableArray *newCategories = [NSMutableArray arrayWithCapacity:draggedObjects.count];
+            for (NPCategory *category in draggedObjects) {
+                
+                // create a new category
+                NPCategory *newCategory = [self newCategory];
+                // name it same as the dragged one
+                newCategory.categoryName = category.categoryName;
+                // give it an indexed position
+                newCategory.position = @(index);
+                // increment index
+                index++;
+                
+                // add the new category to the array
+                [newCategories addObject:newCategory];
+                
+                // import the note contents
+                [self importNotes:category.notes.allObjects
+                   intoCategories:@[newCategory]];
+                
+                // handle the undo title
+                if (draggedObjects.count == 1) {
+                    actionName = NSLocalizedString(@"Copy Category", @"Copy Category Undo");
+                } else {
+                    actionName = NSLocalizedString(@"Copy Categories", @"Copy Categories Undo");
+                }
+                
+            }
+            
+            if (row != -1) {
+                // we need to move the newly created categoty objects,
+                // get their indexes
+                NSIndexSet *indexSet = [self.arrangedObjects indexesOfObjectsPassingTest:^BOOL(id  _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {
+                    return [newCategories containsObject:obj];
+                }];
+                
+                NSUInteger __block rowIndex = row;
+                // check if we've inserted rows above row
+                [indexSet enumerateIndexesUsingBlock:^(NSUInteger idx, BOOL * _Nonnull stop) {
+                    if (idx < row) {
+                        // we've inserted this one, increment the row index
+                        rowIndex++;
+                    }
+                }];
+                
+                // move them at the dropped row position
+                [self moveCategoriesAtIndexes:indexSet
+                                        atRow:rowIndex
+                         groupMovedCategories:optionPressed];
+            }
+            
+            // select the newly inserted categories
+            [self setSelectedObjects:newCategories];
+            
+        } else {
+            // destination is a category, add categories contents as notes
+            
+            for (NPCategory *category in draggedObjects) {
+                
+                // import the note contents of the dragged category and link them to the dropped-on category
+                [self importNotes:category.notes.allObjects
+                   intoCategories:@[self.arrangedObjects[row]]];
+                
+                // handle the undo title
+                if (draggedObjects.count == 1) {
+                    actionName = NSLocalizedString(@"Copy Category Contents", @"Copy Category Contents Undo");
+                } else {
+                    actionName = NSLocalizedString(@"Copy Categories Contents", @"Copy Categories Contents Undo");
+                }
+                
+            }
+            
+        }
+        
+    } else {
+        // incoming notes
+        // import them into the store and link them to the dropped-on category
+        [self importNotes:draggedObjects
+           intoCategories:@[self.arrangedObjects[row]]];
+        
+        // handle the undo title
+        if (draggedObjects.count == 1) {
+            actionName = NSLocalizedString(@"Copy Note into Category", @"Copy Note into Category Undo");
+        } else {
+            actionName = NSLocalizedString(@"Copy Notes into Category", @"Copy Notes into Category Undo");
+        }
+        
+    }
+    
+    // assign the undo title
+    [self.managedObjectContext.undoManager setActionName:actionName];
+    
+}
+
+- (void)droppedInternalIndexes:(NSIndexSet *)rowIndexes
+          fromSourceController:(NPTableManagedObjectsArrayController *)sourceController
+                         atRow:(NSInteger)row
+                 dropOperation:(NSTableViewDropOperation)operation
+{
+    
+    // Init a string for undo handling
+    NSString *actionName;
+   
+    if (sourceController == self) {
+        
+        // we're just reordering our own categories
+        
+        // check for option key pressed
+        NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
+        BOOL optionPressed = ((flags & NSAlternateKeyMask) == NSAlternateKeyMask);
+        
+        [self moveCategoriesAtIndexes:rowIndexes
+                                atRow:row
+                 groupMovedCategories:optionPressed];
+        
+        // handle the undo title
+        if (rowIndexes.count == 1) {
+            actionName = NSLocalizedString(@"Reorder Category", @"Reorder Category Undo");
+        } else {
+            actionName = NSLocalizedString(@"Reorder Categories", @"Reorder Categories Undo");
+        }
+        
+    } else {
+        // must be note objects
+        
+        // get the dragged notes in an array
+        NSArray *draggedObjects = [[sourceController arrangedObjects] objectsAtIndexes:rowIndexes];
+        
+        // link them to the dropped-on category
+        [self.arrangedObjects[row] addNotes:[NSSet setWithArray:draggedObjects]];
+        
+        // handle the undo title
+        if (draggedObjects.count == 1) {
+            actionName = NSLocalizedString(@"Add Note to Category", @"Add Note to Category Undo");
+        } else {
+            actionName = NSLocalizedString(@"Add Notes to Category", @"Add Notes to Category Undo");
+        }
+        
+    }
+    
+    // assign the undo title
+    [self.managedObjectContext.undoManager setActionName:actionName];
+
+}
+
+- (BOOL)acceptDroppedFiles:(NSArray *)filePaths
+                     atRow:(NSInteger)row
+             dropOperation:(NSTableViewDropOperation)operation
+{
+    
+    // check if delegate allows the external drop handling
+    if ([self.delegate respondsToSelector:@selector(tableArrayController:canHandleDropOnRow:contextInfo:)]) {
+        if (![self.delegate tableArrayController:self
+                              canHandleDropOnRow:row
+                                     contextInfo:@{kDropExternal: @(YES),
+                                                   kDropCount: @(filePaths.count)}]) {
+            return NO;
+        }
+    }
+    
+    // need to pass an URLs array
+    NSMutableArray *URLs = [[NSMutableArray alloc] initWithCapacity:[filePaths count]];
+    for (NSString *filePath in filePaths) {
+        [URLs addObject:[NSURL fileURLWithPath:filePath]];
+    }
+    
+    if (operation == NSTableViewDropAbove) { //(row < 0) {
+        // destination is between rows, add folders as categories and their contents as notes
+        
+        //            // check registration limitations
+        //            if (![self checkAddCategoryRegistrationLimit:filePaths.count showWarning:YES]) {
+        //
+        //                return NO;
+        //
+        //            }
+        
+        // init an array to hold previous category objects, we'll need it later to retrieve their indexes
+        NSArray *previousCategories = [NSArray arrayWithArray:self.content];
+        
+        // import the folders
+        [self importCategoriesAtURLS:URLs];
+        
+        // get the indexes of newly created categoty objects
+        NSIndexSet *indexSet = [self.arrangedObjects indexesOfObjectsPassingTest:^BOOL(id  _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {
+            return ![previousCategories containsObject:obj];
+        }];
+        
+        if (row != -1) {
+            // we need to move the newly created categoty objects
+            
+            NSUInteger __block rowIndex = row;
+            // check if we've inserted rows above row
+            [indexSet enumerateIndexesUsingBlock:^(NSUInteger idx, BOOL * _Nonnull stop) {
+                if (idx < row) {
+                    // we've inserted this one, increment the row index
+                    rowIndex++;
+                }
+            }];
+            
+            // move them at the dropped row position
+            [self moveCategoriesAtIndexes:indexSet
+                                    atRow:rowIndex
+                     groupMovedCategories:YES];
+            
+        }
+        
+        // select the newly created categoty objects
+        [self setSelectionIndexes:indexSet];
+        
+    } else {
+        
+        // dropped on a category row, import files and folder contents as notes
+        
+        // init array of category objects to be linked as nil, this is equivalent to a drop on the All Notes category
+        NSArray *categories = nil;
+        if ([self isPlainCategoryAtIndex:row]) {
+            // if it's a plain category, add it to the array of category objects to be linked
+            categories = @[self.arrangedObjects[row]];
+        }
+        
+        // do the import
+        [self importNotesAtURLs:URLs
+                 intoCategories:categories];
+        
+    }
+    
+    // we're done
+    return YES;
+    
 }
 
 #pragma mark - public methods

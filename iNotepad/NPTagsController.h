@@ -9,6 +9,10 @@
 #import <Cocoa/Cocoa.h>
 #import "NPAddCategoryPopoverViewController.h"
 
+#define kCategories @"categories"
+#define kCategoryName @"categoryName"
+#define kTokenField @"tokenField"
+
 @class NPCategoriesArrayController;
 @class NPNotesArrayController;
 @class NPNote;
@@ -17,6 +21,11 @@
  A controller for the tag representation of Category objects in a mutable dictionary.
  */
 @interface NPTagsController : NSObjectController <NSTokenFieldDelegate, NPAddCategoryPopoverViewControllerDelegate>
+
+/*!
+ A delegate that MUST respond to NSEditorRegistration protocol (weird that I cannot require this conformance in code)
+ */
+@property (weak) IBOutlet id delegate;
 
 /*!
  Hook to the Categories array controller, we need it to keep track of selected categories and handle autocompletion for tags adding.

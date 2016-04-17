@@ -202,6 +202,12 @@
 /* Paragraphs Label */
 "Paragraphs:" = "Paragraphs:";
 
+/* Statistics */
+"Statistics" = "Statistics";
+
+/* Averages per Paragraph */
+"Averages per Paragraph" = "Averages per Paragraph";
+
 /* New Note Placeholder */
 "<New Note>" = "<New Note>";
 
@@ -370,6 +376,12 @@
 /* Add Notes to Category Undo */
 "Add Notes to Category" = "Tag Notes";
 
+/* Reorder Category Undo */
+"Reorder Category" = "Reorder Tag";
+
+/* Reorder Categories Undo */
+"Reorder Categories" = "Reorder Tags";
+
 /* Selected category is */
 "Selected category is" = "Selected tag is";
 
@@ -381,6 +393,23 @@
 
 /* Hide Tags */
 "Hide Tags" = "Hide Tags Field";
+
+/* Commit Tag Error */
+"Couldn't commit the tag change" = "Couldn't commit the tag change";
+
+/* Default Tags */
+
+/* HomeCategory */
+"Home" = "Home";
+
+/* FamilyCategory */
+"Family" = "Family";
+
+/* FriendsCategory */
+"Friends" = "Friends";
+
+/* WorkCategory */
+"Work" = "Work";
 
 /* --------------------------------------------------------------------------- */
 
@@ -453,6 +482,12 @@
 
 /* Password */
 "Password" = "Password";
+
+/* Edit Image */
+"Edit Image" = "Edit Image";
+
+/* Tags */
+"Tags" = "Tags";
 
 /* Navigation locales */
 

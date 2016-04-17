@@ -45,10 +45,12 @@
     
     if ([self containsAttachments]) {
         // get the styled RTFD data with image
-        RTFData = [self RTFDFromRange:NSMakeRange(0, [self length]) documentAttributes:NULL];
+        RTFData = [self RTFDFromRange:NSMakeRange(0, [self length])
+                   documentAttributes:@{NSDocumentTypeDocumentAttribute: NSRTFDTextDocumentType}];
     } else {
         // get the styled RTF data
-        RTFData = [self RTFFromRange:NSMakeRange(0, [self length]) documentAttributes:NULL];
+        RTFData = [self RTFFromRange:NSMakeRange(0, [self length])
+                  documentAttributes:@{NSDocumentTypeDocumentAttribute: NSRTFTextDocumentType}];
     }
     
     return RTFData;

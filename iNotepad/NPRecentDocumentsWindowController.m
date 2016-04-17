@@ -160,7 +160,7 @@
     // get the file URL
     NSURL *documentURL = [recentDictionary objectForKey:@"URL"];
     // show in Finder
-    [[NSWorkspace sharedWorkspace] selectFile:[documentURL path] inFileViewerRootedAtPath:nil];
+    [[NSWorkspace sharedWorkspace] selectFile:[documentURL path] inFileViewerRootedAtPath:@""];
     
 }
 

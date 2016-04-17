@@ -154,6 +154,10 @@ extern NSString * const kRecentNotesCategoryIdentifier;
  Identifier for a fetched Category object representing a fetch for Notes matching an user defined predicate.
  */
 extern NSString * const kSmartCategoryIdentifier;
+/*!
+ Identifier for a Category object installed by default.
+ */
+extern NSString * const kDefaultCategoryIdentifier;
 
 // Toolbar
 /*!
@@ -168,6 +172,10 @@ extern NSString * const kDeleteToolIdentifier;
  Identifier for the toolbar item handling history navigation.
  */
 extern NSString * const kHistoryToolIdentifier;
+/*!
+ Identifier for the toolbar item handling the note info.
+ */
+extern NSString * const kInfoToolIdentifier;
 /*!
  Identifier for the toolbar item handling the password setting.
  */
@@ -204,6 +212,33 @@ extern NSString * const kTagsToolIdentifier;
  Identifier for the toolbar item used to handle the image edit panel.
  */
 extern NSString * const kImageToolIdentifier;
+
+/*!
+ The key for the user defaults entry of toolbar configuration, must precede the toolbar identifier
+ */
+extern NSString * const kToolbarConfigurationKey;
+/*!
+ The key for the user defaults entry of the default item identifiers in the toolbar configuration dictionary
+ */
+extern NSString * const kToolbarDefaultItemIdentifiersKey;
+/*!
+ The key for the user defaults entry of the item identifiers in the toolbar configuration dictionary
+ */
+extern NSString * const kToolbarItemIdentifiersKey;
+
+/*!
+ A key for the toolbar insertion options dictionary, the expected value for this key is an NSNumber indicating a preferred index for the insertion.
+ */
+extern NSString * const kToolbarInsertionPreferredLocationKey;
+/*!
+ A key for the toolbar insertion options dictionary, the expected value for this key is an NSString indicating a toolbar item identifier preferred to be adjacent to the insertion index.
+ */
+extern NSString * const kToolbarInsertionPreferredAdjacentIdentifierKey;
+/*!
+ A key for the toolbar insertion options dictionary, the expected value for this key is an NSNumber holding a bool indicating a preference to have the insertion index before the preferred adjacent item.
+ This will be used only if we have a value in preferred adjacent item entry.
+ */
+extern NSString * const kToolbarInsertionPreferBeforeKey;
 
 // Notes List handling
 /*!
@@ -329,7 +364,7 @@ extern NSString * const kAutoCheckForUpdates;
  */
 extern NSString * const kLastUpdatesCheck;
 
-#else
+#elif defined XSTORE_LITE
 
 /*!
 The in app purchase identifier.
@@ -341,6 +376,8 @@ extern NSString * const iNotepadActivation;
 extern NSString * const kAppStoreStatusChangeNotification;
 
 #endif // !XSTORE
+
++ (BOOL)isCool;
 
 /*!
  Class method to check whether the passed regex syntax is valid.

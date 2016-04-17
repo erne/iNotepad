@@ -17,7 +17,7 @@
 /*!
  NSWindowController subclass to display the contents of a Note object.
  */
-@interface NPNoteWindowController : NSWindowController <NSWindowDelegate, NSMenuDelegate, NPNoteDataProvider, NPTextViewDelegate>
+@interface NPNoteWindowController : NSWindowController <NSWindowDelegate, NSMenuDelegate, NPNoteDataProvider, NPTextViewDelegate, NSSharingServicePickerDelegate>
 
 /*!
  The designated initializer, takes a Note object as argument.

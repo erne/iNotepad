@@ -36,7 +36,7 @@
     NSArray *toolbarItems = self.items;
     NSUInteger index = [toolbarItems indexOfObjectPassingTest:^BOOL(id obj, NSUInteger idx, BOOL *stop) {
         NSToolbarItem *item = (NSToolbarItem *)obj;
-        if ([item.itemIdentifier isEqualToString:kLockToolIdentifier]) {
+        if ([item.itemIdentifier isEqualToString:identifier]) {
             *stop = YES;
             return YES;
         }

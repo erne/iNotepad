@@ -46,6 +46,18 @@
     
 }
 
+- (BOOL)isEqual:(id)object
+{
+    
+    if ([object isKindOfClass:[self class]]) {
+        NPCategoryToken *token = object;
+        return [self.categoryURIRepresentation isEqual:token.categoryURIRepresentation];
+    }
+    
+    return NO;
+    
+}
+
 - (void)encodeWithCoder:(NSCoder *)aCoder
 {
     

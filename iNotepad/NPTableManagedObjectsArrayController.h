@@ -17,6 +17,61 @@
 @protocol NPTableManagedObjectsArrayControllerDelegate <NSObject>
 
 @optional
+// edit handling
+/*!
+ Optional method to query the delegate if passed objects can be edited
+ 
+ @param controller
+ A reference to the controller asking for the permission to handle an edit operation.
+ 
+ @param objects
+ The objects about to be edited
+ 
+ @result
+ A bool indicating if the operation is allowed
+ 
+ */
+- (BOOL)tableArrayController:(NPTableManagedObjectsArrayController *)controller
+            canEditObject:(id)object;
+
+// delete handling
+/*!
+ Optional method to query the delegate if passed objects can be deleted
+ 
+ @param controller
+ A reference to the controller asking for the permission to handle a drop operation.
+ 
+ @param objects
+ An array of objects about to be deleted
+ 
+ @result 
+ A bool indicating if the operation is allowed
+ 
+ */
+- (BOOL)tableArrayController:(NPTableManagedObjectsArrayController *)controller
+            canDeleteObjects:(NSArray *)objects;
+
+// drop handling
+/*!
+ Optional method to query the delegate if drop can be performed
+ 
+ @param controller
+ A reference to the controller asking for the permission to handle a drop operation.
+ 
+ @param row
+ The row where the drop occurred
+
+ @param info
+ A dictionary with useful info about the drop operation
+
+ @result
+ A bool indicating if the operation is allowed
+
+ */
+- (BOOL)tableArrayController:(NPTableManagedObjectsArrayController *)controller
+          canHandleDropOnRow:(NSInteger)row
+                 contextInfo:(NSDictionary *)info;
+
 // import handling
 /*!
  Optional method called to import text files into Note objects.
@@ -130,6 +185,21 @@
 }
 
 /*!
+ Constant for a drop info dictionary key that contains a number representing the requested drop operation.
+ */
+extern NSString * const kDropOperation;
+
+/*!
+ Constant for a drop info dictionary key that contains a BOOL number indicating if drop came from outside the document.
+ */
+extern NSString * const kDropExternal;
+
+/*!
+ Constant for a drop info dictionary key that contains an integer number indicating how many objects are being dropped.
+ */
+extern NSString * const kDropCount;
+
+/*!
  Hook to the delegate.
  */
 @property (weak, nonatomic) IBOutlet id<NPTableManagedObjectsArrayControllerDelegate> delegate;
@@ -163,6 +233,11 @@
  Returns the index of the clicked row in our table view, it can be -1 if no row has been clicked.
  */
 - (NSInteger)clickedRow;
+
+/*!
+ Returns YES if user can edit a cell in the tableView.
+ */
+- (BOOL)canEdit;
 
 /*!
  Returns YES if user is editing some cell in the tableView.

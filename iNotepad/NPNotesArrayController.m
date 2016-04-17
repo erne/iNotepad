@@ -11,7 +11,7 @@
 #import "NPNotesArraySortDescriptor.h"
 #import "NPCategoriesArrayController.h"
 #import "NPProgressPanelController.h"
-#import "NPTableRowPasteboardItem.h"
+//#import "NPTableRowPasteboardItem.h"
 
 @interface NPNotesArrayController ()
 
@@ -314,12 +314,16 @@ const NSInteger kBatchCount = 15;
                 }
             }
             
-            if ([self.selectedObjects containsObject:note]) {
+            if ([self.arrangedObjects containsObject:note]) {
                 // the changed note is among the ones currently in our list
                 if ([self.delegate respondsToSelector:@selector(tableArrayController: objectDataChanged:)]) {
                     // the delegate wants to be informed of the changes
                     [self.delegate tableArrayController:self
                                       objectDataChanged:note];
+                }
+                // weird hack to force refresh on one note lists
+                if ([self.arrangedObjects count] == 1) {
+                    [self.tableView viewAtColumn:0 row:0 makeIfNecessary:YES];
                 }
             }
             
@@ -837,8 +841,8 @@ const NSInteger kBatchCount = 15;
     } else {
         
         // check for option key pressed
-        NSUInteger flags = [[NSApp currentEvent] modifierFlags] & NSDeviceIndependentModifierFlagsMask;
-        BOOL optionPressed = (flags == NSAlternateKeyMask);
+        NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
+        BOOL optionPressed = ((flags & NSAlternateKeyMask) == NSAlternateKeyMask);
         
        // warning delete all only if selection count is different from all objects count
         if (deleteAll || !optionPressed) {

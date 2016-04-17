@@ -24,6 +24,7 @@
 #import "NPCategory+Additions.h"
 #import "NSToolbar+Additions.h"
 #import "NPControlToolBarItem.h"
+#import "NPClock.h"
 
 //#import "NPImageViewController.h"
 
@@ -127,6 +128,11 @@
  */
 - (void)showNoCategoryChanged;
 
+/*!
+ App cool state changed.
+ */
+- (void)coolStateChanged;
+
 // Interface handling
 /*!
  Crucial method! Displays the content of the Note object into the Note text field. It also takes care to update the page controller and the Note info window if visible.
@@ -193,6 +199,35 @@
  Private method setting appropriate image and label for the passed toolbar Lock item.
  */
 - (void)setLockImage:(BOOL)value forToolbarItem:(NSToolbarItem *)item;
+
+/*!
+ Private method useful to guess an appropriate location to insert one or more items in a toolbar items array.
+ 
+ @param identifier
+ The array of toolbar item identifiers of the items we're about to insert.
+ 
+ @param items
+ The array of toolbar items into which insertion will take place.
+ 
+ @param allowedIdentifiers
+ An optional pointer to an array where passed identifiers not already present in the toolbar will be stored.
+ 
+ @param insertionOption
+ A dictionary to indicate preferred insertion location options, it may be nil.
+ 
+ @result
+ An integer indicating at which index the insertion should take place, or NSNotFound if no appropriate location was found or all the items to insert are already present in the passed toolbar items array.
+ 
+ */
+- (NSUInteger)guessedInsertionIndexForToolbarItemIdentifiers:(NSArray * _Nonnull)identifiers
+                                                   intoItems:(NSArray * _Nonnull)items
+                                          allowedIdentifiers:(NSMutableArray * _Nullable * _Nullable)allowedIdentifiers
+                                             insertionOption:(NSDictionary  * _Nullable)options;
+
+/*
+ Returns an array of toolbar item identifiers that are available only to pro version
+ */
+- (NSArray *)coolItems;
 
 // Data handling
 /*!
@@ -451,6 +486,13 @@ Private method to get the current note selected text.
  */
 @property (readwrite, nonatomic) BOOL noteTextWasFirstResponderWhileNavigating;
 
+/*!
+ @var updateTimer
+ 
+ Used to delay the info updates and increase responsivenes while typing.
+ */
+@property (strong, nonatomic) NSTimer *updateTimer;
+
 // useful undo debug tool
 //@property id observer;
 
@@ -459,6 +501,7 @@ Private method to get the current note selected text.
 const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the text could become blurry.
 
 // bunch of void constants used to set observing contexts
+static void* const KVO_CONTEXT_COOL_STATE_CHANGED = (void *)@"KVO_CONTEXT_COOL_STATE_CHANGED";
 static void* const KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED = (void *)@"KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED";
 static void* const KVO_CONTEXT_NOTE_STYLES_CHANGED = (void *)@"KVO_CONTEXT_NOTE_STYLES_CHANGED";
 static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_NOTES_SELECTION_CHANGED";
@@ -532,8 +575,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)removeObservations
 {
+    
+    // tell it to the document
+    [self.document noteDataProviderDidResignMain:self];
 
     // remove here observation of document since dealloc may be too late
+    [self.document removeObserver:self
+                       forKeyPath:@"isCool"
+                          context:KVO_CONTEXT_COOL_STATE_CHANGED];
     [self.document removeObserver:self
                        forKeyPath:@"requirePassword"
                           context:KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED];
@@ -542,28 +591,36 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
     
     [userDefaults removeObserver:self
-                      forKeyPath:@"smartCopyPaste"];
+                      forKeyPath:@"smartCopyPaste"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
     
     [userDefaults removeObserver:self
-                      forKeyPath:@"smartQuotes"];
+                      forKeyPath:@"smartQuotes"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
     
     [userDefaults removeObserver:self
-                      forKeyPath:@"smartLinks"];
+                      forKeyPath:@"smartLinks"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
     
     [userDefaults removeObserver:self
-                      forKeyPath:@"checkSpelling"];
+                      forKeyPath:@"checkSpelling"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
     
     [userDefaults removeObserver:self
-                      forKeyPath:@"checkGrammar"];
+                      forKeyPath:@"checkGrammar"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
     
     [userDefaults removeObserver:self
-                      forKeyPath:@"autoCorrectSpelling"];
+                      forKeyPath:@"autoCorrectSpelling"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
     
     [userDefaults removeObserver:self
-                      forKeyPath:@"textReplacement"];
+                      forKeyPath:@"textReplacement"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
     
     [userDefaults removeObserver:self
-                      forKeyPath:@"smartDashes"];
+                      forKeyPath:@"smartDashes"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
     
     // lists selection
     [self.notesController removeObserver:self
@@ -679,8 +736,26 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 //    // unregister notifications
 //    [[NSNotificationCenter defaultCenter] removeObserver:self];
 
+    // remove self as delegate of the split views
+    self.splitView.delegate = nil;
+    self.listsSplitView.delegate = nil;
+    
     // nil the textView (unsafe_unretained)
-    self.noteTextView = nil;
+    _noteTextView = nil;
+    
+    // nil the outlets
+    _categoriesController = nil;
+    _notesController = nil;
+    _pageController = nil;
+    _searchScopeBarController = nil;
+    _bottomBarController = nil;
+    _splitView = nil;
+    _listsSplitView = nil;
+    _listsSplitViewConstraint = nil;
+    _messageView = nil;
+    _turnaroundView = nil;
+    _searchField = nil;
+    _lockToolbarButton = nil;
     
 }
 
@@ -792,7 +867,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                       options:NSKeyValueObservingOptionNew
                       context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
     
-    // observe the requirePassword property of document, we will remove this observation in windowWillClose notification handler since dealloc will be too late
+    // observe several properties of document, we will remove these observation in windowWillClose notification handler since dealloc will be too late
+    // observe the isCool property of document
+    [self.document addObserver:self
+                    forKeyPath:@"isCool"
+                       options:NSKeyValueObservingOptionNew
+                       context:KVO_CONTEXT_COOL_STATE_CHANGED];
+    
+    // observe the requirePassword property of document
     [self.document addObserver:self
                     forKeyPath:@"requirePassword"
                        options:NSKeyValueObservingOptionNew
@@ -837,7 +919,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 											 selector:@selector(handleRulerUnitsChange:)
 												 name:kRulerUnitsChangeNotification
 											   object:nil];
-
+    
 }
 
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
@@ -845,7 +927,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     if (context == KVO_CONTEXT_TEXT_OPTIONS_CHANGED) {
         
-        BOOL value = [change[NSKeyValueChangeNewKey] boolValue];
+        // get the bool value of the change
+        id new = change[NSKeyValueChangeNewKey];
+        if (![new respondsToSelector:@selector(boolValue)]) {
+            // something wrong here, bail out
+            return;
+        }
+        BOOL value = [new boolValue];
         
         if ([keyPath isEqualToString:@"smartCopyPaste"]) {
             
@@ -952,6 +1040,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 ////                                            }
 ////                                        }];
 //        
+        
+    } else if (context == KVO_CONTEXT_COOL_STATE_CHANGED) {
+        
+        [self coolStateChanged];
         
     } else {
         
@@ -1536,7 +1628,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     self.preferencesInited = YES;
     
     // make sure to start with no selection
-    self.notesController.selectedObjects = nil;
+    [self.notesController setSelectedObjects:@[]];
     
     BOOL result = NO;
     
@@ -1733,6 +1825,29 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 }
 
+- (void)coolStateChanged
+{
+    
+    if (self.document.isCool) {
+        
+        [self insertCoolToolbarItems];
+        
+    } else {
+        
+        [self removeCoolToolbarItems];
+        
+    }
+
+    // make sure the tags bar is visible
+    if (!self.tagsBarVisible) {
+        [self toggleTagsBar:nil];
+    }
+    
+    // take care to update the Note info window if visible
+    [self.document updateSelectionForProvider:self];
+
+}
+
 #pragma mark - Interface handling
 
 // public
@@ -1784,12 +1899,112 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
-- (void)removeLockToolbarItem
+- (NSArray *)coolItems
 {
+    
+    return @[kTagsToolIdentifier,
+             kLockToolIdentifier,
+             kImageToolIdentifier,
+             kInfoToolIdentifier];
+    
+}
 
-    [self.window.toolbar removeItemWithIdentifier:kLockToolIdentifier];
+- (void)insertCoolToolbarItems
+{
+    
+    NSToolbar *toolbar = self.window.toolbar;
+    
+    NSMutableArray *itemIdentifiers = [NSMutableArray arrayWithCapacity:toolbar.items.count];
+    for (NSToolbarItem *item in toolbar.items) {
+        [itemIdentifiers addObject:item.itemIdentifier];
+    }
+    
+    NSMutableArray * __autoreleasing allowedItems = nil;
+    
+    NSUInteger index = [self guessedInsertionIndexForToolbarItemIdentifiers:[self coolItems]
+                                                                  intoItems:itemIdentifiers
+                                                         allowedIdentifiers:&allowedItems
+                                                            insertionOption:@{kToolbarInsertionPreferredLocationKey: @(5),
+                                                                              kToolbarInsertionPreferredAdjacentIdentifierKey: kDeleteToolIdentifier}];
+    
+    if (index != NSNotFound) {
+        // we want to enclose the items to be inserted between two flexible spaces
+        // check for a flexible space at the insertion point
+        if (itemIdentifiers.count > index) {
+            // we're not at the end of the array, look forward for a flexible space
+            if ([itemIdentifiers[index] isEqualToString:NSToolbarFlexibleSpaceItemIdentifier]) {
+                // there it is, increment the insertion index
+                index++;
+                // check for another flexible space at the new insertion point
+                if (itemIdentifiers.count > index) {
+                    // we're still not at the end of the array, look forward for a flexible space
+                    if (![itemIdentifiers[index] isEqualToString:NSToolbarFlexibleSpaceItemIdentifier]) {
+                        // no space, we'll add one
+                        [allowedItems addObject:NSToolbarFlexibleSpaceItemIdentifier];
+                    }
+                }
+            } else {
+                // no space, we'll insert one at beginning and add one at end
+                [allowedItems insertObject:NSToolbarFlexibleSpaceItemIdentifier atIndex:0];
+                [allowedItems addObject:NSToolbarFlexibleSpaceItemIdentifier];
+            }
+        }
+        
+        // insert items at index
+        // make a range starting at index and as long as the count of items to be inserted
+        NSRange range = NSMakeRange(index, allowedItems.count);
+        // create an index set with this range
+        NSIndexSet *indexes = [NSIndexSet indexSetWithIndexesInRange:range];
+        // get first index in set
+        index = indexes.firstIndex;
+        for (NSString *identifier in allowedItems) {
+            // insert item at index
+            [toolbar insertItemWithItemIdentifier:identifier atIndex:index];
+            // get next index
+            index = [indexes indexGreaterThanIndex:index];
+        }
+    }
 
 }
+
+- (void)removeCoolToolbarItems
+{
+
+    for (NSString *identifier in [self coolItems]) {
+        [self.window.toolbar removeItemWithIdentifier:identifier];
+    }
+    
+}
+
+//- (void)removeLockToolbarItem
+//{
+//
+//    [self.window.toolbar removeItemWithIdentifier:kLockToolIdentifier];
+//
+//}
+//
+//- (void)removeEditImageToolbarItem
+//{
+//
+//    [self.window.toolbar removeItemWithIdentifier:kImageToolIdentifier];
+//
+//}
+//
+//- (void)removeTagToolbarItem
+//{
+//    
+//    [self.window.toolbar removeItemWithIdentifier:kTagsToolIdentifier];
+//    
+//}
+
+//- (void)setOpenInSeparateWindowMenuHidden:(BOOL)hidden
+//{
+//    
+//    NSMenu *notesMenu = self.notesController.tableView.menu;
+//    NSMenuItem *item = [notesMenu itemWithTag:kNotesListContextMenuOpenSeparateWindowTag];
+//    [item setHidden:hidden];
+//    
+//}
 
 - (void)refreshNoteText
 {
@@ -2165,6 +2380,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     } else {
         // must be the share menu
         
+#ifdef REG_REQUIRED
+        // share only via email for unregistered apps
+        if (!self.document.isCool) {
+            // make sure service is available
+            NSSharingService *sharingService = [NSSharingService sharingServiceNamed:NSSharingServiceNameComposeEmail];
+            return (sharingService ? 1 : 0);
+        }
+#endif
+        
         return [[NSSharingService sharingServicesForItems:@[@""]] count];
         
     }
@@ -2196,6 +2420,22 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // must be the share menu
 //        BOOL menuActive = (self.isNoteSelected && [self selectedString] != nil);
         
+#ifdef REG_REQUIRED
+        // share only via email for unregistered apps
+        if (!self.document.isCool) {
+
+            NSSharingService *sharingService = [NSSharingService sharingServiceNamed:NSSharingServiceNameComposeEmail];
+            item.title = sharingService.title;
+            item.image = sharingService.image;
+            item.representedObject = sharingService;
+            item.action = @selector(shareFromService:);
+            item.target = self;
+
+            return YES;
+            
+        }
+#endif
+        
         NSSharingService *sharingService = [[NSSharingService sharingServicesForItems:@[@""]] objectAtIndex:index];
         
         item.title = sharingService.title;
@@ -2215,7 +2455,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem
 {
-     
+    
+//    NSLog(@"Action: %@", NSStringFromSelector(menuItem.action));
+ 
     if (menuItem.action == @selector(exportSelectedNotes:)) {
         
         NSInteger count = self.selectedNotes.count;
@@ -2232,11 +2474,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         return count > 0;
         
     }
-   
-    if (menuItem.action == @selector(addNote:)) {
-        // enable note add only if the note controller can add
-        return [self.notesController canAdd];
+    
+    if (menuItem.action == @selector(exportFoundNotes:)) {
+        // enable export only if some note is found
+        return self.hasAvailableNotes;
     }
+
+    // handled via bindings
+//    if (menuItem.action == @selector(addNote:)) {
+//        // enable note add only if the note controller can add
+//        return [self.notesController canAdd];
+//    }
     
     if (menuItem.action == @selector(deleteSelectedNotes:)) {
         menuItem.title = [self titleForDeleteMenu];
@@ -2247,16 +2495,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if (menuItem.action == @selector(deleteFoundNotes:)) {
         // enable deletion only if the controller allows for it
         return [self.notesController canDelete];
-    }
-
-    if (menuItem.action == @selector(exportSelectedNotes:)) {
-        // enable selection export only if some note is selected
-        return self.isNoteSelected;
-    }
-    
-    if (menuItem.action == @selector(exportFoundNotes:)) {
-        // enable export only if some note is found
-        return self.hasAvailableNotes;
     }
     
     if (menuItem.action == @selector(duplicateSelectedNotes:)) {
@@ -2317,7 +2555,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if (menuItem.action == @selector(toggleTagsBar:)) {
         
         // update the title
-		[menuItem setTitle:[self.bottomBarController isBarVisible] ?
+		[menuItem setTitle:self.tagsBarVisible ?
 		 NSLocalizedString(@"Hide Tags", @"Hide Tags") :
 		 NSLocalizedString(@"Show Tags", @"Show Tags")];
         
@@ -3366,6 +3604,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)openNoteWindowsForNotes:(NSArray *)notes
 {
 	
+#ifdef REG_REQUIRED
+    // disable separate windows for unregistered apps
+    if (!self.document.isCool) {
+        return;
+    }
+#endif
+    
     // ask the document to do the job
     [self.document openNoteWindowsForNotes:notes];
     
@@ -3383,6 +3628,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)windowDidResignMain:(NSNotification *)notification
 {
+    
+    // stop our update info timer, if any
+    [self.updateTimer invalidate];
+    self.updateTimer = nil;
     
     // tell the Categories controller that it can stop checking
     self.categoriesController.notesToCheckIfContained = nil;
@@ -3416,11 +3665,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // save the document status here
     [self savePreferences];
-    
-//    // remove here observation of document since dealloc may be too late
-//    [self.document removeObserver:self
-//                       forKeyPath:@"requirePassword"
-//                          context:KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED];
 
 }
 
@@ -3481,18 +3725,55 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
  willBeInsertedIntoToolbar:(BOOL)flag
 {
     
-    if ([itemIdentifier isEqualToString:kLockToolIdentifier]) {
-        
-        NSDictionary *itemDescription = @{kIdentifier: itemIdentifier,
-                                          klabel: NSLocalizedString(@"Password", @"Password"),
-                                          kPaletteLabel: NSLocalizedString(@"Password", @"Password"),
-                                          kAction: @"toggleLock:",
-                                          kView: self.lockToolbarButton};
-        
-        NPControlToolBarItem *lockItem = [[NPControlToolBarItem alloc] initWithDescritption:itemDescription];
+#ifdef REG_REQUIRED
 
-        return lockItem;
+    if (self.document.isCool) {
+        
+#endif
+        
+        if ([itemIdentifier isEqualToString:kLockToolIdentifier]) {
+            
+            NSDictionary *itemDescription = @{kIdentifier: itemIdentifier,
+                                              klabel: NSLocalizedString(@"Password", @"Password"),
+                                              kPaletteLabel: NSLocalizedString(@"Password", @"Password"),
+                                              kAction: @"toggleLock:",
+                                              kView: self.lockToolbarButton};
+            
+            NPControlToolBarItem *item = [[NPControlToolBarItem alloc] initWithDescription:itemDescription];
+            
+            return item;
+            
+        } else if ([itemIdentifier isEqualToString:kImageToolIdentifier]) {
+            
+            NSDictionary *itemDescription = @{kIdentifier: itemIdentifier,
+                                              klabel: NSLocalizedString(@"Edit Image", @"Edit Image"),
+                                              kPaletteLabel: NSLocalizedString(@"Edit Image", @"Edit Image"),
+                                              kAction: @"editImage:",
+                                              kView: self.editImageToolbarButton};
+            
+            NPControlToolBarItem *item = [[NPControlToolBarItem alloc] initWithDescription:itemDescription];
+            
+            return item;
+            
+        } else if ([itemIdentifier isEqualToString:kTagsToolIdentifier]) {
+            
+            NSDictionary *itemDescription = @{kIdentifier: itemIdentifier,
+                                              klabel: NSLocalizedString(@"Tags", @"Tags"),
+                                              kPaletteLabel: NSLocalizedString(@"Tags", @"Tags"),
+                                              kAction: @"toggleTagsBar:",
+                                              kView: self.tagsToolbarButton};
+            
+            NPControlToolBarItem *item = [[NPControlToolBarItem alloc] initWithDescription:itemDescription];
+            
+            return item;
+            
+        }
+
+#ifdef REG_REQUIRED
+
     }
+    
+#endif
     
     return nil;
     
@@ -3501,30 +3782,143 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar
 {
     
-#ifdef XSTORE_LITE
+#ifdef REG_REQUIRED
     
-    return (self.document.isCool ? @[kLockToolIdentifier] : nil);
+    return (self.document.isCool ? @[kTagsToolIdentifier, kLockToolIdentifier, kImageToolIdentifier] : nil);
     
-#else
+#endif
     
-    return @[kLockToolIdentifier];
+    return @[kTagsToolIdentifier, kLockToolIdentifier, kImageToolIdentifier];
+        
+}
+
+- (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar
+{
     
-#endif  // XSTORE_LITE
+#ifdef REG_REQUIRED
+    
+    if (self.document.isCool) {
+        
+#endif
+    
+        // flag to prevent deep recursive calling
+        static BOOL flag = NO;
+        
+        if (flag) {
+            // we're already into this, bail out
+            return nil;
+        }
+
+        // get the default toolbar configuration from user defaults
+        NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+        NSDictionary *toolbarConfiguration = [defaults objectForKey:[NSString stringWithFormat:@"%@ %@", kToolbarConfigurationKey, toolbar.identifier]];
+        NSMutableArray *defaultItems = [NSMutableArray arrayWithArray:toolbarConfiguration[kToolbarDefaultItemIdentifiersKey]];
+        
+        if (defaultItems.count == 0) {
+            // no configuration in user defaults yet, get the toolbar ones (likely set from IB)
+            
+            // set the flag to prevent recursive calling
+            flag = YES;
+            
+            toolbarConfiguration = toolbar.configurationDictionary;
+            defaultItems = [NSMutableArray arrayWithArray:toolbarConfiguration[kToolbarDefaultItemIdentifiersKey]];
+            
+            // reset the flag to prevent recursive calling
+            flag = NO;
+            
+        }
+
+        
+        // create an array with the tags tool identifier we're going to insert
+        NSArray *objects = @[kTagsToolIdentifier];
+        NSUInteger index = [self guessedInsertionIndexForToolbarItemIdentifiers:objects
+                                                                      intoItems:defaultItems
+                                                             allowedIdentifiers:NULL
+                                                                insertionOption:@{kToolbarInsertionPreferredLocationKey: @(5),
+                                                                                  kToolbarInsertionPreferredAdjacentIdentifierKey: kDeleteToolIdentifier}];
+        
+        if (index != NSNotFound) {
+            // check for a flexible space
+            if (defaultItems.count > index) {
+                // we're not at the end of the array, look forward for a flexible space
+                if ([defaultItems[index] isEqualToString:NSToolbarFlexibleSpaceItemIdentifier]) {
+                    // there it is, increment the insertion index
+                    index++;
+                } else {
+                    // no space, we'll insert one
+                    objects = @[NSToolbarFlexibleSpaceItemIdentifier, kTagsToolIdentifier];
+                 }
+            }
+            
+            // insert at index
+            NSRange range = NSMakeRange(index, objects.count);
+            NSIndexSet *indexes = [NSIndexSet indexSetWithIndexesInRange:range];
+            [defaultItems insertObjects:objects
+                              atIndexes:indexes];
+        }
+        
+        return [NSArray arrayWithArray:defaultItems];
+
+#ifdef REG_REQUIRED
+        
+    }
+    
+#endif
+    
+    return nil;
     
 }
 
-//- (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar
-//{
-//    
-//#ifndef XSTORE
-//    
-//    return @[kLockToolIdentifier];
-//   
-//#endif
-//    
-//    return nil;
-//    
-//}
+- (NSUInteger)guessedInsertionIndexForToolbarItemIdentifiers:(NSArray *)identifiers
+                                                   intoItems:(NSArray *)items
+                                          allowedIdentifiers:(NSMutableArray * _Nullable * _Nullable)allowedIdentifiers
+                                             insertionOption:(NSDictionary *)options
+{
+    
+    // pessimistic init of the return value
+    NSUInteger index = NSNotFound;
+    
+    if (allowedIdentifiers != NULL) {
+        *allowedIdentifiers = [NSMutableArray array];
+    }
+    
+    // count how many items are already present in the toolbar
+    NSUInteger itemsAlreadyPresent = 0;
+    for (NSString *identifier in identifiers) {
+        if ([items containsObject:identifier]) {
+            itemsAlreadyPresent++;
+        } else if (allowedIdentifiers != NULL) {
+            [*allowedIdentifiers addObject:identifier];
+        }
+    }
+    
+    if (itemsAlreadyPresent < identifiers.count) {
+        // not all items to insert are already present in the toolbar
+        
+        // inspect the insertion options
+        NSUInteger preferredLocation = [options[kToolbarInsertionPreferredLocationKey] unsignedIntegerValue];
+        
+        // look for the preferred adjacent tool
+        index = [items indexOfObject:options[kToolbarInsertionPreferredAdjacentIdentifierKey]];
+        
+        if (index == NSNotFound) {
+            // guess some index in a valid range
+            index = (items.count == 0 ? 0 : MIN(preferredLocation, items.count - 1));
+        } else {
+            // look if we prefer to position the tools before the adjacent
+            BOOL preferBefore = [options[kToolbarInsertionPreferBeforeKey] boolValue];
+            
+            if (!preferBefore) {
+                // increment index by 1 to put them after
+                index++;
+            }
+        }
+
+    }
+    
+    return index;
+    
+}
 
 #pragma mark - Split View delegate
 
@@ -3663,6 +4057,43 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 #pragma mark - NPTableManagedObjectsArrayController delegate
 
+- (BOOL)tableArrayController:(NPTableManagedObjectsArrayController *)controller
+            canDeleteObjects:(NSArray *)objects
+{
+    
+    if ([controller isEqualTo:self.categoriesController]) {
+        // allow delete of categories only for registered apps
+        return self.document.isCool;
+    }
+    
+    return YES;
+    
+}
+
+- (BOOL)tableArrayController:(NPTableManagedObjectsArrayController *)controller
+          canHandleDropOnRow:(NSInteger)row
+                 contextInfo:(NSDictionary *)info
+{
+    
+#ifdef REG_REQUIRED
+    if ([controller isEqualTo:self.categoriesController]) {
+
+        // allow drop of new categories only for registered apps
+        NSTableViewDropOperation operation = [info[kDropOperation] unsignedIntegerValue];
+        BOOL external = [info[kDropExternal] boolValue];
+        if (row == -1 ||
+            (external &&
+             operation == NSTableViewDropAbove)) {
+            return self.document.isCool;
+        }
+
+    }
+#endif
+    
+    return YES;
+    
+}
+
 - (void)tableArrayController:(NPTableManagedObjectsArrayController *)controller
            importNotesAtURLs:(NSArray *)URLs
               intoCategories:(NSArray *)categories
@@ -3710,18 +4141,50 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+#pragma mark - Sharing Service Picker delegate
+
+- (NSArray<NSSharingService *> *)sharingServicePicker:(NSSharingServicePicker *)sharingServicePicker
+                              sharingServicesForItems:(NSArray *)items
+                              proposedSharingServices:(NSArray<NSSharingService *> *)proposedServices
+{
+    
+#ifdef REG_REQUIRED
+    if (!self.document.isCool) {
+        // share only via email for unregistered apps
+        
+        NSSharingService *sharingService = [NSSharingService sharingServiceNamed:NSSharingServiceNameComposeEmail];
+        if (sharingService) {
+            return @[sharingService];
+        }
+        
+        return @[]; // return empty array
+        
+    }
+#endif
+    
+    return proposedServices;
+    
+}
+
 #pragma mark - Text View delegate
 
-//- (NSSharingServicePicker *)textView:(NSTextView *)textView
-//        willShowSharingServicePicker:(NSSharingServicePicker *)servicePicker
-//                            forItems:(NSArray *)items
-//{
-//    
+- (NSSharingServicePicker *)textView:(NSTextView *)textView
+        willShowSharingServicePicker:(NSSharingServicePicker *)servicePicker
+                            forItems:(NSArray *)items
+{
+    
 //    NSLog(@"Items: %@", items);
-//    
-//    return servicePicker;
-//    
-//}
+    
+#ifdef REG_REQUIRED
+    if (!self.document.isCool) {
+        // share only via email for unregistered apps
+        servicePicker.delegate = self;
+    }
+#endif
+    
+    return servicePicker;
+    
+}
 
 - (NSMenu *)textView:(NSTextView *)view
                 menu:(NSMenu *)menu
@@ -3750,6 +4213,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)textView:(NSTextView *)aTextView doubleClickedOnCell:(id < NSTextAttachmentCell >)cell inRect:(NSRect)cellFrame atIndex:(NSUInteger)charIndex
 {
     
+#if REG_REQUIRED
+    if (!self.document.isCool) {
+        return;
+    }
+#endif
+    
     if ([cell isKindOfClass:[NSTextAttachmentCell class]]) {
         NSImage *image = [(NSTextAttachmentCell *)cell image];
         if (image) {
@@ -3767,12 +4236,49 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 }
 
+- (void)fireInfoUpdate
+{
+    [self.document updateSelectionForProvider:self];
+    
+    self.updateTimer = nil;
+}
+
 - (void)textDidChange:(NSNotification *)notification
 {
     
-    // update info, maybe depleting performance
-    [self.document updateSelectionForProvider:self];
+#ifdef REG_REQUIRED
+    if (!self.document.isCool) {
+        return;
+    }
+#endif
+
+    static NSTimeInterval lastKeyStroke = 0;
     
+    if (lastKeyStroke == 0) {
+        lastKeyStroke = [[NPClock sharedClock] absoluteTime];
+    }
+    
+    // update info, maybe depleting performance
+    if (self.noteTextView.coalescingUndo) {
+        NSTimeInterval currentTime = [[NPClock sharedClock] absoluteTime];
+        if (currentTime - lastKeyStroke < 1.2) {
+            [self.updateTimer invalidate];
+        }
+        
+        self.updateTimer = [NSTimer scheduledTimerWithTimeInterval:1.2
+                                                            target:self
+                                                          selector:@selector(fireInfoUpdate)
+                                                          userInfo:nil
+                                                           repeats:NO];
+        
+        lastKeyStroke = currentTime;
+        
+    } else {
+        
+        [self fireInfoUpdate];
+        
+    }
+
 }
 
 - (void)textDidBeginEditing:(NSNotification *)aNotification
@@ -4101,14 +4607,27 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+- (IBAction)reorderTags:(id)sender {
+    
+    if ([sender tag] == 0) {
+        // reorder all list
+        [self.categoriesController resetCategoriesOrder];
+    } else {
+        // reorder selection
+        [self.categoriesController resetSelectedCategoriesOrder];
+    }
+    
+}
+
 // note actions
 - (IBAction)addNote:(id)sender {
     
-    if ([[self document] checkAddNoteRegistrationLimit:1 showWarning:YES]) {
-        
-        [self addEmptyNoteEditingName:YES];
+    // remove notes limit for unregistered apps
+//    if ([[self document] checkAddNoteRegistrationLimit:1 showWarning:YES]) {
+    
+    [self addEmptyNoteEditingName:YES];
 
-    }
+//    }
     
 }
 
@@ -4424,17 +4943,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     [control.menu popUpMenuPositioningItem:nil
                                 atLocation:NSMakePoint(NSMinX(bounds), NSMaxY(bounds) + yOffset)
                                     inView:control];
-    
-//    NSAttributedString *selectedString = [self selectedString];
-//    
-//    if (selectedString) {
-//        
-//        NSSharingServicePicker *sharingPicker = [[NSSharingServicePicker alloc] initWithItems:@[selectedString]];
-//        
-////        NSView *view = [sender view];
-//        [sharingPicker showRelativeToRect:[sender bounds] ofView:sender preferredEdge:NSMinYEdge];
-//
-//    }
     
 }
 

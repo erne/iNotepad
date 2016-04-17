@@ -522,6 +522,17 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 
 - (IBAction)fontsPanelAction:(id)sender {
     
+    // check for option key pressed
+    NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
+    BOOL optionPressed = ((flags & NSAlternateKeyMask) == NSAlternateKeyMask);
+    
+    if (optionPressed) {
+        // reset to system font
+        NSFont *font = [NSFont systemFontOfSize:[NSFont systemFontSize]];
+        [self changeDefaultFont:font];
+        return;
+    }
+    
     if ([NSFontPanel sharedFontPanelExists]) {
         // get the shared font panel
         NSFontPanel *fontPanel = [NSFontPanel sharedFontPanel];

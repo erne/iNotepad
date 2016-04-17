@@ -100,6 +100,13 @@
  */
 @property (strong,readwrite) NSArray *initialObjectValue;
 
+/*!
+ @var registeredEditors
+ 
+ An array storing the current editors in controller, the Token field will register here whenever user is editing it.
+ */
+@property (strong, nonatomic) NSMutableArray *registeredEditors;
+
 @end
 
 static void* const KVO_CONTEXT_NOTE_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_NOTE_SELECTION_CHANGED";
@@ -114,6 +121,8 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
     
     [super awakeFromNib];
     
+    self.registeredEditors = [NSMutableArray array];
+    
     self.addCategoryPopoverItems = [NSMutableArray array];
 
 //    [self tagsManagedObjectContext] = self.notesController.managedObjectContext;
@@ -126,11 +135,21 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
     
     [self.tokenMenu addItem:menuItem];
     
+//#ifdef REG_REQUIRED
+//    NPDocumentController *controller = (NPDocumentController *)[NSDocumentController sharedDocumentController];
+//    if (controller.isCool) {
+//#endif
+    
     menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Edit Tag…", @"Edit Tag…")
                                           action:@selector(editTag:)
                                    keyEquivalent:@""];
+    menuItem.tag = 1;
     
     [self.tokenMenu addItem:menuItem];
+        
+//#ifdef REG_REQUIRED
+//    }
+//#endif
     
     menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Remove Tag", @"Remove Tag")
                                           action:@selector(removeTag:)
@@ -217,7 +236,7 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
                 
             } else if (selectedCount == 1) {
                 
-                categories = [[self.notesController.selection valueForKey:@"categories"] allObjects];
+                categories = [[self.notesController.selection valueForKey:kCategories] allObjects];
                 
             }
             
@@ -249,7 +268,7 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
     }
     
     // the content dictionary with only one "categories" key will hold the tokens array
-    id content = [NSMutableDictionary dictionaryWithDictionary:@{@"categories": [NSArray arrayWithArray:categoryTokens]}];
+    id content = [NSMutableDictionary dictionaryWithDictionary:@{kCategories: [NSArray arrayWithArray:categoryTokens]}];
     
     [self setContent:content];
 
@@ -268,7 +287,7 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
     NSIndexSet *allIndexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, [self.observedNotes count])];
     [self.observedNotes addObserver:self
                  toObjectsAtIndexes:allIndexes
-                         forKeyPath:@"categories"
+                         forKeyPath:kCategories
                             options:NSKeyValueObservingOptionNew
                             context:KVO_CONTEXT_NOTE_CATEGORIES_CHANGED];
     
@@ -280,7 +299,7 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
     NSIndexSet *allIndexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, [self.observedNotes count])];
     [self.observedNotes removeObserver:self
                   fromObjectsAtIndexes:allIndexes
-                            forKeyPath:@"categories"
+                            forKeyPath:kCategories
                                context:KVO_CONTEXT_NOTE_CATEGORIES_CHANGED];
     
     // clear the ivar
@@ -381,7 +400,7 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
 {
     
     NPCategoryToken *token = nil;
-    
+
     // filter the plain categories whose name matches the passed editingString
     NSArray *objects = [[self.categoriesController plainCategories] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"categoryName LIKE[cd] %@", string]];
     
@@ -409,41 +428,52 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
         
         // the item is a dictionary with 2 keys:
         // the token field we're acting upon
-        NSTokenField *tokenField = addCategoryPopoverItem[@"tokenField"];
+        NSTokenField *tokenField = addCategoryPopoverItem[kTokenField];
         // the name of the category we want to add
-        NSString *categoryName = addCategoryPopoverItem[@"categoryName"];
+        NSString *categoryName = addCategoryPopoverItem[kCategoryName];
         
         // get a fallback frame in case we're not able to calculate the exact spot where the token is located
-        NSRect tokenFrame = tokenField.bounds;
+//        NSRect tokenFrame = tokenField.bounds;
 
-        // try to make sure the token field is the first responder since we need its field editor to get the token geometry
-        BOOL getTokenGeometry = [tokenField isFirstResponder];
-
-        if (!getTokenGeometry) {
-            if ([tokenField.window makeFirstResponder:tokenField]) {
-                getTokenGeometry = YES;
-            };
+        // get the frame of the token we want to add as new tag
+        NSRect tokenFrame = [self frameOfToken:categoryName
+                                         inTokenField:tokenField
+                             selectingToken:YES];
+        if (NSEqualRects(tokenFrame, NSZeroRect)) {
+            tokenFrame = tokenField.bounds;
         }
+        
+//        // try to make sure the token field is the first responder since we need its field editor to get the token geometry
+//        BOOL getTokenGeometry = [tokenField isFirstResponder];
+//
+//        if (!getTokenGeometry) {
+//            if ([tokenField.window makeFirstResponder:tokenField]) {
+//                getTokenGeometry = YES;
+//            };
+//        }
+//
+//        if (getTokenGeometry) {
+//            // get the current editor text view
+//            NSTextView *tokenEditor = (NSTextView *)[tokenField currentEditor];
+//            // get the index of the token we want to add as new tag
+//            NSUInteger tokenIndex = [tokenField.objectValue indexOfObject:categoryName];
+//            // infer a range
+//            NSRange tokenRange = NSMakeRange(tokenIndex, 1);
+//            if (!NSEqualRanges(tokenRange, NSNotFoundRange)) {
+//                // range is valid
+////            if (tokenRange.location != NSNotFound) {
+//                // get the frame of the token in the view
+//                tokenFrame = [[tokenEditor layoutManager] boundingRectForGlyphRange:tokenRange
+//                                                                    inTextContainer:tokenEditor.textContainer];
+//                // select the token
+//                [tokenEditor setSelectedRange:tokenRange];
+//            }
+//            
+//        }
 
-        if (getTokenGeometry) {
-            // get the current editor text view
-            NSTextView *tokenEditor = (NSTextView *)[tokenField currentEditor];
-            // get the index of the token we want to add as new tag
-            NSUInteger tokenIndex = [tokenField.objectValue indexOfObject:categoryName];
-            // infer a range
-            NSRange tokenRange = NSMakeRange(tokenIndex, 1);
-            if (!NSEqualRanges(tokenRange, NSNotFoundRange)) {
-                // range is valid
-//            if (tokenRange.location != NSNotFound) {
-                // get the frame of the token in the view
-                tokenFrame = [[tokenEditor layoutManager] boundingRectForGlyphRange:tokenRange
-                                                                    inTextContainer:tokenEditor.textContainer];
-                // select the token
-                [tokenEditor setSelectedRange:tokenRange];
-            }
-            
-        }
-
+        // make sure to give up the first responder status
+        [tokenField.window makeFirstResponder:nil];
+        
         // display the popover
         [self.addCategoryPopoverViewController showPopoverForCategoryDictionary:@{@"categoryName": categoryName}
                                                                        fromView:tokenField
@@ -454,27 +484,143 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
 
 }
 
+- (NSRect)frameOfToken:(NSString *)token
+          inTokenField:(NSTokenField *)tokenField
+        selectingToken:(BOOL)select
+{
+    
+    // try to make sure the token field is the first responder since we need its field editor to get the token geometry
+    BOOL getTokenGeometry = [tokenField isFirstResponder];
+    
+    if (!getTokenGeometry) {
+        if ([tokenField.window makeFirstResponder:tokenField]) {
+            getTokenGeometry = YES;
+        };
+    }
+
+    
+    if (getTokenGeometry) {
+        // get the current editor text view
+        NSTextView *tokenEditor = (NSTextView *)[tokenField currentEditor];
+        // get the index of the token
+        NSUInteger tokenIndex = [tokenField.objectValue indexOfObject:token];
+       // infer a range
+        NSRange tokenRange = NSMakeRange(tokenIndex, 1);
+        if (!NSEqualRanges(tokenRange, NSNotFoundRange)) {
+            // range is valid
+            // get the frame of the token in the view
+            NSRect tokenFrame = [[tokenEditor layoutManager] boundingRectForGlyphRange:tokenRange
+                                                                inTextContainer:tokenEditor.textContainer];
+            if (select) {
+                // select the token
+                [tokenEditor setSelectedRange:tokenRange];
+            }
+            
+            return tokenFrame;
+            
+        }
+        
+    }
+
+    return NSZeroRect;
+    
+}
+
+#pragma mark - Editing support
+
+- (void)discardEditing
+{
+    
+    NSControl *control = self.registeredEditors.lastObject;
+    if (control) {
+        [self.delegate objectDidEndEditing:self];
+        [self.registeredEditors removeLastObject];
+        [self refreshContents];
+    }
+    
+}
+
+- (BOOL)commitEditing
+{
+    
+    NSControl *control = self.registeredEditors.lastObject;
+    if (control) {
+        BOOL didCommit = [[control window] makeFirstResponder:nil];
+        if (didCommit) {
+            [self.delegate objectDidEndEditing:self];
+            [self.registeredEditors removeLastObject];
+        }
+        return didCommit;
+    }
+    
+    return YES;
+    
+}
+
+- (BOOL)commitEditingAndReturnError:(NSError * _Nullable __autoreleasing *)error
+{
+    
+    if (![self commitEditing]) {
+        // commit failed
+        if (error != NULL) {
+            // fill error object
+            *error = [NSError errorWithDomain:NSOSStatusErrorDomain
+                                         code:1
+                                     userInfo:@{NSLocalizedFailureReasonErrorKey: NSLocalizedString(@"Couldn't commit the tag change", @"Commit Tag Error")}];
+        }
+        
+        return NO;
+        
+    };
+
+    return YES;
+}
+
+- (void)commitEditingWithDelegate:(id)delegate
+                didCommitSelector:(SEL)didCommitSelector
+                      contextInfo:(void *)contextInfo
+{
+    
+    void (*didCommitBlock)(id, SEL, id, BOOL, void*);
+    didCommitBlock = (void (*)(id, SEL, id, BOOL, void*))[delegate methodForSelector:didCommitSelector];
+    if (didCommitBlock) {
+        while (self.registeredEditors.count > 0) {
+            BOOL didCommit = [self commitEditing];
+            didCommitBlock(delegate, didCommitSelector, self, didCommit, contextInfo);
+        }
+    }
+    
+}
+
 #pragma mark - Token Field delegate
 
 - (BOOL)control:(NSControl *)control textShouldBeginEditing:(NSText *)fieldEditor
 {
     
+    [self.registeredEditors addObject:control];
+    
+    // inform the delegate
+    [self.delegate objectDidBeginEditing:self];
+    
     // set the editing flag
     self.editingBegun = YES;
     
     // store a copy of the current object value
-    self.initialObjectValue = [[self.content valueForKey:@"categories"] copy];
+    self.initialObjectValue = [[self.content valueForKey:kCategories] copy];
     
     return YES;
     
 }
-//
-//- (BOOL)control:(NSControl *)control textShouldEndEditing:(NSText *)fieldEditor
-//{
-//
-//    return YES;
-//
-//}
+
+- (BOOL)control:(NSControl *)control textShouldEndEditing:(NSText *)fieldEditor
+{
+    
+    // inform the delegate
+    [self.delegate objectDidEndEditing:self];
+
+    return YES;
+
+}
 
 - (NSString *)tokenField:(NSTokenField *)tokenField displayStringForRepresentedObject:(id)representedObject
 {
@@ -516,9 +662,12 @@ completionsForSubstring:(NSString *)substring
     // get only the plain categories
     NSArray *objects = [self.categoriesController plainCategories];
     
-    // filter the ones whose name begins with the passed substring
+    // get current linked categories
+    NSArray *tokenCategories = [self.content[kCategories] valueForKey:@"categoryName"];
+    
+    // filter the ones not currently linked and whose name begins with the passed substring
     objects = [objects filteredArrayUsingPredicate:
-               [NSPredicate predicateWithFormat:@"categoryName BEGINSWITH[cd] %@", substring]];
+               [NSPredicate predicateWithFormat:@"(NOT categoryName IN %@) AND (categoryName BEGINSWITH[cd] %@)", tokenCategories, substring]];
     
     return [objects valueForKey:@"categoryName"];
     
@@ -535,7 +684,34 @@ completionsForSubstring:(NSString *)substring
 - (id)tokenField:(NSTokenField *)tokenField representedObjectForEditingString:(NSString *)editingString
 {
     
+    if (!self.editingBegun) {
+        return nil;
+    }
+
     id representedObject = [self tokenForString:editingString];
+
+    if (representedObject) {
+        // got a valid one, check if it is a duplicate
+
+        // get its current object value array
+        NSArray *objectValue = self.content[kCategories];
+      
+        // get the index of the item in the array that matches the name of the tag to be added
+//        NSUInteger tokenIndex = [objectValue indexOfObject:editingString];
+        
+        if ([objectValue containsObject:representedObject]) {
+            // try to select it
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                [self frameOfToken:representedObject
+                             inTokenField:tokenField
+                           selectingToken:YES];
+            });
+            
+            // bail out
+            return nil;
+        }
+        
+    }
 
     if (!representedObject) {
         // we ain't got a matching category, ask if a new one should be added
@@ -543,6 +719,8 @@ completionsForSubstring:(NSString *)substring
 #ifdef REG_REQUIRED
         NPDocumentController *controller = (NPDocumentController *)[NSDocumentController sharedDocumentController];
         if (!controller.isCool) {
+            
+            self.editingBegun = NO;
             
             if (![controller checkAddCategoryRegistrationLimit:1 showWarning:NO]) {
                 
@@ -558,7 +736,7 @@ completionsForSubstring:(NSString *)substring
                         [objectValue removeObjectAtIndex:tokenIndex];
                         
                         // refresh our content
-                        NSMutableDictionary *content = [NSMutableDictionary dictionaryWithDictionary:@{@"categories": [NSArray arrayWithArray:objectValue]}];
+                        NSMutableDictionary *content = [NSMutableDictionary dictionaryWithDictionary:@{kCategories: [NSArray arrayWithArray:objectValue]}];
                         
                         [self setContent:content];
                         
@@ -567,10 +745,10 @@ completionsForSubstring:(NSString *)substring
                         NSText *fieldEditor = [tokenField currentEditor];
                         [fieldEditor setSelectedRange:NSMakeRange([[fieldEditor string] length], 0)];
                         
-                        // time to show the warning
-                        [controller unregisteredFeatureWarning:addCategoryFeature];
-                        
                     }
+                    
+                    // time to show the warning
+                    [controller unregisteredFeatureWarning:addCategoryFeature];
 
                 });
           
@@ -588,8 +766,8 @@ completionsForSubstring:(NSString *)substring
         if (![editingString isEqualToString:lastString]) {
 
             // no item with this name exists, add one to the array
-            [self.addCategoryPopoverItems addObject:@{@"categoryName": editingString,
-                                                      @"tokenField": tokenField}];
+            [self.addCategoryPopoverItems addObject:@{kCategoryName: editingString,
+                                                      kTokenField: tokenField}];
             
             // update the count of items to be added
             self.addCategoryCount += 1;
@@ -630,9 +808,16 @@ completionsForSubstring:(NSString *)substring
     id object = [self categoryFromToken:representedObject];
     
     if (object) {
-        
         // set appropriate represented object to the menu items
         for (NSMenuItem *menuItem in [self.tokenMenu itemArray]) {
+            
+#ifdef REG_REQUIRED
+            NPDocumentController *controller = (NPDocumentController *)[NSDocumentController sharedDocumentController];
+            if (menuItem.tag == 1) {
+                [menuItem setHidden:!controller.isCool];
+            }
+#endif
+            
             if (menuItem.target == self) {
                 // we deal with a dictionary
                 menuItem.representedObject = @{@"tokenField": tokenField,
@@ -669,18 +854,14 @@ completionsForSubstring:(NSString *)substring
             // try to get a token from the string
             NPCategoryToken *categoryToken = [self tokenForString:obj];
             if (categoryToken) {
-                // got a valid one, add it to the array
-                [representedObjects addObject:categoryToken];
+                // got a valid one, check if it is a duplicate
+                NSArray *tokenCategories = [self.content valueForKey:kCategories];
+                if (![tokenCategories containsObject:categoryToken]) {
+                    // add it to the array
+                    [representedObjects addObject:categoryToken];
+                }
+                
             }
-            
-//            // get categories whose name matches the obj string
-//            NSArray *objects = [[self.categoriesController plainCategories] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"categoryName LIKE[cd] %@", obj]];
-//            
-//            NPCategory *category = objects.firstObject;
-//            if (category) {
-//                NPCategoryToken *categoryToken = [[NPCategoryToken alloc] initWithCategory:category];
-//                [representedObjects addObject:categoryToken];
-//            }
             
         }];
         
@@ -739,7 +920,7 @@ completionsForSubstring:(NSString *)substring
     }
     
     // refresh our content
-    NSMutableDictionary *content = [NSMutableDictionary dictionaryWithDictionary:@{@"categories": [NSArray arrayWithArray:objectValue]}];
+    NSMutableDictionary *content = [NSMutableDictionary dictionaryWithDictionary:@{kCategories: [NSArray arrayWithArray:objectValue]}];
 
     [self setContent:content];
     
@@ -792,7 +973,7 @@ completionsForSubstring:(NSString *)substring
     self.editingBegun = NO;
     
     // get our current content
-    NSArray *categoryTokens = [self.content valueForKey:@"categories"];
+    NSArray *categoryTokens = [self.content valueForKey:kCategories];
     
     // compare it to our stored array value
     BOOL valueUnchanged = [categoryTokens isEqualToArray:self.initialObjectValue];
@@ -805,16 +986,19 @@ completionsForSubstring:(NSString *)substring
     // clear the stored array value
     self.initialObjectValue = nil;
     
-    // set the tags here
-//    NSArray *categoryTokens = [self.content valueForKey:@"categories"];
-    
     // build a set with the current tags
     NSMutableSet *categoriesSet = [NSMutableSet setWithCapacity:categoryTokens.count];
-    for (NPCategoryToken *categoryToken in categoryTokens) {
+    for (id token in categoryTokens) {
         
-        NPCategory *category = [self categoryFromToken:categoryToken];
-        if (category) {
-            [categoriesSet addObject:category];
+        if ([token isKindOfClass:[NPCategoryToken class]] ) {
+            
+            NPCategoryToken *categoryToken = token;
+            
+            NPCategory *category = [self categoryFromToken:categoryToken];
+            if (category) {
+                [categoriesSet addObject:category];
+            }
+
         }
         
     }
@@ -851,13 +1035,13 @@ completionsForSubstring:(NSString *)substring
     NPCategoryToken *categoryToken = tokenDictionary[@"categoryToken"];
     
     // check if the item is already in our content
-    NSMutableArray *tokenCategories = [NSMutableArray arrayWithArray:[self.content valueForKey:@"categories"]];
+    NSMutableArray *tokenCategories = [NSMutableArray arrayWithArray:[self.content valueForKey:kCategories]];
     NSUInteger objectIndex = [tokenCategories indexOfObject:categoryToken];
     
     if (objectIndex != NSNotFound) {
         // set our content and trigger the token field binding
         [tokenCategories removeObjectAtIndex:objectIndex];
-        [self setContent:@{@"categories": [NSArray arrayWithArray:tokenCategories]}];
+        [self setContent:@{kCategories: [NSArray arrayWithArray:tokenCategories]}];
         // make sure the action will be noticed
         self.editingBegun = YES;
         // trigger action right now

@@ -287,7 +287,7 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
     NSString *filePath = [inAbsoluteURL path];
     
     // Create the content folder
-    NSFileWrapper *contentWrapper = [[NSFileWrapper alloc] initDirectoryWithFileWrappers:nil];
+    NSFileWrapper *contentWrapper = [[NSFileWrapper alloc] initDirectoryWithFileWrappers:@{}];
     // Create the document bundle containing the content folder, same as UIManagedDocument in iOS
     NSFileWrapper *filewrapper = [[NSFileWrapper alloc] initDirectoryWithFileWrappers:@{storeContentName: contentWrapper}];
     
@@ -584,9 +584,10 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
                         // user moved the draft so expressing an interest in the document
                         // so cancel its draft status
                         [self setDraft:NO];
-                        // and give it the proper URL
-                        [self setFileURL:url];
                     }
+
+                    // and give it the proper URL
+                    [self setFileURL:url];
                     
                 } else {
                     // no place on disk yet, configure this one

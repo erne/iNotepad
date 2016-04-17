@@ -28,6 +28,9 @@ extern NSString * const NPDocumentDeactivateNotification;
  */
 @interface NPDocument : NPWrappedPersistentDocument <NPPasswordControllerDelegate>
 
+// Registration
+@property (readonly) BOOL isCool;
+
 // Document handling
 /*!
  A separate managed object context to handle the document specific preferences and state persistence, it has no undo manager.
@@ -58,7 +61,19 @@ extern NSString * const NPDocumentDeactivateNotification;
  */
 @property NSStringEncoding encodingForExport;
 
+/*!
+ Method to check and, if needed, add default categories for new documents
+ */
+- (void)addDefaultCategories;
+
+/*!
+ Method to check and if we reached the note adding limit for unregistered apps
+*/
 - (BOOL)checkAddNoteRegistrationLimit:(NSInteger)notesToAdd showWarning:(BOOL)showWarning;
+
+/*!
+ Method to check and if we reached the category adding limit for unregistered apps
+ */
 - (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning;
 
 /*!
@@ -255,15 +270,35 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  */
 - (BOOL)isSearchScopeBarVisible;
 
-/*!
- Removes the lock item from the toolbar interface.
- */
-- (void)removeLockToolbarItem;
+///*!
+// Inserts the pro items into the toolbar interface.
+// */
+//- (void)insertCoolToolbarItems;
+//
+///*!
+// Removes the pro items from the toolbar interface.
+// */
+//- (void)removeCoolToolbarItems;
+//
+///*!
+// Removes the lock item from the toolbar interface.
+// */
+//- (void)removeLockToolbarItem;
+//
+///*!
+// Removes the image edit item from the toolbar interface.
+// */
+//- (void)removeEditImageToolbarItem;
+//
+///*!
+// Removes the tag item from the toolbar interface.
+// */
+//- (void)removeTagToolbarItem;
 
 /*!
  Returns YES if the app had been registered, useful for handling the toolbar interface.
  */
-- (BOOL)isCool;
+//- (BOOL)isCool;
 
 /*!
  The predicate used to filter the notes categories to be shown as tags which should be not fetched categories. Useful for bindings.

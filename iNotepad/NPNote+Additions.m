@@ -39,7 +39,7 @@ NSString *emptyNoteName = nil;
     
     // configure the new managed object.
     note.noteName = name;
-    note.noteTitle = (name ? name : emptyNoteName);
+    note.noteTitle = name; // (name ? name : emptyNoteName); would be nil anyway
     note.noteCreated = [NSDate date];
     note.noteModified = note.noteCreated;
     note.categories = categories;
@@ -156,13 +156,15 @@ NSString *emptyNoteName = nil;
 		return nil;
 	}
     
+    // for KVO sake, wait to configure categories until the note is fully formed
     NPNote *newNote = [self newNoteInManagedObjectContext:context
                                                  withName:note.noteName
-                                            forCategories:categories];
+                                            forCategories:nil];
     
     newNote.noteTitle = note.noteTitle;
     newNote.noteStyles = note.noteStyles;
     newNote.noteText = note.noteText;
+    newNote.categories = categories;
     
 	return newNote;
 	

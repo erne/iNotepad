@@ -8,6 +8,7 @@
 
 #import "NPGlobalConstants.h"
 #import "NPMessagePopoverController.h"
+#import "NPDocumentController.h"
 
 @implementation NPGlobalConstants
 
@@ -26,10 +27,12 @@ NSString * const kAllNotesCategoryIdentifier = @"AllNotesCategory";
 NSString * const kNoCategoryIdentifier = @"NoCategory";
 NSString * const kRecentNotesCategoryIdentifier = @"RecentNotesCategory";
 NSString * const kSmartCategoryIdentifier = @"SmartCategory";
+NSString * const kDefaultCategoryIdentifier = @"DefaultCategory";
 // Toolbar
 NSString * const kNewNoteToolIdentifier = @"com.apimac.inotepad.newnotetool";
 NSString * const kDeleteToolIdentifier = @"com.apimac.inotepad.deletetool";
 NSString * const kHistoryToolIdentifier = @"com.apimac.inotepad.navigationtool";
+NSString * const kInfoToolIdentifier = @"com.apimac.inotepad.infotool";
 NSString * const kLockToolIdentifier = @"com.apimac.inotepad.locktool";
 NSString * const kDefaultStyleToolIdentifier = @"com.apimac.inotepad.defaultstyletool";
 NSString * const kTextSizeToolIdentifier = @"com.apimac.inotepad.textsizetool";
@@ -39,6 +42,14 @@ NSString * const kRulerTool = @"com.apimac.inotepad.rulertool";
 NSString * const kShowInListToolIdentifier = @"com.apimac.inotepad.showinlisttool";
 NSString * const kTagsToolIdentifier = @"com.apimac.inotepad.tagstool";
 NSString * const kImageToolIdentifier = @"com.apimac.inotepad.imagetool";
+
+NSString * const kToolbarConfigurationKey = @"NSToolbar Configuration";
+NSString * const kToolbarDefaultItemIdentifiersKey = @"TB Default Item Identifiers";
+NSString * const kToolbarItemIdentifiersKey = @"TB Item Identifiers";
+
+NSString * const kToolbarInsertionPreferredLocationKey = @"Location";
+NSString * const kToolbarInsertionPreferredAdjacentIdentifierKey = @"AdjacentIdentifier";
+NSString * const kToolbarInsertionPreferBeforeKey = @"Before";
 
 // Notes list handling
 NSString * const kNoteTitleColumnIdentifier = @"noteTitle";
@@ -84,6 +95,12 @@ NSString * const iNotepadActivation = @"iNotepadLiteToPro";
 NSString * const kAppStoreStatusChangeNotification = @"AppStoreStatusChangeNotification";
 
 #endif // !XSTORE
+
++ (BOOL)isCool
+{
+    NPDocumentController *controller = (NPDocumentController *)[NSDocumentController sharedDocumentController];
+    return controller.isCool;
+}
 
 + (BOOL)regexValid:(NSString *)regexString error:(NSError *__autoreleasing*)error
 {

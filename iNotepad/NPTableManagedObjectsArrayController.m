@@ -10,6 +10,9 @@
 #import "NPMainWindow.h"
 
 @implementation NPTableManagedObjectsArrayController
+NSString * const kDropOperation = @"DropOperation";
+NSString * const kDropExternal = @"DropExternal";
+NSString * const kDropCount = @"DropCount";
 
 - (void)awakeFromNib
 {
@@ -84,11 +87,25 @@
     
 }
 
+- (BOOL)canEdit
+{
+
+    // ask the delegate
+    if ([self.delegate respondsToSelector:@selector(tableArrayController:canEditObject:)]) {
+        return [self.delegate tableArrayController:self
+                                     canEditObject:self.selection];
+    }
+
+    return YES;
+    
+}
+
 - (void)editRow:(NSUInteger)row
 {
 	
     // we want make sure to edit the selected row
-    if ([self selectRow:row]) {
+    if ([self selectRow:row] &&
+        [self canEdit]) {
         [self.tableView editColumn:0 row:row withEvent:nil select:YES];
     }
 	
@@ -239,6 +256,16 @@
         NSBeep();
         
     } else {
+        
+        // ask the delegate
+        if ([self.delegate respondsToSelector:@selector(tableArrayController:canDeleteObjects:)]) {
+            if (![self.delegate tableArrayController:self
+                                    canDeleteObjects:self.selectedObjects]) {
+                // the delegate denied the operation
+                return;
+            }
+        }
+
         // let's super do the job
         [self remove:self];
         
@@ -259,7 +286,18 @@
         NSInteger clickedRow = [self clickedRow];
         
         if ([self.arrangedObjects indexValid:clickedRow]) {
-            // valid index, remove the object associated with it
+            // valid index
+            
+            // ask the delegate
+            if ([self.delegate respondsToSelector:@selector(tableArrayController:canDeleteObjects:)]) {
+                if (![self.delegate tableArrayController:self
+                                        canDeleteObjects:@[self.arrangedObjects[clickedRow]]]) {
+                    // the delegate denied the operation
+                    return;
+                }
+            }
+            
+            // remove the object associated with it
             [self removeObjectAtArrangedObjectIndex:clickedRow];
             
         }

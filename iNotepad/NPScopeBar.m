@@ -57,6 +57,11 @@
                           animating:(BOOL)animate;
 
 /*!
+ This method will be called whenever the scopebar animation will complete
+ */
+- (void)animationDidEnd;
+
+/*!
  This method will try to remove as much disposable subview elements as needed to fit the scope bar size.
  */
 - (void)shrinkView;
@@ -200,6 +205,35 @@
 }
 
 #pragma mark - utility methods
+
+- (void)animationDidEnd
+{
+    
+    if (self.shouldHide) {
+        // bar must be hidden after completing the animation
+        [self setHidden:YES];
+    }
+    
+    if ([self.delegate respondsToSelector:@selector(scopebarAnimationDidEnd:context:)]) {
+        // tell it to the delegate
+        [self.delegate scopebarAnimationDidEnd:self context:self.contextData];
+    }
+    
+    if (self.completionBlock) {
+        // execute the completion block
+        self.completionBlock();
+        self.completionBlock = nil;
+    }
+    
+    // clean up
+    self.scopebarAnimation = nil;
+    
+    self.contextData = nil;
+    
+    self.animating = NO;
+
+}
+
 - (NSLayoutConstraint *)superviewConstraintForView:(NSView *)view withAttribute:(NSLayoutAttribute)attribute
 {
     
@@ -582,7 +616,7 @@
                         [self setHidden:YES];
                     }
                     // we're done, tell it to the world
-                    [self animationDidEnd:nil];
+                    [self animationDidEnd];
                     
                 }];
             } else {
@@ -850,28 +884,7 @@
 - (void)animationDidEnd:(NSAnimation *)animation
 {
     
-	if (self.shouldHide) {
-        // bar must be hidden after completing the animation
-		[self setHidden:YES];
-	}	
-	
-    if ([self.delegate respondsToSelector:@selector(scopebarAnimationDidEnd:context:)]) {
-        // tell it to the delegate
-        [self.delegate scopebarAnimationDidEnd:self context:self.contextData];
-    }
-	
-    if (self.completionBlock) {
-        // execute the completion block
-        self.completionBlock();
-        self.completionBlock = nil;
-    }
-    
-	// clean up
-	self.scopebarAnimation = nil;
-	
-	self.contextData = nil;
-    
-    self.animating = NO;
+    [self animationDidEnd];
 	
 }
 

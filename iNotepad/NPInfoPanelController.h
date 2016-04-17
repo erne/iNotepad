@@ -18,9 +18,13 @@
  */
 + (NPInfoPanelController *)sharedInfoPanelController;
 
+@property (weak) IBOutlet NSTextField *infoHeaderTextField;
+@property (weak) IBOutlet NSLayoutConstraint *infoHeaderHeightConstraint;
+
 /*!
  Hook to the info text view.
  */
+@property (unsafe_unretained) IBOutlet NSTextView *noteStatistics;
 @property (unsafe_unretained) IBOutlet NSTextView *noteInfo;
 
 /*!

@@ -60,6 +60,21 @@
     
 }
 
+- (BOOL)selectionIsContiguous
+{
+    // get the selection indexes
+    NSIndexSet *selectionIndexes = self.selectionIndexes;
+    // count them
+    NSUInteger count = selectionIndexes.count;
+    if (count > 1) {
+        // to be contiguous there must be at least 1 index
+        return ([selectionIndexes countOfIndexesInRange:NSMakeRange(selectionIndexes.firstIndex, count)] == count);
+    }
+    
+    return NO;
+    
+}
+
 - (void)deleteArrangedObjects
 {
 

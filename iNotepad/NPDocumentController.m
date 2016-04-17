@@ -44,6 +44,10 @@
 
 // registration
 
+#ifdef REG_REQUIRED
+
+- (void)updateCoolMenuState;
+
 #ifndef XSTORE
 
 - (NSURL *)coolFileUrl;
@@ -61,6 +65,8 @@
 - (void)AppStoreStateChanged:(NSNotification *)notification;
 
 #endif // !XSTORE
+
+#endif  // registration required
 
 @property (strong, nonatomic) NPWelcomeWindowController *welcomeWindowController;
 @property (strong, nonatomic) NPRecentDocumentsWindowController *recentDocumentsWindowController;
@@ -156,7 +162,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
 }
 
 // override the addDocument method
-- (void)addDocument:(id)sender
+- (void)addDocument:(NSDocument *)document
 {
     
     // we don't want no Welcome window when a document is open
@@ -165,7 +171,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     [self.recentDocumentsWindowController close];
  
     // now let super do the job
-    [super addDocument:sender];
+    [super addDocument:document];
     
 }
 
@@ -233,6 +239,26 @@ NSString * const kApplicationFolderName = @"iNotepad";
 
 #ifdef REG_REQUIRED
 
+
+- (void)updateCoolMenuState
+{
+    
+    // init a menu objiect
+    NSMenu *theMenu;
+    
+    // the Notes menu
+    theMenu = [[[NSApp mainMenu] itemWithTag:401] submenu];
+    // Open in Separate Window
+    [[theMenu itemWithTag:1] setHidden:!self.isCool];
+    
+    // the View menu
+    theMenu = [[[NSApp mainMenu] itemWithTag:601] submenu];
+    // Toggle tags
+    [[theMenu itemWithTag:1] setHidden:!self.isCool];
+    
+    
+}
+
 - (void)unregisteredFeatureWarning:(unregisteredFeature)feature
 {
     
@@ -255,8 +281,10 @@ NSString * const kApplicationFolderName = @"iNotepad";
         
     } else if (feature == addCategoryFeature) {
         
-        message = NSLocalizedStringFromTable(@"Create an unlimited number of tags", @"Registration", @"Create an unlimited number of tags");
-        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the basic version of %@ you can create a limited number of tags for each notepad file. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of tags message"), appName]; //, MAX_CATEGORIES_LIMIT];
+        message = NSLocalizedStringFromTable(@"Create custom tags", @"Registration", @"Create custom tags");
+//        message = NSLocalizedStringFromTable(@"Create an unlimited number of tags", @"Registration", @"Create an unlimited number of tags");
+        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the basic version of %@ you cannot create custom tags. You can remove this limitation by purchasing the full version.", @"Registration", @"Cannot create custom tags message"), appName]; //, MAX_CATEGORIES_LIMIT];
+//        infoString = [NSString stringWithFormat:NSLocalizedStringFromTable(@"With the basic version of %@ you can create a limited number of tags for each notepad file. You can remove this limitation by upgrading to full version.", @"Registration", @"Create an unlimited number of tags message"), appName]; //, MAX_CATEGORIES_LIMIT];
         window = [self.currentDocument keyWindow];
         
     }
@@ -319,6 +347,8 @@ NSString * const kApplicationFolderName = @"iNotepad";
         dispatch_async(dispatch_get_main_queue(), ^{
             // register the app
             self.isCool = YES;
+            [self updateCoolMenuState];
+
         });
     }
     
@@ -427,6 +457,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
         
         self.isCool = YES;
         self.userName = coolDictionary[kUserName];
+        [self updateCoolMenuState];
         
     }
     
@@ -440,10 +471,8 @@ NSString * const kApplicationFolderName = @"iNotepad";
     self.isCool = NO;
     self.userName = @"";
     [self removePrefsInfo];
-    for (NPDocument *document in self.documents) {
-        [document removeLockToolbarItem];
-    }
-    
+    [self updateCoolMenuState];
+   
 }
 
 - (IBAction)unCool:(id)sender {
@@ -604,6 +633,13 @@ NSString * const kApplicationFolderName = @"iNotepad";
     NSMenuItem *registerMenu = [theMenu itemWithTag:3];
 #ifdef XSTORE_LITE
     registerMenu.title = NSLocalizedString(@"Store…", @"Store…");
+    NSString *iNotepad = @"iNotepad";
+    NSString *appName = [[NSBundle mainBundle] localizedInfoDictionary][@"CFBundleDisplayName"];
+    for (NSMenuItem *item in [theMenu itemArray]) {
+        if ([item.title containsString:iNotepad]) {            
+            item.title = [item.title stringByReplacingOccurrencesOfString:iNotepad withString:appName];
+        }
+    }
 #else
     [theMenu removeItem:registerMenu];
 #endif // XSTORE_LITE
@@ -614,6 +650,9 @@ NSString * const kApplicationFolderName = @"iNotepad";
     [theMenu removeItem:[theMenu itemWithTag:2]];
     
 #endif // XSTORE
+    
+    // make sure app starts cool (as safety net)
+    self.isCool = YES;
     
 #ifdef REG_REQUIRED
     
@@ -646,6 +685,8 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 #endif //XSTORE_LITE
     
+    [self updateCoolMenuState];
+
 #endif  // REG_REQUIRED
     
     // build the share menu
@@ -713,7 +754,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
     
-#ifndef XSTORE
+#ifdef REG_REQUIRED
     
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     NSInteger timesLaunched = [defaults integerForKey:kTimesLaunched];
@@ -740,7 +781,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
     [defaults setInteger:++timesLaunched forKey:kTimesLaunched];
     
-#endif // !XSTORE
+#endif // REG_REQUIRED
     
 #ifdef XSTORE_LITE
     

@@ -93,7 +93,7 @@
         
     } else {
         // don't know how to handle the invocation, let it slip to the void
-        [invocation invokeWithTarget:nil];
+        [super forwardInvocation:invocation];
         
     }
     

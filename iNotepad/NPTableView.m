@@ -7,7 +7,7 @@
 //
 
 #import "NPTableView.h"
-#import "NPTableRowPasteboardItem.h"
+//#import "NPTableRowPasteboardItem.h"
 
 @implementation NPTableView
 

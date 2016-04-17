@@ -32,6 +32,11 @@
 - (NSArray *)selectedObjectsIDURIRepresentations;
 
 /*!
+ Returns YES if more than an object is selected and the selection is contiguous
+ */
+- (BOOL)selectionIsContiguous;
+
+/*!
  Quick method to remove all objects from our managed array.
  */
 - (void)deleteArrangedObjects;

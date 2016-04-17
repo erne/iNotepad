@@ -133,7 +133,7 @@
         self.arrangedObjects = @[historyItem];
     } else {
         // no selection, just nil the array
-        self.arrangedObjects = nil;
+        self.arrangedObjects = @[];
     }
 	
 }

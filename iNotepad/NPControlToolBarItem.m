@@ -63,14 +63,14 @@ NSString * const kView = @"view";
 
 }
 
-- (id)initWithDescritption:(NSDictionary *)itemDescritption
+- (id)initWithDescription:(NSDictionary *)itemDescription
 {
     
-    if (self = [super initWithItemIdentifier:itemDescritption[kIdentifier]]) {
-        self.view = itemDescritption[kView];
-        self.label = itemDescritption[klabel];
-        self.paletteLabel = itemDescritption[kPaletteLabel];
-        self.action = NSSelectorFromString(itemDescritption[kAction]);
+    if (self = [super initWithItemIdentifier:itemDescription[kIdentifier]]) {
+        self.view = itemDescription[kView];
+        self.label = itemDescription[klabel];
+        self.paletteLabel = itemDescription[kPaletteLabel];
+        self.action = NSSelectorFromString(itemDescription[kAction]);
         
         [self setMenu];
     }

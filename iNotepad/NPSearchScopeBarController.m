@@ -61,7 +61,10 @@
             cellTitle = NSLocalizedString(@"Selected Categories", @"Selected Categories");
             NSMutableArray *categoryNames = [NSMutableArray arrayWithCapacity:categories.count];
             for (NPCategory *category in categories) {
-                [categoryNames addObject:category.categoryName];
+                NSString *name = category.categoryName;
+                if (name) {
+                    [categoryNames addObject:name];
+                }
             }
             cellTip = [NSString stringWithFormat:NSLocalizedString(@"Search in the notes of the “%@” categories", @"Search  multiple scope button tip"), [categoryNames componentsJoinedByString:@", "]];
         }

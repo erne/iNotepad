@@ -19,7 +19,10 @@ extern NSString * const kPaletteLabel;
 extern NSString * const kAction;
 extern NSString * const kView;
 
-- (id)initWithDescritption:(NSDictionary *)itemDescritption;
+/*!
+ Init method requiring a description dictionary
+ */
+- (id)initWithDescription:(NSDictionary *)itemDescription;
 
 - (id)representedObject;
 - (void)setRepresentedObject:(id)object;

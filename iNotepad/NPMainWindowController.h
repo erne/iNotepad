@@ -27,7 +27,7 @@
  
  A subclass of NSWindowController that will handle the core of iNotepad interaction between UI and data.
  */
-@interface NPMainWindowController : NSWindowController <NSMenuDelegate, NPMainWindowDelegate, NPTextViewDelegate, NSToolbarDelegate, NSSplitViewDelegate, NPTableManagedObjectsArrayControllerDelegate, NSLayoutManagerDelegate, NPPageControllerDelegate, NSTextFieldDelegate, NPNoteDataProvider>
+@interface NPMainWindowController : NSWindowController <NSMenuDelegate, NPMainWindowDelegate, NPTextViewDelegate, NSToolbarDelegate, NSSplitViewDelegate, NPTableManagedObjectsArrayControllerDelegate, NSLayoutManagerDelegate, NPPageControllerDelegate, NSTextFieldDelegate, NSSharingServicePickerDelegate, NPNoteDataProvider>
 
 
 // IB objects
@@ -125,6 +125,21 @@
  The button to be used as the view of the lock item in the toolbar.
  */
 @property (strong) IBOutlet NSButton *lockToolbarButton;
+
+/*!
+ @var editImageToolbarButton
+ 
+ The button to be used as the view of the edit image item in the toolbar.
+ */
+@property (strong) IBOutlet NSButton *editImageToolbarButton;
+
+
+/*!
+ @var tagsToolbarButton
+ 
+ The button to be used as the view of the tags item in the toolbar.
+ */
+@property (strong) IBOutlet NSButton *tagsToolbarButton;
 
 ///*!
 // @var navigationTool
@@ -288,10 +303,30 @@
  */
 - (BOOL)isSearchScopeBarHidden;
 
-/*!
- Removes the lock item from the toolbar interface.
- */
-- (void)removeLockToolbarItem;
+///*!
+// Inserts the pro items into the toolbar interface.
+// */
+//- (void)insertCoolToolbarItems;
+//
+///*!
+// Removes the pro items from the toolbar interface.
+// */
+//- (void)removeCoolToolbarItems;
+//
+///*!
+// Removes the lock item from the toolbar interface.
+// */
+//- (void)removeLockToolbarItem;
+//
+///*!
+// Removes the edit image item from the toolbar interface.
+// */
+//- (void)removeEditImageToolbarItem;
+//
+///*!
+// Removes the tag item from the toolbar interface.
+// */
+//- (void)removeTagToolbarItem;
 
 // Notes handling
 /*!
@@ -350,6 +385,11 @@
  Defers to the categories Controller the editing of the last clicked Category object making sure it gets selected if it's not.
  */
 - (IBAction)renameCategory:(id)sender;
+
+/*!
+ Defers to the categories Controller the reodering of tags.
+ */
+- (IBAction)reorderTags:(id)sender;
 
 /*!
  Add a new Note object.

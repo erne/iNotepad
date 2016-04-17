@@ -16,6 +16,8 @@ NPTableManagedObjectsArrayController subclass managing an array of NPNote object
 */
 @interface NPNotesArrayController : NPTableManagedObjectsArrayController <NSMenuDelegate>
 
+extern const NSInteger kNotesListContextMenuOpenSeparateWindowTag;
+
 /*!
  Hook to the Categories Controller.
  */

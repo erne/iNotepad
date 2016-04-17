@@ -106,6 +106,12 @@
 - (BOOL)editable
 {
     
+#ifdef REG_REQUIRED
+    if (![[NSApp delegate] isCool]) {
+        return NO;
+    }
+#endif
+    
     // built-in categories are not editable
     return ![self isBuiltInCategory];
     

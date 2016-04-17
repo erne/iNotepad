@@ -184,7 +184,7 @@
 //@property (readonly) NSString *productName;
 //
 ///*!
-// Property observed by the registration pane to set the price fir the product.
+// Property observed by the registration pane to set the price for the product.
 // */
 //@property (readonly) NSNumber *productPrice;
 

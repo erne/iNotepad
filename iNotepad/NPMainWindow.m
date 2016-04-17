@@ -30,7 +30,7 @@
 	// monitor the option key stuatus
 	
     // check for option key pressed
-    NSUInteger flags = [[NSApp currentEvent] modifierFlags] & NSDeviceIndependentModifierFlagsMask;
+    NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
     BOOL optionPressed = (flags & NSAlternateKeyMask) == NSAlternateKeyMask;
 	
 	if (!_optionKeyPressed && optionPressed) {

@@ -202,6 +202,12 @@
 /* Paragraphs Label */
 "Paragraphs:" = "Paragrafi:";
 
+/* Statistics */
+"Statistics" = "Statistiche";
+
+/* Averages per Paragraph */
+"Averages per Paragraph" = "Medie per Paragrafo";
+
 /* New Note Placeholder */
 "<New note>" = "<Nuova nota>";
 
@@ -370,6 +376,12 @@
 /* Add Notes to Category Undo */
 "Add Notes to Category" = "Associa note al tag";
 
+/* Reorder Category Undo */
+"Reorder Category" = "Riordina tag";
+
+/* Reorder Categories Undo */
+"Reorder Categories" = "Riordina tag";
+
 /* Selected category is */
 "Selected category is" = "Il tag selezionato è";
 
@@ -380,7 +392,24 @@
 "Show Tags" = "Mostra campo tag";
 
 /* Hide Tags */
-"Hide Tags" = "Nascondi tag";
+"Hide Tags" = "Nascondi campo tag";
+
+/* Commit Tag Error */
+"Couldn't commit the tag change" = "Impossibile registrare i cambiamenti ai tag";
+
+/* Default Tags */
+
+/* HomeCategory */
+"Home" = "Casa";
+
+/* FamilyCategory */
+"Family" = "Famiglia";
+
+/* FriendsCategory */
+"Friends" = "Amici";
+
+/* WorkCategory */
+"Work" = "Lavoro";
 
 /* --------------------------------------------------------------------------- */
 
@@ -453,6 +482,12 @@
 
 /* Password */
 "Password" = "Password";
+
+/* Edit Image */
+"Edit Image" = "Modifica immagine";
+
+/* Tags */
+"Tags" = "Tag";
 
 /* Navigation locales */
 

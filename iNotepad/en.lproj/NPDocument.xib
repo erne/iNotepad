@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="7706" systemVersion="14E46" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="10116" systemVersion="15E65" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="7706"/>
+        <development version="6300" identifier="xcode"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="10116"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NPMainWindowController">
             <connections>
                 <outlet property="bottomBarController" destination="103484" id="103487"/>
                 <outlet property="categoriesController" destination="100373" id="101434"/>
+                <outlet property="editImageToolbarButton" destination="7LK-Vr-QPf" id="aYV-Ri-3b3"/>
                 <outlet property="listsSplitView" destination="101675" id="101793"/>
                 <outlet property="lockToolbarButton" destination="RUT-4M-JVH" id="thZ-XA-IlR"/>
                 <outlet property="messageView" destination="101608" id="101622"/>
@@ -18,6 +20,7 @@
                 <outlet property="searchField" destination="102010" id="102025"/>
                 <outlet property="searchScopeBarController" destination="103178" id="103192"/>
                 <outlet property="splitView" destination="101120" id="101438"/>
+                <outlet property="tagsToolbarButton" destination="rjb-AG-Zkc" id="UgU-o9-Pbk"/>
                 <outlet property="turnaroundView" destination="103310" id="103320"/>
                 <outlet property="window" destination="101118" id="101403"/>
             </connections>
@@ -29,6 +32,7 @@
             </declaredKeys>
             <connections>
                 <outlet property="categoriesController" destination="100373" id="104421"/>
+                <outlet property="delegate" destination="-2" id="L2V-Yw-pVj"/>
                 <outlet property="notesController" destination="100387" id="104416"/>
             </connections>
         </objectController>
@@ -92,6 +96,7 @@
             <connections>
                 <outlet property="delegate" destination="-2" id="104057"/>
             </connections>
+            <point key="canvasLocation" x="602" y="457.5"/>
         </menu>
         <menu title="NotesListMenu" id="103723">
             <items>
@@ -120,6 +125,11 @@
                     <connections>
                         <action selector="openSelectedNotesInSeparateWindow:" target="-2" id="103750"/>
                         <binding destination="-2" name="enabled" keyPath="isNoteClicked" id="103753"/>
+                        <binding destination="-2" name="hidden" keyPath="self.document.isCool" previousBinding="103753" id="5eW-FV-z9c">
+                            <dictionary key="options">
+                                <string key="NSValueTransformerName">NSNegateBoolean</string>
+                            </dictionary>
+                        </binding>
                     </connections>
                 </menuItem>
                 <menuItem isSeparatorItem="YES" id="103731"/>
@@ -239,6 +249,7 @@
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <rect key="contentRect" x="539" y="365" width="1381" height="800"/>
             <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1177"/>
+            <value key="minSize" type="size" width="500" height="300"/>
             <view key="contentView" id="101119">
                 <rect key="frame" x="0.0" y="0.0" width="1381" height="800"/>
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -370,13 +381,13 @@
                                         <autoresizingMask key="autoresizingMask"/>
                                         <subviews>
                                             <scrollView borderType="none" autohidesScrollers="YES" horizontalLineScroll="19" horizontalPageScroll="10" verticalLineScroll="19" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="101189" userLabel="Scroll View - Notes Table View">
-                                                <rect key="frame" x="0.0" y="0.0" width="279" height="800"/>
+                                                <rect key="frame" x="0.0" y="0.0" width="279" height="801"/>
                                                 <clipView key="contentView" id="zmr-3j-8JY">
-                                                    <rect key="frame" x="0.0" y="17" width="150" height="784"/>
+                                                    <rect key="frame" x="0.0" y="0.0" width="279" height="801"/>
                                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                     <subviews>
                                                         <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" alternatingRowBackgroundColors="YES" autosaveColumns="NO" rowSizeStyle="automatic" headerView="101192" viewBased="YES" id="101190" userLabel="Notes Table View" customClass="NPTableView">
-                                                            <rect key="frame" x="0.0" y="0.0" width="445" height="0.0"/>
+                                                            <rect key="frame" x="0.0" y="0.0" width="445" height="778"/>
                                                             <autoresizingMask key="autoresizingMask"/>
                                                             <size key="intercellSpacing" width="3" height="2"/>
                                                             <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
@@ -546,7 +557,7 @@
                                                     <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
                                                 </clipView>
                                                 <scroller key="horizontalScroller" verticalHuggingPriority="750" horizontal="YES" id="101191">
-                                                    <rect key="frame" x="0.0" y="785" width="150" height="16"/>
+                                                    <rect key="frame" x="0.0" y="785" width="279" height="16"/>
                                                     <autoresizingMask key="autoresizingMask"/>
                                                 </scroller>
                                                 <scroller key="verticalScroller" hidden="YES" verticalHuggingPriority="750" horizontal="NO" id="101193">
@@ -554,7 +565,7 @@
                                                     <autoresizingMask key="autoresizingMask"/>
                                                 </scroller>
                                                 <tableHeaderView key="headerView" id="101192">
-                                                    <rect key="frame" x="0.0" y="0.0" width="445" height="17"/>
+                                                    <rect key="frame" x="0.0" y="0.0" width="445" height="23"/>
                                                     <autoresizingMask key="autoresizingMask"/>
                                                     <connections>
                                                         <outlet property="menu" destination="103781" id="103798"/>
@@ -566,7 +577,7 @@
                                             <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="150" id="101788"/>
                                             <constraint firstAttribute="width" relation="lessThanOrEqual" priority="800" constant="500" id="101791"/>
                                             <constraint firstAttribute="bottom" secondItem="101189" secondAttribute="bottom" id="104472"/>
-                                            <constraint firstItem="101189" firstAttribute="top" secondItem="101677" secondAttribute="top" id="104474"/>
+                                            <constraint firstItem="101189" firstAttribute="top" secondItem="101677" secondAttribute="top" constant="-1" id="104474"/>
                                             <constraint firstAttribute="trailing" secondItem="101189" secondAttribute="trailing" id="104489"/>
                                             <constraint firstItem="101189" firstAttribute="leading" secondItem="101677" secondAttribute="leading" id="104491"/>
                                             <constraint firstAttribute="width" constant="279" placeholder="YES" id="IT7-5z-omj"/>
@@ -592,7 +603,7 @@
                                                 <rect key="frame" x="0.0" y="772" width="950" height="28"/>
                                                 <subviews>
                                                     <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="360" translatesAutoresizingMaskIntoConstraints="NO" id="103004">
-                                                        <rect key="frame" x="5" y="4" width="70" height="20"/>
+                                                        <rect key="frame" x="5" y="4" width="69" height="20"/>
                                                         <constraints>
                                                             <constraint firstAttribute="width" relation="lessThanOrEqual" constant="66" id="103010"/>
                                                             <constraint firstAttribute="height" constant="20" id="103251"/>
@@ -604,7 +615,7 @@
                                                         </textFieldCell>
                                                     </textField>
                                                     <matrix verticalHuggingPriority="750" allowsEmptySelection="NO" autorecalculatesCellSize="YES" translatesAutoresizingMaskIntoConstraints="NO" id="103003">
-                                                        <rect key="frame" x="81" y="4" width="190" height="20"/>
+                                                        <rect key="frame" x="80" y="4" width="190" height="20"/>
                                                         <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                                         <size key="cellSize" width="93" height="19"/>
                                                         <size key="intercellSpacing" width="4" height="2"/>
@@ -664,7 +675,7 @@
                                                     <outlet property="delegate" destination="103178" id="103243"/>
                                                 </connections>
                                             </customView>
-                                            <textField hidden="YES" autoresizesSubviews="NO" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="101608" customClass="NPFadingText">
+                                            <textField hidden="YES" autoresizesSubviews="NO" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101608" customClass="NPFadingText">
                                                 <rect key="frame" x="18" y="545" width="914" height="80"/>
                                                 <constraints>
                                                     <constraint firstAttribute="height" constant="80" id="8K7-ef-Wbg"/>
@@ -686,7 +697,7 @@
                                             <scrollView horizontalLineScroll="10" horizontalPageScroll="10" verticalLineScroll="10" verticalPageScroll="10" hasHorizontalScroller="NO" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="101307">
                                                 <rect key="frame" x="-1" y="24" width="952" height="751"/>
                                                 <clipView key="contentView" copiesOnScroll="NO" id="Lzj-4P-2dA">
-                                                    <rect key="frame" x="1" y="1" width="933" height="748"/>
+                                                    <rect key="frame" x="1" y="1" width="950" height="749"/>
                                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                     <subviews>
                                                         <textView horizontallyResizable="YES" findStyle="bar" continuousSpellChecking="YES" allowsUndo="YES" usesRuler="YES" usesFontPanel="YES" verticallyResizable="YES" allowsNonContiguousLayout="YES" spellingCorrection="YES" smartInsertDelete="YES" id="101308" customClass="NPTextView">
@@ -719,7 +730,7 @@
                                                     <autoresizingMask key="autoresizingMask"/>
                                                 </scroller>
                                                 <scroller key="verticalScroller" verticalHuggingPriority="750" horizontal="NO" id="101310">
-                                                    <rect key="frame" x="918" y="1" width="16" height="748"/>
+                                                    <rect key="frame" x="935" y="1" width="16" height="749"/>
                                                     <autoresizingMask key="autoresizingMask"/>
                                                 </scroller>
                                                 <connections>
@@ -839,6 +850,11 @@
                                                             <action selector="tagsAction:" target="104394" id="104415"/>
                                                             <binding destination="-2" name="enabled" keyPath="notesController.canEditTags" id="104379"/>
                                                             <binding destination="104394" name="value" keyPath="selection.categories" id="104414"/>
+                                                            <binding destination="-2" name="hidden" keyPath="self.document.isCool" previousBinding="104379" id="En9-fr-0pe">
+                                                                <dictionary key="options">
+                                                                    <string key="NSValueTransformerName">NSNegateBoolean</string>
+                                                                </dictionary>
+                                                            </binding>
                                                             <outlet property="delegate" destination="104394" id="104420"/>
                                                         </connections>
                                                     </tokenField>
@@ -853,7 +869,30 @@
                                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                                         </textFieldCell>
+                                                        <connections>
+                                                            <binding destination="-2" name="hidden" keyPath="self.document.isCool" id="Tat-Up-qDV">
+                                                                <dictionary key="options">
+                                                                    <string key="NSValueTransformerName">NSNegateBoolean</string>
+                                                                </dictionary>
+                                                            </binding>
+                                                        </connections>
                                                     </textField>
+                                                    <button verticalHuggingPriority="750" tag="3" translatesAutoresizingMaskIntoConstraints="NO" id="5eq-RZ-D4q">
+                                                        <rect key="frame" x="634" y="3" width="118" height="19"/>
+                                                        <buttonCell key="cell" type="roundRect" title="Enable Pro Features" bezelStyle="roundedRect" alignment="center" imageScaling="proportionallyDown" inset="2" id="vwr-w8-pIF" customClass="NPColorButtonCell">
+                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                            <font key="font" metaFont="cellTitle"/>
+                                                            <userDefinedRuntimeAttributes>
+                                                                <userDefinedRuntimeAttribute type="color" keyPath="foregroundColor">
+                                                                    <color key="value" red="0.0" green="0.46928394890000003" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                                                </userDefinedRuntimeAttribute>
+                                                            </userDefinedRuntimeAttributes>
+                                                        </buttonCell>
+                                                        <connections>
+                                                            <action selector="showPreferencesPanel:" target="-1" id="dng-IS-18J"/>
+                                                            <binding destination="-2" name="hidden" keyPath="self.document.isCool" id="aM1-7v-Qtj"/>
+                                                        </connections>
+                                                    </button>
                                                 </subviews>
                                                 <constraints>
                                                     <constraint firstAttribute="height" constant="25" id="103477"/>
@@ -864,6 +903,8 @@
                                                     <constraint firstItem="103497" firstAttribute="leading" secondItem="104102" secondAttribute="trailing" constant="1" id="104144"/>
                                                     <constraint firstAttribute="centerY" secondItem="104102" secondAttribute="centerY" id="104199"/>
                                                     <constraint firstAttribute="centerY" secondItem="104115" secondAttribute="centerY" id="104200"/>
+                                                    <constraint firstItem="5eq-RZ-D4q" firstAttribute="centerY" secondItem="103442" secondAttribute="centerY" id="NIM-JL-Xxl"/>
+                                                    <constraint firstItem="103497" firstAttribute="leading" secondItem="5eq-RZ-D4q" secondAttribute="trailing" constant="8" symbolic="YES" id="cQa-Ub-HQh"/>
                                                 </constraints>
                                                 <connections>
                                                     <outlet property="attachedView" destination="101307" id="103454"/>
@@ -955,21 +996,6 @@
                             </connections>
                         </segmentedControl>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="2678DF5D-84C6-4B76-AFDF-EA0F175BA1C4" explicitItemIdentifier="com.apimac.inotepad.tagstool" label="Tags" paletteLabel="Tags" toolTip="Show the tags bar" image="Tags_Template" id="104178" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
-                        <button key="view" verticalHuggingPriority="750" id="104179">
-                            <rect key="frame" x="0.0" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                            <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="Tags_Template" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="104180">
-                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                <font key="font" metaFont="system"/>
-                            </buttonCell>
-                        </button>
-                        <connections>
-                            <action selector="toggleTagsBar:" target="-2" id="104181"/>
-                        </connections>
-                    </toolbarItem>
                     <toolbarItem implicitItemIdentifier="0FEAFE1F-A9BC-4C4C-A417-C34C9DC077AD" explicitItemIdentifier="com.apimac.inotepad.colorstool" label="Colors" paletteLabel="Colors" toolTip="Show Color Panel" image="NSColorPanel" id="104005" customClass="NPControlToolBarItem">
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="25"/>
@@ -1060,7 +1086,7 @@
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="28"/>
                         <button key="view" verticalHuggingPriority="750" id="104021">
-                            <rect key="frame" x="23" y="14" width="42" height="28"/>
+                            <rect key="frame" x="22" y="14" width="42" height="28"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="TB_Spelling_Template" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="104022">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -1069,21 +1095,6 @@
                         </button>
                         <connections>
                             <action selector="showGuessPanel:" target="-1" id="104024"/>
-                        </connections>
-                    </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="8A2461B7-3766-411C-8CFC-FA8705571F7D" explicitItemIdentifier="com.apimac.inotepad.imagetool" label="Edit Image" paletteLabel="Edit Image" toolTip="Edit the selected image" image="TB_Image_Template" id="104090" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
-                        <button key="view" verticalHuggingPriority="750" id="104091">
-                            <rect key="frame" x="11" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                            <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="TB_Image_Template" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="104092">
-                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                <font key="font" metaFont="system"/>
-                            </buttonCell>
-                        </button>
-                        <connections>
-                            <action selector="editImage:" target="101308" id="21S-VU-Ggq"/>
                         </connections>
                     </toolbarItem>
                     <toolbarItem implicitItemIdentifier="F96ADB22-F29D-46B2-B8F5-3CDE598A856A" explicitItemIdentifier="com.apimac.inotepad.printtool" label="Print" paletteLabel="Print" toolTip="Print the selected notes" image="TB_Print_Template" id="104025" customClass="NPControlToolBarItem">
@@ -1121,7 +1132,7 @@
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="25"/>
                         <button key="view" verticalHuggingPriority="750" id="104068">
-                            <rect key="frame" x="0.0" y="14" width="42" height="25"/>
+                            <rect key="frame" x="9" y="14" width="42" height="25"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="NSAddTemplate" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="104069">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -1137,7 +1148,7 @@
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="25"/>
                         <button key="view" verticalHuggingPriority="750" id="104038">
-                            <rect key="frame" x="0.0" y="14" width="42" height="25"/>
+                            <rect key="frame" x="14" y="14" width="42" height="25"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="NSRemoveTemplate" imagePosition="only" alignment="center" state="on" borderStyle="border" inset="2" id="104039">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -1168,7 +1179,7 @@
                     <toolbarItem implicitItemIdentifier="4AF0B9F9-7B85-4F7B-9823-CED39C1258C5" explicitItemIdentifier="com.apimac.inotepad.SearchToolbarItemIdentifier" label="Search" paletteLabel="Search" tag="100" visibilityPriority="1000" id="102012">
                         <nil key="toolTip"/>
                         <size key="minSize" width="96" height="22"/>
-                        <size key="maxSize" width="300" height="22"/>
+                        <size key="maxSize" width="300" height="25"/>
                         <searchField key="view" wantsLayer="YES" verticalHuggingPriority="750" tag="100" id="102010">
                             <rect key="frame" x="0.0" y="14" width="120" height="22"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
@@ -1192,16 +1203,14 @@
                 <defaultToolbarItems>
                     <toolbarItem reference="103999"/>
                     <toolbarItem reference="101604"/>
-                    <toolbarItem reference="104178"/>
-                    <toolbarItem reference="101600"/>
-                    <toolbarItem reference="104007"/>
-                    <toolbarItem reference="104011"/>
                     <toolbarItem reference="101600"/>
                     <toolbarItem reference="104067"/>
                     <toolbarItem reference="104037"/>
                     <toolbarItem reference="101600"/>
-                    <toolbarItem reference="104031"/>
+                    <toolbarItem reference="104007"/>
+                    <toolbarItem reference="104011"/>
                     <toolbarItem reference="101600"/>
+                    <toolbarItem reference="104031"/>
                     <toolbarItem reference="102012"/>
                 </defaultToolbarItems>
                 <connections>
@@ -1248,6 +1257,27 @@
                                 <integer key="NSNullPlaceholder" value="-1"/>
                             </dictionary>
                         </binding>
+                    </connections>
+                </menuItem>
+                <menuItem title="Reorder Tags Alphabetically" id="GFR-Uu-lfN">
+                    <modifierMask key="keyEquivalentModifierMask"/>
+                    <connections>
+                        <action selector="reorderTags:" target="-2" id="h0M-V7-jfw"/>
+                    </connections>
+                </menuItem>
+                <menuItem title="Order Selected Tags Alphabetically" tag="203" alternate="YES" id="TII-eU-cho">
+                    <modifierMask key="keyEquivalentModifierMask" option="YES"/>
+                    <connections>
+                        <action selector="reorderTags:" target="-2" id="ZNx-gX-D14"/>
+                        <binding destination="-2" name="enabled2" keyPath="categoriesController.selectionIsContiguous" previousBinding="W2R-oL-K5V" id="FMq-eT-gAe">
+                            <dictionary key="options">
+                                <integer key="NSMultipleValuesPlaceholder" value="-1"/>
+                                <integer key="NSNoSelectionPlaceholder" value="-1"/>
+                                <integer key="NSNotApplicablePlaceholder" value="-1"/>
+                                <integer key="NSNullPlaceholder" value="-1"/>
+                            </dictionary>
+                        </binding>
+                        <binding destination="-2" name="enabled" keyPath="categoriesController.userCategorySelected" id="W2R-oL-K5V"/>
                     </connections>
                 </menuItem>
             </items>
@@ -1390,7 +1420,25 @@
                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                 <font key="font" metaFont="system"/>
             </buttonCell>
-            <point key="canvasLocation" x="278" y="460"/>
+            <point key="canvasLocation" x="714" y="458"/>
+        </button>
+        <button verticalHuggingPriority="750" id="7LK-Vr-QPf" userLabel="editImageToolbarItemView">
+            <rect key="frame" x="0.0" y="0.0" width="42" height="25"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+            <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="TB_Image_Template" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="uAt-d9-AI1">
+                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                <font key="font" metaFont="system"/>
+            </buttonCell>
+            <point key="canvasLocation" x="810" y="458"/>
+        </button>
+        <button verticalHuggingPriority="750" id="rjb-AG-Zkc" userLabel="editImageToolbarItemView">
+            <rect key="frame" x="0.0" y="0.0" width="42" height="25"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+            <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="Tags_Template" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="E8q-bH-4ZM">
+                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                <font key="font" metaFont="system"/>
+            </buttonCell>
+            <point key="canvasLocation" x="910" y="458"/>
         </button>
     </objects>
     <resources>

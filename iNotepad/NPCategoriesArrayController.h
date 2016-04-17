@@ -115,4 +115,27 @@
  */
 - (NSArray *)selectedUserCategories;
 
+/*!
+ Move the category objects at the passed row indexes at the passed row position.
+ @param rowIndexes
+ An index set of the current position of the rows we want to move.
+ @param row
+ The row where we want to move the rows.
+ @param groupMovedCategories
+ A flag indicating we want to keep the moved row inside a group.
+ */
+- (void)moveCategoriesAtIndexes:(NSIndexSet *)rowIndexes
+                          atRow:(NSInteger)row
+           groupMovedCategories:(BOOL)groupMovedCategories;
+
+/*!
+ Restore the default alphabetic order for the categories list.
+*/
+ - (void)resetCategoriesOrder;
+
+/*!
+ Restore the default alphabetic order among the selected categories.
+ */
+- (void)resetSelectedCategoriesOrder;
+
 @end

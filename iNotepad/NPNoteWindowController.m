@@ -14,6 +14,7 @@
 #import "NSAttributedString+Additions.h"
 #import "NPBottomBarController.h"
 #import "NPTagsController.h"
+#import "NPClock.h"
 
 @interface NPNoteWindowController ()
 
@@ -77,6 +78,13 @@
  Editor support, store here any object that is being edited.
  */
 @property (strong, nonatomic) NSMutableArray *registeredEditors;
+
+/*!
+ @var updateTimer
+ 
+ Used to delay the info updates and increase responsivenes while typing.
+ */
+@property (strong, nonatomic) NSTimer *updateTimer;
 
 @end
 
@@ -146,40 +154,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)dealloc
 {
     
-    // remove as observer
-    [self.noteItem removeObserver:self
-                       forKeyPath:@"noteStyles"];
-    
-    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"smartCopyPaste"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"smartQuotes"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"smartLinks"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"checkSpelling"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"checkGrammar"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"autoCorrectSpelling"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"textReplacement"];
-    
-    [userDefaults removeObserver:self
-                      forKeyPath:@"smartDashes"];
-    
-//    [self.categoriesTokenField removeObserver:self
-//                                   forKeyPath:@"objectValue"
-//                                      context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
-    
     // nil the textView (unsafe_unretained)
     self.noteTextView = nil;
 
@@ -195,7 +169,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // some text view option has been changed
         
         // get the bool value of the change
-        BOOL value = [change[NSKeyValueChangeNewKey] boolValue];
+        id new = change[NSKeyValueChangeNewKey];
+        if (![new respondsToSelector:@selector(boolValue)]) {
+            // something wrong here, bail out
+            return;
+        }
+        BOOL value = [new boolValue];
         
         // apply it to the proper option
         if ([keyPath isEqualToString:@"smartCopyPaste"]) {
@@ -307,6 +286,60 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 //            
 //        }
 //    }
+    
+}
+
+- (void)removeObservations
+{
+    
+    // tell it to the document
+    [self.document noteDataProviderDidResignMain:self];
+    
+    // text editing options
+    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"smartCopyPaste"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"smartQuotes"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"smartLinks"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"checkSpelling"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"checkGrammar"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"autoCorrectSpelling"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"textReplacement"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
+    
+    [userDefaults removeObserver:self
+                      forKeyPath:@"smartDashes"
+                         context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
+    
+    // remove here observation of document
+    [self.document removeObserver:self
+                       forKeyPath:@"selectedNote"];
+
+    [self.noteItem removeObserver:self
+                       forKeyPath:@"noteStyles"
+                          context:KVO_CONTEXT_NOTE_STYLES_CHANGED];
+    
+    // unregister notifications
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
     
 }
 
@@ -623,8 +656,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	// we want to close only the subwindows related to the current notepad DB document
 
     // check for option key pressed
-    NSUInteger flags = [[NSApp currentEvent] modifierFlags] & NSDeviceIndependentModifierFlagsMask;
-    BOOL optionPressed = (flags == NSAlternateKeyMask);
+    NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
+    BOOL optionPressed = ((flags & NSAlternateKeyMask) == NSAlternateKeyMask);
 
 	if (optionPressed) {
 		[[self document] closeAllNoteWindows];
@@ -755,7 +788,50 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+#pragma mark - Sharing Service Picker delegate
+
+//- (NSArray<NSSharingService *> *)sharingServicePicker:(NSSharingServicePicker *)sharingServicePicker
+//                              sharingServicesForItems:(NSArray *)items
+//                              proposedSharingServices:(NSArray<NSSharingService *> *)proposedServices
+//{
+//    
+//#ifdef REG_REQUIRED
+//if (!self.document.isCool) {
+//    // share only via email for unregistered apps
+//    
+//    NSSharingService *sharingService = [NSSharingService sharingServiceNamed:NSSharingServiceNameComposeEmail];
+//    if (sharingService) {
+//        return @[sharingService];
+//    }
+//    
+//    return @[]; // return empty array
+//    
+//}
+//#endif
+//
+//    return proposedServices;
+//    
+//}
+
 #pragma mark Text View delegate
+
+//- (NSSharingServicePicker *)textView:(NSTextView *)textView
+//        willShowSharingServicePicker:(NSSharingServicePicker *)servicePicker
+//                            forItems:(NSArray *)items
+//{
+//    
+//    //    NSLog(@"Items: %@", items);
+//    
+//#ifdef REG_REQUIRED
+//    if (!self.document.isCool) {
+//        // share only via email for unregistered apps
+//        servicePicker.delegate = self;
+//    }
+//#endif
+//    
+//    return servicePicker;
+//    
+//}
 
 - (NSMenu *)textView:(NSTextView *)view
                 menu:(NSMenu *)menu
@@ -783,6 +859,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)textView:(NSTextView *)aTextView doubleClickedOnCell:(id < NSTextAttachmentCell >)cell inRect:(NSRect)cellFrame atIndex:(NSUInteger)charIndex
 {
+    
+#if REG_REQUIRED
+    if (!self.document.isCool) {
+        return;
+    }
+#endif
     
     if ([cell isKindOfClass:[NSTextAttachmentCell class]]) {
         NSImage *image = [(NSTextAttachmentCell *)cell image];
@@ -835,18 +917,47 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+- (void)fireInfoUpdate
+{
+    [self.document updateSelectionForProvider:self];
+    
+    self.updateTimer = nil;
+}
+
 - (void)textDidChange:(NSNotification *)aNotification
 {
-	
-//	// set the dirty flag
-//    self.noteDirty = YES;
     
-    // tell the document it's time to update info
-    [self.document updateSelectionForProvider:self];
-	
+    static NSTimeInterval lastKeyStroke = 0;
+    
+    if (lastKeyStroke == 0) {
+        lastKeyStroke = [[NPClock sharedClock] absoluteTime];
+    }
+    
+    // update info, maybe depleting performance
+    if (self.noteTextView.coalescingUndo) {
+        NSTimeInterval currentTime = [[NPClock sharedClock] absoluteTime];
+        if (currentTime - lastKeyStroke < 1.2) {
+            [self.updateTimer invalidate];
+        }
+        
+        self.updateTimer = [NSTimer scheduledTimerWithTimeInterval:1.2
+                                                            target:self
+                                                          selector:@selector(fireInfoUpdate)
+                                                          userInfo:nil
+                                                           repeats:NO];
+        
+        lastKeyStroke = currentTime;
+        
+    } else {
+        
+        [self fireInfoUpdate];
+        
+    }
+    
 }
 
 // NPTextViewDelegate method
+
 - (NSString *)currentNoteName
 {
     
@@ -966,7 +1077,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         
     }
 
-    if ([menuItem action] == @selector(setDefaultStyle:)) {
+    if (menuItem.action == @selector(setDefaultStyle:)) {
         // flag the focus status of the Note text
         BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
         // enable style menu if Note text has focus
@@ -1027,6 +1138,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)windowDidResignMain:(NSNotification *)notification
 {
+    
+    // stop our update info timer, if any
+    [self.updateTimer invalidate];
+    self.updateTimer = nil;
     
     [self.document noteDataProviderDidResignMain:self];
     
@@ -1132,6 +1247,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)windowWillClose:(NSNotification *)notification
 {
     
+    [self removeObservations];
+    
     for (id editor in self.registeredEditors) {
         // make sure to commit changes when closing the window
         [editor commitEditing];
@@ -1146,41 +1263,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		[[[self document] undoManager] removeAllActionsWithTarget:self.noteTextView.textStorage];
         
 	}
-    
-//    // remove as observer
-//    [self.noteItem removeObserver:self
-//                       forKeyPath:@"noteStyles"];
-//    
-//    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"smartCopyPaste"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"smartQuotes"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"smartLinks"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"checkSpelling"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"checkGrammar"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"autoCorrectSpelling"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"textReplacement"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"smartDashes"];
-//    
-
-    // remove here observation of document since dealloc may be too late
-    [self.document removeObserver:self
-                       forKeyPath:@"selectedNote"];
     
     // get the text storage in use by the Note text view
     NSTextStorage *textStorage = self.noteTextView.textStorage;
@@ -1318,21 +1400,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     [control.menu popUpMenuPositioningItem:nil
                                 atLocation:NSMakePoint(NSMinX(bounds), NSMaxY(bounds) + yOffset)
                                     inView:control];
-    
-//    NSAttributedString *selectedString = [self.noteTextView attributedSubstringFromRange:self.noteTextView.selectedRange];
-//    
-//    if (!selectedString) {
-//        selectedString = [self.noteTextView attributedString];
-//    }
-//    
-//    if (selectedString) {
-//        
-//        NSSharingServicePicker *sharingPicker = [[NSSharingServicePicker alloc] initWithItems:@[selectedString]];
-//        
-//        //        NSView *view = [sender view];
-//        [sharingPicker showRelativeToRect:[sender bounds] ofView:sender preferredEdge:NSMinYEdge];
-//        
-//    }
     
 }
 

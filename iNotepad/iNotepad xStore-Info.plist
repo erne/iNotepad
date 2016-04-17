@@ -40,7 +40,7 @@
 	<key>CFBundleHelpBookName</key>
 	<string>com.apimac.iNotepad.Help</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.apimac.${PRODUCT_NAME:rfc1034identifier}Mac</string>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
@@ -48,11 +48,11 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.1</string>
+	<string>1.4</string>
 	<key>CFBundleSignature</key>
 	<string>NP1c</string>
 	<key>CFBundleVersion</key>
-	<string>3</string>
+	<string>48</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>LSHasLocalizedDisplayName</key>

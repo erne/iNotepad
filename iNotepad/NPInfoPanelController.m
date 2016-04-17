@@ -70,7 +70,7 @@
     
     // remove observations
     [[NSNotificationCenter defaultCenter] removeObserver:self];
-    
+
 }
 
 - (void)windowDidLoad
@@ -83,9 +83,10 @@
     [(NSPanel *)[self window] setBecomesKeyOnlyIfNeeded:YES];
     
     // a bottom border that makes panel draggable by down under and limits the data scroll area
-    [[self window] setContentBorderThickness:15.0 forEdge:NSMinYEdge];
+    [[self window] setContentBorderThickness:10.0 forEdge:NSMinYEdge];
 
     // 5 pixels margins for info text
+    [self.noteStatistics setTextContainerInset:NSMakeSize(5.0, 5.0)];
 	[self.noteInfo setTextContainerInset:NSMakeSize(5.0, 5.0)];
 
 }

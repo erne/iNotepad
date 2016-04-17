@@ -50,6 +50,12 @@
 /* Create an unlimited number of tags message */
 "With the basic version of %@ you can create a limited number of tags for each notepad file. You can remove this limitation by upgrading to full version." = "Con la versione base di %@ puoi creare un numero limitato di tag per ogni documento notepad. Puoi rimuovere questa limitazione facendo l'upgrade alla versione completa.";
 
+/* Create custom tags */
+"Create custom tags" = "Crea tag personalizzati";
+
+/* Cannot create custom tags message */
+"With the basic version of %@ you cannot create custom tags. You can remove this limitation by purchasing the full version." = "Con la versione base di %@ non puoi creare tag personalizzati. Puoi rimuovere questa limitazione acquistando la versione completa.";
+
 /* Purchase button */
 "Purchase %@…" = "Acquista %@…";
 
