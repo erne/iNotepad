@@ -1,3 +1,4 @@
+
 /* Class = "NSWindow"; title = "iNotepad"; ObjectID = "F0z-JX-Cv5"; */
 "F0z-JX-Cv5.title" = "iNotepad";
 
@@ -27,6 +28,9 @@
 
 /* Class = "NSButton"; ibShadowedToolTip = "Show document in Finder"; ObjectID = "mx9-dc-vyw"; */
 "mx9-dc-vyw.ibShadowedToolTip" = "Mostra il documento nel Finder";
+
+/* Class = "NSTextFieldCell"; title = "Welcome!\n\nThere aren't any recent documents to list.\n \nUse the “New Document” button to create a new document or the “Open” button to open a previously created one"; ObjectID = "s9Y-UM-bn1"; */
+"s9Y-UM-bn1.title" = "Benvenuto!\n\nNon ci sono documenti recenti.\nUtilizza il pulsante “Nuovo Documento” per creare un nuovo documento oppure il pulsante ”Apri” per aprirne uno creato in precedenza.";
 
 /* Class = "NSTextFieldCell"; title = "Table View Cell"; ObjectID = "tYY-t1-0bB"; */
 "tYY-t1-0bB.title" = "Table View Cell";

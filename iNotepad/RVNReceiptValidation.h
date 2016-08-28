@@ -25,6 +25,8 @@ extern NSString * const kRVNReceiptInfoKeyOpaqueValue;
 extern NSString * const kRVNReceiptInfoKeySHA1Hash;
 extern NSString * const kRVNReceiptInfoKeyInAppPurchaseReceipt;
 
+extern NSString * const kRVNReceiptInfoKeyOriginalApplicationVersion;
+
 extern NSString * const kRVNReceiptInfoKeyInAppProductID;
 extern NSString * const kRVNReceiptInfoKeyInAppTransactionID;
 extern NSString * const kRVNReceiptInfoKeyInAppOriginalTransactionID;

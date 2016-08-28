@@ -49,6 +49,11 @@
 - (void)changeDefaultFontColor:(NSColor *)newColor;
 
 /*!
+ Private method to make sure the shared font manager target is up to date.
+ */
+- (void)updateFontManager;
+
+/*!
  Private dictionary to store the different prefs views to be shown in the window.
  */
 @property NSDictionary *panesDictionary;
@@ -520,6 +525,25 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     
 }
 
+- (void)updateFontManager
+{
+    // make sure to update correctly the font panel
+    NSFontManager *fontManager = [NSFontManager sharedFontManager];
+    if (self.window.isKeyWindow) {
+        // get the shared font panel
+        NSFontPanel *fontPanel = [NSFontPanel sharedFontPanel];
+        if ([fontPanel isVisible]) {
+            [fontManager setTarget:self];
+            [fontManager setSelectedFont:self.defaultFontText.font isMultiple:NO];
+       }
+    } else {
+        if (fontManager.target == self) {
+            // make sure to remove self as target of the font manager
+            [fontManager setTarget:nil];
+        }
+    }
+}
+
 - (IBAction)fontsPanelAction:(id)sender {
     
     // check for option key pressed
@@ -544,9 +568,10 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     }
     
     // make sure to update correctly the font panel
+    [self updateFontManager];
     NSFontManager *fontManager = [NSFontManager sharedFontManager];
-    [fontManager setTarget:self];
-    [fontManager setSelectedFont:self.defaultFontText.font isMultiple:NO];
+//    [fontManager setTarget:self];
+//    [fontManager setSelectedFont:self.defaultFontText.font isMultiple:NO];
     // display it
     [fontManager orderFrontFontPanel:self];
     
@@ -829,7 +854,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     if (error) {
 //        NSLog(@"request error: %@", error.localizedDescription);
         if ([error.domain  isEqual: @"StoreKitManagerErrorDomain"]) {
-            if (error.code == 666) {
+            if (error.code == 666) { 
                 // something wrong in our setup, let's free the app
                 dispatch_async(dispatch_get_main_queue(), ^{
                     [self documentController].isCool = YES;
@@ -952,25 +977,32 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 
 #pragma mark - Window Delegate
 
-- (void)windowWillClose:(NSNotification *)notification
-{
-    
-    [self.delegate controllerWillCloseWindow:self];
-    
-}
 
+-(void)windowDidBecomeKey:(NSNotification *)notification
+{
+    [self updateFontManager];
+    
 #ifdef XSTORE_LITE
-
-- (void)windowDidBecomeKey:(NSNotification *)notification
-{
     
     // stupid hack to deal with weird behavior of window when returning from storekit alert dialogs (hopefully no one will notice ;-)
     if ([[NPStoreKitManager sharedInstance] status] == idle) {
         self.window.hidesOnDeactivate = YES;
     }
     
+#endif  // XSTORE_LITE
+    
 }
 
-#endif  // XSTORE_LITE
+- (void)windowDidResignKey:(NSNotification *)notification
+{
+    [self updateFontManager];    
+}
+
+- (void)windowWillClose:(NSNotification *)notification
+{
+    
+    [self.delegate controllerWillCloseWindow:self];
+    
+}
 
 @end

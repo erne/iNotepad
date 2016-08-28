@@ -140,6 +140,8 @@
 */
  - (void)deleteNotes:(NSArray *)notes;
 
+- (void)willRemoveNotes:(NSArray *)notes;
+
 // interface handling
 // this one required since changes to note text can trigger noteTitle observation that will abort any editing to update the list sort
 /*!

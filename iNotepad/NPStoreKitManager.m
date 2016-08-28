@@ -62,6 +62,18 @@
     
     NSDictionary *receiptInfo = RVNReceiptInfo();
     
+#ifdef XSTORE_INAPP
+    
+    // check if original purchase was made of a version prior to 2.0
+    NSString *originalApplicationVersion = receiptInfo[kRVNReceiptInfoKeyOriginalApplicationVersion];
+    if ([originalApplicationVersion compare:@"2.0" options:NSNumericSearch] == NSOrderedAscending) {
+        // old customer, return cool
+        return YES;
+        
+    }
+    
+#endif
+    
     //    NSLog(@"receiptInfo: %@", receiptInfo);
     
     NSArray *products = receiptInfo[kRVNReceiptInfoKeyInAppPurchaseReceipt];

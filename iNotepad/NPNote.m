@@ -9,6 +9,7 @@
 #import "NPNote.h"
 #import "NPNote+Additions.h"
 
+//static void* const KVO_CONTEXT_NOTE_STYLES_CHANGED = (void *)@"KVO_CONTEXT_NOTE_STYLES_CHANGED";
 
 @implementation NPNote
 
@@ -32,6 +33,8 @@
 // erne additions - transient properties
 @synthesize selectedRange = _selectedRange;
 @synthesize windowFrame = _windowFrame;
+@synthesize textStorage = _textStorage;
+@synthesize undoManager = _undoManager;
 
 - (id)initWithEntity:(NSEntityDescription *)entity insertIntoManagedObjectContext:(NSManagedObjectContext *)context
 {
@@ -40,6 +43,13 @@
     if (self) {
         // make sure our brand new object has a valid value in the transient selectedRange attribute
         self.primitiveSelectedRange = NSNotFoundRange;
+        
+        // observe changes in the Note object core data stored styled text, will come in handy when we must keep our display in sync with data that may be changed by the undo/redo system
+//        [self addObserver:self
+//               forKeyPath:@"noteStyles"
+//                  options:NSKeyValueObservingOptionNew
+//                  context:KVO_CONTEXT_NOTE_STYLES_CHANGED];
+        
     }
     
     return self;
@@ -195,6 +205,28 @@
     }
     
     return [super objectAvailable];
+    
+}
+
+- (NSTextStorage *)textStorage
+{
+    
+    if (!_textStorage) {
+        _textStorage = [[NSTextStorage alloc] initWithAttributedString:self.attributedString];
+    }
+    
+    return _textStorage;
+    
+}
+
+- (NSUndoManager *)undoManager
+{
+    
+    if (!_undoManager) {
+        _undoManager = [[NSUndoManager alloc] init];
+    }
+    
+    return _undoManager;
     
 }
 

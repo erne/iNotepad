@@ -20,6 +20,12 @@
 /* "Delete" */
 "Delete" = "Delete";
 
+/* Undone */
+"Undone\n%@" = "Undone\n%@";
+
+/* Redone */
+"Redone\n%@" = "Redone\n%@";
+
 /* Save as */
 "Save as:" = "Save as:";
 
@@ -344,7 +350,19 @@
 "Do you want to delete the %@ category?" = "Do you want to delete the %@ tag?";
 
 /* Delete also all contained notes */
-"Delete also all contained notes" = "Delete also all tagged notes";
+"Delete also all contained notes" = "Delete also all the notes with this tag";
+
+/* Delete also the note associated with this tag */
+"Delete also the note associated with this tag" = "Delete also the only note associated with this tag";
+
+/* Delete also all the notes associated with this tag */
+"Delete also all the %lu notes associated with this tag" = "Delete also all the %lu notes associated with this tag";
+
+/* Delete also the note associated with these tags */
+"Delete also the note associated with these tags" = "Delete also the only note associated with these tags";
+
+/* Delete also all the notes associated with these tags */
+"Delete also all the %lu notes associated with these tags" = "Delete also all the %lu notes associated with these tags";
 
 /* Delete Selected Categories Menu */
 "Delete Selected Categories…" = "Delete Selected Tags…";

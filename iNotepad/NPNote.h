@@ -55,6 +55,20 @@
 @property (nonatomic, assign) NSRect windowFrame;
 @property (nonatomic, assign) NSRect primitiveWindowFrame;
 
+/*!
+ @var textStorage
+ 
+ The text storage is unique to the note and allows simultaneous editing in different windows as well unlimited undos.
+ */
+@property (strong, nonatomic) NSTextStorage *textStorage;
+
+/*!
+ @var undoManager
+ 
+ The undo manager is unique to the note and allows for unlimited undos on its text storage.
+ */
+@property (readonly, strong, nonatomic) NSUndoManager *undoManager;
+
 @end
 
 @interface NPNote (CoreDataGeneratedAccessors)

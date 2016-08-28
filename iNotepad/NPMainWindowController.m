@@ -101,7 +101,7 @@
 /*!
  Event signaling a change in the attributed string of the current selected Note object, used to refresh the Note text view.
  */
-- (void)noteStylesChanged;
+//- (void)noteStylesChanged;
 
 /*!
  Most of the work has been accomplished by bindings but we still need to handle the search filter here. If the option key is pressed we mantain the search string but reset the search scope to the selected category, otherwise we reset also the search string.
@@ -143,6 +143,11 @@
  Private method to store the attributed string contents of the passed Note object into the text storage of the Note text view.
  */
 - (void)setNoteText:(NPNote *)note;
+
+/*!
+ Private method to store the text storage of the passed Note object into the text storage of the Note text view.
+ */
+- (void)setTextStorage:(NSTextStorage *)textStorage;
 
 /*!
  Update the message to display on top of the Note text field if required.
@@ -503,7 +508,7 @@ const CGFloat LARGE_NUMBER_FOR_TEXT = 1.0e7; // Any larger dimensions and the te
 // bunch of void constants used to set observing contexts
 static void* const KVO_CONTEXT_COOL_STATE_CHANGED = (void *)@"KVO_CONTEXT_COOL_STATE_CHANGED";
 static void* const KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED = (void *)@"KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED";
-static void* const KVO_CONTEXT_NOTE_STYLES_CHANGED = (void *)@"KVO_CONTEXT_NOTE_STYLES_CHANGED";
+//static void* const KVO_CONTEXT_NOTE_STYLES_CHANGED = (void *)@"KVO_CONTEXT_NOTE_STYLES_CHANGED";
 static void* const KVO_CONTEXT_NOTES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_NOTES_SELECTION_CHANGED";
 static void* const KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED = (void *)@"KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED";
 static void* const KVO_CONTEXT_CATEGORY_NAME_CHANGED = (void *)@"KVO_CONTEXT_CATEGORY_NAME_CHANGED";
@@ -740,6 +745,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     self.splitView.delegate = nil;
     self.listsSplitView.delegate = nil;
     
+    // make sure to remove our layout manager from the text storage, this is important!
+    [self.noteTextView.textStorage removeLayoutManager:self.noteTextView.layoutManager];
+
     // nil the textView (unsafe_unretained)
     _noteTextView = nil;
     
@@ -973,9 +981,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         
         [self noteSelectionChanged];
         
-    } else if (context == KVO_CONTEXT_NOTE_STYLES_CHANGED) {
-        
-        [self noteStylesChanged];
+//    } else if (context == KVO_CONTEXT_NOTE_STYLES_CHANGED) {
+//        
+//        [self noteStylesChanged];
 
     } else if (context == KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED) {
         
@@ -1294,22 +1302,67 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     NSRange selectedRange = self.noteTextView.selectedRange;
     NPNote *note = self.selectedNote;
     
-    if (!NSEqualRanges(selectedRange, note.selectedRange)) {
+    [self setSelectionRange:selectedRange
+                    forNote:note
+                     saving:YES];
+    
+//    if (!NSEqualRanges(selectedRange, note.selectedRange)) {
+//        
+//        // we don't want this action to be registered by the undo system
+//        [self.managedObjectContext processPendingChanges];
+//        [self.managedObjectContext.undoManager disableUndoRegistration];
+//        
+//        note.selectedRange = selectedRange;
+//        // save right away
+//        if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
+//            [self.managedObjectContext save:nil];
+//        }
+//        
+//        [self.managedObjectContext processPendingChanges];
+//        [self.managedObjectContext.undoManager enableUndoRegistration];
+//        
+//    }
+    
+}
+
+- (void)setSelectionRange:(NSRange)range forNote:(NPNote *)note saving:(BOOL)save
+{
+    
+    if (!NSEqualRanges(range, note.selectedRange)) {
         
         // we don't want this action to be registered by the undo system
         [self.managedObjectContext processPendingChanges];
         [self.managedObjectContext.undoManager disableUndoRegistration];
         
-        note.selectedRange = selectedRange;
-        // save right away
-        if (self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
-            [self.managedObjectContext save:nil];
-        }
+        note.selectedRange = range;
+
+//        if (save && self.managedObjectContext.persistentStoreCoordinator.persistentStores.count > 0) {
+//            [self.managedObjectContext save:nil];
+//        }
         
         [self.managedObjectContext processPendingChanges];
         [self.managedObjectContext.undoManager enableUndoRegistration];
+
+        // but still need to inform the document that data is dirty
+        [self.document updateChangeCount:NSChangeDone];
         
     }
+
+}
+
+- (void)setAttributedString:(NSAttributedString *)attributedString forNote:(NPNote *)note
+{
+    // we don't want this action to be registered by the undo system
+    [self.managedObjectContext processPendingChanges];
+    [self.managedObjectContext.undoManager disableUndoRegistration];
+    
+    note.attributedString = attributedString;
+    
+    [self.managedObjectContext processPendingChanges];
+    [self.managedObjectContext.undoManager enableUndoRegistration];
+    
+    // but still need to inform the document data is dirty
+    [self.document updateChangeCount:NSChangeDone];
     
 }
 
@@ -1412,12 +1465,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
     dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
         
-        // load the lists preferences
-        [self loadListsPreferences];
+        // make sure to start with no control focused
+        [self.window makeFirstResponder:nil];
         
+        // set focus on the Note text field, needed to correctly display the ruler
+        [self.window makeFirstResponder:self.noteTextView];
+
         if (showRuler) {
-            // want a ruler, focus the Note text field so the ruler will be appropriately displayed
-            [self.window makeFirstResponder:self.noteTextView];
+            // want a ruler
             [self.noteTextView setRulerVisible:showRuler];
         }
         
@@ -1426,6 +1481,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             [self.window makeFirstResponder:self.searchField];
         }
         
+        // load the lists preferences
+        [self loadListsPreferences];
+       
    });
     
 }
@@ -1479,10 +1537,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     }
     
     // was the tags bar visible?
-    self.tagsBarVisible = [NPDocumentPreference prefBooleanForType:@"Splitter"
-                                                          withName:@"TagsBarVisible"
-                                                      defaultValue:YES
-                                            inManagedObjectContext:self.prefsContext];
+    self.tagsBarVisible = (self.document.isCool ?
+                           [NPDocumentPreference prefBooleanForType:@"Splitter"
+                                                           withName:@"TagsBarVisible"
+                                                       defaultValue:YES
+                                             inManagedObjectContext:self.prefsContext] :
+                           YES);
     
     if (!listsCollapsed && self.tagsBarVisible) {
         // hide the navigation bar
@@ -1645,14 +1705,35 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         if (note) {
             // check if we have some note selected on load and tell History Page controller about it
             [self.pageController navigateForwardToObject:note];
-        }
-        // make sure to update the interface properly
-        [self updateNoteText:note];
+            // make sure to update the interface properly
+            [self updateNoteText:note];
+       }
     }
 
 }
 
 #pragma mark -  events handling
+
+- (void)documentWillClose {
+    
+    // if focus is in Note text we may need to save the selection range
+    BOOL shouldSaveSelectionRange = (self.window.firstResponder == self.noteTextView);
+    
+    if (shouldSaveSelectionRange && [self.registeredEditors containsObject:self.noteTextView]) {
+        // Note text is being edited so the selection range will be saved when committing
+        shouldSaveSelectionRange = NO;
+    }
+    
+    if (shouldSaveSelectionRange) {
+        // still need to save the selection range, let's do it now
+        [self saveSelectionRange];
+    }
+    
+    // save the document status here
+    [self savePreferences];
+
+}
+
 - (void)noteSelectionChanged
 {
     
@@ -1661,6 +1742,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         return;
     }
 
+    NPNote *lastSelectedNote = self.lastSelectedNote;
+    
     // beware, the selectedNoteChanged will set the lastSelectedNote object as appropriate and MUST be always called here
     BOOL selectedNoteChanged = [self selectedNoteChanged];
     
@@ -1679,35 +1762,78 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         
     }
     
-    // take care to trigger the observation notification in our document
-    [self.document willChangeValueForKey:@"selectedNote"];
-    
-    if (self.noteTextView.editingViewController.popoverVisible) {
-        // close the image editor if it's in use
-        [self.noteTextView.editingViewController cancelEdit];
-    }
+    // zero the text selection to avoid mismatch with new storage (likely temporarily holding different text)
+    [self.noteTextView setSelectedRange:NSMakeRange(0, 0)];
 
-//    if (!self.swipeNavigating) {
-        // update the note text here unless we're swiping, in which case the text will be updated once the swiping animation is complete;
-        // this to make sure that any visual feedback will be correctly displayed
-    [self updateNoteText:[self selectedNote]];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        
+        // check the usage of last selected note text storage
+        if (![self.document hasWindowForNote:lastSelectedNote]) {
+            NSUndoManager *undoManager = lastSelectedNote.undoManager;
+            if (!(undoManager.canUndo || undoManager.canRedo)) {
+                // nobody is using its text storage, free its memory
+                [lastSelectedNote.textStorage removeLayoutManager:self.noteTextView.layoutManager];
+                lastSelectedNote.textStorage = nil;
+            }
+        }
+        
+        // take care to trigger the observation notification in our document
+        [self.document willChangeValueForKey:@"selectedNote"];
+        
+        if (self.noteTextView.editingViewController.popoverVisible) {
+            // close the image editor if it's in use
+            [self.noteTextView.editingViewController cancelEdit];
+        }
+        
+        [self updateNoteText:[self selectedNote]];
+        
+        // take care to trigger the observation notification in our document
+        [self.document didChangeValueForKey:@"selectedNote"];
+        
 
+    });
+//    
+//    // check the usage of last selected note text storage
+//    if (![self.document hasWindowForNote:lastSelectedNote]) {
+//        NSUndoManager *undoManager = lastSelectedNote.undoManager;
+//        if (!(undoManager.canUndo || undoManager.canRedo)) {
+//            // nobody is using its text storage, free its memory
+//            [lastSelectedNote.textStorage removeLayoutManager:self.noteTextView.layoutManager];
+//            lastSelectedNote.textStorage = nil;
+//        }
 //    }
-    
-    // save here for selection persistence
-    //    [self saveSelectionPreferences];
-
-    // take care to trigger the observation notification in our document
-    [self.document didChangeValueForKey:@"selectedNote"];
-
+//
+//    // take care to trigger the observation notification in our document
+//    [self.document willChangeValueForKey:@"selectedNote"];
+//    
+//    if (self.noteTextView.editingViewController.popoverVisible) {
+//        // close the image editor if it's in use
+//        [self.noteTextView.editingViewController cancelEdit];
+//    }
+//
+////    if (!self.swipeNavigating) {
+//        // update the note text here unless we're swiping, in which case the text will be updated once the swiping animation is complete;
+//        // this to make sure that any visual feedback will be correctly displayed
+//    [self updateNoteText:[self selectedNote]];
+//
+////    }
+//    
+//    // save here for selection persistence
+//    //    [self saveSelectionPreferences];
+//
+//    // take care to trigger the observation notification in our document
+//    [self.document didChangeValueForKey:@"selectedNote"];
+//
 }
 
-- (void)noteStylesChanged
-{
-    
-    [self refreshNoteText];
-    
-}
+//- (void)noteStylesChanged
+//{
+//    if (self.document.undoingNoteChanges) {
+//        // this was due to an undo/redo operation
+//        [self refreshNoteText];
+//    }
+//    
+//}
 
 - (void)categorySelectionChanged
 {
@@ -2010,15 +2136,55 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     // get the current selected Note object
-    NPNote *note = [self selectedNote];
+//    NPNote *note = [self selectedNote];
     
     // refresh the Note text view with contents of the Note object
-    [self setNoteText:note];
+    [self.noteTextView saveSelection];
+    [self.noteItem refreshTextStorage];
+    [self.noteTextView loadSelection];
+
+//    [self setNoteText:note];
     
     
 }
 
 // private
+- (void)setTextStorage:(NSTextStorage *)textStorage
+{
+    
+    static NSTextStorage *emptyStorage = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        emptyStorage = [[NSTextStorage alloc] initWithString:@""];
+    });
+
+    // make sure to clear any selected range
+    self.noteTextView.selectedRange = NSMakeRange(0, 0);
+    // split text storage from layout manager
+    [self.noteTextView.textStorage removeLayoutManager:self.noteTextView.layoutManager];
+    // stick the passed text storage into our layout manager
+    [[self.noteTextView layoutManager] replaceTextStorage:(textStorage ? textStorage : emptyStorage)];
+
+    // emergency patch, avoid it if possible
+//    @try {
+//        // stick the passed text storage into our layout manager
+//        [[self.noteTextView layoutManager] replaceTextStorage:(textStorage ? textStorage : emptyStorage)];
+//    }
+//    @catch (NSException *exception) {
+//        
+//        if (exception.name == NSRangeException) {
+//            // try to recover clearing any selected range
+//            NSLog(@"Invalid range setting text storage, %@", exception.reason);
+//            self.noteTextView.selectedRange = NSMakeRange(0, 0);
+//        } else {
+//            // don't know what happens, rethrow
+//            @throw;
+//        }
+//        
+//    }
+    
+    
+}
 
 - (void)setNoteText:(NPNote *)note
 {
@@ -2026,10 +2192,16 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if (note) {
         
         // make sure to provide a clean slate for undos
-        [self.noteTextView.undoManager removeAllActionsWithTarget:self.noteTextView.textStorage];
+//        [self.noteTextView.undoManager removeAllActionsWithTarget:self.noteTextView.textStorage];
+        
+        if (![self.document hasWindowForNote:note]) {
+            // the note text storage may need a refresh
+            [note refreshTextStorage];
+        }
         
         // put the note contents on display
-        [self.noteTextView.textStorage setAttributedString:note.attributedString];
+        [self setTextStorage:note.textStorage];
+//        [self.noteTextView.textStorage setAttributedString:note.attributedString];
         
         if (self.noteTextView.string.length == 0) {
             // set default style for empty string
@@ -2052,6 +2224,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             [self updateSelectionInNote:(NPNote *)note];
             
         });
+        
+    } else {
+        
+        [self setTextStorage:nil];
         
     }
 
@@ -2119,6 +2295,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     } else {
         // no note selected
         
+        // clear text storage
+        [self setTextStorage:nil];
         // handle the scope bar
         [self handleScopeBarWithRange:NSNotFoundRange];
         // update the Note info window if visible
@@ -2517,7 +2695,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         return self.isNoteSelected;
     }
     
-    if ([menuItem action] == @selector(navigate:)) {
+    if ([menuItem action] == @selector(navigate:) ||
+        [menuItem action] == @selector(clearHistory:)) {
         // ask the Page controller how to handle the navigation menu
         return [self.pageController validateUserInterfaceItem:menuItem];
     }
@@ -3254,17 +3433,22 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // copy registered editors in an immutable array since the loop may want to discard editors from array
     NSArray *registeredEditors = [NSArray arrayWithArray:self.registeredEditors];
-    for (id editor in registeredEditors) {
-        // try to commit all our editors, likely the Note text
-        if (!result) {
-            // if one editor can't be committed, we're done
-            break;
+    if (registeredEditors.count > 0) {
+        for (id editor in registeredEditors) {
+            // try to commit all our editors, likely the Note text
+            if (!result) {
+                // if one editor can't be committed, we're done
+                break;
+            }
+            if (editor == self.noteTextView) {
+                result = [self.noteTextView endEditing];
+            } else {
+                result = [editor commitEditing];
+            }
         }
-        if (editor == self.noteTextView) {
-            result = [self.noteTextView endEditing];
-        } else {
-            result = [editor commitEditing];    
-        }
+    } else if (self.noteTextView.isFirstResponder) {
+        // just save the selection range
+        [self saveSelectionRange];
     }
     
     if (result) {
@@ -3484,9 +3668,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
 
     if (![self endEditing]) {
-        
         return NO;
-        
     }
     
     // ask the controller
@@ -3649,22 +3831,21 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // remove here observation of document since dealloc may be too late
     [self removeObservations];
     
-    // if focus is in Note text we may need to save the selection range
-    BOOL shouldSaveSelectionRange = (self.window.firstResponder == self.noteTextView);
-    
-    if (shouldSaveSelectionRange && [self.registeredEditors containsObject:self.noteTextView]) {
-        // Note text is being edited so the selection range will be saved when committing
-        shouldSaveSelectionRange = NO;
-    }
-    
-    if (shouldSaveSelectionRange) {
-        // still need to save the selection range, let's do it now
-        [self saveSelectionRange];
-        
-    }
-    
-    // save the document status here
-    [self savePreferences];
+//    // if focus is in Note text we may need to save the selection range
+//    BOOL shouldSaveSelectionRange = (self.window.firstResponder == self.noteTextView);
+//    
+//    if (shouldSaveSelectionRange && [self.registeredEditors containsObject:self.noteTextView]) {
+//        // Note text is being edited so the selection range will be saved when committing
+//        shouldSaveSelectionRange = NO;
+//    }
+//    
+//    if (shouldSaveSelectionRange) {
+//        // still need to save the selection range, let's do it now
+//        [self saveSelectionRange];
+//    }
+//    
+//    // save the document status here
+//    [self savePreferences];
 
 }
 
@@ -4122,11 +4303,20 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)deleteNotes:(NSArray *)notes
 {
-    
+        
     // ask the document to do the job
     [self.document deleteNotes:notes];
     
 }
+
+//- (void)willRemoveNotes:(NSArray *)notes
+//{
+//    
+//    if ([notes containsObject:self.selectedNote]) {
+//        [self.selectedNote.textStorage removeLayoutManager:self.noteTextView.layoutManager];
+//    }
+//    
+//}
 
 - (void)tableArrayController:(NPTableManagedObjectsArrayController *)controller
                  exportNotes:(NSArray *)notesToExport
@@ -4167,6 +4357,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 }
 
 #pragma mark - Text View delegate
+
+
+- (NSUndoManager *)undoManagerForTextView:(NSTextView *)view
+{
+    
+    return self.noteItem.undoManager;
+    
+}
 
 - (NSSharingServicePicker *)textView:(NSTextView *)textView
         willShowSharingServicePicker:(NSSharingServicePicker *)servicePicker
@@ -4292,6 +4490,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)textDidEndEditing:(NSNotification *)aNotification
 {
     
+    if (!self.preferencesInited) {
+        return;
+    }
+    
     if ([self.registeredEditors containsObject:self.noteTextView]) {
         // Note text was registered editing, time to commit
         [self.noteTextView commitEditing];
@@ -4333,8 +4535,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     NPNote *note = self.selectedNote;
     
     // save both text selection range and text data
-    note.selectedRange = textView.selectedRange;
-    note.attributedString = textView.attributedString;
+    [self setSelectionRange:textView.selectedRange
+                    forNote:note
+                     saving:NO];
+    [self setAttributedString:textView.attributedString
+                      forNote:note];
+    
+//    note.selectedRange = textView.selectedRange;
+//    note.attributedString = textView.attributedString;
     
     return YES;
     
@@ -4434,10 +4642,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         }
     }
     
-    if (![note objectAvailable]) {
-        // note not available, mark it as deleted
-        itemTitle = [itemTitle stringByAppendingString:NSLocalizedString(@" (deleted)", @"Deleted Note Token")];
-    }
+//    if (![note objectAvailable]) {
+//        // note not available, mark it as deleted
+//        itemTitle = [itemTitle stringByAppendingString:NSLocalizedString(@" (deleted)", @"Deleted Note Token")];
+//    }
     
     return itemTitle;
     
@@ -4838,6 +5046,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     [self.pageController navigate:sender];
+    
+}
+
+- (IBAction)clearHistory:(id)sender
+{
+    
+    [self.pageController clearHistory:sender];
     
 }
 

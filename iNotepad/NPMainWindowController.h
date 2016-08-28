@@ -233,6 +233,11 @@
  */
 - (BOOL)endEditing;
 
+/*!
+ Public method used to be used by document to notify imminent closing.
+ */
+- (void)documentWillClose;
+
 // Categories handling
 
 /*!
@@ -294,7 +299,7 @@
 - (BOOL)isNoteClicked;
 
 /*!
- Return YES if we have clicked some note and there is at least 1 user defined catgory selected, useful for fine tuning menus in bindings.
+ Return YES if we have clicked some note and there is at least 1 user defined category selected, useful for fine tuning menus in bindings.
  */
 - (BOOL)isNoteClickedAndCategorySelected;
 
@@ -503,6 +508,11 @@
  * >=0 = index
  */
 - (IBAction)navigate:(id)sender;
+
+/*!
+ Defers to our page controller the clearing of the history menu;
+ */
+- (IBAction)clearHistory:(id)sender;
 
 /*!
  Defers to the Document the export of the selected Notes.

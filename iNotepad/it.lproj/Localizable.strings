@@ -20,6 +20,12 @@
 /* "Delete" */
 "Delete" = "Elimina";
 
+/* Undone */
+"Undone\n%@" = "Annullato\n%@";
+
+/* Redone */
+"Redone\n%@" = "Ripristinato\n%@";
+
 /* Save as */
 "Save as:" = "Registra col nome:";
 
@@ -279,7 +285,7 @@
 /* Categories locales */
 
 /* Undo Change Category Name */
-"Change Category Name" = "Cambia nome tag";
+"Change Category Name" = "cambia nome tag";
 
 /* Select Tag */
 "Select Tag" = "Seleziona Tag";
@@ -307,20 +313,20 @@
 
 /* Add Category Undo */
 /*"Add Category" = "Aggiungi categoria";*/
-"Add Category" = "Crea tag";
+"Add Category" = "crea tag";
 
 /* Add Categories Undo */
 /*"Add Categories" = "Aggiungi categorie";*/
-"Add Categories" = "Crea tag";
+"Add Categories" = "crea tag";
 
 /* Set Tags Undo */
-"Set Tags" = "Imposta tag";
+"Set Tags" = "imposta tag";
 
 /* Delete Category Undo */
-"Delete Category" = "Elimina categoria";
+"Delete Category" = "elimina categoria";
 
 /* Delete Categories Undo */
-"Delete Categories" = "Elimina tag";
+"Delete Categories" = "elimina tag";
 
 /* Cannot Delete Default Category Message */
 "Cannot delete the default category “%@”.\r Do you want to delete the other selected categories?" = "Non è possibile eliminare il tag predefinito “%@”.\r Vuoi eliminare gli altri tag selezionati?";
@@ -344,7 +350,19 @@
 "Do you want to delete the %@ category?" = "Vuoi eliminare il tag %@?";
 
 /* Delete also all contained notes */
-"Delete also all contained notes" = "Elimina anche le note associate";
+"Delete also all contained notes" = "Elimina anche tutte le note associate a questo tag";
+
+/* Delete also the note associated with this tag */
+"Delete also the note associated with this tag" = "Elimina anche l'unica nota associata a questo tag";
+
+/* Delete also all the notes associated with this tag */
+"Delete also all the %lu notes associated with this tag" = "Elimina anche tutte le %lu note associate a questo tag";
+
+/* Delete also the note associated with these tags */
+"Delete also the note associated with these tags" = "Elimina anche l'unica nota associata a questi tag";
+
+/* Delete also all the notes associated with these tags */
+"Delete also all the %lu notes associated with these tags" = "Elimina anche tutte le %lu note associate a questi tag";
 
 /* Delete Selected Categories Menu */
 "Delete Selected Categories…" = "Elimina tag selezionati…";

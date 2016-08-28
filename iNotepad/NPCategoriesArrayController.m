@@ -975,10 +975,38 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         
 		// show a dialog to confirm deletion
         NSString *message = nil;
+        NSString *suppressionButtonTitle = nil;
+        NSUInteger taggedNotes = 0;
+        for (NPCategory *category in categories) {
+            // count the notes associated with the selected tags
+            taggedNotes += category.notes.count;
+        }
         if (categories.count > 1) {
+            // more than 1 category selected
             message = [NSString stringWithFormat:NSLocalizedString(@"Do you want to delete the %@ categories?",@"Delete Selected Categories Message"), [self categoryNames:categories]];
+            if (taggedNotes > 0) {
+                // some notes are associated
+                if (taggedNotes == 1) {
+                    // only 1 note
+                    suppressionButtonTitle = NSLocalizedString(@"Delete also the note associated with these tags", @"Delete also the note associated with these tags");
+                } else {
+                    // more than 1 note
+                    suppressionButtonTitle = [NSString stringWithFormat:NSLocalizedString(@"Delete also all the %lu notes associated with these tags", @"Delete also all the notes associated with these tags"), (unsigned long)taggedNotes];
+                }
+            }
         } else {
+            // only 1 category selected
             message = [NSString stringWithFormat:NSLocalizedString(@"Do you want to delete the %@ category?",@"Delete Selected Category Message"), [self categoryNames:categories]];
+            if (taggedNotes > 0) {
+                // some notes are associated
+                if (taggedNotes == 1) {
+                    // only 1 note
+                    suppressionButtonTitle = NSLocalizedString(@"Delete also the note associated with this tag", @"Delete also the note associated with this tag");
+                } else {
+                    // more than 1 note
+                    suppressionButtonTitle = [NSString stringWithFormat:NSLocalizedString(@"Delete also all the %lu notes associated with this tag", @"Delete also all the notes associated with this tag"), (unsigned long)taggedNotes];
+                }
+            }
         }
         
         [NSAlert showSheetModalForWindow:self.tableView.window
@@ -987,7 +1015,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
                               alertStyle:NSInformationalAlertStyle
                        cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
                        otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete")]
-                  suppressionButtonTitle:NSLocalizedString(@"Delete also all contained notes", @"Delete also all contained notes")
+                  suppressionButtonTitle:suppressionButtonTitle
                                onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
                                    // do it
                                    [self removeCategories:categories deletingLinkedNotes:suppress];
@@ -1520,7 +1548,6 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         
         if (sourceController == self) {
             // we're the drag source, cool for reordering and outlining
-            // currently not supported, bail out
             if ([self isBuiltInCategoryAtIndex:dropRow]) {
                 return NSDragOperationNone;
             }

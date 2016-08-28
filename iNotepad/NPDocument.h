@@ -40,7 +40,7 @@ extern NSString * const NPDocumentDeactivateNotification;
 /*!
  BOOL flag observed by providers to update interface when an undo is being performed on the core data store.
 */
-@property BOOL undoingNoteChanges;
+//@property BOOL undoingNoteChanges;
 
 // Security handling
 /*!
@@ -208,6 +208,8 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  Opens a separate Note window for each of Note object in the passed array.
  */
 - (void)openNoteWindowsForNotes:(NSArray *)notes;
+
+- (BOOL)hasWindowForNote:(NPNote *)note;
 
 /*!
  Closes all separate Note window currently opened for the document.

@@ -19,6 +19,8 @@
 #import "NPInfoPanelController.h"
 #import "NPSavePanelController.h"
 #import "NSFileManager+Additions.h"
+#import "OverlayViewController.h"
+#import "OverlayWindowController.h"
 
 @interface NPDocument ()
 
@@ -61,6 +63,11 @@
 - (void)contextDidSave:(NSNotification *)notification;
 
 /*!
+ Utility method to get the appropriate overlay messenger when an undo action is about to be performed.
+ */
+- (id<OverlayMessenger>)undoMessenger;
+
+/*!
  The method called by the undo manager notification system when an undo action is about to be performed.
  */
 - (void)undoManagerWillUndo:(NSNotification *)aNotification;
@@ -71,9 +78,14 @@
 - (void)undoManagerWillRedo:(NSNotification *)aNotification;
 
 /*!
- The method called by the undo manager notification system when an undo or redo action has been performed.
+ The method called by the undo manager notification system when an undo action has been performed.
  */
-- (void)undoManagerDidUndo:(NSNotification *)aNotification;
+//- (void)undoManagerDidUndo:(NSNotification *)aNotification;
+
+/*!
+ The method called by the undo manager notification system when an redo action has been performed.
+ */
+//- (void)undoManagerDidRedo:(NSNotification *)aNotification;
 
 // Security handling
 /*!
@@ -134,9 +146,21 @@
               forCategories:(NSArray *)categories;
 
 /*!
+ Private method to update the info to be displayed for the passed notes.
+ @param notes
+ The note objects about which we want to display info.
+ */
+- (void)updateInfoForNotes:(NSArray *)notes;
+
+/*!
  Private method to update our observation of the note being edited or viewed.
  */
 - (void)updateObservedNote:(NPNote *)observedNote;
+
+/*!
+ Private method to handle changes in the observed note styled text.
+ */
+- (void)observedNoteStylesChanged;
 
 /*!
  Private property holding a reference to the note being observed.
@@ -299,6 +323,12 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  */
 @property (readwrite, nonatomic) NSDictionary *noteInfo;
 
+/*!
+ Private property holding a reference to an overlay view controller used to display info about undo actions.
+ */
+@property (strong, readonly) OverlayWindowController *undoWindowMessenger;
+//@property (strong, readonly) OverlayViewController *undoViewMessenger;
+
 ///*! Bool keeping track of actual text editing, to be used by TextDidEndEditing to trigger data update
 // */
 //@property (readwrite, nonatomic) BOOL noteTextEdited;
@@ -333,6 +363,9 @@ const NSInteger BATCH_COUNT = 15;
 
 @implementation NPDocument
 
+//@synthesize undoViewMessenger = _undoViewMessenger;
+@synthesize undoWindowMessenger = _undoWindowMessenger;
+
 + (NSSet *)keyPathsForValuesAffectingIsCool
 {
     
@@ -364,7 +397,18 @@ const NSInteger BATCH_COUNT = 15;
                              object:nil];
         
         NSUndoManager *undoManager = self.managedObjectContext.undoManager;
+
+//        [defaultCenter addObserver:self
+//                           selector:@selector(undoManagerDidUndo:)
+//                               name:NSUndoManagerDidUndoChangeNotification
+//                             object:undoManager];
+//
+//        [defaultCenter addObserver:self
+//                          selector:@selector(undoManagerDidRedo:)
+//                              name:NSUndoManagerDidRedoChangeNotification
+//                            object:undoManager];
         
+
         [defaultCenter addObserver:self
                            selector:@selector(undoManagerWillUndo:)
                                name:NSUndoManagerWillUndoChangeNotification
@@ -375,15 +419,6 @@ const NSInteger BATCH_COUNT = 15;
                                name:NSUndoManagerWillRedoChangeNotification
                              object:undoManager];
         
-        [defaultCenter addObserver:self
-                           selector:@selector(undoManagerDidUndo:)
-                               name:NSUndoManagerDidUndoChangeNotification
-                             object:undoManager];
-        
-        [defaultCenter addObserver:self
-                           selector:@selector(undoManagerDidUndo:)
-                               name:NSUndoManagerDidRedoChangeNotification
-                             object:undoManager];
         
         // the preferences for type & encoding
         self.formatForExport = [[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey];
@@ -425,19 +460,19 @@ const NSInteger BATCH_COUNT = 15;
     
 }
 
-- (void)updateChangeCount:(NSDocumentChangeType)change
-{
-    
-    [super updateChangeCount:change];
-    
-}
-
-- (void)updateChangeCountWithToken:(id)changeCountToken forSaveOperation:(NSSaveOperationType)saveOperation
-{
-    
-    [super updateChangeCountWithToken:changeCountToken forSaveOperation:saveOperation];
-    
-}
+//- (void)updateChangeCount:(NSDocumentChangeType)change
+//{
+//    
+//    [super updateChangeCount:change];
+//    
+//}
+//
+//- (void)updateChangeCountWithToken:(id)changeCountToken forSaveOperation:(NSSaveOperationType)saveOperation
+//{
+//    
+//    [super updateChangeCountWithToken:changeCountToken forSaveOperation:saveOperation];
+//    
+//}
 
 - (void)observeValueForKeyPath:(NSString *)keyPath
                       ofObject:(id)object
@@ -448,10 +483,24 @@ const NSInteger BATCH_COUNT = 15;
     if (context == KVO_CONTEXT_OBSERVED_NOTE_CONTENTS_CHANGED) {
         // the contents of the note being observed have changed
         
-        if ([keyPath isEqualToString:@"noteStyles"] && self.undoingNoteChanges) {
-            // the attribute affected by changes is the note's text and has been modified by an undo action so we need to update the note text field's contents
-            [[self mainWindowController] refreshNoteText];
+        if ([keyPath isEqualToString:@"noteStyles"]) {
+            [self observedNoteStylesChanged];
         }
+        
+//        if ([keyPath isEqualToString:@"noteStyles"] && self.undoingNoteChanges) {
+//            // deal with eventual separate note window
+//            NPNoteWindowController *noteWindowController = [self noteWindowControllerForNote:self.observedNote];
+//            [noteWindowController.noteTextView saveSelection];
+//            noteWindowController.skipTextStorageUpdate = YES;
+//
+//            // the attribute affected by changes is the note's text and has been modified by an undo action so we need to update the note text field's contents
+//            [[self mainWindowController] refreshNoteText];
+//            
+//            // deal with eventual note window
+//           [noteWindowController.noteTextView loadSelection];
+////          noteWindowController.skipTextStorageUpdate = NO;
+//           
+//        }
         
         // update the note info dictionary
         [self updateNoteInfo];
@@ -485,6 +534,9 @@ const NSInteger BATCH_COUNT = 15;
 - (void)canCloseDocumentWithDelegate:(id)delegate shouldCloseSelector:(SEL)shouldCloseSelector contextInfo:(void *)contextInfo
 {
 
+    // tell it to the main window
+    [self.mainWindowController documentWillClose];
+    
     // time to save preferences
     [self cleanup];
     
@@ -715,42 +767,85 @@ const NSInteger BATCH_COUNT = 15;
     
 }
 
+// lazy overlay controller instantiation
+- (id<OverlayMessenger>)undoMessenger
+{
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+//        _undoViewMessenger = [[OverlayViewController alloc] init];
+        _undoWindowMessenger = [[OverlayWindowController alloc] init];
+    });
+    
+    // we use an overlay window when no note is selected to work around a bug in the note background showing black artifacts when using the overlay view. On the other hand overlay window has its own glitches so I prefer to use the view whenever possible.
+    return _undoWindowMessenger; //(self.selectedNote ? _undoViewMessenger : _undoWindowMessenger);
+    
+}
 
 - (void)undoManagerWillUndo:(NSNotification *)aNotification
 {
-    
-    // try to identify undo action target by name
+  
     NSUndoManager *undoManager = [aNotification object];
-    NSString *undoActionName = [undoManager undoActionName];
-    NSString *undoPrefix = NSLocalizedString(@"Changes in Note", @"Undo Changes in Note");
-    if (!NSEqualRanges([undoActionName rangeOfString:undoPrefix], NSNotFoundRange)) {
-        // set the core data undo signal flag
-        self.undoingNoteChanges = YES;
-    }
+    NSString *undoMessage = [NSString stringWithFormat:NSLocalizedString(@"Undone\n%@", @"Undone"), [undoManager undoActionName]];
+
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [self.undoMessenger showInWindow:[self mainWindow] withMessage:undoMessage];
+    });
+
+//    // try to identify undo action target by name
+//    NSUndoManager *undoManager = [aNotification object];
+//    NSString *undoActionName = [undoManager undoActionName];
+//    NSString *undoPrefix = NSLocalizedString(@"Changes in Note", @"Undo Changes in Note");
+//    if (!NSEqualRanges([undoActionName rangeOfString:undoPrefix], NSNotFoundRange)) {
+//        // set the core data undo signal flag
+//        self.undoingNoteChanges = YES;
+//    }
     
 }
 
 - (void)undoManagerWillRedo:(NSNotification *)aNotification
 {
     
-    // try to identify undo action target by name
     NSUndoManager *undoManager = [aNotification object];
-    NSString *undoActionName = [undoManager redoActionName];
-    NSString *undoPrefix = NSLocalizedString(@"Changes in Note", @"Undo Changes in Note");
-    if (!NSEqualRanges([undoActionName rangeOfString:undoPrefix], NSNotFoundRange)) {
-        // set the core data undo signal flag
-        self.undoingNoteChanges = YES;
-    }
+    NSString *undoMessage = [NSString stringWithFormat:NSLocalizedString(@"Redone\n%@", @"Redone"), [undoManager redoActionName]];
+
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [self.undoMessenger showInWindow:[self mainWindow] withMessage:undoMessage];
+    });
+
+//    // try to identify undo action target by name
+//    NSUndoManager *undoManager = [aNotification object];
+//    NSString *undoActionName = [undoManager redoActionName];
+//    NSString *undoPrefix = NSLocalizedString(@"Changes in Note", @"Undo Changes in Note");
+//    if (!NSEqualRanges([undoActionName rangeOfString:undoPrefix], NSNotFoundRange)) {
+//        // set the core data undo signal flag
+//        self.undoingNoteChanges = YES;
+//    }
     
 }
 
-- (void)undoManagerDidUndo:(NSNotification *)aNotification
-{
-    
-    // clear the core data undo signal flag
-    self.undoingNoteChanges = NO;
-    
-}
+//- (void)undoManagerDidUndo:(NSNotification *)aNotification
+//{
+//    
+//    NSUndoManager *undoManager = [aNotification object];
+//    NSString *undoMessage = [NSString stringWithFormat:NSLocalizedString(@"Undone\n%@", @"Undone"), [undoManager undoActionName]];
+//   
+//    [OverlayViewController showInWindow:[self mainWindow] withMessage:undoMessage];
+//    
+//    // clear the core data undo signal flag
+////    self.undoingNoteChanges = NO;
+//    
+//}
+//
+//- (void)undoManagerDidRedo:(NSNotification *)aNotification
+//{
+//    
+//    
+//    NSUndoManager *undoManager = [aNotification object];
+//    NSString *undoMessage = [NSString stringWithFormat:NSLocalizedString(@"Redone\n%@", @"Redone"), [undoManager redoActionName]];
+//    
+//    [OverlayViewController showInWindow:[self mainWindow] withMessage:undoMessage];
+//    
+//}
 
 - (void)cleanup;
 {
@@ -967,6 +1062,23 @@ const NSInteger BATCH_COUNT = 15;
                            options:0
                            context:KVO_CONTEXT_OBSERVED_NOTE_CONTENTS_CHANGED];
     
+}
+
+- (void)observedNoteStylesChanged
+{
+    
+//    if (self.undoingNoteChanges) {
+//        
+//        if ([self hasWindowForNote:self.observedNote]) {
+//            // note is open in a separate note window, let it handle the refresh
+//            return;
+//        }
+//        
+//        // the attribute affected by changes is the note's text and has been modified by an undo action so we need to update the note text field's contents
+//        [[self mainWindowController] refreshNoteText];
+//
+//    }
+
 }
 
 - (NSArray *)selectedNoteIDs
@@ -2281,6 +2393,13 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     
 }
 
+- (BOOL)hasWindowForNote:(NPNote *)note
+{
+    
+    return [self noteWindowControllerForNote:note] != nil;
+    
+}
+
 - (void)openNoteWindowsForNotes:(NSArray *)notes
 {
 	
@@ -2631,10 +2750,246 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     // make sure we're observing the correct note item (nil for multiple or no selection)
     [self updateObservedNote:noteItem];
     
-	if (![self noteInfoNeeded]) {
+	if ([self noteInfoNeeded]) {
 		// perform check at this designated method level so all callers can rely on it
-		return;
+		[self updateInfoForNotes:notes];
 	}
+    
+//    @try {
+//        
+//        if (selectionCount == 0) {
+//            // no selection makes up for an empty info
+//            NSFont *infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
+//            NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
+//            NSString *noteName = [NSString stringWithFormat:NSLocalizedString(@"no note selected", @"No Note Selected Message"), selectionCount];
+//            NSAttributedString *headInfo = [[NSAttributedString alloc] initWithString:noteName
+//                                                                           attributes:attributes];
+//            self.noteInfo = @{@"headInfo": headInfo};
+//            
+//        } else if (selectionCount > 1) {
+//            // more than 1 note selected, generic info needed
+//            NSFont *infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
+//            NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
+//            NSString *noteName = [NSString stringWithFormat:NSLocalizedString(@"%d notes selected", @"multiple notes selected"), selectionCount];
+//            NSAttributedString *headInfo = [[NSAttributedString alloc] initWithString:noteName
+//                                                                           attributes:attributes];
+//            
+//            self.noteInfo = @{@"noteIcon": [NSImage imageNamed:@"MultiNotes"],
+//                              @"headInfo" : headInfo};
+//            
+//        } else {
+//            // 1 note selected, full info needed
+//            
+//            // init a label string and a size to use for calculate tab indent
+//            NSString *label = nil;
+//            NSSize labelSize;
+//            CGFloat labelOffset = 0.0;
+//            
+//            NSFont *infoFont = [NSFont systemFontOfSize:[NSFont smallSystemFontSize]];
+//            NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
+//            
+//            // create the attributed string for description
+//            // set up a date formatter
+//            NSDateFormatter *dateFormatter = [[NSDateFormatter alloc] init];
+//            [dateFormatter setDateStyle:NSDateFormatterFullStyle];
+//            [dateFormatter setTimeStyle:NSDateFormatterNoStyle];
+//            [dateFormatter setDoesRelativeDateFormatting:YES];
+//            
+//            // create the info
+//            label = NSLocalizedString(@"Created:", @"Created Label");
+//            labelSize = [label sizeWithAttributes:attributes]; // calculate the width of the label
+//            labelOffset = labelSize.width; // store it into labelOffset, it will then be used as right tab stop
+//            NSMutableString *infoString = [NSMutableString stringWithFormat:@"\t%@", label];
+//            [infoString appendFormat:@"\t%@\n", [dateFormatter stringFromDate:noteItem.noteCreated]];
+//            
+//            label = NSLocalizedString(@"Modified:", @"Modified Label");
+//            labelSize = [label sizeWithAttributes:attributes];
+//            labelOffset = fmax(labelOffset, labelSize.width); // make sure we use the maximum label width for labelOffset
+//            [infoString appendFormat:@"\t%@", label];
+//            [infoString appendFormat:@"\t%@", [dateFormatter stringFromDate:noteItem.noteModified]];
+//            
+//            // init an empty statistics string
+//            NSMutableString *statisticsString = [NSMutableString string];
+//            
+//            // init insert indexes
+//            NSUInteger statisticsInsertIndex = 0;
+//            NSUInteger averagesInsertIndex = 0;
+//            
+//#ifdef REG_REQUIRED
+//            if (self.isCool) {
+//#endif
+//                
+//                // get the text storage
+//                NSTextStorage *noteTextStorage = [noteDataProvider.noteTextView textStorage];
+//                
+//                statisticsInsertIndex = statisticsString.length;
+//                
+//                // count characters
+//                label = NSLocalizedString(@"Characters:", @"Characters Label");
+//                labelSize = [label sizeWithAttributes:attributes];
+//                labelOffset = fmax(labelOffset, labelSize.width);
+//                [statisticsString appendFormat:@"\t%@", label];
+//                [statisticsString appendFormat:@"\t%ld\n", (unsigned long)noteTextStorage.length];
+//                
+//                // count words
+//                label = NSLocalizedString(@"Words:", @"Words Label");
+//                labelSize = [label sizeWithAttributes:attributes];
+//                labelOffset = fmax(labelOffset, labelSize.width);
+//                [statisticsString appendFormat:@"\t%@", label];
+//                [statisticsString appendFormat:@"\t%ld\n", (unsigned long)noteTextStorage.words.count];
+//                
+//                // count paragraphs
+//                NSArray *paragraphs = noteTextStorage.paragraphs;
+//                label = NSLocalizedString(@"Paragraphs:", @"Paragraphs Label");
+//                labelSize = [label sizeWithAttributes:attributes];
+//                labelOffset = fmax(labelOffset, labelSize.width);
+//                [statisticsString appendFormat:@"\t%@", label];
+//                [statisticsString appendFormat:@"\t%ld\n", (unsigned long)paragraphs.count];
+//                
+//                // average paragraphs
+//                averagesInsertIndex = statisticsString.length;
+//                NSNumberFormatter *formatter = [[NSNumberFormatter alloc] init];
+//                formatter.numberStyle = NSNumberFormatterDecimalStyle;
+//                formatter.minimumFractionDigits = 0;
+//                formatter.maximumFractionDigits = 2;
+//                // characters
+//                double average = [[paragraphs valueForKeyPath:@"@avg.length"] doubleValue];
+//                label = NSLocalizedString(@"Characters:", @"Characters Label");
+//                labelSize = [label sizeWithAttributes:attributes];
+//                labelOffset = fmax(labelOffset, labelSize.width);
+//                [statisticsString appendFormat:@"\t%@", label];
+//                [statisticsString appendFormat:@"\t%@\n", [formatter stringFromNumber:@(average)]];
+//                
+//                // words
+//                average = [[paragraphs valueForKeyPath:@"@avg.words.@count"] doubleValue];
+//                label = NSLocalizedString(@"Words:", @"Words Label");
+//                labelSize = [label sizeWithAttributes:attributes];
+//                labelOffset = fmax(labelOffset, labelSize.width);
+//                [statisticsString appendFormat:@"\t%@", label];
+//                [statisticsString appendFormat:@"\t%@\n", [formatter stringFromNumber:@(average)]];
+//                
+//#ifdef REG_REQUIRED
+//            }
+//#endif
+//            
+//            CGFloat firstTabLocation = labelOffset; // will be used for a right tab stop
+//            CGFloat secondTabLocation = firstTabLocation + [@" " sizeWithAttributes:attributes].width; // will be used for a left tab stop
+//            
+//            // init a paragraph object
+//            NSMutableParagraphStyle *infoParagraphStyle = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
+//            // insert appropriate tab stops
+//            NSArray *tabStops = @[[[NSTextTab alloc] initWithType:NSRightTabStopType
+//                                                         location:firstTabLocation],
+//                                  [[NSTextTab alloc] initWithType:NSLeftTabStopType
+//                                                         location:secondTabLocation]];
+//            [infoParagraphStyle setTabStops:tabStops];
+//            // start at 0 left
+//            [infoParagraphStyle setFirstLineHeadIndent:0.00];
+//            // make sure wrapping lines indent correctly
+//            [infoParagraphStyle setHeadIndent:secondTabLocation];
+//            
+//            // set attributes for the info text
+//            attributes = @{NSFontAttributeName: infoFont,
+//                           NSForegroundColorAttributeName : [NSColor whiteColor],
+//                           NSParagraphStyleAttributeName : infoParagraphStyle};
+//            
+//            // create the attributed string for the info
+//            NSMutableAttributedString *info = [[NSMutableAttributedString alloc] initWithString:infoString attributes:attributes];
+//            
+//            // create the attributed string for the statistics
+//            NSMutableAttributedString *statistics = [[NSMutableAttributedString alloc] initWithString:statisticsString attributes:attributes];
+//            
+//#ifdef REG_REQUIRED
+//            if (self.isCool) {
+//#endif
+//                
+//                // init a paragraph object
+//                NSMutableParagraphStyle *titleParagraphStyle = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
+//                titleParagraphStyle.alignment = NSTextAlignmentCenter;
+//                
+//                // set attributes for the info text
+//                attributes = @{NSFontAttributeName: infoFont,
+//                               NSForegroundColorAttributeName: [NSColor lightGrayColor],
+//                               NSParagraphStyleAttributeName: titleParagraphStyle,
+//                               NSBaselineOffsetAttributeName: @(5)};
+//                
+//                // create the attributed string for the info
+//                NSMutableAttributedString *statisticsTitle = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@\n",
+//                                                                                                                NSLocalizedString(@"Statistics", @"Statistics")]
+//                                                                                                    attributes:attributes];
+//                
+//                // insert a title for statistics
+//                [statistics insertAttributedString:statisticsTitle atIndex:statisticsInsertIndex];
+//                
+//                // create the attributed string for the info
+//                NSMutableAttributedString *infoTitle = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"\n%@\n",
+//                                                                                                          NSLocalizedString(@"Averages per Paragraph", @"Averages per Paragraph")]
+//                                                                                              attributes:attributes];
+//                
+//                // insert a title for averages
+//                [statistics insertAttributedString:infoTitle atIndex:averagesInsertIndex + statisticsTitle.length];
+//                
+//#ifdef REG_REQUIRED
+//            } else {
+//                
+//                // display dates info instead of statistics
+//                statistics = info;
+//                
+//            }
+//#endif
+//            
+//            // now create the info header
+//            
+//            // set up the font
+//            infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
+//            attributes = @{NSFontAttributeName: infoFont};
+//            
+//            // set up the note title
+//            NSString *noteName = noteItem.noteTitle;
+//            if (!noteName) {
+//                // if name not yet assigned use a placeholder
+//                noteName = NSLocalizedString(@"<New note>", @"New Note Placeholder");
+//            }
+//            
+//            // create the attributed string for info header
+//            NSMutableAttributedString *headInfo = [[NSMutableAttributedString alloc] initWithString:noteName
+//                                                                                         attributes:attributes];
+//            
+//            // get the linked Categories as a string
+//            NSString *categoriesString = [noteItem categoryNamesSeparatedBy:@"; "];
+//            if (categoriesString) {
+//                // got some linked categories, set a smaller font with a grey color
+//                infoFont = [NSFont systemFontOfSize:[NSFont smallSystemFontSize]];
+//                attributes = @{NSFontAttributeName: infoFont,
+//                               NSForegroundColorAttributeName: [NSColor lightGrayColor]};
+//                // add this info to the header
+//                [headInfo appendAttributedString:[[NSAttributedString alloc]
+//                                                  initWithString:[NSString stringWithFormat:@"\n%@", categoriesString]
+//                                                  attributes:attributes]];
+//            }
+//            
+//            dispatch_async(dispatch_get_main_queue(), ^{
+//                // set up the note info dictionary, will be used by bindings in the Info pane
+//                self.noteInfo = @{@"noteIcon": [NSImage imageNamed:@"Note"],
+//                                  @"headInfo": headInfo,
+//                                  @"statistics": statistics,
+//                                  @"info": info};
+//            });
+//            
+//        }
+//
+//    } @catch (NSException *exception) {
+//        
+//        return;
+//        
+//    }
+    
+}
+
+- (void)updateInfoForNotes:(NSArray *)notes
+{
+    
+    NSUInteger selectionCount = notes.count;
     
     @try {
         
@@ -2660,6 +3015,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
             
         } else {
             // 1 note selected, full info needed
+            NPNote *noteItem = notes.firstObject;
             
             // init a label string and a size to use for calculate tab indent
             NSString *label = nil;
@@ -2701,7 +3057,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 #endif
                 
                 // get the text storage
-                NSTextStorage *noteTextStorage = [noteDataProvider.noteTextView textStorage];
+                NSTextStorage *noteTextStorage = noteItem.textStorage;
                 
                 statisticsInsertIndex = statisticsString.length;
                 
@@ -2858,13 +3214,13 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
             });
             
         }
-
+        
     } @catch (NSException *exception) {
         
         return;
         
     }
-    
+
 }
 
 - (BOOL)isSearchScopeBarVisible

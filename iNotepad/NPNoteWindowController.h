@@ -70,6 +70,8 @@
  */
 @property BOOL noteDirty;
 
+@property BOOL skipTextStorageUpdate;
+
 // Actions
 /*!
  Action method to delete the Note object the window refers to.

@@ -91,7 +91,16 @@ NSString * const kLastUpdatesCheck = @"LastUpdatesCheck";
 
 #elif defined XSTORE_LITE
 
+#ifdef XSTORE_INAPP
+
+NSString * const iNotepadActivation = @"iNotepadProFeatures";
+
+#else
+
 NSString * const iNotepadActivation = @"iNotepadLiteToPro";
+
+#endif
+
 NSString * const kAppStoreStatusChangeNotification = @"AppStoreStatusChangeNotification";
 
 #endif // !XSTORE

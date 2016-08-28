@@ -8,6 +8,7 @@
 
 #import "NPPageController.h"
 #import "NPNote+Additions.h"
+#import "NPUnderpageView.h"
 
 @interface NPPageController ()
 
@@ -89,7 +90,7 @@
 												   action:@selector(navigate:)
 											keyEquivalent:@""];
 	[item setTag:-2];
-	[item setTarget:self];
+//	[item setTarget:self];
 
     // attach to it the backward submenu
 	[item setSubmenu:backwardMenu];
@@ -102,7 +103,7 @@
 									   action:@selector(navigate:)
 								keyEquivalent:@""];
 	[item setTag:-1];
-	[item setTarget:self];
+//	[item setTarget:self];
 
     // attach to it the forward submenu
     [item setSubmenu:forwardMenu];
@@ -136,6 +137,14 @@
         self.arrangedObjects = @[];
     }
 	
+}
+
+- (void)setUnderpageVibrancyState:(NSVisualEffectState)state
+{
+    
+    NPUnderpageView *underpageView = (NPUnderpageView *)self.view;
+    underpageView.vibrancyState = state;
+    
 }
 
 #pragma mark interface handlers
@@ -175,6 +184,8 @@
         } else {
             // no action tag
             item.tag = -3;
+            // note not available, mark it as deleted
+            itemTitle = [itemTitle stringByAppendingString:NSLocalizedString(@" (deleted)", @"Deleted Note Token")];
         }
         
         // set the title for the menu item
@@ -182,8 +193,8 @@
         
         // set the checkmark
 		[item setState:(index == self.selectedIndex ? NSOnState : NSOffState)];
-        // set the target to self
-		[item setTarget:self];
+//        // set the target to self
+//		[item setTarget:self];
         // set the navigation action
         [item setAction:@selector(navigate:)];
         
@@ -192,8 +203,8 @@
 		[item setTitle:NSLocalizedString(@"Clear History", @"Clear History Item")];
         // clear the checkmark
 		[item setState:NSOffState];
-        // set the target to self
-		[item setTarget:self];
+//        // set the target to self
+//		[item setTarget:self];
         // set the clear history action
 		[item setAction:@selector(clearHistory:)];
         // enable it if we have objects to clear
@@ -240,8 +251,8 @@
         
         // set the checkmark
 		[item setState:(index == self.selectedIndex ? NSOnState : NSOffState)];
-        // set the target to self
-		[item setTarget:self];
+//        // set the target to self
+//		[item setTarget:self];
         // set the navigation action
         [item setAction:@selector(navigate:)];
         
@@ -263,8 +274,8 @@
     [item setTitle:NSLocalizedString(@"Clear History", @"Clear History Item")];
     // clear the checkmark
     [item setState:NSOffState];
-    // set the target to self
-    [item setTarget:self];
+//    // set the target to self
+//    [item setTarget:self];
     // set the clear history action
     [item setAction:@selector(clearHistory:)];
     // enable it if we have objects to clear
@@ -401,7 +412,7 @@ shouldCancel:(BOOL)shouldCancel
 	
     // init an integer to keep track of proper index in our arranged objects
 	NSInteger historyIndex = 0;
-    
+
 	// HandleHistory menu
 	if ([[menu title] isEqualToString:NSLocalizedString(@"History", @"History Title")]) {
 		if (index == [self.arrangedObjects count]) {
@@ -422,12 +433,12 @@ shouldCancel:(BOOL)shouldCancel
 	}
 	
 	// Handle Back and Forward menus
-	if ([[menu title] isEqualToString:NSLocalizedString(@"Back", @"Back Title")]) {
+	else if ([[menu title] isEqualToString:NSLocalizedString(@"Back", @"Back Title")]) {
         // back menu index plus 1 must be subtracted from the selected index
 		historyIndex = self.selectedIndex - (index + 1);
 	}
 	
-	if ([[menu title] isEqualToString:NSLocalizedString(@"Forward", @"Forward Title")]) {
+	else if ([[menu title] isEqualToString:NSLocalizedString(@"Forward", @"Forward Title")]) {
 		// forward menu index plus 1 must be added to the selected index
         historyIndex = self.selectedIndex + (index + 1);
 	}

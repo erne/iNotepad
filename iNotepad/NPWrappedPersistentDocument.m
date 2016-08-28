@@ -295,7 +295,7 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
     if ([[NSFileManager defaultManager] fileExistsAtPath:inAbsoluteURL.path]) {
         if (![[NSFileManager defaultManager] removeItemAtURL:inAbsoluteURL error:outError]) {
             NSLog(@"unable to remove wrapper for %@. error: %@", inAbsoluteURL.path, [*outError localizedDescription]);
-            return NO;
+            return nil;
         }
     }
     
@@ -305,7 +305,7 @@ Overridden NSDocument/NSPersistentDocument method to open existing documents.
              originalContentsURL:nil
                            error:outError]) {
         NSLog(@"unable to write %@. error: %@", filePath, [*outError localizedDescription]);
-        return NO;
+        return nil;
     }
     
     // Now, the Core Data store...

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="10117" systemVersion="15F34" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="10117"/>
+    </dependencies>
+    <objects>
+        <customObject id="-2" userLabel="File's Owner" customClass="OverlayViewController">
+            <connections>
+                <outlet property="messageLabel" destination="ad9-1B-WYF" id="JMW-1g-3VS"/>
+                <outlet property="view" destination="Hz6-mo-xeY" id="0bl-1N-x8E"/>
+            </connections>
+        </customObject>
+        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
+        <customObject id="-3" userLabel="Application" customClass="NSObject"/>
+        <customView wantsLayer="YES" id="Hz6-mo-xeY">
+            <rect key="frame" x="0.0" y="0.0" width="350" height="230"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+            <subviews>
+                <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ad9-1B-WYF">
+                    <rect key="frame" x="18" y="101" width="314" height="29"/>
+                    <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="center" title="Multiline Label" id="fqv-6A-OHN">
+                        <font key="font" metaFont="systemBold" size="24"/>
+                        <color key="textColor" white="0.25" alpha="1" colorSpace="custom" customColorSpace="calibratedWhite"/>
+                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+            </subviews>
+            <constraints>
+                <constraint firstItem="ad9-1B-WYF" firstAttribute="leading" secondItem="Hz6-mo-xeY" secondAttribute="leading" constant="20" symbolic="YES" id="JX0-7p-XNY"/>
+                <constraint firstItem="ad9-1B-WYF" firstAttribute="centerY" secondItem="Hz6-mo-xeY" secondAttribute="centerY" id="RpN-LR-VL1"/>
+                <constraint firstItem="ad9-1B-WYF" firstAttribute="centerX" secondItem="Hz6-mo-xeY" secondAttribute="centerX" id="TOU-QX-hgJ"/>
+                <constraint firstAttribute="trailing" secondItem="ad9-1B-WYF" secondAttribute="trailing" constant="20" symbolic="YES" id="WLG-Yo-sS3"/>
+            </constraints>
+            <point key="canvasLocation" x="383" y="295"/>
+        </customView>
+    </objects>
+</document>

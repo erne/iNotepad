@@ -10,7 +10,6 @@
 #import "NSAttributedString+Additions.h"
 
 @interface NPNote (Private)
-
 - (NSString *)noteName:(NSString *)inTitle maxLength:(NSInteger)inMax;
 - (NSAttributedString *)textStyle;
 
@@ -21,6 +20,7 @@ NSString *emptyNoteName = nil;
 // other possible options
 //const NSString *kEMPTY_NOTE_NAME = @"";
 //NSLocalizedString(@"New note", @"New note");
+
 
 @implementation NPNote (Additions)
 
@@ -315,11 +315,13 @@ NSString *emptyNoteName = nil;
 - (void)setAttributedString:(NSAttributedString *)attributedString
 {
     
-    // handle the undo
-    [self.managedObjectContext.undoManager beginUndoGrouping];
-    [self.managedObjectContext.undoManager setActionName:[NSString stringWithFormat:@"%@  “%@”",
-                                                          NSLocalizedString(@"Changes in Note", @"Undo Changes in Note"),
-                                                          (self.noteTitle ? self.noteTitle : NSLocalizedString(@"Empty Note Title", @"Empty Note Title"))]];
+//    // handle the undo
+//    NSUndoManager *undoManager = self.managedObjectContext.undoManager;
+//
+//    [self.managedObjectContext.undoManager beginUndoGrouping];
+//    [self.managedObjectContext.undoManager setActionName:[NSString stringWithFormat:@"%@ “%@”",
+//                                                          NSLocalizedString(@"Changes in Note", @"Undo Changes in Note"),
+//                                                          (self.noteTitle ? self.noteTitle : NSLocalizedString(@"Empty Note Title", @"Empty Note Title"))]];
 
 	// get the styled RTF data
 	NSData *rtfData = [attributedString RTFData];
@@ -337,7 +339,10 @@ NSString *emptyNoteName = nil;
     // make it observable
     [self didChangeValueForKey:@"attributedString"];
     
-    [self.managedObjectContext.undoManager endUndoGrouping];
+//    [self.managedObjectContext.undoManager endUndoGrouping];
+
+//    [self.managedObjectContext processPendingChanges];
+//    [undoManager enableUndoRegistration];
 
 }
 
@@ -419,6 +424,18 @@ NSString *emptyNoteName = nil;
     [self.managedObjectContext processPendingChanges];
     [self.managedObjectContext.undoManager disableUndoRegistration];
     [self setAttributedString:[[self class] emptyStyle]];
+    [self.managedObjectContext processPendingChanges];
+    [self.managedObjectContext.undoManager enableUndoRegistration];
+    
+}
+
+// Utility method to refresh the text storage
+- (void)refreshTextStorage
+{
+    
+    [self.managedObjectContext processPendingChanges];
+    [self.managedObjectContext.undoManager disableUndoRegistration];
+    [self.textStorage setAttributedString:self.attributedString];
     [self.managedObjectContext processPendingChanges];
     [self.managedObjectContext.undoManager enableUndoRegistration];
     

@@ -11,4 +11,6 @@
  */
 @interface NPUnderpageView : NSView
 
+@property (readwrite, nonatomic) NSVisualEffectState vibrancyState;
+
 @end

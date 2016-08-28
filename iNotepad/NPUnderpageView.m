@@ -49,4 +49,25 @@
     
 }
 
+- (void)setVibrancyState:(NSVisualEffectState)vibrancyState
+{
+    if (self.useVibrancy) {
+        NSVisualEffectView *effectView = (NSVisualEffectView *)self.subviews[0];
+        if (effectView.state != vibrancyState) {
+            effectView.state = vibrancyState;
+        }
+    }
+}
+
+- (NSVisualEffectState)vibrancyState
+{
+    if (self.useVibrancy) {
+        NSVisualEffectView *effectView = (NSVisualEffectView *)self.subviews[0];
+        return effectView.state;
+    }
+    
+    return NSVisualEffectStateInactive;
+    
+}
+
 @end

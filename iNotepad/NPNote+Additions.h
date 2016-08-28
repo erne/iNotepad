@@ -94,6 +94,11 @@
 - (void)setDefaultStyle;
 
 /*!
+Utility method to refresh the text storage
+ */
+- (void)refreshTextStorage;
+
+/*!
  Utility method to get the title derived from text.
  */
 - (NSString *)titleForEmptyName;

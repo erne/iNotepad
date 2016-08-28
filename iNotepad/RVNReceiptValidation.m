@@ -40,11 +40,15 @@
 #import "NPGlobalConstants.h"
 
 #ifdef XSTORE_LITE
-static NSString *kRVNBundleID = @"com.apimac.iNotepadLiteMac";
+    #ifndef XSTORE_INAPP
+    static NSString *kRVNBundleID = @"com.apimac.iNotepadLiteMac";
+    #else
+    static NSString *kRVNBundleID = @"com.apimac.iNotepadMac";
+    #endif
 #else
 static NSString *kRVNBundleID = @"com.apimac.iNotepadMac";
 #endif
-static NSString *kRVNBundleVersion = @"1.4";
+static NSString *kRVNBundleVersion = @"2.8";
 
 
 typedef struct {
@@ -85,6 +89,8 @@ enum {
     kRVNReceiptAttributeTypeSHA1Hash                = 5,
     kRVNReceiptAttributeTypeInAppPurchaseReceipt    = 17,
     
+    kRVNReceiptAttributeTypeOriginalApplicationVersion = 19,
+    
     kRVNReceiptAttributeTypeInAppQuantity               = 1701,
     kRVNReceiptAttributeTypeInAppProductID              = 1702,
     kRVNReceiptAttributeTypeInAppTransactionID          = 1703,
@@ -101,6 +107,8 @@ NSString * const kRVNReceiptInfoKeyApplicationVersionData       = @"Application 
 NSString * const kRVNReceiptInfoKeyOpaqueValue                  = @"Opaque Value";
 NSString * const kRVNReceiptInfoKeySHA1Hash                     = @"SHA-1 Hash";
 NSString * const kRVNReceiptInfoKeyInAppPurchaseReceipt         = @"In App Purchase Receipt";
+
+NSString * const kRVNReceiptInfoKeyOriginalApplicationVersion   = @"Original Application Version";
 
 //static NSString *kRVNReceiptInfoKeyInAppProductID               = @"In App Product ID";
 NSString * const kRVNReceiptInfoKeyInAppProductID               = @"In App Product ID";
@@ -324,6 +332,10 @@ inline static NSDictionary *RVNGetReceiptPayload(NSData *payloadData)
                     break;
                 case kRVNReceiptAttributeTypeInAppOriginalTransactionID:
                     [ret setValue:RVNDecodeUTF8StringFromASN1Data(asn1Decoder, anAttr->value) forKey:kRVNReceiptInfoKeyInAppOriginalTransactionID];
+                    break;
+                    
+                case kRVNReceiptAttributeTypeOriginalApplicationVersion:
+                    [ret setValue:RVNDecodeUTF8StringFromASN1Data(asn1Decoder, anAttr->value) forKey:kRVNReceiptInfoKeyOriginalApplicationVersion];
                     break;
                     
                 // Purchase Date (As IA5 String (almost identical to the ASCII String))

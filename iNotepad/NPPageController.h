@@ -32,7 +32,7 @@
 /*!
  An object conforming to the NPPageControllerDelegate protocol.
  */
-@property (assign) id<NPPageControllerDelegate> delegate;
+@property (weak) id<NPPageControllerDelegate> delegate;
 
 // public methods
 /*!
@@ -70,6 +70,8 @@
  Builds an appropriate history menu using the passed menu item as root.
  */
 - (void)buildMenu:(NSMenu *)menu;
+
+- (void)setUnderpageVibrancyState:(NSVisualEffectState)state;
 
 /*!
  *The navigation action will rely on proper tag of the sender.

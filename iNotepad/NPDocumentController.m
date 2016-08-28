@@ -15,6 +15,8 @@
 #import "NPMessageWindowController.h"
 #import "NPDocument.h"
 
+//#import "RVNReceiptValidation.h"
+
 //#import "NPSharewareReminderWindowController.h"
 #ifndef XSTORE_FULL
 
@@ -633,6 +635,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     NSMenuItem *registerMenu = [theMenu itemWithTag:3];
 #ifdef XSTORE_LITE
     registerMenu.title = NSLocalizedString(@"Store…", @"Store…");
+#ifndef XSTORE_INAPP
     NSString *iNotepad = @"iNotepad";
     NSString *appName = [[NSBundle mainBundle] localizedInfoDictionary][@"CFBundleDisplayName"];
     for (NSMenuItem *item in [theMenu itemArray]) {
@@ -640,6 +643,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
             item.title = [item.title stringByReplacingOccurrencesOfString:iNotepad withString:appName];
         }
     }
+#endif
 #else
     [theMenu removeItem:registerMenu];
 #endif // XSTORE_LITE
@@ -653,6 +657,14 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
     // make sure app starts cool (as safety net)
     self.isCool = YES;
+    
+//    NSDictionary *receiptInfo = RVNReceiptInfo();
+//    NSString *originalApplicationVersion = receiptInfo[kRVNReceiptInfoKeyOriginalApplicationVersion];
+//    if ([originalApplicationVersion compare:@"2.0" options:NSNumericSearch] == NSOrderedAscending) {
+//        
+//        BOOL cool = YES;
+//        
+//    }
     
 #ifdef REG_REQUIRED
     
@@ -766,16 +778,16 @@ NSString * const kApplicationFolderName = @"iNotepad";
     if (!self.isCool) {
         
         // the app is not registered so show a reminder window
-        if (timesLaunched > 0) {
-            // show teaser from second launch on
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.25 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                // wait a cycle so the modal is guaranteed on top
-                NPTeaser *teaser = [[NPTeaser alloc] init];
-                [teaser showWindow:self];
-                //        NPSharewareReminderWindowController *reminderController = [[NPSharewareReminderWindowController alloc] init];
-                //        [reminderController showWindow:self];
-            });
-        }
+        //        if (timesLaunched > 0) { //from second launch on
+        // show teaser right away
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.25 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            // wait a cycle so the modal is guaranteed on top
+            NPTeaser *teaser = [[NPTeaser alloc] init];
+            [teaser showWindow:self];
+            //        NPSharewareReminderWindowController *reminderController = [[NPSharewareReminderWindowController alloc] init];
+            //        [reminderController showWindow:self];
+        });
+//        }
 
     }
     
@@ -808,7 +820,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
 		[self showWelcome:self];
 	}
 	
-	return YES;
+	return NO;
 	
 }
 

@@ -979,6 +979,11 @@ const NSInteger kBatchCount = 15;
     }
     [self.managedObjectContext.undoManager setActionName:actionName];
     
+    // inform the delegate
+    if ([self.delegate respondsToSelector:@selector(willRemoveNotes:)]) {
+        [self.delegate willRemoveNotes:notes];
+    }
+    
     // just tell super
     [self removeObjects:notes];
 

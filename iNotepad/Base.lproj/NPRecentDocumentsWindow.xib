@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="9532" systemVersion="15D21" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="10117" systemVersion="15E65" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="9532"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="10117"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NPRecentDocumentsWindowController">
@@ -39,8 +39,8 @@
                                     <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
-                            <textField verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="enA-VP-oAD">
-                                <rect key="frame" x="389" y="8" width="113" height="17"/>
+                            <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="enA-VP-oAD">
+                                <rect key="frame" x="391" y="8" width="111" height="17"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="17" id="i1R-Ch-N11"/>
                                 </constraints>
@@ -61,8 +61,8 @@
                                     </binding>
                                 </connections>
                             </textField>
-                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="JEI-RW-Sjj">
-                                <rect key="frame" x="306" y="8" width="85" height="17"/>
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="JEI-RW-Sjj">
+                                <rect key="frame" x="310" y="8" width="83" height="17"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="17" id="hct-I6-CEH"/>
                                 </constraints>
@@ -94,11 +94,11 @@
                     <scrollView borderType="none" horizontalLineScroll="44" horizontalPageScroll="10" verticalLineScroll="44" verticalPageScroll="10" hasHorizontalScroller="NO" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="aBc-gt-46v">
                         <rect key="frame" x="-1" y="32" width="522" height="402"/>
                         <clipView key="contentView" drawsBackground="NO" copiesOnScroll="NO" id="cCR-P6-QHM">
-                            <rect key="frame" x="0.0" y="0.0" width="307" height="388"/>
+                            <rect key="frame" x="0.0" y="0.0" width="522" height="402"/>
                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                             <subviews>
                                 <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" selectionHighlightStyle="sourceList" columnReordering="NO" columnResizing="NO" autosaveColumns="NO" rowHeight="42" rowSizeStyle="automatic" viewBased="YES" id="UCh-aJ-pfd">
-                                    <rect key="frame" x="0.0" y="0.0" width="522" height="0.0"/>
+                                    <rect key="frame" x="0.0" y="0.0" width="522" height="402"/>
                                     <autoresizingMask key="autoresizingMask"/>
                                     <size key="intercellSpacing" width="3" height="2"/>
                                     <color key="backgroundColor" name="_sourceListBackgroundColor" catalog="System" colorSpace="catalog"/>
@@ -118,7 +118,7 @@
                                             <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                             <prototypeCellViews>
                                                 <tableCellView id="SJs-xh-vQI" customClass="NPSubtitledTableCellView">
-                                                    <rect key="frame" x="1" y="1" width="518" height="42"/>
+                                                    <rect key="frame" x="1" y="1" width="519" height="42"/>
                                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                     <subviews>
                                                         <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="bVW-Js-UPd">
@@ -189,6 +189,7 @@
                                                     <constraints>
                                                         <constraint firstItem="CcM-Kl-zx7" firstAttribute="top" secondItem="hgn-rY-NjE" secondAttribute="bottom" constant="5" id="0LS-eL-1Sg"/>
                                                         <constraint firstItem="mx9-dc-vyw" firstAttribute="top" secondItem="SJs-xh-vQI" secondAttribute="top" constant="2" id="65j-f8-iUd"/>
+                                                        <constraint firstItem="mx9-dc-vyw" firstAttribute="leading" secondItem="J8E-pA-Gh7" secondAttribute="leading" id="CFf-06-TU4"/>
                                                         <constraint firstItem="mx9-dc-vyw" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="hgn-rY-NjE" secondAttribute="trailing" constant="8" id="S12-Iq-LUX"/>
                                                         <constraint firstItem="J8E-pA-Gh7" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="CcM-Kl-zx7" secondAttribute="trailing" constant="9" id="WC2-xb-bje"/>
                                                         <constraint firstItem="hgn-rY-NjE" firstAttribute="top" secondItem="SJs-xh-vQI" secondAttribute="top" constant="3" id="Z0v-NM-ezE"/>
@@ -233,12 +234,12 @@
                             <autoresizingMask key="autoresizingMask"/>
                         </scroller>
                         <scroller key="verticalScroller" verticalHuggingPriority="750" horizontal="NO" id="s8e-5E-WjD">
-                            <rect key="frame" x="291" y="0.0" width="16" height="388"/>
+                            <rect key="frame" x="506" y="0.0" width="16" height="402"/>
                             <autoresizingMask key="autoresizingMask"/>
                         </scroller>
                     </scrollView>
-                    <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="hKc-6S-D4U">
-                        <rect key="frame" x="432" y="-2" width="74" height="32"/>
+                    <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="hKc-6S-D4U">
+                        <rect key="frame" x="433" y="-2" width="73" height="32"/>
                         <buttonCell key="cell" type="push" title="Open" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="Z61-lr-5f4">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                             <font key="font" metaFont="system"/>
@@ -255,8 +256,8 @@ DQ
                             </binding>
                         </connections>
                     </button>
-                    <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="fRO-ys-Ysy">
-                        <rect key="frame" x="149" y="-2" width="126" height="32"/>
+                    <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="fRO-ys-Ysy">
+                        <rect key="frame" x="147" y="-2" width="121" height="32"/>
                         <buttonCell key="cell" type="push" title="Open Other…" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="frF-MA-Hf6">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                             <font key="font" metaFont="system"/>
@@ -270,8 +271,8 @@ DQ
                             </binding>
                         </connections>
                     </button>
-                    <button verticalHuggingPriority="750" misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="RDl-wA-U55">
-                        <rect key="frame" x="14" y="-2" width="135" height="32"/>
+                    <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="RDl-wA-U55">
+                        <rect key="frame" x="14" y="-2" width="133" height="32"/>
                         <buttonCell key="cell" type="push" title="New Document" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="jIF-B8-Zba">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                             <font key="font" metaFont="system"/>
@@ -280,19 +281,40 @@ DQ
                             <action selector="newDocument:" target="-1" id="M9W-9A-QUw"/>
                         </connections>
                     </button>
+                    <textField verticalHuggingPriority="1000" horizontalCompressionResistancePriority="250" verticalCompressionResistancePriority="1000" preferredMaxLayoutWidth="400" translatesAutoresizingMaskIntoConstraints="NO" id="Cpv-cm-zve">
+                        <rect key="frame" x="67" y="177" width="386" height="114"/>
+                        <textFieldCell key="cell" sendsActionOnEndEditing="YES" alignment="center" id="s9Y-UM-bn1">
+                            <font key="font" metaFont="systemBold" size="16"/>
+                            <string key="title">Welcome!
+
+No recent documents.
+Use the "New Document" button to create a new document or the "Open" button to open a previously created one.</string>
+                            <color key="textColor" red="0.47058823529999999" green="0.47058823529999999" blue="0.47058823529999999" alpha="1" colorSpace="calibratedRGB"/>
+                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                        </textFieldCell>
+                        <connections>
+                            <binding destination="JgN-Z7-fsg" name="hidden" keyPath="arrangedObjects.@count" id="X1f-rf-z4r"/>
+                        </connections>
+                    </textField>
                 </subviews>
                 <constraints>
                     <constraint firstItem="aBc-gt-46v" firstAttribute="top" secondItem="KQD-D1-FB6" secondAttribute="bottom" id="0g8-p3-q7A"/>
                     <constraint firstItem="KQD-D1-FB6" firstAttribute="leading" secondItem="se5-gp-TjO" secondAttribute="leading" id="18h-5M-SUl"/>
+                    <constraint firstItem="Cpv-cm-zve" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="se5-gp-TjO" secondAttribute="leading" priority="750" id="45A-cW-8wH"/>
                     <constraint firstItem="fRO-ys-Ysy" firstAttribute="leading" secondItem="RDl-wA-U55" secondAttribute="trailing" constant="12" symbolic="YES" id="5RD-8G-GUU"/>
+                    <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="Cpv-cm-zve" secondAttribute="bottom" priority="750" id="DoL-Q5-F9e"/>
                     <constraint firstItem="RDl-wA-U55" firstAttribute="baseline" secondItem="fRO-ys-Ysy" secondAttribute="baseline" id="FaI-A0-ZIm"/>
                     <constraint firstAttribute="trailing" secondItem="hKc-6S-D4U" secondAttribute="trailing" constant="20" symbolic="YES" id="KGl-Hh-Pdx"/>
                     <constraint firstAttribute="bottom" secondItem="aBc-gt-46v" secondAttribute="bottom" constant="32" id="KTh-GD-c8i"/>
                     <constraint firstItem="KQD-D1-FB6" firstAttribute="top" secondItem="se5-gp-TjO" secondAttribute="top" id="Klw-BG-slc"/>
                     <constraint firstAttribute="trailing" secondItem="aBc-gt-46v" secondAttribute="trailing" constant="-1" id="Qpk-m5-JOr"/>
                     <constraint firstItem="aBc-gt-46v" firstAttribute="top" secondItem="KQD-D1-FB6" secondAttribute="bottom" id="QtC-2u-LWH"/>
+                    <constraint firstItem="Cpv-cm-zve" firstAttribute="top" relation="greaterThanOrEqual" secondItem="KQD-D1-FB6" secondAttribute="bottom" priority="750" id="b2g-CN-7Vf"/>
                     <constraint firstItem="RDl-wA-U55" firstAttribute="leading" secondItem="se5-gp-TjO" secondAttribute="leading" constant="20" symbolic="YES" id="byP-5d-Kdx"/>
                     <constraint firstItem="aBc-gt-46v" firstAttribute="leading" secondItem="se5-gp-TjO" secondAttribute="leading" constant="-1" id="iuX-wl-cVO"/>
+                    <constraint firstItem="Cpv-cm-zve" firstAttribute="centerX" secondItem="se5-gp-TjO" secondAttribute="centerX" id="mj0-HN-4Pm"/>
+                    <constraint firstItem="Cpv-cm-zve" firstAttribute="centerY" secondItem="se5-gp-TjO" secondAttribute="centerY" id="r4k-41-dnT"/>
+                    <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="Cpv-cm-zve" secondAttribute="trailing" priority="750" id="rte-vH-0jw"/>
                     <constraint firstAttribute="trailing" secondItem="KQD-D1-FB6" secondAttribute="trailing" id="sYa-rC-SJP"/>
                     <constraint firstItem="RDl-wA-U55" firstAttribute="baseline" secondItem="hKc-6S-D4U" secondAttribute="baseline" id="szb-go-KCh"/>
                     <constraint firstAttribute="bottom" secondItem="RDl-wA-U55" secondAttribute="bottom" constant="5" id="vvL-Cc-y7I"/>

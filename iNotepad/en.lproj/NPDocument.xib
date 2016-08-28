@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="10116" systemVersion="15E65" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="10117" systemVersion="15F34" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
         <development version="6300" identifier="xcode"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="10116"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="10117"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NPMainWindowController">
@@ -248,7 +248,7 @@
             <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <rect key="contentRect" x="539" y="365" width="1381" height="800"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1177"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1417"/>
             <value key="minSize" type="size" width="500" height="300"/>
             <view key="contentView" id="101119">
                 <rect key="frame" x="0.0" y="0.0" width="1381" height="800"/>
@@ -1128,13 +1128,13 @@
                             </connections>
                         </button>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="78AD9483-56D7-492F-BB63-0BDDD66E8FEA" explicitItemIdentifier="com.apimac.inotepad.newnotetool" label="New Note" paletteLabel="New Note" toolTip="Create a new note" image="NSAddTemplate" id="104067" customClass="NPControlToolBarItem">
+                    <toolbarItem implicitItemIdentifier="78AD9483-56D7-492F-BB63-0BDDD66E8FEA" explicitItemIdentifier="com.apimac.inotepad.newnotetool" label="New Note" paletteLabel="New Note" toolTip="Create a new note" image="TB_Compose_Template" id="104067" customClass="NPControlToolBarItem">
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="25"/>
                         <button key="view" verticalHuggingPriority="750" id="104068">
                             <rect key="frame" x="9" y="14" width="42" height="25"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                            <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="NSAddTemplate" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="104069">
+                            <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="TB_Compose_Template" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="104069">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
                             </buttonCell>
@@ -1144,13 +1144,13 @@
                             <binding destination="100387" name="enabled" keyPath="canAdd" id="104074"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="2B847F71-0EB6-4ACF-8353-AF08E6936E15" explicitItemIdentifier="com.apimac.inotepad.deletetool" label="Delete Note" paletteLabel="Delete Note" toolTip="Delete Selected Notes" image="NSRemoveTemplate" id="104037" customClass="NPControlToolBarItem">
+                    <toolbarItem implicitItemIdentifier="2B847F71-0EB6-4ACF-8353-AF08E6936E15" explicitItemIdentifier="com.apimac.inotepad.deletetool" label="Delete Note" paletteLabel="Delete Note" toolTip="Delete Selected Notes" image="TB_Delete_Template" id="104037" customClass="NPControlToolBarItem">
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="25"/>
                         <button key="view" verticalHuggingPriority="750" id="104038">
                             <rect key="frame" x="14" y="14" width="42" height="25"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                            <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="NSRemoveTemplate" imagePosition="only" alignment="center" state="on" borderStyle="border" inset="2" id="104039">
+                            <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="TB_Delete_Template" imagePosition="only" alignment="center" state="on" borderStyle="border" inset="2" id="104039">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
                             </buttonCell>
@@ -1448,9 +1448,10 @@
         <image name="NSGoLeftTemplate" width="9" height="12"/>
         <image name="NSGoRightTemplate" width="9" height="12"/>
         <image name="NSLockLockedTemplate" width="10" height="14"/>
-        <image name="NSRemoveTemplate" width="11" height="11"/>
         <image name="NSShareTemplate" width="11" height="16"/>
+        <image name="TB_Compose_Template" width="20" height="20"/>
         <image name="TB_DefaultFont_Template" width="18" height="14"/>
+        <image name="TB_Delete_Template" width="15" height="17"/>
         <image name="TB_FontBigger_Template" width="18" height="18"/>
         <image name="TB_FontSmaller_Template" width="16" height="18"/>
         <image name="TB_Fonts_Template" width="16" height="16"/>

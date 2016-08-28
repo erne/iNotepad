@@ -165,6 +165,11 @@
 
 }
 
+- (void)changeFont:(id)sender
+{
+    [super changeFont:sender];
+}
+
 #pragma mark - Menu validation
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem
