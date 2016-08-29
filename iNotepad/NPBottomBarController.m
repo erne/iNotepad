@@ -19,13 +19,15 @@
 
 - (void)viewDidLoad
 {
+
+    self.view.overlap = YES;
     
     // set the scopebar sliding direction toward bottom
     self.view.hideSlidingToBottom = YES;
     //    self.view.allowWindowDrag = YES; // seems broken
     
     // full white background
-    self.view.startingColor = [NSColor colorWithCalibratedWhite:1.0 alpha:1.0];
+//    self.view.startingColor = [NSColor colorWithCalibratedWhite:1.0 alpha:1.0];
     self.view.endingColor = nil; //[NSColor colorWithCalibratedWhite:1.0 alpha:1.0];
     
     // match the divider color with the bottom bar border color

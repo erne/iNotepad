@@ -2825,7 +2825,7 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
-				INFOPLIST_FILE = "iNotepad inApp-Info.plist";
+				INFOPLIST_FILE = "$(SRCROOT)/iNotepad/iNotepad inApp-Info.plist";
 				LLVM_VECTORIZE_LOOPS = YES;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
@@ -2854,7 +2854,7 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
-				INFOPLIST_FILE = "iNotepad inApp-Info.plist";
+				INFOPLIST_FILE = "$(SRCROOT)/iNotepad/iNotepad inApp-Info.plist";
 				LLVM_VECTORIZE_LOOPS = YES;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",

@@ -535,7 +535,7 @@ const NSInteger BATCH_COUNT = 15;
 {
 
     // tell it to the main window
-    [self.mainWindowController documentWillClose];
+//    [self.mainWindowController documentWillClose];
     
     // time to save preferences
     [self cleanup];
@@ -851,6 +851,8 @@ const NSInteger BATCH_COUNT = 15;
 {
 
     if (!self.clean) {
+        // tell it to the main window
+        [self.mainWindowController documentWillClose];
         [self savePreferences];
         self.clean = YES;
     }

@@ -133,6 +133,8 @@
 - (void)viewDidLoad
 {
     
+    self.view.overlap = YES;
+    
     // tell the scopebar that we can rid of the label if room is needed
     [self.view addDisposableItem:self.searchLabel];
     // tell the scopebar which matrix cell must be used as prototype when creating new cells

@@ -56,32 +56,34 @@
 /*!
  A flag signaling the hiding animation direction. If YES the scope bar will hide sliding toward the bottom of its container view, if NO it will hide sliding toward the top.
  */
-@property BOOL hideSlidingToBottom;
+@property BOOL IBInspectable hideSlidingToBottom;
+
+@property BOOL IBInspectable overlap;
 
 /*!
  If YES the user can drag the window clicking on the scope bar. Currently broken.
  */
-@property BOOL allowWindowDrag;
+@property BOOL IBInspectable allowWindowDrag;
 
 /*!
  The starting color at the top of the scope bar gradient.
  */
-@property (nonatomic, retain) NSColor *startingColor;
+@property (nonatomic, retain) IBInspectable NSColor *startingColor;
 
 /*!
  The ending color at the bottom of the scope bar gradient.
  */
-@property (nonatomic, retain) NSColor *endingColor;
+@property (nonatomic, retain) IBInspectable NSColor *endingColor;
 
 /*!
  The angle of the gradient.
  */
-@property (readwrite, nonatomic) NSInteger angle;
+@property (readwrite, nonatomic) IBInspectable NSInteger angle;
 
 /*!
  The color for the borders of the scope bar.
  */
-@property (nonatomic, retain) NSColor *borderColor;
+@property (nonatomic, retain) IBInspectable NSColor *borderColor;
 
 /*!
  Returns YES if the scope bar is being currently animated.

@@ -168,19 +168,33 @@
 }
 
 - (void)drawRect:(NSRect)rect {
-	if (self.endingColor == nil || [self.startingColor isEqual:self.endingColor]) {
-		// Fill view with a standard background color
-		[self.startingColor set];
-		NSRectFill(rect);
-	} else {
-		// Fill view with a top-down gradient
-		// from startingColor to endingColor
-		NSGradient *gradient = [[NSGradient alloc] initWithStartingColor:self.startingColor endingColor:self.endingColor];
-		[gradient drawInRect:[self bounds] angle:self.angle];
-	}
+    
+    if (self.startingColor) {
+        if (self.endingColor == nil || [self.startingColor isEqual:self.endingColor]) {
+            // Fill view with a standard background color
+            [self.startingColor set];
+            NSRectFillUsingOperation(rect, NSCompositeSourceOver); //(rect);
+        } else {
+            
+            NSGraphicsContext *context = [NSGraphicsContext currentContext];
+            [context saveGraphicsState];
+            context.compositingOperation = NSCompositeSourceOver;
+ 
+            // Fill view with a top-down gradient
+            // from startingColor to endingColor
+            NSGradient *gradient = [[NSGradient alloc] initWithStartingColor:self.startingColor endingColor:self.endingColor];
+            [gradient drawInRect:[self bounds] angle:self.angle];
+            
+            [context restoreGraphicsState];
+       }
+    }
+    
 	
 	// Draw Border
 	NSRect lineRect = [self bounds];
+    if (self.hideSlidingToBottom) {
+        lineRect.origin.y = lineRect.origin.y + (lineRect.size.height - 1);
+    }
 	lineRect.size.height = 1.0;
 	[self.borderColor set];
 	NSRectFill(lineRect);
@@ -584,7 +598,7 @@
             }
         }
         
-        if (attachedViewConstraint) {
+        if (attachedViewConstraint || self.overlap) {
             // we're all set, let's go
             
             // the offset is the height of the scope bar
@@ -607,7 +621,24 @@
                     }
                     // tell the constraints animator to add the offset value to the constants
                     [scopeBarConstraint.animator setConstant:scopeBarConstraint.constant + offset];
-                    [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant + offset];
+                    if (self.overlap) {
+                        if ([self.attachedView isKindOfClass:[NSScrollView class]]) {
+                            NSScrollView *scrollView = (NSScrollView *)self.attachedView;
+                            // WARNING - 10.10 only
+                            NSEdgeInsets contentInsets = scrollView.contentInsets;
+                            if (self.hideSlidingToBottom) {
+                                contentInsets.bottom += offset;
+                            } else {
+                                contentInsets.top += offset;
+                            }
+                            scrollView.contentInsets = contentInsets;
+                            NSPoint newOrigin = scrollView.contentView.frame.origin;
+                            newOrigin.y += offset;
+                            [scrollView.contentView.animator scrollToPoint:newOrigin];
+                        }
+                    } else {
+                        [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant + offset];
+                    }
                     
                 } completionHandler:^{
                     
@@ -623,8 +654,24 @@
                 // no animation required, just set the appropriate values
                 [self setHidden:hide];
                 [scopeBarConstraint setConstant:scopeBarConstraint.constant + offset];
-                [attachedViewConstraint setConstant:attachedViewConstraint.constant + offset];
-                
+                if (self.overlap) {
+                    if ([self.attachedView isKindOfClass:[NSScrollView class]]) {
+                        NSScrollView *scrollView = (NSScrollView *)self.attachedView;
+                        // WARNING - 10.10 only
+                        NSEdgeInsets contentInsets = scrollView.contentInsets;
+                        if (self.hideSlidingToBottom) {
+                            contentInsets.bottom += offset;
+                        } else {
+                            contentInsets.top += offset;
+                        }
+                        scrollView.contentInsets = contentInsets;
+                        NSPoint newOrigin = scrollView.contentView.frame.origin;
+                        newOrigin.y += offset;
+                        [scrollView.contentView scrollToPoint:newOrigin];
+                   }
+                } else {
+                    [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant + offset];
+                }
             }
             
             // we're done!
