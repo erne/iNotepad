@@ -391,11 +391,6 @@ const NSInteger BATCH_COUNT = 15;
                                name:NSManagedObjectContextDidSaveNotification
                              object:nil];
         
-        [defaultCenter addObserver:self
-                           selector:@selector(cleanup)
-                               name:NSApplicationWillTerminateNotification
-                             object:nil];
-        
         NSUndoManager *undoManager = self.managedObjectContext.undoManager;
 
 //        [defaultCenter addObserver:self
@@ -533,9 +528,6 @@ const NSInteger BATCH_COUNT = 15;
 
 - (void)canCloseDocumentWithDelegate:(id)delegate shouldCloseSelector:(SEL)shouldCloseSelector contextInfo:(void *)contextInfo
 {
-
-    // tell it to the main window
-//    [self.mainWindowController documentWillClose];
     
     // time to save preferences
     [self cleanup];
@@ -543,7 +535,12 @@ const NSInteger BATCH_COUNT = 15;
     [super canCloseDocumentWithDelegate:delegate
                     shouldCloseSelector:shouldCloseSelector
                             contextInfo:contextInfo];
-    
+
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        // just in case close was canceled
+        self.clean = NO;
+    });
+
 }
 
 - (void)makeWindowControllers
@@ -851,9 +848,11 @@ const NSInteger BATCH_COUNT = 15;
 {
 
     if (!self.clean) {
-        // tell it to the main window
+        // tell it to the main window (giving it a chance to save its prefs)
         [self.mainWindowController documentWillClose];
+        // save our own prefs
         [self savePreferences];
+        // flag that cleanup has been performed
         self.clean = YES;
     }
     

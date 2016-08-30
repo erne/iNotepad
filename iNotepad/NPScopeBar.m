@@ -139,9 +139,9 @@
 }
 
 
-- (void)dealloc {
-	
-}
+//- (void)dealloc {
+//    NSLog(@"Goodbye scope");
+//}
 
 - (void)awakeFromNib
 {
@@ -942,6 +942,144 @@
 	
 	[self toggleAnimating:YES withContext:nil];
 		
+}
+
+@end
+
+@interface NPVibrantScopeBar ()
+
+@property (strong, nonatomic) NSVisualEffectView *vibrantView;
+
+@property (weak, nonatomic) NSView *observedView;
+@property (readwrite, nonatomic) BOOL observingView;
+
+@property (strong, nonatomic) id boundsObserver;
+@property (strong, nonatomic) id frameObserver;
+@property (strong, nonatomic) id visibilityObserver;
+
+@end
+
+@implementation NPVibrantScopeBar
+
+- (id)initWithFrame:(NSRect)frameRect {
+    if ((self = [super initWithFrame:frameRect])) {
+        // default to nil background
+        [self setStartingColor:nil];
+        [self setEndingColor:nil];
+        
+        // default to overlap
+        self.overlap = YES;
+        
+        // insert the vibrant view
+        NSRect frame = self.bounds;
+        // make room for a divider line
+        frame.size.height -= 1;
+        if (!self.hideSlidingToBottom) {
+            frame.origin.y += 1;
+        }
+        self.vibrantView = [[NSVisualEffectView alloc] initWithFrame:frame];
+        [self.vibrantView setAutoresizingMask:NSViewWidthSizable|NSViewHeightSizable];
+        self.vibrantView.blendingMode = NSVisualEffectBlendingModeWithinWindow;
+        self.wantsLayer = YES;
+        [self addSubview:self.vibrantView positioned:NSWindowBelow relativeTo:nil];
+        
+        // defaults titlebar material
+        self.material = NSVisualEffectMaterialTitlebar;
+    }
+    return self;
+}
+
+- (NSUInteger)visibleSubviewsWidth {
+    
+    // the super implementation will count also the vibrant view as a subview, account for this 
+    return [super visibleSubviewsWidth] - self.vibrantView.frame.size.width;
+    
+}
+
+- (void)cleanup {
+    
+    // this will remove observation
+    self.attachedView = nil;
+    // this will kill reference to self in the observation blocks
+    self.boundsObserver = nil;
+    self.frameObserver = nil;
+    // just to be sure, get rid of the vibrant view
+    self.vibrantView = nil;
+    
+}
+
+- (void)setAttachedView:(NSView *)attachedView {
+    // clear the observation slate
+    [self removeObservation];
+
+    // observe the scrolled clip view
+    if ([attachedView isKindOfClass:[NSScrollView class]]) {
+        self.observedView = [(NSScrollView *)attachedView contentView];
+    }
+    
+    [super setAttachedView:attachedView];
+
+}
+
+- (void)removeObservation {
+    if (self.observingView) {
+        if (self.observedView) {
+            [[NSNotificationCenter defaultCenter] removeObserver:self.boundsObserver
+                                                            name:NSViewBoundsDidChangeNotification
+                                                          object:self.observedView];
+            [[NSNotificationCenter defaultCenter] removeObserver:self.frameObserver
+                                                            name:NSViewFrameDidChangeNotification
+                                                          object:self.observedView];
+        }
+        self.observingView = NO;
+    }
+}
+
+- (void)addObservation {
+    if (!self.observingView) {
+        if (self.observedView) {
+            self.boundsObserver = [[NSNotificationCenter defaultCenter] addObserverForName:NSViewBoundsDidChangeNotification
+                                                                                    object:self.observedView
+                                                                                     queue:nil
+                                                                                usingBlock:^(NSNotification * _Nonnull note) {
+                                                                                    [self.vibrantView setNeedsDisplay:YES];
+                                                                                }];
+            self.frameObserver = [[NSNotificationCenter defaultCenter] addObserverForName:NSViewFrameDidChangeNotification
+                                                                                   object:self.observedView
+                                                                                    queue:nil
+                                                                               usingBlock:^(NSNotification * _Nonnull note) {
+                                                                                   [self.vibrantView setNeedsDisplay:YES];
+                                                                               }];
+        }
+        self.observingView = YES;
+    }
+}
+
+- (BOOL)applyConstraintForAttribute:(NSLayoutAttribute)attribute
+                             hiding:(BOOL)hide
+                          animating:(BOOL)animate
+{
+    
+    if (hide) {
+        // disable observation when hidden
+        [self removeObservation];
+    } else {
+        // enable observation when visible
+        [self addObservation];
+    }
+    
+    return [super applyConstraintForAttribute:attribute
+                                       hiding:hide
+                                    animating:animate];
+    
+}
+
+- (void)setMaterial:(NSVisualEffectMaterial)material {
+    self.vibrantView.material = material;
+}
+
+- (NSVisualEffectMaterial)material {
+    return self.vibrantView.material;
 }
 
 @end

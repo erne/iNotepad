@@ -12,6 +12,8 @@
 
 //@property (strong, nonatomic) OverlayViewController *overlayViewController;
 
+@property (strong, nonatomic) id observer;
+
 @end
 
 @implementation OverlayWindowController
@@ -45,7 +47,7 @@
 - (void)dealloc
 {
     
-    [[NSNotificationCenter defaultCenter] removeObserver:self
+    [[NSNotificationCenter defaultCenter] removeObserver:self.observer
                                                     name:OveralyViewDidCompleteNotification
                                                   object:self.contentViewController];
     
@@ -60,13 +62,13 @@
     self.contentViewController = [[OverlayViewController alloc] init];
     [self overlayViewController].state = NSVisualEffectStateActive;
     
-    [[NSNotificationCenter defaultCenter] addObserverForName:OveralyViewDidCompleteNotification
-                                                      object:self.contentViewController
-                                                       queue:nil
-                                                  usingBlock:^(NSNotification * _Nonnull note) {
-                                                      // no pending calls, our view can be removed from the passed window view hierarchy
-                                                      [self close];
-                                                  }];
+    self.observer = [[NSNotificationCenter defaultCenter] addObserverForName:OveralyViewDidCompleteNotification
+                                                                      object:self.contentViewController
+                                                                       queue:nil
+                                                                  usingBlock:^(NSNotification * _Nonnull note) {
+                                                                      // no pending calls, our view can be removed from the passed window view hierarchy
+                                                                      [self close];
+                                                                  }];
     
 }
 

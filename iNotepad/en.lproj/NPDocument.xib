@@ -669,7 +669,7 @@
                                                     </binding>
                                                 </connections>
                                             </scrollView>
-                                            <customView translatesAutoresizingMaskIntoConstraints="NO" id="103001" userLabel="Search Scope Bar" customClass="NPScopeBar">
+                                            <customView translatesAutoresizingMaskIntoConstraints="NO" id="103001" userLabel="Search Scope Bar" customClass="NPVibrantScopeBar">
                                                 <rect key="frame" x="0.0" y="772" width="950" height="28"/>
                                                 <subviews>
                                                     <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="360" translatesAutoresizingMaskIntoConstraints="NO" id="103004">
@@ -740,14 +740,6 @@
                                                     <constraint firstItem="103003" firstAttribute="leading" secondItem="103004" secondAttribute="trailing" constant="8" symbolic="YES" id="103995"/>
                                                     <constraint firstAttribute="centerY" secondItem="103002" secondAttribute="centerY" id="9Dw-zK-SUv"/>
                                                 </constraints>
-                                                <userDefinedRuntimeAttributes>
-                                                    <userDefinedRuntimeAttribute type="color" keyPath="startingColor">
-                                                        <color key="value" white="0.94800718579999999" alpha="0.97035092213114749" colorSpace="calibratedWhite"/>
-                                                    </userDefinedRuntimeAttribute>
-                                                    <userDefinedRuntimeAttribute type="color" keyPath="endingColor">
-                                                        <color key="value" white="0.89502483320000004" alpha="0.95942196037267757" colorSpace="calibratedWhite"/>
-                                                    </userDefinedRuntimeAttribute>
-                                                </userDefinedRuntimeAttributes>
                                                 <connections>
                                                     <outlet property="attachedView" destination="101307" id="103235"/>
                                                     <outlet property="delegate" destination="103178" id="103243"/>

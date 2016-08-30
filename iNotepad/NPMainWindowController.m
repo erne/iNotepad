@@ -2346,6 +2346,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	
     // this will trigger KVO for updating related interface
     self.shouldDisplayMessageOnNote = displayMessage;
+    
+    // update searchScopebar
+    [self.searchScopeBarController updateSearchScopeBarForCategories:[self selectedCategories]];
 	
 }
 

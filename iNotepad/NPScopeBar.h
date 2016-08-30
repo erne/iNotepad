@@ -58,7 +58,10 @@
  */
 @property BOOL IBInspectable hideSlidingToBottom;
 
-@property BOOL IBInspectable overlap;
+/*!
+ A flag signaling that the view will overlap the attached view. If YES the scope bar will adjust the scroll inset of the attached view.
+ */
+@property BOOL IBInspectable overlap NS_AVAILABLE(10_10, NA);
 
 /*!
  If YES the user can drag the window clicking on the scope bar. Currently broken.
@@ -165,3 +168,16 @@
 - (IBAction)toggle:(id)sender;
 
 @end
+
+NS_CLASS_AVAILABLE(10_10, NA)
+/*!
+ NSView subclass to handle a vibrant bar that can animate in and out of view.
+ */
+@interface NPVibrantScopeBar : NPScopeBar 
+
+@property (readwrite, nonatomic) NSVisualEffectMaterial material;
+
+- (void)cleanup;
+
+@end
+

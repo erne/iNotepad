@@ -15,6 +15,11 @@
 // override view prop
 @dynamic view;
 
+- (void)dealloc {
+    // make sure to cleanup the scopebar
+    [self.view cleanup];
+}
+
 - (void)updateSearchScopeBarForCategories:(NSArray *)categories
 {
     
@@ -110,6 +115,8 @@
         [self.scopeMatrix setNeedsDisplay:![self.view isHidden]];
         
     }
+    
+    [self.view setNeedsDisplay:YES];
    
 }
 
@@ -133,7 +140,7 @@
 - (void)viewDidLoad
 {
     
-    self.view.overlap = YES;
+//    self.view.overlap = YES;
     
     // tell the scopebar that we can rid of the label if room is needed
     [self.view addDisposableItem:self.searchLabel];
