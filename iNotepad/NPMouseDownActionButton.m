@@ -35,7 +35,7 @@
     
     [super awakeFromNib];
     
-    [self sendActionOn:NSLeftMouseDown];
+    [self sendActionOn:NSEventMaskLeftMouseDown];
     
 }
 

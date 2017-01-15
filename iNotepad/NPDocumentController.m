@@ -248,6 +248,11 @@ NSString * const kApplicationFolderName = @"iNotepad";
     // init a menu objiect
     NSMenu *theMenu;
     
+    // the Edit menu
+    theMenu = [[[NSApp mainMenu] itemWithTag:301] submenu];
+    // Edit Image
+    [[theMenu itemWithTag:2] setHidden:!self.isCool];
+    
     // the Notes menu
     theMenu = [[[NSApp mainMenu] itemWithTag:401] submenu];
     // Open in Separate Window

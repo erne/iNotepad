@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="10117" systemVersion="15G31" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <deployment identifier="macosx"/>
         <development version="6300" identifier="xcode"/>
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="10117"/>
     </dependencies>
@@ -248,7 +247,7 @@
             <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <rect key="contentRect" x="539" y="365" width="1381" height="800"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1177"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1417"/>
             <value key="minSize" type="size" width="500" height="300"/>
             <view key="contentView" id="101119">
                 <rect key="frame" x="0.0" y="0.0" width="1381" height="800"/>
@@ -745,7 +744,7 @@
                                                     <outlet property="delegate" destination="103178" id="103243"/>
                                                 </connections>
                                             </customView>
-                                            <customView translatesAutoresizingMaskIntoConstraints="NO" id="103442" userLabel="Bottom Scope Bar" customClass="NPScopeBar">
+                                            <customView translatesAutoresizingMaskIntoConstraints="NO" id="103442" userLabel="Bottom Scope Bar" customClass="NPVibrantScopeBar">
                                                 <rect key="frame" x="0.0" y="-1" width="950" height="25"/>
                                                 <subviews>
                                                     <customView translatesAutoresizingMaskIntoConstraints="NO" id="103497">
@@ -830,11 +829,11 @@
                                                         </constraints>
                                                     </customView>
                                                     <tokenField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="104102">
-                                                        <rect key="frame" x="64" y="4" width="695" height="18"/>
+                                                        <rect key="frame" x="62" y="4" width="699" height="18"/>
                                                         <constraints>
                                                             <constraint firstAttribute="height" constant="18" id="104194"/>
                                                         </constraints>
-                                                        <tokenFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" focusRingType="none" alignment="left" drawsBackground="YES" allowsEditingTextAttributes="YES" usesSingleLineMode="YES" id="104103">
+                                                        <tokenFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" focusRingType="none" alignment="left" allowsEditingTextAttributes="YES" usesSingleLineMode="YES" id="104103">
                                                             <font key="font" metaFont="cellTitle"/>
                                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                                             <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
@@ -899,14 +898,6 @@
                                                     <constraint firstItem="5eq-RZ-D4q" firstAttribute="centerY" secondItem="103442" secondAttribute="centerY" id="NIM-JL-Xxl"/>
                                                     <constraint firstItem="103497" firstAttribute="leading" secondItem="5eq-RZ-D4q" secondAttribute="trailing" constant="8" symbolic="YES" id="cQa-Ub-HQh"/>
                                                 </constraints>
-                                                <userDefinedRuntimeAttributes>
-                                                    <userDefinedRuntimeAttribute type="color" keyPath="startingColor">
-                                                        <color key="value" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                                    </userDefinedRuntimeAttribute>
-                                                    <userDefinedRuntimeAttribute type="color" keyPath="endingColor">
-                                                        <color key="value" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                                    </userDefinedRuntimeAttribute>
-                                                </userDefinedRuntimeAttributes>
                                                 <connections>
                                                     <outlet property="attachedView" destination="101307" id="103454"/>
                                                     <outlet property="delegate" destination="103484" id="103486"/>

@@ -1256,6 +1256,37 @@ const NSInteger BATCH_COUNT = 15;
 completionHandler:(void (^)(NSArray *addedNotes))completionHandler
 {
     
+    //  get the coordinator
+    NSPersistentStoreCoordinator *coordinator = [self.managedObjectContext persistentStoreCoordinator];
+    
+    if (coordinator.persistentStores.count == 0) {
+        // document never saved yet, we must create a destination file for import
+        
+        // we don't want this action to be registered by the undo system
+        [self.managedObjectContext processPendingChanges];
+        [self.managedObjectContext.undoManager disableUndoRegistration];
+        
+        // still document must be marked as changed
+        [self updateChangeCount:NSChangeDone];
+        
+        // re-enable the undo system registration
+        [self.managedObjectContext processPendingChanges];
+        [self.managedObjectContext.undoManager enableUndoRegistration];
+        
+        // create a file for our coordinator
+        [self autosaveWithImplicitCancellability:YES completionHandler:^(NSError * _Nullable errorOrNil) {
+            if (!errorOrNil) {
+                // recursively call this method once the save has completed
+                [self addNotes:notes
+                intoCategories:categories
+             completionHandler:completionHandler];
+            }
+        }];
+        
+        // bail out
+        return;
+    }
+    
 	if (notes.count > BATCH_COUNT) {
         // if notes to process are more than 15 , use a progress panel thread
 		NPProgressPanelController *progressPanel = [[NPProgressPanelController alloc] init];
@@ -1457,6 +1488,37 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
            intoCategories:(NSArray *)categories
         completionHandler:(void (^)(NSArray *))completionHandler
 {
+    
+    //  get the coordinator
+    NSPersistentStoreCoordinator *coordinator = [self.managedObjectContext persistentStoreCoordinator];
+    
+    if (coordinator.persistentStores.count == 0) {
+        // document never saved yet, we must create a destination file for import
+        
+        // we don't want this action to be registered by the undo system
+        [self.managedObjectContext processPendingChanges];
+        [self.managedObjectContext.undoManager disableUndoRegistration];
+        
+        // still document must be marked as changed
+        [self updateChangeCount:NSChangeDone];
+        
+        // re-enable the undo system registration
+        [self.managedObjectContext processPendingChanges];
+        [self.managedObjectContext.undoManager enableUndoRegistration];
+        
+        // create a file for our coordinator
+        [self autosaveWithImplicitCancellability:YES completionHandler:^(NSError * _Nullable errorOrNil) {
+            if (!errorOrNil) {
+                // recursively call this method once the save has completed
+                [self importNotesAtURLs:URLs
+                         intoCategories:categories
+                      completionHandler:completionHandler];
+            }
+        }];
+        
+        // bail out
+        return;
+    }
 	
 	NSFileManager *fileManager = [[NSFileManager alloc] init];
 	// init the array to contain the flattened URLs

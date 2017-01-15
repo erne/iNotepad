@@ -512,7 +512,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // we stored the visible state of the ruler and tags bar into our Note object
     [self.noteTextView setRulerVisible:[self.noteItem.windowRulerVisible boolValue]];
     if ([self.noteItem.windowTagsVisible boolValue]) {
-        [self.bottomBarController.view toggleAnimating:NO withContext:nil];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [self.bottomBarController.view toggleAnimating:NO withContext:nil];
+        });
     }
     
 	// get the close widget

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="10117" systemVersion="15G31" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="11762" systemVersion="15G1212" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <deployment identifier="macosx"/>
-        <development version="6300" identifier="xcode"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="10117"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="11762"/>
+        <capability name="box content view" minToolsVersion="7.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NPMainWindowController">
@@ -267,11 +267,11 @@
                                             <scrollView borderType="none" autohidesScrollers="YES" horizontalLineScroll="22" horizontalPageScroll="10" verticalLineScroll="22" verticalPageScroll="10" usesPredominantAxisScrolling="NO" findBarPosition="belowContent" translatesAutoresizingMaskIntoConstraints="NO" id="101143" userLabel="Scroll View - Categories Table View" customClass="NPCategoriesScrollView">
                                                 <rect key="frame" x="0.0" y="0.0" width="150" height="800"/>
                                                 <clipView key="contentView" drawsBackground="NO" id="byl-vR-cbG">
-                                                    <rect key="frame" x="0.0" y="0.0" width="113" height="801"/>
+                                                    <rect key="frame" x="0.0" y="0.0" width="150" height="800"/>
                                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                     <subviews>
                                                         <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" selectionHighlightStyle="sourceList" columnReordering="NO" columnResizing="NO" emptySelection="NO" autosaveColumns="NO" rowHeight="20" rowSizeStyle="automatic" viewBased="YES" id="101144" userLabel="Categories Table View" customClass="NPTableView">
-                                                            <rect key="frame" x="0.0" y="0.0" width="150" height="0.0"/>
+                                                            <rect key="frame" x="0.0" y="0.0" width="150" height="800"/>
                                                             <autoresizingMask key="autoresizingMask"/>
                                                             <size key="intercellSpacing" width="3" height="2"/>
                                                             <color key="backgroundColor" name="_sourceListBackgroundColor" catalog="System" colorSpace="catalog"/>
@@ -553,7 +553,6 @@
                                                             </connections>
                                                         </tableView>
                                                     </subviews>
-                                                    <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
                                                 </clipView>
                                                 <scroller key="horizontalScroller" verticalHuggingPriority="750" horizontal="YES" id="101191">
                                                     <rect key="frame" x="0.0" y="785" width="279" height="16"/>
@@ -623,15 +622,13 @@
                                                     <rect key="frame" x="1" y="1" width="950" height="799"/>
                                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                     <subviews>
-                                                        <textView horizontallyResizable="YES" findStyle="bar" continuousSpellChecking="YES" allowsUndo="YES" usesRuler="YES" usesFontPanel="YES" verticallyResizable="YES" allowsNonContiguousLayout="YES" spellingCorrection="YES" smartInsertDelete="YES" id="101308" customClass="NPTextView">
+                                                        <textView horizontallyResizable="YES" usesFontPanel="YES" findStyle="bar" continuousSpellChecking="YES" allowsUndo="YES" usesRuler="YES" allowsNonContiguousLayout="YES" spellingCorrection="YES" smartInsertDelete="YES" id="101308" customClass="NPTextView">
                                                             <rect key="frame" x="0.0" y="0.0" width="950" height="799"/>
                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                             <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                                             <size key="minSize" width="950" height="799"/>
                                                             <size key="maxSize" width="10000000" height="10000000"/>
                                                             <color key="insertionPointColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                                            <size key="minSize" width="950" height="799"/>
-                                                            <size key="maxSize" width="10000000" height="10000000"/>
                                                             <connections>
                                                                 <binding destination="100387" name="editable" keyPath="selection.@count" id="101656">
                                                                     <dictionary key="options">
@@ -648,12 +645,13 @@
                                                     </subviews>
                                                     <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                                 </clipView>
+                                                <edgeInsets key="contentInsets" left="0.0" right="0.0" top="28" bottom="25"/>
                                                 <scroller key="horizontalScroller" hidden="YES" verticalHuggingPriority="750" doubleValue="1" horizontal="YES" id="101309">
                                                     <rect key="frame" x="-100" y="-100" width="87" height="18"/>
                                                     <autoresizingMask key="autoresizingMask"/>
                                                 </scroller>
-                                                <scroller key="verticalScroller" verticalHuggingPriority="750" horizontal="NO" id="101310">
-                                                    <rect key="frame" x="935" y="1" width="16" height="799"/>
+                                                <scroller key="verticalScroller" verticalHuggingPriority="750" doubleValue="0.52941176470588236" horizontal="NO" id="101310">
+                                                    <rect key="frame" x="935" y="28" width="16" height="748"/>
                                                     <autoresizingMask key="autoresizingMask"/>
                                                 </scroller>
                                                 <connections>
@@ -743,20 +741,17 @@
                                                     <outlet property="delegate" destination="103178" id="103243"/>
                                                 </connections>
                                             </customView>
-                                            <customView translatesAutoresizingMaskIntoConstraints="NO" id="103442" userLabel="Bottom Scope Bar" customClass="NPScopeBar">
+                                            <customView translatesAutoresizingMaskIntoConstraints="NO" id="103442" userLabel="Bottom Scope Bar" customClass="NPVibrantScopeBar">
                                                 <rect key="frame" x="0.0" y="-1" width="950" height="25"/>
                                                 <subviews>
                                                     <customView translatesAutoresizingMaskIntoConstraints="NO" id="103497">
                                                         <rect key="frame" x="760" y="1" width="190" height="24"/>
                                                         <subviews>
-                                                            <box horizontalHuggingPriority="750" title="Box" boxType="separator" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="104151">
+                                                            <box horizontalHuggingPriority="750" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="104151">
                                                                 <rect key="frame" x="-2" y="2" width="5" height="20"/>
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" constant="20" id="104162"/>
                                                                 </constraints>
-                                                                <color key="borderColor" white="0.0" alpha="0.41999999999999998" colorSpace="calibratedWhite"/>
-                                                                <color key="fillColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
-                                                                <font key="titleFont" metaFont="system"/>
                                                             </box>
                                                             <button toolTip="Next note in list" translatesAutoresizingMaskIntoConstraints="NO" id="103499">
                                                                 <rect key="frame" x="146" y="1" width="24" height="20"/>
@@ -828,11 +823,11 @@
                                                         </constraints>
                                                     </customView>
                                                     <tokenField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="104102">
-                                                        <rect key="frame" x="64" y="4" width="695" height="18"/>
+                                                        <rect key="frame" x="62" y="4" width="699" height="18"/>
                                                         <constraints>
                                                             <constraint firstAttribute="height" constant="18" id="104194"/>
                                                         </constraints>
-                                                        <tokenFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" focusRingType="none" alignment="left" drawsBackground="YES" allowsEditingTextAttributes="YES" usesSingleLineMode="YES" id="104103">
+                                                        <tokenFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" focusRingType="none" alignment="left" allowsEditingTextAttributes="YES" usesSingleLineMode="YES" id="104103">
                                                             <font key="font" metaFont="cellTitle"/>
                                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                                             <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
@@ -1359,9 +1354,9 @@
                 </menuItem>
             </items>
         </menu>
-        <box autoresizesSubviews="NO" title="Box" boxType="custom" borderType="line" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="104257">
+        <box autoresizesSubviews="NO" boxType="custom" borderType="line" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="104257">
             <rect key="frame" x="0.0" y="0.0" width="112" height="20"/>
-            <view key="contentView">
+            <view key="contentView" id="OqK-6b-dD0">
                 <rect key="frame" x="1" y="1" width="110" height="18"/>
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                 <subviews>
@@ -1384,11 +1379,10 @@
             </view>
             <constraints>
                 <constraint firstAttribute="height" constant="20" id="104259"/>
-                <constraint firstItem="104258" firstAttribute="leading" secondItem="104257" secondAttribute="leading" constant="5" id="104260"/>
-                <constraint firstItem="104258" firstAttribute="top" secondItem="104257" secondAttribute="top" constant="-2" id="104453"/>
+                <constraint firstItem="104258" firstAttribute="leading" secondItem="104257" secondAttribute="leading" constant="5" id="29u-Ed-N8b"/>
+                <constraint firstItem="104258" firstAttribute="top" secondItem="104257" secondAttribute="top" constant="-2" id="b8S-XG-GtW"/>
             </constraints>
             <color key="borderColor" red="0.54617248190000001" green="0.60024508840000002" blue="0.657907197" alpha="0.5" colorSpace="calibratedRGB"/>
-            <color key="fillColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
             <point key="canvasLocation" x="-144" y="109"/>
         </box>
         <button verticalHuggingPriority="750" id="104454">

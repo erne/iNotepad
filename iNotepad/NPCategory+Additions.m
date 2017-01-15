@@ -11,6 +11,7 @@
 #import "NPNote+Additions.h"
 #import "NPCalculatedCategory.h"
 #import "NPDocumentPreference.h"
+#import "NPDocumentController.h"
 
 #define CATEGORY_ICON [NSImage imageNamed:@"tagIcon"]  //[NSImage imageNamed:@"categoryIcon"]
 #define CATEGORY_ALL_ICON [NSImage imageNamed:@"allTagsIconTemplate"]   // [NSImage imageNamed:@"categoryAll"]
@@ -107,7 +108,8 @@
 {
     
 #ifdef REG_REQUIRED
-    if (![[NSApp delegate] isCool]) {
+    NPDocumentController * controller = (NPDocumentController *)[NSApp delegate];
+    if (!controller.isCool) {
         return NO;
     }
 #endif

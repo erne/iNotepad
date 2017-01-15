@@ -250,7 +250,7 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
     }
     
     [self setContentForCategories:categories];
-
+    
 }
 
 - (void)setContentForCategories:(NSArray *)categories

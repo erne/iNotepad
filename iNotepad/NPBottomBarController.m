@@ -22,6 +22,8 @@
 
     self.view.overlap = YES;
     
+    self.view.material = NSVisualEffectMaterialLight;
+    
     // set the scopebar sliding direction toward bottom
     self.view.hideSlidingToBottom = YES;
     //    self.view.allowWindowDrag = YES; // seems broken

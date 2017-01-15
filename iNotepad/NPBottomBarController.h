@@ -16,7 +16,7 @@
 /*!
  Overridden view property to get a properly cast NPScopeBar object.
  */
-@property (strong) NPScopeBar *view;
+@property (strong) NPVibrantScopeBar *view;
 
 /*!
  Hook to the view embedding navigation controls.

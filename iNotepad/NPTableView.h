@@ -29,7 +29,7 @@
 /*!
  A delegate object conforming to the NPTableViewDelegate protocol.
  */
-@property (weak, nonatomic) id<NPTableViewDelegate> delegate;
+@property (weak) id<NPTableViewDelegate> delegate;
 
 /*!
  *Flag controlling the tab key behavior. 

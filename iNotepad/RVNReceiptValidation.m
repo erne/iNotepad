@@ -48,7 +48,7 @@
 #else
 static NSString *kRVNBundleID = @"com.apimac.iNotepadMac";
 #endif
-static NSString *kRVNBundleVersion = @"2.8";
+static NSString *kRVNBundleVersion = @"3.0";
 
 
 typedef struct {

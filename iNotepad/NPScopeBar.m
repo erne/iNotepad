@@ -622,20 +622,7 @@
                     // tell the constraints animator to add the offset value to the constants
                     [scopeBarConstraint.animator setConstant:scopeBarConstraint.constant + offset];
                     if (self.overlap) {
-                        if ([self.attachedView isKindOfClass:[NSScrollView class]]) {
-                            NSScrollView *scrollView = (NSScrollView *)self.attachedView;
-                            // WARNING - 10.10 only
-                            NSEdgeInsets contentInsets = scrollView.contentInsets;
-                            if (self.hideSlidingToBottom) {
-                                contentInsets.bottom += offset;
-                            } else {
-                                contentInsets.top += offset;
-                            }
-                            scrollView.contentInsets = contentInsets;
-                            NSPoint newOrigin = scrollView.contentView.frame.origin;
-                            newOrigin.y += offset;
-                            [scrollView.contentView.animator scrollToPoint:newOrigin];
-                        }
+                        [self setOverlappedViewOffset:offset];
                     } else {
                         [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant + offset];
                     }
@@ -655,20 +642,7 @@
                 [self setHidden:hide];
                 [scopeBarConstraint setConstant:scopeBarConstraint.constant + offset];
                 if (self.overlap) {
-                    if ([self.attachedView isKindOfClass:[NSScrollView class]]) {
-                        NSScrollView *scrollView = (NSScrollView *)self.attachedView;
-                        // WARNING - 10.10 only
-                        NSEdgeInsets contentInsets = scrollView.contentInsets;
-                        if (self.hideSlidingToBottom) {
-                            contentInsets.bottom += offset;
-                        } else {
-                            contentInsets.top += offset;
-                        }
-                        scrollView.contentInsets = contentInsets;
-                        NSPoint newOrigin = scrollView.contentView.frame.origin;
-                        newOrigin.y += offset;
-                        [scrollView.contentView scrollToPoint:newOrigin];
-                   }
+                    [self setOverlappedViewOffset:offset];
                 } else {
                     [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant + offset];
                 }
@@ -684,6 +658,21 @@
     // attempt failed
     return NO;
     
+}
+
+- (void)setOverlappedViewOffset:(CGFloat)offset {
+    NSScrollView *scrollView = (NSScrollView *)self.attachedView;
+    // WARNING - 10.10 only
+    NSEdgeInsets contentInsets = scrollView.contentInsets;
+    if (self.hideSlidingToBottom) {
+        contentInsets.bottom += offset;
+    } else {
+        contentInsets.top += offset;
+        NSPoint newOrigin = scrollView.contentView.frame.origin;
+        newOrigin.y += offset;
+        [scrollView.contentView.animator setBoundsOrigin:newOrigin];
+    }
+    [scrollView.animator setContentInsets: contentInsets];
 }
 
 - (NSUInteger)visibleSubviewsWidth
