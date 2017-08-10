@@ -2760,34 +2760,34 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		[menuItem setState:([menuItem tag] == tag ? NSOnState : NSOffState)];
 		
 	}
-    
-    if ([menuItem action] == @selector(setDefaultStyle:)) {
-        // flag the focus status of the Note text
-        BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
-        // enable style menu if Note text has focus
-        return focusOnNoteText;
-    }
-    
-    if ([menuItem action] == @selector(increaseZoom:)) {
-        // get current zoom
-        CGFloat zoomFactor = self.noteTextView.zoomFactor;
-        // enable increase zoom menu if not max already
-        return zoomFactor < 4.0;
-    }
-
-    if ([menuItem action] == @selector(decreaseZoom:)) {
-        // get current zoom
-        CGFloat zoomFactor = self.noteTextView.zoomFactor;
-        // enable decrease zoom menu if not min already
-        return zoomFactor > 0.25;
-    }
-    
-    if ([menuItem action] == @selector(resetZoom:)) {
-        // get current zoom
-        CGFloat zoomFactor = self.noteTextView.zoomFactor;
-        // enable reset zoom menu if not actual size already
-        return zoomFactor != 1.0;
-    }
+//    
+//    if ([menuItem action] == @selector(setDefaultStyle:)) {
+//        // flag the focus status of the Note text
+//        BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
+//        // enable style menu if Note text has focus
+//        return focusOnNoteText;
+//    }
+//    
+//    if ([menuItem action] == @selector(increaseZoom:)) {
+//        // get current zoom
+//        CGFloat zoomFactor = self.noteTextView.zoomFactor;
+//        // enable increase zoom menu if not max already
+//        return zoomFactor < 4.0;
+//    }
+//
+//    if ([menuItem action] == @selector(decreaseZoom:)) {
+//        // get current zoom
+//        CGFloat zoomFactor = self.noteTextView.zoomFactor;
+//        // enable decrease zoom menu if not min already
+//        return zoomFactor > 0.25;
+//    }
+//    
+//    if ([menuItem action] == @selector(resetZoom:)) {
+//        // get current zoom
+//        CGFloat zoomFactor = self.noteTextView.zoomFactor;
+//        // enable reset zoom menu if not actual size already
+//        return zoomFactor != 1.0;
+//    }
 
     return YES;
     
@@ -5233,24 +5233,24 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
-- (IBAction)decreaseZoom:(id)sender
-{
-    if (self.noteTextView.zoomFactor > 0.25) {
-        [self.noteTextView zoomToFactor:fmax(self.noteTextView.zoomFactor - 0.25, 0.25)];
-    }
-}
-
-- (IBAction)increaseZoom:(id)sender
-{
-    if (self.noteTextView.zoomFactor < 4.0) {
-        [self.noteTextView zoomToFactor:fmin(self.noteTextView.zoomFactor + 0.25, 4.0)];
-    }
-}
-
-- (IBAction)resetZoom:(id)sender
-{
-    [self.noteTextView zoomToFactor:1.0];
-}
+//- (IBAction)decreaseZoom:(id)sender
+//{
+//    if (self.noteTextView.zoomFactor > 0.25) {
+//        [self.noteTextView zoomToFactor:fmax(self.noteTextView.zoomFactor - 0.25, 0.25)];
+//    }
+//}
+//
+//- (IBAction)increaseZoom:(id)sender
+//{
+//    if (self.noteTextView.zoomFactor < 4.0) {
+//        [self.noteTextView zoomToFactor:fmin(self.noteTextView.zoomFactor + 0.25, 4.0)];
+//    }
+//}
+//
+//- (IBAction)resetZoom:(id)sender
+//{
+//    [self.noteTextView zoomToFactor:1.0];
+//}
 
 //- (IBAction)removeTag:(id)sender
 //{

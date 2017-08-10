@@ -10,6 +10,7 @@
 #import "NPDocumentController.h"
 #import "NPMainWindowController.h"
 #import "NPNoteWindowController.h"
+#import "NPNoteDataProvider.h"
 #import "NPProgressPanelController.h"
 #import "NPNote+Additions.h"
 #import "NPCategoriesArrayController.h"
@@ -306,6 +307,11 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  Private utility method to get an array of objects conforming to the NPNoteDataProvider protocol that manage the passed Note object.
  */
 - (NSArray *)providersForNote:(NPNote *)note;
+
+/*!
+ Private utility method to get a float normalized to nearest passed quantum step.
+ */
+- (CGFloat)normalizedFactor:(CGFloat)factor quantum:(CGFloat)quantum;
 
 // Interface handling
 /*!
@@ -862,6 +868,7 @@ const NSInteger BATCH_COUNT = 15;
 {
 
     // store preferences on a DB basis
+    [NPDocumentPreference setPrefInteger:self.zoomFactor * 100 forType:@"View" withName:@"ZoomFactor" inManagedObjectContext:self.prefsContext];
     
     [self saveWindowsPreferences];
     
@@ -915,6 +922,12 @@ const NSInteger BATCH_COUNT = 15;
     }
     
     [self loadWindowsPreferences];
+    
+    self.zoomFactor = [NPDocumentPreference prefIntegerForType:@"View" withName:@"ZoomFactor" defaultValue:100 inManagedObjectContext:self.prefsContext] / 100.0;
+    
+    if (self.zoomFactor != 1.0) {
+        [self zoomToFactor:self.zoomFactor];
+    }    
     
 }
 
@@ -2609,6 +2622,28 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     
 }
 
+#pragma mark - Zoom handling
+
+- (CGFloat)normalizedFactor:(CGFloat)factor quantum:(CGFloat)quantum
+{
+    NSInteger intFactor = (NSInteger)(factor * 100);
+    NSInteger intQuantum = (NSInteger)(quantum * 100);
+    NSInteger remainder = intFactor % intQuantum;
+    if (remainder > 0) {
+        return (CGFloat)(intFactor - remainder) / 100.0;
+    }
+    return factor;
+}
+
+- (void)zoomToFactor:(CGFloat)factor
+{
+    self.zoomFactor = factor;
+    for (id<NPNoteDataProvider> provider in self.windowControllers) {
+        NPTextView *textView = provider.noteTextView;
+        [textView zoomToFactor:factor];
+    }
+}
+
 //- (NSTextStorage *)noteTextStorageForProvider:(id<NPNoteDataProvider>)provider
 //{
 //    
@@ -3387,6 +3422,27 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                           NSLocalizedString(@"Show Info", @"Show Info Menu Title"))];
     }
     
+    if ([anItem action] == @selector(increaseZoom:)) {
+        // get current zoom
+        CGFloat zoomFactor = self.zoomFactor;
+        // enable increase zoom menu if not max already
+        return zoomFactor < 4.0;
+    }
+    
+    if ([anItem action] == @selector(decreaseZoom:)) {
+        // get current zoom
+        CGFloat zoomFactor = self.zoomFactor;
+        // enable decrease zoom menu if not min already
+        return zoomFactor > 0.25;
+    }
+    
+    if ([anItem action] == @selector(resetZoom:)) {
+        // get current zoom
+        CGFloat zoomFactor = self.zoomFactor;
+        // enable reset zoom menu if not actual size already
+        return zoomFactor != 1.0;
+    }
+   
 	return [super validateMenuItem:anItem];
 	
 }
@@ -3490,6 +3546,24 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     
 }
 
+- (IBAction)decreaseZoom:(id)sender
+{
+    if (self.zoomFactor > 0.25) {
+        [self zoomToFactor:fmax([self normalizedFactor:self.zoomFactor quantum:0.25] - 0.25, 0.25)];
+    }
+}
+
+- (IBAction)increaseZoom:(id)sender
+{
+    if (self.zoomFactor < 4.0) {
+        [self zoomToFactor:fmin([self normalizedFactor:self.zoomFactor quantum:0.25] + 0.25, 4.0)];
+    }
+}
+
+- (IBAction)resetZoom:(id)sender
+{
+    [self zoomToFactor:1.0];
+}
 
 - (IBAction)saveDocument:(id)sender
 {
@@ -3499,5 +3573,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     [super saveDocument:sender];
     
 }
+
+
 
 @end
