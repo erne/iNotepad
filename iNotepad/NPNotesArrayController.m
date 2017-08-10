@@ -11,6 +11,7 @@
 #import "NPNotesArraySortDescriptor.h"
 #import "NPCategoriesArrayController.h"
 #import "NPProgressPanelController.h"
+#import "NPMainWindowController.h"
 //#import "NPTableRowPasteboardItem.h"
 
 @interface NPNotesArrayController ()
@@ -172,7 +173,7 @@ const NSInteger kBatchCount = 15;
             
             // NSAppearance is OS 9 + only
             if (floor(NSAppKitVersionNumber) > NSAppKitVersionNumber10_8) {
-                NSAppearance *appereance = [NSAppearance appearanceNamed:NSAppearanceNameLightContent];
+                NSAppearance *appereance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
                 if (appereance) {
                     [self.tableView setAppearance:appereance];
                 }
@@ -385,7 +386,11 @@ const NSInteger kBatchCount = 15;
         // execute this once
         
         // create a dummy date, it's a wednesday in september which is likely to be a fairly long string
-        NSDate *date = [NSDate dateWithString:@"2000-09-20 20:20:20 +0000"];
+        NSDateFormatter *standardFormatter = [[NSDateFormatter alloc] init];
+        standardFormatter.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
+        standardFormatter.dateFormat = @"yyyy-MM-dd HH:mm:ss ZZZZZ";
+        NSDate *date = [standardFormatter dateFromString:@"2000-09-20 20:20:20 +0000"];
+        
         // get the cell of a table column displaying a date
         NSTextFieldCell *textFieldCell = [[self.tableView tableColumnWithIdentifier:kNoteCreatedColumnIdentifier] dataCell];
         // get the font of the cell

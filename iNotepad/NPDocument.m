@@ -1287,6 +1287,9 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler
         return;
     }
     
+    // be sure to commit editing here
+    [[self mainWindowController] endEditing];
+    
 	if (notes.count > BATCH_COUNT) {
         // if notes to process are more than 15 , use a progress panel thread
 		NPProgressPanelController *progressPanel = [[NPProgressPanelController alloc] init];
@@ -2352,7 +2355,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
         [savePanel beginSheetModalForWindow:[self keyWindow]
                           completionHandler:^(NSInteger result) {
                               
-                              if (result == NSOKButton) {
+                              if (result == NSModalResponseOK) {
                                   
                                   // the user confirmed single note export, we got note ID in the context info
                                   
@@ -2393,7 +2396,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                                        
                                        [saveDirectoryPanel orderOut:nil];
                                        
-                                       if (result == NSOKButton) {
+                                       if (result == NSModalResponseOK) {
                                            // the user confirmed multiple notes export, we got notes array in the context info
                                            [self exportNotes:notesToExport
                                                        toURL:[[saveDirectoryPanel URLs] objectAtIndex:0]
@@ -3371,12 +3374,17 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 #pragma mark menu validation
 - (BOOL)validateMenuItem:(NSMenuItem *)anItem
 {
-	
-	if ([anItem action] == @selector(toggleInfoPanel:)) {
-		// Toggle info menu needs title update
-		[anItem setTitle:(self.noteInfoNeeded ?
-		 NSLocalizedString(@"Hide Info", @"Hide Info Menu Title") :
-		 NSLocalizedString(@"Show Info", @"Show Info Menu Title"))];
+
+    if ([anItem action] == @selector(toggleLock:)) {
+        // Toggle info menu needs title update
+        [anItem setTitle:(self.requirePassword ?
+                          NSLocalizedString(@"Remove Password", @"Remove Password Menu Title") :
+                          NSLocalizedString(@"Require Password…", @"Require Password Menu Title"))];
+    } else if ([anItem action] == @selector(toggleInfoPanel:)) {
+        // Toggle info menu needs title update
+        [anItem setTitle:(self.noteInfoNeeded ?
+                          NSLocalizedString(@"Hide Info", @"Hide Info Menu Title") :
+                          NSLocalizedString(@"Show Info", @"Show Info Menu Title"))];
     }
     
 	return [super validateMenuItem:anItem];
@@ -3445,7 +3453,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     [openPanel beginSheetModalForWindow:[self mainWindow]
                       completionHandler:^(NSInteger result) {
                           
-                          if (result == NSOKButton) {
+                          if (result == NSModalResponseOK) {
                               
                               // user selected something to import
                               [self importNotesAtURLs:[openPanel URLs]
@@ -3479,6 +3487,16 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 //    NPCategory *category = [sender representedObject];
     
     [[self mainWindowController] renameCategory:sender];
+    
+}
+
+
+- (IBAction)saveDocument:(id)sender
+{
+    
+    // make sure to trigger the end editing mechanism
+    [[self mainWindowController] endEditing];
+    [super saveDocument:sender];
     
 }
 

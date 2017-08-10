@@ -42,11 +42,28 @@
  */
 @property (strong, nonatomic) NPImageViewController *imageViewController;
 
+/*!
+ Keep track of last scale factor
+ */
+@property (nonatomic) CGFloat oldScaleFactor;
+
+@property (nonatomic) bool zooming;
+
+
 @end
+
+#define unitSize NSMakeSize(1.0, 1.0)
 
 @implementation NPTextView
 
 @dynamic delegate;
+
+- (void)awakeFromNib
+{
+    [super awakeFromNib];
+    self.zoomFactor = 1.0;
+    self.zooming = NO;
+}
 
 // notify our delegate of our responder status
 - (BOOL)becomeFirstResponder
@@ -550,6 +567,92 @@
     // the image view controller has edited an image and is passing its attachment index in the contextInfo dictionary
     [self setImage:image
     forCellAtIndex:[contextInfo[@"charIndex"] integerValue]];
+    
+}
+
+#pragma mark - zooming support
+
+// weird hack to avoid infinite recursive after zooming
+- (void)setConstrainedFrameSize:(NSSize)desiredSize {
+    static bool skipNextCall = NO;
+
+    if (skipNextCall) {
+        return;
+    }
+    
+    skipNextCall = YES;
+    
+//    if (skipNextCall) {
+//        if (!self.zooming) {
+//            skipNextCall = NO;
+//        }
+//        return;
+//    }
+//    if (self.zooming) {
+//        skipNextCall = YES;
+//    }
+
+    [super setConstrainedFrameSize:desiredSize];
+    
+    skipNextCall = NO;
+    
+}
+
+- (void)zoomToFactor:(CGFloat)factor
+{
+    CGFloat scaleFactor = factor;
+    
+    // no negative values
+    if (scaleFactor <= 0.0) {
+        scaleFactor = 0.1;
+    }
+    
+    // don't repeatedly zoom in on 100%
+    // prevet glitches
+    if ((scaleFactor < 1.01 && scaleFactor > 0.99) && (self.oldScaleFactor < 1.01 && self.oldScaleFactor > 0.99)) {
+        // new and old scale about 1.0
+        // For some reason, if we try to set the zoom to 100% when the zoom is already 100%, everything disappears.
+        // This prevents that from happening.
+        return;
+    }
+    
+    // avoid redundant scaling
+    if (scaleFactor == self.oldScaleFactor) {
+        return;
+    }
+    
+    // reset zoom
+    [self scaleUnitSquareToSize:[self convertSize:unitSize fromView:nil]];
+    
+    if (scaleFactor != unitSize.height) {
+        // apply new scale factor
+        [self scaleUnitSquareToSize:[self convertSize:NSMakeSize(scaleFactor, scaleFactor) fromView:nil]]; //NSMakeSize(scaleFactor, scaleFactor)];
+    }
+    
+    // update instance vars
+    self.zoomFactor = scaleFactor;
+    self.oldScaleFactor = scaleFactor;
+    
+    // Handle details, mostly a hack to force refresh
+//    self.zooming = YES;
+
+    dispatch_async(dispatch_get_main_queue(), ^{
+        NSRect frame = self.window.frame;
+        frame.size.width += 1;
+        [self.window setFrame:frame display:NO];
+        
+        frame = self.window.frame;
+        frame.size.width -= 1;
+        [self.window setFrame:frame display:YES];
+        if (self.selectedRanges.firstObject) {
+            NSInteger position = self.selectedRanges.firstObject.rangeValue.location;
+            if (position <= self.textStorage.length) {
+                [self scrollRangeToVisible:NSMakeRange(position, 0)];
+            }
+        }
+    });
+
+//    self.zooming = NO;
     
 }
 

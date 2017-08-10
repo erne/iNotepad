@@ -93,7 +93,7 @@ enum passMode {
 	self.mode = askPassword;
 	
 	// when asking for password use a modal window
-	return [NSApp runModalForWindow:[self window]] == NSOKButton;
+	return [NSApp runModalForWindow:[self window]] == NSModalResponseOK;
 	
 }
 
@@ -119,11 +119,14 @@ enum passMode {
 	self.delegate = aDelegate;
     
 	// set password with a modal sheet
-	[NSApp beginSheet:[self window]
-	   modalForWindow:aWindow
-		modalDelegate:self
-	   didEndSelector:@selector(passwordSheetDidEnd:returnCode:contextInfo:)
-		  contextInfo:nil];
+    [aWindow beginSheet:[self window] completionHandler:^(NSModalResponse returnCode) {
+        [self passwordSheetDidEnd:[self window] returnCode:returnCode contextInfo:nil];
+    }];
+//	[NSApp beginSheet:[self window]
+//	   modalForWindow:aWindow
+//		modalDelegate:self
+//	   didEndSelector:@selector(passwordSheetDidEnd:returnCode:contextInfo:)
+//		  contextInfo:nil];
 	
 }
 
@@ -196,7 +199,8 @@ enum passMode {
         
 		if ([self.password isEqualToString:[self.passwordField stringValue]]) {
 			// the entered passwords do match, time to dismiss the sheet
-			[NSApp endSheet:[self window] returnCode:NSOKButton];
+            [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseOK];
+//			[NSApp endSheet:[self window] returnCode:NSModalResponseOK];
             
 		} else {
 			// the entered passwords do not match, keep asking
@@ -219,7 +223,8 @@ enum passMode {
 	if ([self.password isEqualToString:self.passwordField.stringValue]) {
 		// user entered correct password, end the modal session with OK code
 		[self close];
-		[NSApp stopModalWithCode:NSOKButton];
+        [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseOK];
+//		[NSApp stopModalWithCode:NSModalResponseOK];
         
 	} else {
         // user entered incorrect password, end the modal session with Cancel code
@@ -229,7 +234,8 @@ enum passMode {
             // time to close
 			[self close];
             // stop the  modal session
-			[NSApp stopModalWithCode:NSCancelButton];
+            [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseCancel];
+//			[NSApp stopModalWithCode:NSModalResponseCancel];
             
 		} else {
             // increment the attempts count
@@ -253,10 +259,12 @@ enum passMode {
 	if (self.mode == askPassword) {
 		// stop verifing password for access
 		[self close];
-		[NSApp stopModalWithCode:NSCancelButton];
+        [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseCancel];
+//		[NSApp stopModalWithCode:NSModalResponseCancel];
 	} else {
 		// cancel password setup
-		[NSApp endSheet:[self window] returnCode:NSCancelButton];
+        [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseCancel];
+//		[NSApp endSheet:[self window] returnCode:NSModalResponseCancel];
 	}
 	
 }

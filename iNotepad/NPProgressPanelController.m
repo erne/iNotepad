@@ -135,11 +135,14 @@
 	
 	if (parentWindow) {
 		// we got a parent window, so we must run in a sheet thread
-		[NSApp beginSheet:[self window]
-		   modalForWindow:parentWindow
-			modalDelegate:self
-		   didEndSelector:@selector(sheetDidEnd:returnCode:contextInfo:)
-			  contextInfo:NULL];
+        [parentWindow beginSheet:[self window] completionHandler:^(NSModalResponse returnCode) {
+            [self sheetDidEnd:[self window] returnCode:returnCode contextInfo:nil];
+        }];
+//		[NSApp beginSheet:[self window]
+//		   modalForWindow:parentWindow
+//			modalDelegate:self
+//		   didEndSelector:@selector(sheetDidEnd:returnCode:contextInfo:)
+//			  contextInfo:NULL];
 		
 		// call the threaded method
 		[self runTaskOnTarget:target selector:selector userDictionary:dictionary];
@@ -150,7 +153,7 @@
 		NSModalSession session = [NSApp beginModalSessionForWindow:[self window]];
 		BOOL running = NO;
 		while (!self.stopped) {
-			if ([NSApp runModalSession:session] == NSRunContinuesResponse) {
+			if ([NSApp runModalSession:session] == NSModalResponseContinue) {
 				// continue until not stopped or finished
 				if (!running) {
 					running = YES;
@@ -221,7 +224,8 @@
         
         if ([[self window] isVisible]) {
             if ([[self window] isSheet]) {
-                [NSApp endSheet:[self window]];
+                [[[self window] sheetParent] endSheet:[self window]];
+//                [NSApp endSheet:[self window]];
             } else {
                 [NSApp stopModal];
             }
@@ -233,7 +237,9 @@
 - (void)sheetDidEnd:(NSWindow *)sheet returnCode:(NSInteger)returnCode contextInfo:(void *)contextInfo
 {
 	
-	[sheet orderOut:self];
+    if ([sheet isVisible]) {
+        [sheet orderOut:self];
+    }
 	
 }
 

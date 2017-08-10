@@ -18,6 +18,7 @@
 #import "NPAddCategoryPopoverViewController.h"
 //#import "NPTableRowPasteboardItem.h"
 #import "NPDocumentController.h"
+#import "NPMainWindowController.h"
 
 @interface NPCategoriesArrayController ()
 

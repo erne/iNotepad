@@ -1,8 +1,8 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="10116" systemVersion="15E65" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="12118" systemVersion="16F73" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="10116"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="12118"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NPInfoPanelController">
@@ -20,7 +20,7 @@
             <windowCollectionBehavior key="collectionBehavior" fullScreenAuxiliary="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
             <rect key="contentRect" x="290" y="600" width="250" height="255"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1417"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1418"/>
             <value key="minSize" type="size" width="230" height="165"/>
             <value key="maxSize" type="size" width="400" height="300"/>
             <view key="contentView" id="6">
@@ -38,7 +38,7 @@
                             <binding destination="-2" name="value" keyPath="currentDocument.noteInfo.noteIcon" id="56"/>
                         </connections>
                     </imageView>
-                    <textField verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="9">
+                    <textField verticalHuggingPriority="751" setsMaxLayoutWidthAtFirstLayout="YES" allowsCharacterPickerTouchBarItem="NO" translatesAutoresizingMaskIntoConstraints="NO" id="9">
                         <rect key="frame" x="45" y="233" width="199" height="17"/>
                         <textFieldCell key="cell" truncatesLastVisibleLine="YES" selectable="YES" allowsUndo="NO" sendsActionOnEndEditing="YES" alignment="left" title="Note Name" allowsEditingTextAttributes="YES" id="12">
                             <font key="font" metaFont="systemBold"/>
@@ -49,11 +49,8 @@
                             <binding destination="-2" name="value" keyPath="currentDocument.noteInfo.headInfo" id="57"/>
                         </connections>
                     </textField>
-                    <box verticalHuggingPriority="750" title="Box" boxType="separator" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="8">
+                    <box verticalHuggingPriority="750" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="8">
                         <rect key="frame" x="0.0" y="214" width="250" height="5"/>
-                        <color key="borderColor" white="0.0" alpha="0.41999999999999998" colorSpace="calibratedWhite"/>
-                        <color key="fillColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
-                        <font key="titleFont" metaFont="system"/>
                     </box>
                     <scrollView borderType="none" autohidesScrollers="YES" horizontalLineScroll="10" horizontalPageScroll="10" verticalLineScroll="10" verticalPageScroll="10" hasHorizontalScroller="NO" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="7" userLabel="Scroll View - Text View">
                         <rect key="frame" x="0.0" y="64" width="250" height="144"/>
@@ -61,15 +58,13 @@
                             <rect key="frame" x="0.0" y="0.0" width="250" height="144"/>
                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                             <subviews>
-                                <textView editable="NO" drawsBackground="NO" importsGraphics="NO" verticallyResizable="YES" spellingCorrection="YES" id="13">
+                                <textView editable="NO" drawsBackground="NO" importsGraphics="NO" spellingCorrection="YES" id="13">
                                     <rect key="frame" x="0.0" y="0.0" width="250" height="144"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                     <size key="minSize" width="250" height="144"/>
                                     <size key="maxSize" width="463" height="10000000"/>
                                     <color key="insertionPointColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                    <size key="minSize" width="250" height="144"/>
-                                    <size key="maxSize" width="463" height="10000000"/>
                                     <connections>
                                         <binding destination="-2" name="attributedString" keyPath="currentDocument.noteInfo.statistics" id="UdD-cJ-gqR">
                                             <dictionary key="options">
@@ -92,11 +87,8 @@
                             <autoresizingMask key="autoresizingMask"/>
                         </scroller>
                     </scrollView>
-                    <box verticalHuggingPriority="750" title="Box" boxType="separator" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="2FK-61-LCO">
+                    <box verticalHuggingPriority="750" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="2FK-61-LCO">
                         <rect key="frame" x="0.0" y="53" width="250" height="5"/>
-                        <color key="borderColor" white="0.0" alpha="0.41999999999999998" colorSpace="calibratedWhite"/>
-                        <color key="fillColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
-                        <font key="titleFont" metaFont="system"/>
                         <connections>
                             <binding destination="-2" name="hidden" keyPath="currentDocument.isCool" id="PGR-3X-K4f">
                                 <dictionary key="options">
@@ -111,15 +103,13 @@
                             <rect key="frame" x="0.0" y="0.0" width="250" height="37"/>
                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                             <subviews>
-                                <textView editable="NO" drawsBackground="NO" importsGraphics="NO" verticallyResizable="YES" spellingCorrection="YES" id="QwD-dz-MUj" userLabel="Note Info">
+                                <textView editable="NO" drawsBackground="NO" importsGraphics="NO" spellingCorrection="YES" id="QwD-dz-MUj" userLabel="Note Info">
                                     <rect key="frame" x="0.0" y="0.0" width="250" height="37"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                     <size key="minSize" width="250" height="37"/>
                                     <size key="maxSize" width="463" height="10000000"/>
                                     <color key="insertionPointColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                    <size key="minSize" width="250" height="37"/>
-                                    <size key="maxSize" width="463" height="10000000"/>
                                     <connections>
                                         <binding destination="-2" name="attributedString" keyPath="currentDocument.noteInfo.info" id="akc-7q-LMo">
                                             <dictionary key="options">

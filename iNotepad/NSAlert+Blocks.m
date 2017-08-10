@@ -72,11 +72,13 @@ static BOOL _hasCancelButton;
         // display the sheet in the passed window
         
         if (floor(NSAppKitVersionNumber) <= NSAppKitVersionNumber10_8) {
-            // deprecated method
-            [alert beginSheetModalForWindow:window
-                              modalDelegate:self
-                             didEndSelector:@selector(alertDidEnd:returnCode:contextInfo:)
-                                contextInfo:nil];
+            [alert beginSheetModalForWindow:window completionHandler:^(NSModalResponse returnCode) {
+                [self.class alertDidEnd:alert returnCode:returnCode contextInfo:nil];
+            }];
+//            [alert beginSheetModalForWindow:window
+//                              modalDelegate:self
+//                             didEndSelector:@selector(alertDidEnd:returnCode:contextInfo:)
+//                                contextInfo:nil];
 
         } else {
             // method for 10.9

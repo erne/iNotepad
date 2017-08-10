@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="11762" systemVersion="15G1212" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="12118" systemVersion="16G29" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="11762"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="12118"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NSApplication">
@@ -84,7 +84,7 @@
                         </items>
                     </menu>
                 </menuItem>
-                <menuItem title="Archivio" id="83">
+                <menuItem title="Archivio" tag="201" id="83">
                     <menu key="submenu" title="Archivio" id="81">
                         <items>
                             <menuItem title="Nuovo notepad" keyEquivalent="N" id="82">
@@ -130,15 +130,10 @@
                             <menuItem isSeparatorItem="YES" id="74">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
-                            <menuItem title="Richiedi password…" id="573">
+                            <menuItem title="Richiedi password…" tag="1" id="573">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
                                     <action selector="toggleLock:" target="-1" id="575"/>
-                                    <binding destination="536" name="hidden" keyPath="self.isCool" id="874">
-                                        <dictionary key="options">
-                                            <string key="NSValueTransformerName">NSNegateBoolean</string>
-                                        </dictionary>
-                                    </binding>
                                 </connections>
                             </menuItem>
                             <menuItem isSeparatorItem="YES" id="574">
@@ -854,6 +849,29 @@ CA
                 <menuItem title="Vista" tag="601" id="295">
                     <menu key="submenu" title="Vista" id="296">
                         <items>
+                            <menuItem title="Zoom" id="z9o-qm-lKO">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Zoom" id="Evi-sa-hgJ">
+                                    <items>
+                                        <menuItem title="Aumenta" keyEquivalent="&gt;" id="gst-3e-Tnt">
+                                            <connections>
+                                                <action selector="increaseZoom:" target="-1" id="pgN-Ih-SAD"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Riduci" keyEquivalent="&lt;" id="7Qd-NG-haW">
+                                            <connections>
+                                                <action selector="decreaseZoom:" target="-1" id="wGm-SJ-V26"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Dimensione reale" keyEquivalent="=" id="QGs-ee-VR9">
+                                            <connections>
+                                                <action selector="resetZoom:" target="-1" id="sKh-g2-QMu"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="Tzx-BH-QCZ"/>
                             <menuItem title="Nascondi barra laterale" keyEquivalent="B" id="540">
                                 <connections>
                                     <action selector="toggleLists:" target="-1" id="541"/>

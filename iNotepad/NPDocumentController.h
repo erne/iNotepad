@@ -7,6 +7,7 @@
 //
 
 #import "NPWindowControllerDelegate.h"
+#import "NPDocument.h"
 
 /*!
  @class NPDocumentController

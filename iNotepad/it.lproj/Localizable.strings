@@ -42,6 +42,12 @@
 /* Can't open file */
 "Can't open this notes file." = "Non è stato possibile aprire questo documento.";
 
+/* Require Password Menu Title */
+"Require Password…" = "Richiedi password…";
+
+/* Remove Password Menu Title */
+"Remove Password" = "Rimuovi password";
+
 /* Notes Protected */
 "Notes Protected" = "Note protette";
 

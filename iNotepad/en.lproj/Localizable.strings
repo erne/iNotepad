@@ -42,6 +42,12 @@
 /* Can't open file */
 "Can't open this notes file." = "Can't open this notes file.";
 
+/* Require Password Menu Title */
+"Require Password…" = "Require Password…";
+
+/* Remove Password Menu Title */
+"Remove Password" = "Remove Password";
+
 /* Incorrect password */
 "Sorry, the password you entered is incorrect." = "Sorry, the password you entered is incorrect.";
 

@@ -692,7 +692,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
                                  value:[NSColor blueColor]
                                  range:range];
         [attributedString addAttribute:NSUnderlineStyleAttributeName
-                                 value:@(NSSingleUnderlineStyle)
+                                 value:@(NSUnderlineStyleSingle)
                                  range:range];
         
         [attributedString endEditing];

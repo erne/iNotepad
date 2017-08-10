@@ -54,7 +54,7 @@
  */
 @property (weak) id<NPTextViewDelegate> delegate;
 
-// editing support
+#pragma mark - editing support
 
 /*!
  End any editing in progress, this implementation will accomplish it by giving up the first responder status.
@@ -135,5 +135,14 @@
  Edit the image located at the index passed as NSNumber in the represented object of the sender.
  */
 - (IBAction)editImage:(id)sender;
+
+#pragma mark - zooming support
+
+- (void)zoomToFactor:(CGFloat)factor;
+
+/*!
+ Current scale factor
+ */
+@property (nonatomic) CGFloat zoomFactor;
 
 @end

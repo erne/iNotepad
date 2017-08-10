@@ -77,7 +77,7 @@
                                        NSLocalizedStringFromTable(@"Enable Checking", @"Registration", @"Enable Checking")]
               suppressionButtonTitle:nil
                            onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
-                               if (buttonIndex == NSOKButton) {
+                               if (buttonIndex == NSModalResponseOK) {
                                    // disable check here
                                    [[NSUserDefaults standardUserDefaults] setObject:[NSNumber numberWithBool:NO]
                                                                              forKey:kAutoCheckForUpdates];

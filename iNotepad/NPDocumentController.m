@@ -13,7 +13,7 @@
 #import "NPPreferencesWindowController.h"
 #import "NPAboutPanelController.h"
 #import "NPMessageWindowController.h"
-#import "NPDocument.h"
+#import "NPMainWindowController.h"
 
 //#import "RVNReceiptValidation.h"
 
@@ -247,6 +247,11 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
     // init a menu objiect
     NSMenu *theMenu;
+    
+    // the File menu
+    theMenu = [[[NSApp mainMenu] itemWithTag:201] submenu];
+    // Require Password
+    [[theMenu itemWithTag:1] setHidden:!self.isCool];
     
     // the Edit menu
     theMenu = [[[NSApp mainMenu] itemWithTag:301] submenu];

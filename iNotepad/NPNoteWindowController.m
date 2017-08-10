@@ -396,6 +396,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
     
+    // give a layer to content view to clip rounded edges
+    [self.window.contentView setWantsLayer:YES];
+
     // need to programmatically set the tags controller
     [self.tagsController setUpWithNoteItem:self.noteItem
                         categoryController:[[self document] categoriesController]];

@@ -172,7 +172,7 @@ sourceOperationMaskForDraggingContext:(NSDraggingContext)context
             case NSDraggingContextWithinApplication:
             default:
             
-            return NSDragOperationAll;
+            return NSDragOperationEvery;
             break;
     }
     
