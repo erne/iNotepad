@@ -849,29 +849,6 @@ CA
                 <menuItem title="View" tag="601" id="295">
                     <menu key="submenu" title="View" id="296">
                         <items>
-                            <menuItem title="Zoom" id="GF1-lf-jOC">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <menu key="submenu" title="Zoom" id="I7N-3u-89L">
-                                    <items>
-                                        <menuItem title="Increase" keyEquivalent="&gt;" id="o0b-5f-ljv">
-                                            <connections>
-                                                <action selector="increaseZoom:" target="-1" id="aBW-pd-Hku"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Reduce" keyEquivalent="&lt;" id="QM1-o6-9ry">
-                                            <connections>
-                                                <action selector="decreaseZoom:" target="-1" id="jRm-QT-fFd"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Actual Size" keyEquivalent="=" id="uSN-SM-jWA">
-                                            <connections>
-                                                <action selector="resetZoom:" target="-1" id="fFB-cc-SZN"/>
-                                            </connections>
-                                        </menuItem>
-                                    </items>
-                                </menu>
-                            </menuItem>
-                            <menuItem isSeparatorItem="YES" id="SAl-va-5rd"/>
                             <menuItem title="Hide Sidebar" keyEquivalent="B" id="540">
                                 <connections>
                                     <action selector="toggleLists:" target="-1" id="541"/>
@@ -965,6 +942,28 @@ CA
                                 </connections>
                             </menuItem>
                             <menuItem isSeparatorItem="YES" id="767"/>
+                            <menuItem title="Zoom" id="GF1-lf-jOC">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Zoom" id="I7N-3u-89L">
+                                    <items>
+                                        <menuItem title="Increase" keyEquivalent="&gt;" id="o0b-5f-ljv">
+                                            <connections>
+                                                <action selector="increaseZoom:" target="-1" id="aBW-pd-Hku"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Reduce" keyEquivalent="&lt;" id="QM1-o6-9ry">
+                                            <connections>
+                                                <action selector="decreaseZoom:" target="-1" id="jRm-QT-fFd"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Actual Size" keyEquivalent="=" id="uSN-SM-jWA">
+                                            <connections>
+                                                <action selector="resetZoom:" target="-1" id="fFB-cc-SZN"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
                             <menuItem title="Enter Full Screen" keyEquivalent="f" id="768">
                                 <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
                                 <connections>

@@ -651,9 +651,18 @@
             }
         }
     });
-
+    
 //    self.zooming = NO;
     
+}
+
+- (void)magnifyWithEvent:(NSEvent *)event
+{
+//    NSLog(@"magnify: %f", event.magnification);
+    CGFloat zoomFactor = round((self.zoomFactor + event.magnification) * 1000) / 1000;
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"MagnifyTextView" object:@{@"textView": self,
+                                                                                           @"zoomFactor": [NSNumber numberWithFloat:zoomFactor]}];
+//    [self zoomToFactor:round((self.zoomFactor + event.magnification) * 1000) / 1000];
 }
 
 #pragma mark - Print

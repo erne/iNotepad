@@ -420,6 +420,11 @@ const NSInteger BATCH_COUNT = 15;
                                name:NSUndoManagerWillRedoChangeNotification
                              object:undoManager];
         
+        [defaultCenter addObserver:self
+                          selector:@selector(magnifyTextView:)
+                              name:@"MagnifyTextView"
+                            object:nil];
+        
         
         // the preferences for type & encoding
         self.formatForExport = [[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey];
@@ -2642,6 +2647,12 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
         NPTextView *textView = provider.noteTextView;
         [textView zoomToFactor:factor];
     }
+}
+
+- (void)magnifyTextView:(NSNotification *)notification
+{
+    CGFloat factor = [[(NSDictionary *)notification.object valueForKey:@"zoomFactor"] floatValue];
+    [self zoomToFactor:factor];
 }
 
 //- (NSTextStorage *)noteTextStorageForProvider:(id<NPNoteDataProvider>)provider

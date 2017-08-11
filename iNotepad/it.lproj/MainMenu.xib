@@ -849,29 +849,6 @@ CA
                 <menuItem title="Vista" tag="601" id="295">
                     <menu key="submenu" title="Vista" id="296">
                         <items>
-                            <menuItem title="Zoom" id="z9o-qm-lKO">
-                                <modifierMask key="keyEquivalentModifierMask"/>
-                                <menu key="submenu" title="Zoom" id="Evi-sa-hgJ">
-                                    <items>
-                                        <menuItem title="Aumenta" keyEquivalent="&gt;" id="gst-3e-Tnt">
-                                            <connections>
-                                                <action selector="increaseZoom:" target="-1" id="pgN-Ih-SAD"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Riduci" keyEquivalent="&lt;" id="7Qd-NG-haW">
-                                            <connections>
-                                                <action selector="decreaseZoom:" target="-1" id="wGm-SJ-V26"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Dimensione reale" keyEquivalent="=" id="QGs-ee-VR9">
-                                            <connections>
-                                                <action selector="resetZoom:" target="-1" id="sKh-g2-QMu"/>
-                                            </connections>
-                                        </menuItem>
-                                    </items>
-                                </menu>
-                            </menuItem>
-                            <menuItem isSeparatorItem="YES" id="Tzx-BH-QCZ"/>
                             <menuItem title="Nascondi barra laterale" keyEquivalent="B" id="540">
                                 <connections>
                                     <action selector="toggleLists:" target="-1" id="541"/>
@@ -965,6 +942,28 @@ CA
                                 </connections>
                             </menuItem>
                             <menuItem isSeparatorItem="YES" id="767"/>
+                            <menuItem title="Ingrandimento" id="z9o-qm-lKO">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Ingrandimento" id="Evi-sa-hgJ">
+                                    <items>
+                                        <menuItem title="Aumenta" keyEquivalent="&gt;" id="gst-3e-Tnt">
+                                            <connections>
+                                                <action selector="increaseZoom:" target="-1" id="pgN-Ih-SAD"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Riduci" keyEquivalent="&lt;" id="7Qd-NG-haW">
+                                            <connections>
+                                                <action selector="decreaseZoom:" target="-1" id="wGm-SJ-V26"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Dimensione reale" keyEquivalent="=" id="QGs-ee-VR9">
+                                            <connections>
+                                                <action selector="resetZoom:" target="-1" id="sKh-g2-QMu"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
                             <menuItem title="Attiva modalità a tutto schermo" keyEquivalent="f" id="768">
                                 <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
                                 <connections>
