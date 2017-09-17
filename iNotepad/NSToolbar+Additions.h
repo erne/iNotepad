@@ -31,4 +31,9 @@
  */
 - (void)removeItemWithIdentifier:(NSString *)identifier;
 
+/*!
+ Dirty hack to refresh items.
+ */
+- (void)refresh;
+
 @end

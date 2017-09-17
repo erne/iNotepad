@@ -308,10 +308,10 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  */
 - (NSArray *)providersForNote:(NPNote *)note;
 
-/*!
- Private utility method to get a float normalized to nearest passed quantum step.
- */
-- (CGFloat)normalizedFactor:(CGFloat)factor quantum:(CGFloat)quantum;
+///*!
+// Private utility method to get a float normalized to nearest passed quantum step.
+// */
+//- (CGFloat)normalizedFactor:(CGFloat)factor quantum:(CGFloat)quantum;
 
 // Interface handling
 /*!
@@ -420,10 +420,10 @@ const NSInteger BATCH_COUNT = 15;
                                name:NSUndoManagerWillRedoChangeNotification
                              object:undoManager];
         
-        [defaultCenter addObserver:self
-                          selector:@selector(magnifyTextView:)
-                              name:@"MagnifyTextView"
-                            object:nil];
+//        [defaultCenter addObserver:self
+//                          selector:@selector(magnifyTextView:)
+//                              name:@"MagnifyTextView"
+//                            object:nil];
         
         
         // the preferences for type & encoding
@@ -873,7 +873,7 @@ const NSInteger BATCH_COUNT = 15;
 {
 
     // store preferences on a DB basis
-    [NPDocumentPreference setPrefInteger:self.zoomFactor * 100 forType:@"View" withName:@"ZoomFactor" inManagedObjectContext:self.prefsContext];
+//    [NPDocumentPreference setPrefInteger:self.zoomFactor * 100 forType:@"View" withName:@"ZoomFactor" inManagedObjectContext:self.prefsContext];
     
     [self saveWindowsPreferences];
     
@@ -900,7 +900,8 @@ const NSInteger BATCH_COUNT = 15;
         [windowsArray addObject:@{@"noteID" : windowController.noteItem.objectID.URIRepresentation,
                                   @"windowFrame" : [windowController.window stringWithSavedFrame],
                                   @"windowOrder" : @([orderedWindows indexOfObject:windowController.window]),
-                                  @"windowMinimized" : @([windowController.window isMiniaturized])}];
+                                  @"windowMinimized" : @([windowController.window isMiniaturized]),
+                                  @"zoomFactor": @(windowController.noteTextView.zoomFactor)}];
     }
     
 	NSData *windowsArrayData = [NSKeyedArchiver archivedDataWithRootObject:windowsArray];
@@ -928,11 +929,11 @@ const NSInteger BATCH_COUNT = 15;
     
     [self loadWindowsPreferences];
     
-    self.zoomFactor = [NPDocumentPreference prefIntegerForType:@"View" withName:@"ZoomFactor" defaultValue:100 inManagedObjectContext:self.prefsContext] / 100.0;
-    
-    if (self.zoomFactor != 1.0) {
-        [self zoomToFactor:self.zoomFactor];
-    }    
+//    self.zoomFactor = [NPDocumentPreference prefIntegerForType:@"View" withName:@"ZoomFactor" defaultValue:100 inManagedObjectContext:self.prefsContext] / 100.0;
+//    
+//    if (self.zoomFactor != 1.0) {
+//        [self zoomToFactor:self.zoomFactor];
+//    }    
     
 }
 
@@ -975,6 +976,9 @@ const NSInteger BATCH_COUNT = 15;
                         [noteWindowController showWindow:self];
                         if ([windowDictionary[@"windowMinimized"] boolValue]) {
                             [[noteWindowController window] miniaturize:self];
+                        }
+                        if (windowDictionary[@"zoomFactor"]) {
+                            [noteWindowController zoomToFactor:[windowDictionary[@"zoomFactor"] floatValue]];
                         }
                     } else if (error)
                         NSLog(@"Could note retrieve a note by ID. %@", error.localizedDescription);
@@ -2629,31 +2633,31 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 
 #pragma mark - Zoom handling
 
-- (CGFloat)normalizedFactor:(CGFloat)factor quantum:(CGFloat)quantum
-{
-    NSInteger intFactor = (NSInteger)(factor * 100);
-    NSInteger intQuantum = (NSInteger)(quantum * 100);
-    NSInteger remainder = intFactor % intQuantum;
-    if (remainder > 0) {
-        return (CGFloat)(intFactor - remainder) / 100.0;
-    }
-    return factor;
-}
-
-- (void)zoomToFactor:(CGFloat)factor
-{
-    self.zoomFactor = factor;
-    for (id<NPNoteDataProvider> provider in self.windowControllers) {
-        NPTextView *textView = provider.noteTextView;
-        [textView zoomToFactor:factor];
-    }
-}
-
-- (void)magnifyTextView:(NSNotification *)notification
-{
-    CGFloat factor = [[(NSDictionary *)notification.object valueForKey:@"zoomFactor"] floatValue];
-    [self zoomToFactor:factor];
-}
+//- (CGFloat)normalizedFactor:(CGFloat)factor quantum:(CGFloat)quantum
+//{
+//    NSInteger intFactor = (NSInteger)(factor * 100);
+//    NSInteger intQuantum = (NSInteger)(quantum * 100);
+//    NSInteger remainder = intFactor % intQuantum;
+//    if (remainder > 0) {
+//        return (CGFloat)(intFactor - remainder) / 100.0;
+//    }
+//    return factor;
+//}
+//
+//- (void)zoomToFactor:(CGFloat)factor
+//{
+//    self.zoomFactor = factor;
+//    for (id<NPNoteDataProvider> provider in self.windowControllers) {
+//        NPTextView *textView = provider.noteTextView;
+//        [textView zoomToFactor:factor];
+//    }
+//}
+//
+//- (void)magnifyTextView:(NSNotification *)notification
+//{
+//    CGFloat factor = [[(NSDictionary *)notification.object valueForKey:@"zoomFactor"] floatValue];
+//    [self zoomToFactor:factor];
+//}
 
 //- (NSTextStorage *)noteTextStorageForProvider:(id<NPNoteDataProvider>)provider
 //{
@@ -3433,26 +3437,26 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                           NSLocalizedString(@"Show Info", @"Show Info Menu Title"))];
     }
     
-    if ([anItem action] == @selector(increaseZoom:)) {
-        // get current zoom
-        CGFloat zoomFactor = self.zoomFactor;
-        // enable increase zoom menu if not max already
-        return zoomFactor < 4.0;
-    }
-    
-    if ([anItem action] == @selector(decreaseZoom:)) {
-        // get current zoom
-        CGFloat zoomFactor = self.zoomFactor;
-        // enable decrease zoom menu if not min already
-        return zoomFactor > 0.25;
-    }
-    
-    if ([anItem action] == @selector(resetZoom:)) {
-        // get current zoom
-        CGFloat zoomFactor = self.zoomFactor;
-        // enable reset zoom menu if not actual size already
-        return zoomFactor != 1.0;
-    }
+//    if ([anItem action] == @selector(increaseZoom:)) {
+//        // get current zoom
+//        CGFloat zoomFactor = self.zoomFactor;
+//        // enable increase zoom menu if not max already
+//        return zoomFactor < 4.0;
+//    }
+//    
+//    if ([anItem action] == @selector(decreaseZoom:)) {
+//        // get current zoom
+//        CGFloat zoomFactor = self.zoomFactor;
+//        // enable decrease zoom menu if not min already
+//        return zoomFactor > 0.25;
+//    }
+//    
+//    if ([anItem action] == @selector(resetZoom:)) {
+//        // get current zoom
+//        CGFloat zoomFactor = self.zoomFactor;
+//        // enable reset zoom menu if not actual size already
+//        return zoomFactor != 1.0;
+//    }
    
 	return [super validateMenuItem:anItem];
 	
@@ -3557,24 +3561,24 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     
 }
 
-- (IBAction)decreaseZoom:(id)sender
-{
-    if (self.zoomFactor > 0.25) {
-        [self zoomToFactor:fmax([self normalizedFactor:self.zoomFactor quantum:0.25] - 0.25, 0.25)];
-    }
-}
-
-- (IBAction)increaseZoom:(id)sender
-{
-    if (self.zoomFactor < 4.0) {
-        [self zoomToFactor:fmin([self normalizedFactor:self.zoomFactor quantum:0.25] + 0.25, 4.0)];
-    }
-}
-
-- (IBAction)resetZoom:(id)sender
-{
-    [self zoomToFactor:1.0];
-}
+//- (IBAction)decreaseZoom:(id)sender
+//{
+//    if (self.zoomFactor > 0.25) {
+//        [self zoomToFactor:fmax([self normalizedFactor:self.zoomFactor quantum:0.25] - 0.25, 0.25)];
+//    }
+//}
+//
+//- (IBAction)increaseZoom:(id)sender
+//{
+//    if (self.zoomFactor < 4.0) {
+//        [self zoomToFactor:fmin([self normalizedFactor:self.zoomFactor quantum:0.25] + 0.25, 4.0)];
+//    }
+//}
+//
+//- (IBAction)resetZoom:(id)sender
+//{
+//    [self zoomToFactor:1.0];
+//}
 
 - (IBAction)saveDocument:(id)sender
 {

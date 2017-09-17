@@ -17,7 +17,7 @@
 /*!
  NSWindowController subclass to display the contents of a Note object.
  */
-@interface NPNoteWindowController : NSWindowController <NSWindowDelegate, NSMenuDelegate, NPNoteDataProvider, NPTextViewDelegate, NSSharingServicePickerDelegate>
+@interface NPNoteWindowController : NSWindowController <NSWindowDelegate, NSMenuDelegate, NSToolbarDelegate, NPNoteDataProvider, NPTextViewDelegate, NSSharingServicePickerDelegate>
 
 /*!
  The designated initializer, takes a Note object as argument.
@@ -119,5 +119,24 @@
 - (IBAction)toggleTagsBar:(id)sender;
 
 //- (IBAction)removeTag:(id)sender;
+
+/*!
+ Decrease the zoom factor by 0.25.
+ */
+- (IBAction)decreaseZoom:(id)sender;
+
+/*!
+ Increase the zoom factor by 0.25.
+ */
+- (IBAction)increaseZoom:(id)sender;
+
+/*!
+ Reset the zoom factor to 1.0.
+ */
+- (IBAction)resetZoom:(id)sender;
+
+- (IBAction)setZoom:(id)sender;
+
+- (void)zoomToFactor:(CGFloat)factor;
 
 @end

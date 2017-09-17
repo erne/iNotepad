@@ -22,8 +22,9 @@
  The NPDocumentPreference object stored into document preferences.
  */
 + (NPDocumentPreference *)fetchPrefForType:(NSString *)prefType
-                                withName:(NSString *)prefName
-                  inManagedObjectContext:(NSManagedObjectContext *)context;
+                                  withName:(NSString *)prefName
+                            createIfNeeded:(BOOL)createIfNeeded
+                    inManagedObjectContext:(NSManagedObjectContext *)context;
 
 /*!
  Private class utility method to store a value into a document preference object.
@@ -73,8 +74,9 @@ inManagedObjectContext:(NSManagedObjectContext *)context;
 
 // fetch the appropriate preference object
 + (NPDocumentPreference *)fetchPrefForType:(NSString *)prefType
-                                withName:(NSString *)prefName
-                  inManagedObjectContext:(NSManagedObjectContext *)context
+                                  withName:(NSString *)prefName
+                            createIfNeeded:(BOOL)create
+                    inManagedObjectContext:(NSManagedObjectContext *)context
 {
 
     // the object to return
@@ -93,11 +95,13 @@ inManagedObjectContext:(NSManagedObjectContext *)context;
         NSLog(@"Error on fetching prefType %@ with name %@:%@", prefType, prefName, error);
     } else {
         if (prefArray.count == 0) {
-            // no matching preference object, create new one
-            docPref = [NSEntityDescription insertNewObjectForEntityForName:@"DocumentPreference"
-                                                    inManagedObjectContext:context];
-            docPref.prefType = prefType;
-            docPref.prefName = prefName;
+            if (create) {
+                // no matching preference object, create new one
+                docPref = [NSEntityDescription insertNewObjectForEntityForName:@"DocumentPreference"
+                                                        inManagedObjectContext:context];
+                docPref.prefType = prefType;
+                docPref.prefName = prefName;
+            }
         } else {
             // should be only one match, so pick the first one
             docPref = [prefArray objectAtIndex:0];
@@ -118,8 +122,9 @@ inManagedObjectContext:(NSManagedObjectContext *)context
     
     // first get the appropriate preference object
     NPDocumentPreference *docPref = [NPDocumentPreference fetchPrefForType:prefType
-                                                              withName:prefName
-                                                inManagedObjectContext:context];
+                                                                  withName:prefName
+                                                            createIfNeeded:YES
+                                                    inManagedObjectContext:context];
     
     // no need to disable undo since preferences use their own managed object context which has no undo
 //    [context processPendingChanges];
@@ -143,8 +148,9 @@ inManagedObjectContext:(NSManagedObjectContext *)context
     
     // first get the appropriate preference object
     NPDocumentPreference *docPref = [NPDocumentPreference fetchPrefForType:prefType
-                                                              withName:prefName
-                                                inManagedObjectContext:context];
+                                                                  withName:prefName
+                                                            createIfNeeded:NO
+                                                    inManagedObjectContext:context];
     
     // now get the value
     id value = [docPref valueForKey:key];

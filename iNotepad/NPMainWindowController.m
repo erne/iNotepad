@@ -185,6 +185,16 @@
 - (void)handleRulerUnitsChange:(NSNotification *)aNotification;
 
 /*!
+ Private method to handle the notification sent by note view to advertise zoom change.
+ */
+- (void)handleMagnifyTextView:(NSNotification *)aNotification;
+
+/*!
+ Private method to update zoom popup interface.
+ */
+- (void)updateZoomPopup:(NSPopUpButton *)popup withFactor:(CGFloat)zoomFactor;
+
+/*!
  Collapse or expand the lists sidebar.
  */
 - (void)toggleLists;
@@ -928,6 +938,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 												 name:kRulerUnitsChangeNotification
 											   object:nil];
     
+    // Observe the note zoom change
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(handleMagnifyTextView:)
+                                                 name:kMagnifyTextViewNotification
+                                               object:nil];
+    
 }
 
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
@@ -1102,7 +1118,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                               forType:@"Window"
                              withName:@"Frame"
                inManagedObjectContext:self.prefsContext];
-	
+
+    [NPDocumentPreference setPrefInteger:self.noteTextView.zoomFactor * 100
+                                 forType:@"Window"
+                                withName:@"ZoomFactor"
+                  inManagedObjectContext:self.prefsContext];
+    
     // if save required, make sure prefs get saved in context
     if (save && self.prefsContext.persistentStoreCoordinator.persistentStores.count > 0) {
         [self.prefsContext save:nil];
@@ -1384,6 +1405,18 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         [self.window center];
     }
     
+    CGFloat zoomFactor = [NPDocumentPreference prefIntegerForType:@"Window"
+                                                                   withName:@"ZoomFactor"
+                                                               defaultValue:100
+                                                     inManagedObjectContext:self.prefsContext] / 100.0;
+    // get the popup
+    NSToolbarItem *zoomTool = [[self.window toolbar] itemForIdentifier:kZoomToolIdentifier];
+    NSPopUpButton *zoomPopup = (NSPopUpButton *)zoomTool.view;
+    if (zoomPopup) {
+        [self zoomToFactor:zoomFactor];
+        [self updateZoomPopup:zoomPopup withFactor:zoomFactor];
+    }
+
     // the splitters settings
 	[self loadSplitterFramesPreferences];
 
@@ -2210,20 +2243,21 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             [self.noteTextView setTextColor:styleAttributes[NSForegroundColorAttributeName]];
             // set default alignment
             [self.noteTextView setAlignment:NSNaturalTextAlignment];
+        } else {
+            // wait a cycle to give time for loading the text into the view
+            double delayInSeconds = 0.1;
+            dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+            dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+                
+                // take care to update the Note info window if visible
+                [self.document updateSelectionForProvider:self];
+                
+                // Update the text selection according to the value stored in the Note object
+                [self updateSelectionInNote:(NPNote *)note];
+                
+            });            
         }
 
-        // wait a cycle to give time for loading the text into the view
-        double delayInSeconds = 0.1;
-        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-            
-            // take care to update the Note info window if visible
-            [self.document updateSelectionForProvider:self];
-            
-            // Update the text selection according to the value stored in the Note object
-            [self updateSelectionInNote:(NPNote *)note];
-            
-        });
         
     } else {
         
@@ -2760,34 +2794,43 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		[menuItem setState:([menuItem tag] == tag ? NSOnState : NSOffState)];
 		
 	}
-//    
-//    if ([menuItem action] == @selector(setDefaultStyle:)) {
-//        // flag the focus status of the Note text
-//        BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
-//        // enable style menu if Note text has focus
-//        return focusOnNoteText;
-//    }
-//    
-//    if ([menuItem action] == @selector(increaseZoom:)) {
-//        // get current zoom
-//        CGFloat zoomFactor = self.noteTextView.zoomFactor;
-//        // enable increase zoom menu if not max already
-//        return zoomFactor < 4.0;
-//    }
-//
-//    if ([menuItem action] == @selector(decreaseZoom:)) {
-//        // get current zoom
-//        CGFloat zoomFactor = self.noteTextView.zoomFactor;
-//        // enable decrease zoom menu if not min already
-//        return zoomFactor > 0.25;
-//    }
-//    
-//    if ([menuItem action] == @selector(resetZoom:)) {
-//        // get current zoom
-//        CGFloat zoomFactor = self.noteTextView.zoomFactor;
-//        // enable reset zoom menu if not actual size already
-//        return zoomFactor != 1.0;
-//    }
+    
+    if ([menuItem action] == @selector(setDefaultStyle:)) {
+        // flag the focus status of the Note text
+        BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
+        // enable style menu if Note text has focus
+        return focusOnNoteText;
+    }
+    
+    if ([menuItem action] == @selector(increaseZoom:)) {
+        // get current zoom
+        CGFloat zoomFactor = self.noteTextView.zoomFactor;
+        // enable increase zoom menu if not max already
+        return zoomFactor < 4.0;
+    }
+
+    if ([menuItem action] == @selector(decreaseZoom:)) {
+        // get current zoom
+        CGFloat zoomFactor = self.noteTextView.zoomFactor;
+        // enable decrease zoom menu if not min already
+        return zoomFactor > 0.25;
+    }
+    
+    if ([menuItem action] == @selector(resetZoom:)) {
+        // get current zoom
+        CGFloat zoomFactor = self.noteTextView.zoomFactor;
+        // enable reset zoom menu if not actual size already
+        return zoomFactor != 1.0;
+    }
+
+    if ([menuItem action] == @selector(setZoom:)) {
+        // get current zoom as integer
+        NSInteger zoomFactor = (NSInteger)(floor(self.noteTextView.zoomFactor * 100));
+        // get the menu title as integer
+        NSInteger menuZoomFactor = [[menuItem.title substringToIndex:menuItem.title.length - 1] integerValue];
+        // set state on if zooms match
+        menuItem.state = (zoomFactor == menuZoomFactor);
+    }
 
     return YES;
     
@@ -3920,6 +3963,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         return;
 	}
 	
+    if ([[item itemIdentifier] isEqualToString:kZoomToolIdentifier]) {
+        // it's the Zoom tool, update its text appropriately
+        // get the popup
+        NSPopUpButton *zoomPopup = (NSPopUpButton *)item.view;
+        if (zoomPopup) {
+            [self updateZoomPopup:zoomPopup withFactor:self.noteTextView.zoomFactor];
+        }
+        // we're done
+        return;
+    }
+    
 }
 
 - (NSToolbarItem *)toolbar:(NSToolbar *)toolbar
@@ -5233,24 +5287,62 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
-//- (IBAction)decreaseZoom:(id)sender
-//{
-//    if (self.noteTextView.zoomFactor > 0.25) {
-//        [self.noteTextView zoomToFactor:fmax(self.noteTextView.zoomFactor - 0.25, 0.25)];
-//    }
-//}
-//
-//- (IBAction)increaseZoom:(id)sender
-//{
-//    if (self.noteTextView.zoomFactor < 4.0) {
-//        [self.noteTextView zoomToFactor:fmin(self.noteTextView.zoomFactor + 0.25, 4.0)];
-//    }
-//}
-//
-//- (IBAction)resetZoom:(id)sender
-//{
-//    [self.noteTextView zoomToFactor:1.0];
-//}
+#pragma mark - Zoom handling
+
+- (IBAction)decreaseZoom:(id)sender
+{
+    if (self.noteTextView.zoomFactor > 0.25) {
+        [self zoomToFactor:fmax([NPGlobalConstants normalizedFactor:self.noteTextView.zoomFactor quantum:0.25] - 0.25, 0.25)];
+    }
+}
+
+- (IBAction)increaseZoom:(id)sender
+{
+    if (self.noteTextView.zoomFactor < 4.0) {
+        [self zoomToFactor:fmin([NPGlobalConstants normalizedFactor:self.noteTextView.zoomFactor quantum:0.25] + 0.25, 4.0)];
+    }
+}
+
+- (IBAction)resetZoom:(id)sender
+{
+    [self zoomToFactor:1.0];
+}
+
+- (IBAction)setZoom:(id)sender
+{
+    // get the popup
+    NSPopUpButton *zoomPopup = (NSPopUpButton *)sender;
+    // get the title
+    NSString *zoomString = zoomPopup.selectedItem.title;
+    // compute the zoom factor
+    CGFloat zoomFactor = [[zoomString substringToIndex:zoomString.length - 1] floatValue] / 100;
+    // set it in the note
+    [self.noteTextView zoomToFactor:zoomFactor];
+}
+
+- (void)zoomToFactor:(CGFloat)factor
+{
+    [self.noteTextView zoomToFactor:factor];
+}
+
+- (void)handleMagnifyTextView:(NSNotification *)aNotification
+{
+    NSDictionary *zoomDictionary = (NSDictionary*)aNotification.object;
+    if ([zoomDictionary[kTextViewKey] isEqualTo:self.noteTextView]) {
+        // get the popup
+        NSToolbarItem *zoomTool = [[self.window toolbar] itemForIdentifier:kZoomToolIdentifier];
+        NSPopUpButton *zoomPopup = (NSPopUpButton *)zoomTool.view;
+        [self updateZoomPopup:zoomPopup withFactor:[zoomDictionary[kZoomFactorKey] floatValue]];
+    }
+}
+
+- (void)updateZoomPopup:(NSPopUpButton *)popup withFactor:(CGFloat)zoomFactor;
+{
+    // compute the title string
+    NSString *zoomString = [NSString stringWithFormat:@"%ld%@", (long)(floor(zoomFactor * 100)), @"%"];
+    // display the current zoom factor as title
+    [popup setTitle:zoomString];
+}
 
 //- (IBAction)removeTag:(id)sender
 //{

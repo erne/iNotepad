@@ -8,6 +8,7 @@
 
 #import "NPNoteWindowController.h"
 #import "NSWindow+Additions.h"
+#import "NSToolbar+Additions.h"
 #import "NPDocument.h"
 #import "NPNote+Additions.h"
 #import "NPImageViewController.h"
@@ -15,6 +16,7 @@
 #import "NPBottomBarController.h"
 #import "NPTagsController.h"
 #import "NPClock.h"
+#import "NSToolbar+Additions.h"
 
 @interface NPNoteWindowController ()
 
@@ -65,6 +67,11 @@
 - (void)handleRulerUnitsChange:(NSNotification *)aNotification;
 
 /*!
+ Private method to handle the notification sent by note view to advertise zoom change.
+ */
+- (void)handleMagnifyTextView:(NSNotification *)aNotification;
+
+/*!
  Private method to bring the Main document window to front.
  */
 - (void)showMainWindow:(id)sender;
@@ -73,6 +80,10 @@
  Private method to delete the Note object we're displaying. This implementation will defer the job to the document.
  */
 - (void)deleteNote;
+
+// Zoom
+
+- (void)updateZoomPopup:(NSPopUpButton *)popup withFactor:(CGFloat)zoomFactor;
 
 ///*!
 // Our text storage back-up. It is the storage that will be displayed when our Note object is not the same as the one selected in the Main document window.
@@ -492,7 +503,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 											 selector:@selector(handleRulerUnitsChange:)
 												 name:kRulerUnitsChangeNotification
 											   object:nil];
-	
+    
+    // Observe the note zoom change
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(handleMagnifyTextView:)
+                                                 name:kMagnifyTextViewNotification
+                                               object:nil];
+    
     // text indent
 	
 	// give a margin of 5 pixels to the note text field
@@ -1109,6 +1126,28 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+#pragma mark Toolbar delegate
+
+- (void)toolbarWillAddItem:(NSNotification *)notification
+{
+    
+    // get the item being added
+    NSToolbarItem *item = [[notification userInfo] objectForKey:@"item"];
+
+    if ([[item itemIdentifier] isEqualToString:kZoomToolIdentifier]) {
+        // it's the Zoom tool, update its text appropriately
+        // get the popup
+        NSPopUpButton *zoomPopup = (NSPopUpButton *)item.view;
+        if (zoomPopup) {
+            [self updateZoomPopup:zoomPopup withFactor:self.noteTextView.zoomFactor];
+        }
+        // we're done
+        return;
+    }
+    
+}
+
+
 #pragma mark Toolbar item Validation
 
 - (BOOL)validateToolbarItem:(NSToolbarItem *)theItem
@@ -1185,6 +1224,36 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
         // enable style menu if Note text has focus
         return focusOnNoteText;
+    }
+    
+    if ([menuItem action] == @selector(increaseZoom:)) {
+        // get current zoom
+        CGFloat zoomFactor = self.noteTextView.zoomFactor;
+        // enable increase zoom menu if not max already
+        return zoomFactor < 4.0;
+    }
+    
+    if ([menuItem action] == @selector(decreaseZoom:)) {
+        // get current zoom
+        CGFloat zoomFactor = self.noteTextView.zoomFactor;
+        // enable decrease zoom menu if not min already
+        return zoomFactor > 0.25;
+    }
+    
+    if ([menuItem action] == @selector(resetZoom:)) {
+        // get current zoom
+        CGFloat zoomFactor = self.noteTextView.zoomFactor;
+        // enable reset zoom menu if not actual size already
+        return zoomFactor != 1.0;
+    }
+    
+    if ([menuItem action] == @selector(setZoom:)) {
+        // get current zoom as integer
+        NSInteger zoomFactor = (NSInteger)(floor(self.noteTextView.zoomFactor * 100));
+        // get the menu title as integer
+        NSInteger menuZoomFactor = [[menuItem.title substringToIndex:menuItem.title.length - 1] integerValue];
+        // set state on if zooms match
+        menuItem.state = (zoomFactor == menuZoomFactor);
     }
 
     return YES;
@@ -1560,4 +1629,64 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 //    
 //}
 //
+
+
+#pragma mark - Zoom handling
+
+- (IBAction)decreaseZoom:(id)sender
+{
+    if (self.noteTextView.zoomFactor > 0.25) {
+        [self.noteTextView zoomToFactor:fmax([NPGlobalConstants normalizedFactor:self.noteTextView.zoomFactor quantum:0.25] - 0.25, 0.25)];
+    }
+}
+
+- (IBAction)increaseZoom:(id)sender
+{
+    if (self.noteTextView.zoomFactor < 4.0) {
+        [self.noteTextView zoomToFactor:fmin([NPGlobalConstants normalizedFactor:self.noteTextView.zoomFactor quantum:0.25] + 0.25, 4.0)];
+    }
+}
+
+- (IBAction)resetZoom:(id)sender
+{
+    [self.noteTextView zoomToFactor:1.0];
+}
+
+- (IBAction)setZoom:(id)sender
+{
+    // get the popup
+    NSPopUpButton *zoomPopup = (NSPopUpButton *)sender;
+    // get the title
+    NSString *zoomString = zoomPopup.titleOfSelectedItem;
+    // compute the zoom factor
+    CGFloat zoomFactor = [[zoomString substringToIndex:zoomString.length - 1] floatValue] / 100;
+    // set it in the note
+    [self zoomToFactor:zoomFactor];
+}
+
+- (void)zoomToFactor:(CGFloat)factor
+{
+    [self.noteTextView zoomToFactor:factor];
+}
+
+- (void)handleMagnifyTextView:(NSNotification *)aNotification
+{
+    NSDictionary *zoomDictionary = (NSDictionary*)aNotification.object;
+    if ([zoomDictionary[kTextViewKey] isEqualTo:self.noteTextView]) {
+        // get the popup
+        NSToolbarItem *zoomTool = [[self.window toolbar] itemForIdentifier:kZoomToolIdentifier];
+        NSPopUpButton *zoomPopup = (NSPopUpButton *)zoomTool.view;
+        [self updateZoomPopup:zoomPopup withFactor:[zoomDictionary[kZoomFactorKey] floatValue]];
+    }
+}
+                              
+
+- (void)updateZoomPopup:(NSPopUpButton *)popup withFactor:(CGFloat)zoomFactor;
+{
+    // compute the title string
+    NSString *zoomString = [NSString stringWithFormat:@"%ld%@", (long)(floor(zoomFactor * 100)), @"%"];
+    // display the current zoom factor as title
+    [popup setTitle:zoomString];
+}
+
 @end

@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="11762" systemVersion="15G1217" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="12118" systemVersion="16G29" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="11762"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="12118"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -20,7 +20,7 @@
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
             <rect key="contentRect" x="67" y="370" width="637" height="745"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1417"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1418"/>
             <value key="minSize" type="size" width="200" height="200"/>
             <view key="contentView" id="7">
                 <rect key="frame" x="0.0" y="0.0" width="637" height="745"/>
@@ -58,7 +58,7 @@
                     <customView translatesAutoresizingMaskIntoConstraints="NO" id="163" customClass="NPVibrantScopeBar">
                         <rect key="frame" x="-1" y="0.0" width="638" height="24"/>
                         <subviews>
-                            <tokenField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="218">
+                            <tokenField focusRingType="none" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="218">
                                 <rect key="frame" x="62" y="3" width="577" height="18"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="18" id="247"/>
@@ -74,7 +74,7 @@
                                     <outlet property="delegate" destination="274" id="279"/>
                                 </connections>
                             </tokenField>
-                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="255">
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="255">
                                 <rect key="frame" x="18" y="4" width="40" height="17"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="36" id="267"/>
@@ -126,6 +126,35 @@
                         <connections>
                             <action selector="showNoteInMainWindow:" target="-2" id="139"/>
                         </connections>
+                    </toolbarItem>
+                    <toolbarItem implicitItemIdentifier="DADD3067-D1B9-4572-A5ED-9378741CF374" explicitItemIdentifier="com.apimac.inotepad.zoomtool" label="Zoom" paletteLabel="Zoom" id="3Mf-FK-XSf" customClass="NPControlToolBarItem">
+                        <nil key="toolTip"/>
+                        <size key="minSize" width="50" height="28"/>
+                        <size key="maxSize" width="60" height="28"/>
+                        <popUpButton key="view" verticalHuggingPriority="750" id="61V-56-c1A">
+                            <rect key="frame" x="0.0" y="14" width="60" height="28"/>
+                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <popUpButtonCell key="cell" type="roundTextured" title="100%" bezelStyle="texturedRounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="border" tag="25" imageScaling="proportionallyDown" inset="2" pullsDown="YES" selectedItem="nMl-Nx-pyp" id="g1f-at-3bU">
+                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                <font key="font" metaFont="menu"/>
+                                <menu key="menu" id="oBA-xf-dGU">
+                                    <items>
+                                        <menuItem title="100%" tag="25" hidden="YES" id="nMl-Nx-pyp"/>
+                                        <menuItem title="25%" tag="25" id="28o-8q-cA2"/>
+                                        <menuItem title="50%" tag="50" id="h5v-CF-SO2"/>
+                                        <menuItem title="75%" tag="75" id="JrU-Vp-qzH"/>
+                                        <menuItem title="100%" tag="100" id="NL7-sY-e4m"/>
+                                        <menuItem title="125%" tag="125" id="JVW-M2-p1T"/>
+                                        <menuItem title="200%" tag="200" id="Fmf-Ef-M2i"/>
+                                        <menuItem title="300%" tag="300" id="F5r-a0-pY3"/>
+                                        <menuItem title="400%" tag="400" id="mOy-by-ms5"/>
+                                    </items>
+                                </menu>
+                            </popUpButtonCell>
+                            <connections>
+                                <action selector="setZoom:" target="-2" id="dfo-EY-7gK"/>
+                            </connections>
+                        </popUpButton>
                     </toolbarItem>
                     <toolbarItem implicitItemIdentifier="8B00081A-5B1A-47BF-9E36-CFEE8FF990F0" explicitItemIdentifier="com.apimac.inotepad.tagstool" label="Tags" paletteLabel="Tags" toolTip="Show the tags bar" image="Tags_Template" id="205" customClass="NPControlToolBarItem">
                         <size key="minSize" width="42" height="25"/>
@@ -228,7 +257,7 @@
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="25"/>
                         <button key="view" verticalHuggingPriority="750" id="115">
-                            <rect key="frame" x="23" y="14" width="42" height="25"/>
+                            <rect key="frame" x="22" y="14" width="42" height="25"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="TB_Spelling_Template" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="116">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -322,6 +351,7 @@
                     <toolbarItem reference="136"/>
                     <toolbarItem reference="205"/>
                     <toolbarItem reference="20"/>
+                    <toolbarItem reference="3Mf-FK-XSf"/>
                     <toolbarItem reference="132"/>
                     <toolbarItem reference="110"/>
                     <toolbarItem reference="106"/>
@@ -331,6 +361,9 @@
                     <toolbarItem reference="19"/>
                     <toolbarItem reference="147"/>
                 </defaultToolbarItems>
+                <connections>
+                    <outlet property="delegate" destination="-2" id="zSb-xI-0BB"/>
+                </connections>
             </toolbar>
             <connections>
                 <outlet property="delegate" destination="-2" id="45"/>

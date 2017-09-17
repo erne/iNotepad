@@ -309,6 +309,11 @@
 - (BOOL)isSearchScopeBarHidden;
 
 ///*!
+// Private utility method to get a float normalized to nearest passed quantum step.
+// */
+//- (CGFloat)normalizedFactor:(CGFloat)factor quantum:(CGFloat)quantum;
+
+///*!
 // Inserts the pro items into the toolbar interface.
 // */
 //- (void)insertCoolToolbarItems;
@@ -598,5 +603,24 @@
 - (IBAction)toggleTagsBar:(id)sender;
 
 //- (IBAction)removeTag:(id)sender;
+
+/*!
+ Decrease the zoom factor by 0.25.
+ */
+- (IBAction)decreaseZoom:(id)sender;
+
+/*!
+ Increase the zoom factor by 0.25.
+ */
+- (IBAction)increaseZoom:(id)sender;
+
+/*!
+ Reset the zoom factor to 1.0.
+ */
+- (IBAction)resetZoom:(id)sender;
+
+- (IBAction)setZoom:(id)sender;
+
+- (void)zoomToFactor:(CGFloat)factor;
 
 @end

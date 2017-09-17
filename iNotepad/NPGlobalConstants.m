@@ -42,6 +42,7 @@ NSString * const kRulerTool = @"com.apimac.inotepad.rulertool";
 NSString * const kShowInListToolIdentifier = @"com.apimac.inotepad.showinlisttool";
 NSString * const kTagsToolIdentifier = @"com.apimac.inotepad.tagstool";
 NSString * const kImageToolIdentifier = @"com.apimac.inotepad.imagetool";
+NSString * const kZoomToolIdentifier = @"com.apimac.inotepad.zoomtool";
 
 NSString * const kToolbarConfigurationKey = @"NSToolbar Configuration";
 NSString * const kToolbarDefaultItemIdentifiersKey = @"TB Default Item Identifiers";
@@ -77,6 +78,11 @@ NSString * const kExportFileTypeKey = @"ExportFileType";
 NSString * const kExportFileEncodingKey = @"ExportFileEncoding";
 NSString * const kExportAddExtensionKey = @"ExportAddExtension";
 NSString * const kAlternateRowsInNotesListKey = @"AlternateRowsInNotesListKey";
+// zoom constants
+NSString * const kMagnifyTextViewNotification = @"MagnifyTextView";
+// keys for the zoom notification object
+NSString * const kTextViewKey = @"textView";
+NSString * const kZoomFactorKey = @"zoomFactor";
 
 #ifndef XSTORE
 
@@ -380,6 +386,17 @@ static NPMessagePopoverController *_controller;
     // return the final image
     return composedImage;
     
+}
+
++ (CGFloat)normalizedFactor:(CGFloat)factor quantum:(CGFloat)quantum
+{
+    NSInteger intFactor = (NSInteger)(factor * 100);
+    NSInteger intQuantum = (NSInteger)(quantum * 100);
+    NSInteger remainder = intFactor % intQuantum;
+    if (remainder > 0) {
+        return (CGFloat)(intFactor - remainder) / 100.0;
+    }
+    return factor;
 }
 
 @end

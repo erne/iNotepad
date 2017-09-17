@@ -946,17 +946,17 @@ CA
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <menu key="submenu" title="Zoom" id="I7N-3u-89L">
                                     <items>
-                                        <menuItem title="Increase" keyEquivalent="&gt;" id="o0b-5f-ljv">
+                                        <menuItem title="Zoom In" keyEquivalent="&gt;" id="o0b-5f-ljv">
                                             <connections>
                                                 <action selector="increaseZoom:" target="-1" id="aBW-pd-Hku"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Reduce" keyEquivalent="&lt;" id="QM1-o6-9ry">
+                                        <menuItem title="Zoom Out" keyEquivalent="&lt;" id="QM1-o6-9ry">
                                             <connections>
                                                 <action selector="decreaseZoom:" target="-1" id="jRm-QT-fFd"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Actual Size" keyEquivalent="=" id="uSN-SM-jWA">
+                                        <menuItem title="Actual Size" keyEquivalent="0" id="uSN-SM-jWA">
                                             <connections>
                                                 <action selector="resetZoom:" target="-1" id="fFB-cc-SZN"/>
                                             </connections>
@@ -964,6 +964,7 @@ CA
                                     </items>
                                 </menu>
                             </menuItem>
+                            <menuItem isSeparatorItem="YES" id="el1-4Q-gBW"/>
                             <menuItem title="Enter Full Screen" keyEquivalent="f" id="768">
                                 <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
                                 <connections>

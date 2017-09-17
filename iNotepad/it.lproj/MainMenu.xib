@@ -956,7 +956,7 @@ CA
                                                 <action selector="decreaseZoom:" target="-1" id="wGm-SJ-V26"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Dimensione reale" keyEquivalent="=" id="QGs-ee-VR9">
+                                        <menuItem title="Dimensione reale" keyEquivalent="0" id="QGs-ee-VR9">
                                             <connections>
                                                 <action selector="resetZoom:" target="-1" id="sKh-g2-QMu"/>
                                             </connections>
@@ -964,6 +964,7 @@ CA
                                     </items>
                                 </menu>
                             </menuItem>
+                            <menuItem isSeparatorItem="YES" id="S6p-RT-zF6"/>
                             <menuItem title="Attiva modalità a tutto schermo" keyEquivalent="f" id="768">
                                 <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
                                 <connections>

@@ -61,7 +61,7 @@ extern NSString * const NPDocumentDeactivateNotification;
  */
 @property NSStringEncoding encodingForExport;
 
-@property (readwrite) CGFloat zoomFactor;
+//@property (readwrite) CGFloat zoomFactor;
 
 /*!
  Method to check and, if needed, add default categories for new documents
@@ -312,7 +312,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 /*!
  Zoom to the passed factor.
  */
-- (void)zoomToFactor:(CGFloat)factor;
+//- (void)zoomToFactor:(CGFloat)factor;
 
 // actions
 
@@ -340,20 +340,20 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
  Edit in the Category list the category represented by a tag which is the represented object of the sender.
  */
 - (IBAction)editTag:(id)sender;
-
-/*!
- Decrease the zoom factor by 0.25.
- */
-- (IBAction)decreaseZoom:(id)sender;
-
-/*!
- Increase the zoom factor by 0.25.
- */
-- (IBAction)increaseZoom:(id)sender;
-
-/*!
- Reset the zoom factor to 1.0.
- */
-- (IBAction)resetZoom:(id)sender;
+//
+///*!
+// Decrease the zoom factor by 0.25.
+// */
+//- (IBAction)decreaseZoom:(id)sender;
+//
+///*!
+// Increase the zoom factor by 0.25.
+// */
+//- (IBAction)increaseZoom:(id)sender;
+//
+///*!
+// Reset the zoom factor to 1.0.
+// */
+//- (IBAction)resetZoom:(id)sender;
 
 @end

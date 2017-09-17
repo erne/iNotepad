@@ -1,7 +1,8 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="10117" systemVersion="15G31" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="12118" systemVersion="16G29" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="10117"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="12118"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NPNoteWindowController">
@@ -19,7 +20,7 @@
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
             <rect key="contentRect" x="67" y="370" width="637" height="745"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1417"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1418"/>
             <value key="minSize" type="size" width="200" height="200"/>
             <view key="contentView" id="7">
                 <rect key="frame" x="0.0" y="0.0" width="637" height="745"/>
@@ -31,15 +32,13 @@
                             <rect key="frame" x="1" y="1" width="637" height="744"/>
                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                             <subviews>
-                                <textView findStyle="bar" allowsDocumentBackgroundColorChange="YES" allowsUndo="YES" allowsImageEditing="YES" usesRuler="YES" usesFontPanel="YES" verticallyResizable="YES" allowsNonContiguousLayout="YES" spellingCorrection="YES" smartInsertDelete="YES" id="9" customClass="NPTextView">
+                                <textView usesFontPanel="YES" findStyle="bar" allowsDocumentBackgroundColorChange="YES" allowsUndo="YES" allowsImageEditing="YES" usesRuler="YES" allowsNonContiguousLayout="YES" spellingCorrection="YES" smartInsertDelete="YES" id="9" customClass="NPTextView">
                                     <rect key="frame" x="0.0" y="0.0" width="637" height="744"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                                     <size key="minSize" width="637" height="744"/>
                                     <size key="maxSize" width="680" height="10000000"/>
                                     <color key="insertionPointColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                    <size key="minSize" width="637" height="744"/>
-                                    <size key="maxSize" width="680" height="10000000"/>
                                     <connections>
                                         <outlet property="delegate" destination="-2" id="44"/>
                                     </connections>
@@ -59,7 +58,7 @@
                     <customView translatesAutoresizingMaskIntoConstraints="NO" id="169" customClass="NPVibrantScopeBar">
                         <rect key="frame" x="-1" y="0.0" width="638" height="24"/>
                         <subviews>
-                            <tokenField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="171">
+                            <tokenField focusRingType="none" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="NO" translatesAutoresizingMaskIntoConstraints="NO" id="171">
                                 <rect key="frame" x="57" y="3" width="582" height="18"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="18" id="178"/>
@@ -75,7 +74,7 @@
                                     <outlet property="delegate" destination="205" id="209"/>
                                 </connections>
                             </tokenField>
-                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="170">
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="NO" translatesAutoresizingMaskIntoConstraints="NO" id="170">
                                 <rect key="frame" x="18" y="4" width="35" height="17"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="31" id="203"/>
@@ -127,6 +126,35 @@
                         <connections>
                             <action selector="showNoteInMainWindow:" target="-2" id="139"/>
                         </connections>
+                    </toolbarItem>
+                    <toolbarItem implicitItemIdentifier="32551BF7-D88D-4F72-A9ED-5700CE81EBF9" explicitItemIdentifier="com.apimac.inotepad.zoomtool" label="Zoom" paletteLabel="Zoom" id="9fd-ST-o33" customClass="NPControlToolBarItem">
+                        <nil key="toolTip"/>
+                        <size key="minSize" width="50" height="28"/>
+                        <size key="maxSize" width="60" height="28"/>
+                        <popUpButton key="view" verticalHuggingPriority="750" id="dwa-dm-hCL">
+                            <rect key="frame" x="0.0" y="14" width="60" height="28"/>
+                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <popUpButtonCell key="cell" type="roundTextured" title="100%" bezelStyle="texturedRounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="border" tag="25" imageScaling="proportionallyDown" inset="2" pullsDown="YES" selectedItem="TPy-pC-QOd" id="9cI-Gx-U53">
+                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                <font key="font" metaFont="menu"/>
+                                <menu key="menu" id="oEn-Go-oye">
+                                    <items>
+                                        <menuItem title="100%" tag="25" hidden="YES" id="TPy-pC-QOd"/>
+                                        <menuItem title="25%" tag="25" id="wfA-hh-SDC"/>
+                                        <menuItem title="50%" tag="50" id="FBu-gS-S7a"/>
+                                        <menuItem title="75%" tag="75" id="tSW-yK-qWT"/>
+                                        <menuItem title="100%" tag="100" id="9dU-Mj-OXt"/>
+                                        <menuItem title="125%" tag="125" id="9Nv-an-E5U"/>
+                                        <menuItem title="200%" tag="200" id="KCJ-8X-Vvb"/>
+                                        <menuItem title="300%" tag="300" id="DEr-T2-6Kz"/>
+                                        <menuItem title="400%" tag="400" id="Nzw-l4-mS9"/>
+                                    </items>
+                                </menu>
+                            </popUpButtonCell>
+                            <connections>
+                                <action selector="setZoom:" target="-2" id="MXO-13-Yw3"/>
+                            </connections>
+                        </popUpButton>
                     </toolbarItem>
                     <toolbarItem implicitItemIdentifier="BAA91A5A-8610-44D8-8DC3-1D3A66CAEB62" explicitItemIdentifier="com.apimac.inotepad.tagstool" label="Tag" paletteLabel="Tag" toolTip="Mostra la barra dei tag" image="Tags_Template" id="163" customClass="NPControlToolBarItem">
                         <size key="minSize" width="42" height="25"/>
@@ -214,7 +242,7 @@
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="25"/>
                         <button key="view" verticalHuggingPriority="750" id="123">
-                            <rect key="frame" x="24" y="14" width="42" height="25"/>
+                            <rect key="frame" x="25" y="14" width="42" height="25"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="TB_DefaultFont_Template" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="124">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -244,7 +272,7 @@
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="25"/>
                         <button key="view" verticalHuggingPriority="750" id="216">
-                            <rect key="frame" x="33" y="14" width="42" height="25"/>
+                            <rect key="frame" x="32" y="14" width="42" height="25"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="TB_Image_Template" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="217">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -274,7 +302,7 @@
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="25"/>
                         <button key="view" verticalHuggingPriority="750" id="146">
-                            <rect key="frame" x="8" y="14" width="42" height="25"/>
+                            <rect key="frame" x="7" y="14" width="42" height="25"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="NSShareTemplate" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="147">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -323,6 +351,7 @@
                     <toolbarItem reference="136"/>
                     <toolbarItem reference="163"/>
                     <toolbarItem reference="20"/>
+                    <toolbarItem reference="9fd-ST-o33"/>
                     <toolbarItem reference="132"/>
                     <toolbarItem reference="114"/>
                     <toolbarItem reference="110"/>
@@ -332,6 +361,9 @@
                     <toolbarItem reference="19"/>
                     <toolbarItem reference="145"/>
                 </defaultToolbarItems>
+                <connections>
+                    <outlet property="delegate" destination="-2" id="Ikp-FT-sR8"/>
+                </connections>
             </toolbar>
             <connections>
                 <outlet property="delegate" destination="-2" id="45"/>

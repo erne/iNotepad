@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="11762" systemVersion="15G1212" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="12118" systemVersion="16G29" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="11762"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="12118"/>
         <capability name="box content view" minToolsVersion="7.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -247,7 +247,7 @@
             <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <rect key="contentRect" x="539" y="365" width="1381" height="800"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1177"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1418"/>
             <value key="minSize" type="size" width="500" height="300"/>
             <view key="contentView" id="101119">
                 <rect key="frame" x="0.0" y="0.0" width="1381" height="800"/>
@@ -305,7 +305,7 @@
                                                                                         <binding destination="101165" name="value" keyPath="objectValue.categoryIcon" id="101183"/>
                                                                                     </connections>
                                                                                 </imageView>
-                                                                                <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" allowsExpansionToolTips="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101167" userLabel="Category Name Static Text - Table View Cell">
+                                                                                <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" allowsExpansionToolTips="YES" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101167" userLabel="Category Name Static Text - Table View Cell">
                                                                                     <rect key="frame" x="26" y="0.0" width="120" height="20"/>
                                                                                     <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="View Cell" id="101168">
                                                                                         <font key="font" metaFont="system"/>
@@ -410,7 +410,7 @@
                                                                             <rect key="frame" x="1" y="1" width="150" height="20"/>
                                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                             <subviews>
-                                                                                <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" allowsExpansionToolTips="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101233" userLabel="Note Title Static Text - Table View Cell">
+                                                                                <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" allowsExpansionToolTips="YES" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101233" userLabel="Note Title Static Text - Table View Cell">
                                                                                     <rect key="frame" x="5" y="0.0" width="144" height="20"/>
                                                                                     <constraints>
                                                                                         <constraint firstAttribute="height" constant="20" id="104298"/>
@@ -466,7 +466,7 @@
                                                                             <rect key="frame" x="154" y="1" width="150" height="17"/>
                                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                             <subviews>
-                                                                                <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" allowsExpansionToolTips="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101215">
+                                                                                <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" allowsExpansionToolTips="YES" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101215">
                                                                                     <rect key="frame" x="1" y="0.0" width="148" height="17"/>
                                                                                     <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="Table View Cell" id="101216">
                                                                                         <font key="font" metaFont="system"/>
@@ -507,7 +507,7 @@
                                                                             <rect key="frame" x="307" y="1" width="136" height="17"/>
                                                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                             <subviews>
-                                                                                <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" allowsExpansionToolTips="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101219">
+                                                                                <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" allowsExpansionToolTips="YES" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101219">
                                                                                     <rect key="frame" x="1" y="0.0" width="134" height="17"/>
                                                                                     <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="Table View Cell" id="101220">
                                                                                         <font key="font" metaFont="system"/>
@@ -597,7 +597,7 @@
                                     <customView focusRingType="none" translatesAutoresizingMaskIntoConstraints="NO" id="101464" customClass="NPUnderpageView">
                                         <rect key="frame" x="0.0" y="0.0" width="950" height="800"/>
                                         <subviews>
-                                            <textField hidden="YES" autoresizesSubviews="NO" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101608" customClass="NPFadingText">
+                                            <textField hidden="YES" autoresizesSubviews="NO" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101608" customClass="NPFadingText">
                                                 <rect key="frame" x="18" y="545" width="914" height="80"/>
                                                 <constraints>
                                                     <constraint firstAttribute="height" constant="80" id="8K7-ef-Wbg"/>
@@ -668,7 +668,7 @@
                                             <customView translatesAutoresizingMaskIntoConstraints="NO" id="103001" userLabel="Search Scope Bar" customClass="NPVibrantScopeBar">
                                                 <rect key="frame" x="0.0" y="772" width="950" height="28"/>
                                                 <subviews>
-                                                    <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="360" translatesAutoresizingMaskIntoConstraints="NO" id="103004">
+                                                    <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="360" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="103004">
                                                         <rect key="frame" x="5" y="4" width="62" height="20"/>
                                                         <constraints>
                                                             <constraint firstAttribute="width" relation="lessThanOrEqual" constant="66" id="103010"/>
@@ -768,7 +768,7 @@
                                                                     <binding destination="100387" name="enabled" keyPath="canSelectNext" id="103544"/>
                                                                 </connections>
                                                             </button>
-                                                            <textField autoresizesSubviews="NO" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="103500">
+                                                            <textField autoresizesSubviews="NO" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="103500">
                                                                 <rect key="frame" x="43" y="5" width="104" height="14"/>
                                                                 <constraints>
                                                                     <constraint firstAttribute="width" constant="100" id="103512"/>
@@ -822,7 +822,7 @@
                                                             <constraint firstItem="103498" firstAttribute="top" secondItem="103497" secondAttribute="top" constant="3" id="104326"/>
                                                         </constraints>
                                                     </customView>
-                                                    <tokenField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="104102">
+                                                    <tokenField focusRingType="none" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="104102">
                                                         <rect key="frame" x="62" y="4" width="699" height="18"/>
                                                         <constraints>
                                                             <constraint firstAttribute="height" constant="18" id="104194"/>
@@ -844,7 +844,7 @@
                                                             <outlet property="delegate" destination="104394" id="104420"/>
                                                         </connections>
                                                     </tokenField>
-                                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="104115">
+                                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="104115">
                                                         <rect key="frame" x="18" y="3" width="40" height="19"/>
                                                         <constraints>
                                                             <constraint firstAttribute="width" constant="36" id="104116"/>
@@ -989,6 +989,35 @@
                                 <action selector="navigate:" target="101592" id="101606"/>
                             </connections>
                         </segmentedControl>
+                    </toolbarItem>
+                    <toolbarItem implicitItemIdentifier="B80BEDC3-4C44-4868-9F4E-EF1B76CE5F96" explicitItemIdentifier="com.apimac.inotepad.zoomtool" label="Ingrandimento" paletteLabel="Ingrandimento" id="1rJ-nn-kVl">
+                        <nil key="toolTip"/>
+                        <size key="minSize" width="50" height="28"/>
+                        <size key="maxSize" width="60" height="28"/>
+                        <popUpButton key="view" verticalHuggingPriority="750" id="8Wn-DJ-ODc">
+                            <rect key="frame" x="12" y="14" width="60" height="28"/>
+                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <popUpButtonCell key="cell" type="roundTextured" title="100%" bezelStyle="texturedRounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="border" imageScaling="proportionallyDown" inset="2" pullsDown="YES" selectedItem="uCQ-I8-aUB" id="coI-jz-eMu">
+                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                <font key="font" metaFont="menu"/>
+                                <menu key="menu" id="PlN-Cp-eng">
+                                    <items>
+                                        <menuItem title="100%" hidden="YES" id="uCQ-I8-aUB"/>
+                                        <menuItem title="25%" id="OSZ-WS-5ad"/>
+                                        <menuItem title="50%" id="F3S-fa-Xta"/>
+                                        <menuItem title="75%" id="vyZ-KN-F7T"/>
+                                        <menuItem title="100%" id="fFX-Ts-0il"/>
+                                        <menuItem title="125%" id="0xI-e2-k5e"/>
+                                        <menuItem title="200%" id="9zd-7q-7WB"/>
+                                        <menuItem title="300%" id="X6W-4T-LlV"/>
+                                        <menuItem title="400%" id="luf-k2-Ybn"/>
+                                    </items>
+                                </menu>
+                            </popUpButtonCell>
+                            <connections>
+                                <action selector="setZoom:" target="-2" id="WaP-fo-vpK"/>
+                            </connections>
+                        </popUpButton>
                     </toolbarItem>
                     <toolbarItem implicitItemIdentifier="0FEAFE1F-A9BC-4C4C-A417-C34C9DC077AD" explicitItemIdentifier="com.apimac.inotepad.colorstool" label="Colori" paletteLabel="Colori" toolTip="Show Color Panel" image="NSColorPanel" id="104005" customClass="NPControlToolBarItem">
                         <size key="minSize" width="42" height="25"/>
@@ -1174,7 +1203,7 @@
                         <nil key="toolTip"/>
                         <size key="minSize" width="96" height="22"/>
                         <size key="maxSize" width="300" height="25"/>
-                        <searchField key="view" wantsLayer="YES" verticalHuggingPriority="750" tag="100" id="102010">
+                        <searchField key="view" wantsLayer="YES" verticalHuggingPriority="750" tag="100" allowsCharacterPickerTouchBarItem="YES" id="102010">
                             <rect key="frame" x="0.0" y="14" width="120" height="22"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <searchFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" borderStyle="bezel" placeholderString="Easy Search" usesSingleLineMode="YES" bezelStyle="round" maximumRecents="10" recentsAutosaveName="RecentSearches" id="102011" customClass="NPSearchFieldCell">
@@ -1196,6 +1225,7 @@
                 </allowedToolbarItems>
                 <defaultToolbarItems>
                     <toolbarItem reference="103999"/>
+                    <toolbarItem reference="1rJ-nn-kVl"/>
                     <toolbarItem reference="101604"/>
                     <toolbarItem reference="101600"/>
                     <toolbarItem reference="104067"/>

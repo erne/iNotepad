@@ -212,6 +212,10 @@ extern NSString * const kTagsToolIdentifier;
  Identifier for the toolbar item used to handle the image edit panel.
  */
 extern NSString * const kImageToolIdentifier;
+/*!
+ Identifier for the toolbar item used to handle the zoom.
+ */
+extern NSString * const kZoomToolIdentifier;
 
 /*!
  The key for the user defaults entry of toolbar configuration, must precede the toolbar identifier
@@ -339,6 +343,16 @@ extern NSString * const kExportAddExtensionKey;
  Key for the preferences bool value determining if the user wants alternate rows in the notes list.
  */
 extern NSString * const kAlternateRowsInNotesListKey;
+
+// zoom constants
+/*!
+ Identifier for the notification sent when the note zoom changes.
+ */
+extern NSString * const kMagnifyTextViewNotification;
+// keys for the zoom notification object
+extern NSString * const kTextViewKey;
+extern NSString * const kZoomFactorKey;
+
 
 #ifndef XSTORE
 
@@ -471,6 +485,11 @@ extern NSString * const kAppStoreStatusChangeNotification;
  Class method to composite the passed image with a down arrow at bottom right, used to represent a pull down menu.
  */
 + (NSImage *)pulldownArrowWithImage:(NSImage *)image;
+
+/*!
+ Class utility method to get a float normalized to nearest passed quantum step.
+ */
++ (CGFloat)normalizedFactor:(CGFloat)factor quantum:(CGFloat)quantum;
 
 @end
 
