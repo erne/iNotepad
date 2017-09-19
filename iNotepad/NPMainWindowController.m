@@ -25,6 +25,7 @@
 #import "NSToolbar+Additions.h"
 #import "NPControlToolBarItem.h"
 #import "NPClock.h"
+#import "NPTitlebarTeaserController.h"
 
 //#import "NPImageViewController.h"
 
@@ -243,6 +244,14 @@
  Returns an array of toolbar item identifiers that are available only to pro version
  */
 - (NSArray *)coolItems;
+
+- (void)insertCoolToolbarItems;
+
+- (void)removeCoolToolbarItems;
+
+- (void)insertTitlebarTeaser;
+
+- (void)removeTitlebarTeaser;
 
 // Data handling
 /*!
@@ -783,6 +792,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // make sure we call super
     [super windowDidLoad];
+    
+    if (!self.document.isCool) {
+        [self insertTitlebarTeaser];
+    }
   
     // this seems broken
 //    [self.window setMovableByWindowBackground:YES];
@@ -1406,9 +1419,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     }
     
     CGFloat zoomFactor = [NPDocumentPreference prefIntegerForType:@"Window"
-                                                                   withName:@"ZoomFactor"
-                                                               defaultValue:100
-                                                     inManagedObjectContext:self.prefsContext] / 100.0;
+                                                         withName:@"ZoomFactor"
+                                                     defaultValue:100
+                                           inManagedObjectContext:self.prefsContext] / 100.0;
     // get the popup
     NSToolbarItem *zoomTool = [[self.window toolbar] itemForIdentifier:kZoomToolIdentifier];
     NSPopUpButton *zoomPopup = (NSPopUpButton *)zoomTool.view;
@@ -1419,6 +1432,28 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
     // the splitters settings
 	[self loadSplitterFramesPreferences];
+    
+    // pro teaser counter
+    NSInteger count = [NPDocumentPreference prefIntegerForType:@"Window"
+                                                      withName:@"TeaserCounter"
+                                                  defaultValue:0
+                                        inManagedObjectContext:self.prefsContext];
+    
+    NSArray *teaseArray = @[NSLocalizedString(@"to edit and create custom tags", @"Tags Teaser"),
+                            NSLocalizedString(@"to enable password protection", @"Password Teaser"),
+                            NSLocalizedString(@"to open notes in separate windows", @"Separate Windows Teaser")];
+    
+    self.bottomBarController.proTeaserText.stringValue = teaseArray[count];
+    
+    count ++;
+    if (count == teaseArray.count) {
+        count = 0;
+    }
+    
+    [NPDocumentPreference setPrefInteger:count
+                                 forType:@"Window"
+                                withName:@"TeaserCounter"
+                  inManagedObjectContext:self.prefsContext];
 
     // prefs data
 	NSData *data = nil;
@@ -1990,10 +2025,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if (self.document.isCool) {
         
         [self insertCoolToolbarItems];
+        [self removeTitlebarTeaser];
+        
         
     } else {
         
         [self removeCoolToolbarItems];
+        [self insertTitlebarTeaser];
         
     }
 
@@ -2133,6 +2171,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         [self.window.toolbar removeItemWithIdentifier:identifier];
     }
     
+}
+
+- (void)insertTitlebarTeaser
+{
+    NPTitlebarTeaserController *teaser = [[NPTitlebarTeaserController alloc] init];
+    [self.window addTitlebarAccessoryViewController: teaser];
+}
+
+- (void)removeTitlebarTeaser
+{
+    [self.window removeTitlebarAccessoryViewControllerAtIndex: 0];
 }
 
 //- (void)removeLockToolbarItem

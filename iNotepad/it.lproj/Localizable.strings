@@ -535,6 +535,19 @@
 
 /* --------------------------------------------------------------------------- */
 
+/* Bottom bar locales */
+
+/* Tags Teaser */
+"to edit and create custom tags" = "per modificare e creare tag personalizzati";
+
+/* Password Teaser */
+"to enable password protection" = "per abilitare la protezione via password";
+
+/* Separate Windows Teaser */
+"to open notes in separate windows" = "per aprire le note in finestre separate";
+
+/* --------------------------------------------------------------------------- */
+
 /* Welcome locales */
 
 /* Welcome message */

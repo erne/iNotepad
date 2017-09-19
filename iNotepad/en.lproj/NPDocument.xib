@@ -4,6 +4,7 @@
         <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="12118"/>
         <capability name="box content view" minToolsVersion="7.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+        <capability name="stacking Non-gravity area distributions on NSStackView" minToolsVersion="7.0" minSystemVersion="10.11"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NPMainWindowController">
@@ -87,6 +88,7 @@
                 <outlet property="attachedViewConstraint" destination="Z22-bu-g1d" id="eTm-JR-IQP"/>
                 <outlet property="navigationBar" destination="103497" id="104182"/>
                 <outlet property="navigationBarConstraint" destination="104101" id="104183"/>
+                <outlet property="proTeaserText" destination="16W-RW-b0d" id="odE-W8-1Pp"/>
                 <outlet property="scopeBarConstraint" destination="hlE-df-U23" id="aHL-9S-8eS"/>
                 <outlet property="verticalDivider" destination="104151" id="104202"/>
                 <outlet property="view" destination="103442" id="103485"/>
@@ -250,18 +252,18 @@
             <rect key="contentRect" x="539" y="365" width="1381" height="800"/>
             <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1418"/>
             <value key="minSize" type="size" width="500" height="300"/>
-            <view key="contentView" id="101119">
+            <view key="contentView" wantsLayer="YES" id="101119">
                 <rect key="frame" x="0.0" y="0.0" width="1381" height="800"/>
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                 <subviews>
-                    <splitView autosaveName="" dividerStyle="thin" vertical="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101120" userLabel="Main Split View">
+                    <splitView wantsLayer="YES" autosaveName="" dividerStyle="thin" vertical="YES" translatesAutoresizingMaskIntoConstraints="NO" id="101120" userLabel="Main Split View">
                         <rect key="frame" x="0.0" y="0.0" width="1381" height="800"/>
                         <subviews>
-                            <splitView fixedFrame="YES" dividerStyle="thin" vertical="YES" id="101675" userLabel="Lists Split View">
+                            <splitView wantsLayer="YES" fixedFrame="YES" dividerStyle="thin" vertical="YES" id="101675" userLabel="Lists Split View">
                                 <rect key="frame" x="0.0" y="0.0" width="430" height="800"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <subviews>
-                                    <customView id="101676" userLabel="Categories Pane">
+                                    <customView wantsLayer="YES" id="101676" userLabel="Categories Pane">
                                         <rect key="frame" x="0.0" y="0.0" width="150" height="800"/>
                                         <autoresizingMask key="autoresizingMask"/>
                                         <subviews>
@@ -864,22 +866,60 @@
                                                             </binding>
                                                         </connections>
                                                     </textField>
-                                                    <button verticalHuggingPriority="750" tag="3" translatesAutoresizingMaskIntoConstraints="NO" id="5eq-RZ-D4q">
-                                                        <rect key="frame" x="634" y="3" width="118" height="19"/>
-                                                        <buttonCell key="cell" type="roundRect" title="Enable Pro Features" bezelStyle="roundedRect" alignment="center" imageScaling="proportionallyDown" inset="2" id="vwr-w8-pIF" customClass="NPColorButtonCell">
-                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                            <font key="font" metaFont="cellTitle"/>
-                                                            <userDefinedRuntimeAttributes>
-                                                                <userDefinedRuntimeAttribute type="color" keyPath="foregroundColor">
-                                                                    <color key="value" red="0.0" green="0.46928394890000003" blue="1" alpha="1" colorSpace="calibratedRGB"/>
-                                                                </userDefinedRuntimeAttribute>
-                                                            </userDefinedRuntimeAttributes>
-                                                        </buttonCell>
-                                                        <connections>
-                                                            <action selector="showPreferencesPanel:" target="-1" id="dng-IS-18J"/>
-                                                            <binding destination="-2" name="hidden" keyPath="self.document.isCool" id="aM1-7v-Qtj"/>
-                                                        </connections>
-                                                    </button>
+                                                    <stackView distribution="fill" orientation="vertical" alignment="centerX" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Tfr-Oo-5c0">
+                                                        <rect key="frame" x="8" y="3" width="744" height="19"/>
+                                                        <subviews>
+                                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="w2p-Xx-5V6">
+                                                                <rect key="frame" x="227" y="0.0" width="291" height="19"/>
+                                                                <subviews>
+                                                                    <button verticalHuggingPriority="750" tag="3" translatesAutoresizingMaskIntoConstraints="NO" id="5eq-RZ-D4q">
+                                                                        <rect key="frame" x="0.0" y="0.0" width="118" height="19"/>
+                                                                        <buttonCell key="cell" type="roundRect" title="Enable Pro Features" bezelStyle="roundedRect" alignment="center" imageScaling="proportionallyDown" inset="2" id="vwr-w8-pIF" customClass="NPColorButtonCell">
+                                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                                            <font key="font" metaFont="cellTitle"/>
+                                                                            <userDefinedRuntimeAttributes>
+                                                                                <userDefinedRuntimeAttribute type="color" keyPath="foregroundColor">
+                                                                                    <color key="value" red="0.0" green="0.46928394890000003" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                                                                </userDefinedRuntimeAttribute>
+                                                                            </userDefinedRuntimeAttributes>
+                                                                        </buttonCell>
+                                                                        <connections>
+                                                                            <action selector="showPreferencesPanel:" target="-1" id="dng-IS-18J"/>
+                                                                            <binding destination="-2" name="hidden" keyPath="self.document.isCool" id="aM1-7v-Qtj"/>
+                                                                        </connections>
+                                                                    </button>
+                                                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="NO" translatesAutoresizingMaskIntoConstraints="NO" id="16W-RW-b0d">
+                                                                        <rect key="frame" x="116" y="2" width="177" height="16"/>
+                                                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="to edit and create custom tags" id="dDL-NK-NwC">
+                                                                            <font key="font" metaFont="cellTitle"/>
+                                                                            <color key="textColor" red="0.58853373808066411" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                                                        </textFieldCell>
+                                                                        <connections>
+                                                                            <binding destination="-2" name="hidden" keyPath="self.document.isCool" id="NTA-BM-0eQ"/>
+                                                                        </connections>
+                                                                    </textField>
+                                                                </subviews>
+                                                                <constraints>
+                                                                    <constraint firstItem="16W-RW-b0d" firstAttribute="baseline" secondItem="5eq-RZ-D4q" secondAttribute="baseline" constant="-2" id="8Th-bu-MBO"/>
+                                                                </constraints>
+                                                                <visibilityPriorities>
+                                                                    <integer value="1000"/>
+                                                                    <integer value="1000"/>
+                                                                </visibilityPriorities>
+                                                                <customSpacing>
+                                                                    <real value="3.4028234663852886e+38"/>
+                                                                    <real value="3.4028234663852886e+38"/>
+                                                                </customSpacing>
+                                                            </stackView>
+                                                        </subviews>
+                                                        <visibilityPriorities>
+                                                            <integer value="1000"/>
+                                                        </visibilityPriorities>
+                                                        <customSpacing>
+                                                            <real value="3.4028234663852886e+38"/>
+                                                        </customSpacing>
+                                                    </stackView>
                                                 </subviews>
                                                 <constraints>
                                                     <constraint firstAttribute="height" constant="25" id="103477"/>
@@ -890,8 +930,9 @@
                                                     <constraint firstItem="103497" firstAttribute="leading" secondItem="104102" secondAttribute="trailing" constant="1" id="104144"/>
                                                     <constraint firstAttribute="centerY" secondItem="104102" secondAttribute="centerY" id="104199"/>
                                                     <constraint firstAttribute="centerY" secondItem="104115" secondAttribute="centerY" id="104200"/>
-                                                    <constraint firstItem="5eq-RZ-D4q" firstAttribute="centerY" secondItem="103442" secondAttribute="centerY" id="NIM-JL-Xxl"/>
-                                                    <constraint firstItem="103497" firstAttribute="leading" secondItem="5eq-RZ-D4q" secondAttribute="trailing" constant="8" symbolic="YES" id="cQa-Ub-HQh"/>
+                                                    <constraint firstItem="Tfr-Oo-5c0" firstAttribute="leading" secondItem="103442" secondAttribute="leading" constant="8" id="1qU-A9-xDt"/>
+                                                    <constraint firstItem="103497" firstAttribute="leading" secondItem="Tfr-Oo-5c0" secondAttribute="trailing" constant="8" symbolic="YES" id="Ge3-RQ-Aom"/>
+                                                    <constraint firstItem="Tfr-Oo-5c0" firstAttribute="centerY" secondItem="103442" secondAttribute="centerY" id="prw-QL-HfB"/>
                                                 </constraints>
                                                 <connections>
                                                     <outlet property="attachedView" destination="101307" id="103454"/>
@@ -994,7 +1035,7 @@
                     <toolbarItem implicitItemIdentifier="5E6001B6-39B2-450A-B299-788A2A37018A" explicitItemIdentifier="com.apimac.inotepad.zoomtool" label="Zoom" paletteLabel="Zoom" id="21F-sk-bn9" customClass="NPControlToolBarItem">
                         <nil key="toolTip"/>
                         <size key="minSize" width="50" height="28"/>
-                        <size key="maxSize" width="60" height="28"/>
+                        <size key="maxSize" width="65" height="28"/>
                         <popUpButton key="view" verticalHuggingPriority="750" id="XAi-eh-S8E">
                             <rect key="frame" x="0.0" y="14" width="60" height="28"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>

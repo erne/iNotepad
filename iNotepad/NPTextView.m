@@ -128,7 +128,7 @@
 
                 // update the stored values to set cursor at top
                 self.lastSelectedRange = NSMakeRange(0, 0);
-                self.lastScrollPoint = NSMakePoint(0, 0);
+                self.lastScrollPoint = NSMakePoint(0, self.enclosingScrollView.contentInsets.top);
                 
                 // apply
                 [self setSelectedRange:self.lastSelectedRange];
@@ -140,6 +140,21 @@
 //            self.loadingSelection = NO;
 //        }
         
+    }
+
+}
+
+- (void)scrollRangeToVisible:(NSRange)range
+{
+    [super scrollRangeToVisible:range];
+    
+    CGFloat topInset = self.enclosingScrollView.contentInsets.top;
+    if (topInset > 0) {
+        NSPoint point = [self convertPoint:self.visibleRect.origin toView:self.superview];
+        if (point.y < (topInset + self.textContainerInset.height)) {
+            point.y -= (topInset + self.textContainerInset.height);
+            [self scrollPoint:point];
+        }
     }
 
 }

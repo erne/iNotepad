@@ -124,7 +124,9 @@
                                                                   error:&error];
     if (!fetchedNotes) {
         // something went wrong
-        NSLog(@"error fetching notes: %@", error.localizedDescription);
+        if (error) {
+            NSLog(@"error fetching notes: %@", error.localizedDescription);
+        }
         // make sure to return an empty array
         fetchedNotes = [[NSArray alloc] init];
     }

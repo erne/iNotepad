@@ -661,6 +661,11 @@
 }
 
 - (void)setOverlappedViewOffset:(CGFloat)offset {
+    // make sure we're dealing with a scroll view
+    if (![self.attachedView isKindOfClass:[NSScrollView class]]) {
+        return;
+    }
+    
     NSScrollView *scrollView = (NSScrollView *)self.attachedView;
     // WARNING - 10.10 only
     NSEdgeInsets contentInsets = scrollView.contentInsets;
@@ -668,11 +673,14 @@
         contentInsets.bottom += offset;
     } else {
         contentInsets.top += offset;
-        NSPoint newOrigin = scrollView.contentView.frame.origin;
-        newOrigin.y += offset;
-        [scrollView.contentView.animator setBoundsOrigin:newOrigin];
+//        if (offset > 0) {
+//            NSPoint origin = scrollView.contentView.frame.origin;
+//            origin.y += offset; // MAX(1, origin.y + offset);
+//            [scrollView.contentView scrollToPoint:origin];
+//        }
     }
     [scrollView.animator setContentInsets: contentInsets];
+    
 }
 
 - (NSUInteger)visibleSubviewsWidth

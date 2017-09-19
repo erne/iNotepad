@@ -130,7 +130,7 @@
                     <toolbarItem implicitItemIdentifier="DADD3067-D1B9-4572-A5ED-9378741CF374" explicitItemIdentifier="com.apimac.inotepad.zoomtool" label="Zoom" paletteLabel="Zoom" id="3Mf-FK-XSf" customClass="NPControlToolBarItem">
                         <nil key="toolTip"/>
                         <size key="minSize" width="50" height="28"/>
-                        <size key="maxSize" width="60" height="28"/>
+                        <size key="maxSize" width="65" height="28"/>
                         <popUpButton key="view" verticalHuggingPriority="750" id="61V-56-c1A">
                             <rect key="frame" x="0.0" y="14" width="60" height="28"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>

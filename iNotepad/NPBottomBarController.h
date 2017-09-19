@@ -18,6 +18,9 @@
  */
 @property (strong) NPVibrantScopeBar *view;
 
+
+@property (weak) IBOutlet NSTextField *proTeaserText;
+
 /*!
  Hook to the view embedding navigation controls.
  */

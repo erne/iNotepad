@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="12118" systemVersion="16G29" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="12121" systemVersion="16G29" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="12118"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="12121"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -20,7 +20,7 @@
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
             <rect key="contentRect" x="67" y="370" width="637" height="745"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1418"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1417"/>
             <value key="minSize" type="size" width="200" height="200"/>
             <view key="contentView" id="7">
                 <rect key="frame" x="0.0" y="0.0" width="637" height="745"/>
@@ -127,12 +127,12 @@
                             <action selector="showNoteInMainWindow:" target="-2" id="139"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="32551BF7-D88D-4F72-A9ED-5700CE81EBF9" explicitItemIdentifier="com.apimac.inotepad.zoomtool" label="Zoom" paletteLabel="Zoom" id="9fd-ST-o33" customClass="NPControlToolBarItem">
+                    <toolbarItem implicitItemIdentifier="32551BF7-D88D-4F72-A9ED-5700CE81EBF9" explicitItemIdentifier="com.apimac.inotepad.zoomtool" label="Ingrandimento" paletteLabel="Ingrandimento" id="9fd-ST-o33" customClass="NPControlToolBarItem">
                         <nil key="toolTip"/>
                         <size key="minSize" width="50" height="28"/>
-                        <size key="maxSize" width="60" height="28"/>
+                        <size key="maxSize" width="65" height="28"/>
                         <popUpButton key="view" verticalHuggingPriority="750" id="dwa-dm-hCL">
-                            <rect key="frame" x="0.0" y="14" width="60" height="28"/>
+                            <rect key="frame" x="12" y="14" width="60" height="28"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                             <popUpButtonCell key="cell" type="roundTextured" title="100%" bezelStyle="texturedRounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="border" tag="25" imageScaling="proportionallyDown" inset="2" pullsDown="YES" selectedItem="TPy-pC-QOd" id="9cI-Gx-U53">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
