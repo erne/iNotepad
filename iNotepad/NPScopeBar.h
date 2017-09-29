@@ -56,17 +56,17 @@
 /*!
  A flag signaling the hiding animation direction. If YES the scope bar will hide sliding toward the bottom of its container view, if NO it will hide sliding toward the top.
  */
-@property BOOL IBInspectable hideSlidingToBottom;
+@property (nonatomic, readwrite) BOOL IBInspectable hideSlidingToBottom;
 
 /*!
  A flag signaling that the view will overlap the attached view. If YES the scope bar will adjust the scroll inset of the attached view.
  */
-@property BOOL IBInspectable overlap NS_AVAILABLE(10_10, NA);
+@property (nonatomic, readwrite) BOOL IBInspectable overlap NS_AVAILABLE(10_10, NA);
 
 /*!
  If YES the user can drag the window clicking on the scope bar. Currently broken.
  */
-@property BOOL IBInspectable allowWindowDrag;
+@property (nonatomic, readwrite) BOOL IBInspectable allowWindowDrag;
 
 /*!
  The starting color at the top of the scope bar gradient.

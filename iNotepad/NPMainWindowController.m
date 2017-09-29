@@ -196,6 +196,11 @@
 - (void)updateZoomPopup:(NSPopUpButton *)popup withFactor:(CGFloat)zoomFactor;
 
 /*!
+ Private method to update zoom interface.
+ */
+- (void)updateZoomFactor:(CGFloat)zoomFactor;
+
+/*!
  Collapse or expand the lists sidebar.
  */
 - (void)toggleLists;
@@ -5378,14 +5383,18 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     NSDictionary *zoomDictionary = (NSDictionary*)aNotification.object;
     if ([zoomDictionary[kTextViewKey] isEqualTo:self.noteTextView]) {
-        // get the popup
-        NSToolbarItem *zoomTool = [[self.window toolbar] itemForIdentifier:kZoomToolIdentifier];
-        NSPopUpButton *zoomPopup = (NSPopUpButton *)zoomTool.view;
-        [self updateZoomPopup:zoomPopup withFactor:[zoomDictionary[kZoomFactorKey] floatValue]];
+        [self updateZoomFactor:[zoomDictionary[kZoomFactorKey] floatValue]];
     }
 }
 
-- (void)updateZoomPopup:(NSPopUpButton *)popup withFactor:(CGFloat)zoomFactor;
+- (void)updateZoomFactor:(CGFloat)zoomFactor
+{
+    NSToolbarItem *zoomTool = [[self.window toolbar] itemForIdentifier:kZoomToolIdentifier];
+    NSPopUpButton *zoomPopup = (NSPopUpButton *)zoomTool.view;
+    [self updateZoomPopup:zoomPopup withFactor:zoomFactor];
+}
+
+- (void)updateZoomPopup:(NSPopUpButton *)popup withFactor:(CGFloat)zoomFactor
 {
     // compute the title string
     NSString *zoomString = [NSString stringWithFormat:@"%ld%@", (long)(floor(zoomFactor * 100)), @"%"];

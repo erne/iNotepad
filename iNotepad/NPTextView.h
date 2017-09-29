@@ -146,3 +146,8 @@
 @property (nonatomic) CGFloat zoomFactor;
 
 @end
+
+@interface NPTextScrollView : NSScrollView
+
+@end
+

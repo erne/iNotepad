@@ -610,6 +610,10 @@
 		10D60190176F12DB0057DBBA /* NPProgressPanelController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 10D6018E176F12DB0057DBBA /* NPProgressPanelController.xib */; };
 		10D6A6501B74A66300BC3BC5 /* NPSubtitledTableCellView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D6A64F1B74A66300BC3BC5 /* NPSubtitledTableCellView.m */; };
 		10D6A6511B74A66300BC3BC5 /* NPSubtitledTableCellView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D6A64F1B74A66300BC3BC5 /* NPSubtitledTableCellView.m */; };
+		10D74DD81F76A33E00C11FDA /* NPLayoutManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D74DD71F76A33E00C11FDA /* NPLayoutManager.m */; };
+		10D74DD91F76A33E00C11FDA /* NPLayoutManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D74DD71F76A33E00C11FDA /* NPLayoutManager.m */; };
+		10D74DDA1F76A33E00C11FDA /* NPLayoutManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D74DD71F76A33E00C11FDA /* NPLayoutManager.m */; };
+		10D74DDB1F76A33E00C11FDA /* NPLayoutManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 10D74DD71F76A33E00C11FDA /* NPLayoutManager.m */; };
 		10DA5384193C911D0018D6A8 /* NPVersionCheckWindow.xib in Resources */ = {isa = PBXBuildFile; fileRef = 10DA5386193C911E0018D6A8 /* NPVersionCheckWindow.xib */; };
 		10DAE7191CFB3F6C0058E5BE /* OverlayViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10DAE7161CFB3F6C0058E5BE /* OverlayViewController.m */; };
 		10DAE71A1CFB3F6C0058E5BE /* OverlayViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10DAE7161CFB3F6C0058E5BE /* OverlayViewController.m */; };
@@ -956,6 +960,8 @@
 		10D6A6521B75150A00BC3BC5 /* Reachability.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Reachability.h; sourceTree = "<group>"; };
 		10D6A6531B75150A00BC3BC5 /* Reachability.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = Reachability.m; sourceTree = "<group>"; };
 		10D6A6561B75155500BC3BC5 /* SystemConfiguration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = System/Library/Frameworks/SystemConfiguration.framework; sourceTree = SDKROOT; };
+		10D74DD61F76A33E00C11FDA /* NPLayoutManager.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPLayoutManager.h; sourceTree = "<group>"; };
+		10D74DD71F76A33E00C11FDA /* NPLayoutManager.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPLayoutManager.m; sourceTree = "<group>"; };
 		10DA5385193C911E0018D6A8 /* en */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = en; path = en.lproj/NPVersionCheckWindow.xib; sourceTree = "<group>"; };
 		10DAE7151CFB3F6C0058E5BE /* OverlayViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = OverlayViewController.h; sourceTree = "<group>"; };
 		10DAE7161CFB3F6C0058E5BE /* OverlayViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OverlayViewController.m; sourceTree = "<group>"; };
@@ -1598,6 +1604,8 @@
 				10D6A64F1B74A66300BC3BC5 /* NPSubtitledTableCellView.m */,
 				10E8F320173114390065D34F /* NPTextView.h */,
 				10E8F321173114390065D34F /* NPTextView.m */,
+				10D74DD61F76A33E00C11FDA /* NPLayoutManager.h */,
+				10D74DD71F76A33E00C11FDA /* NPLayoutManager.m */,
 				10BC74EF1729A0C3006CEACB /* NPUnderpageView.h */,
 				10BC74F01729A0C3006CEACB /* NPUnderpageView.m */,
 				107797801823D8070031920C /* NPWindowControllerDelegate.h */,
@@ -2105,6 +2113,7 @@
 				1003B9391B7CDDFD007BCCAC /* NPNotesArraySortDescriptor.m in Sources */,
 				1003B93A1B7CDDFD007BCCAC /* NPWrappedPersistentDocument.m in Sources */,
 				1003B93B1B7CDDFD007BCCAC /* NPRoundedView.m in Sources */,
+				10D74DDB1F76A33E00C11FDA /* NPLayoutManager.m in Sources */,
 				1003B93C1B7CDDFD007BCCAC /* NSPersistentDocument+WrapperSUpport.m in Sources */,
 				1003B93D1B7CDDFD007BCCAC /* NPStoreKitManager.m in Sources */,
 				1003B93E1B7CDDFD007BCCAC /* NPPageController.m in Sources */,
@@ -2215,6 +2224,7 @@
 				105006141912AF2C009CCBFE /* NPGlobalConstants.m in Sources */,
 				105006151912AF2C009CCBFE /* NPSegmentedToolbarItem.m in Sources */,
 				105006161912AF2C009CCBFE /* NPFadingText.m in Sources */,
+				10D74DD91F76A33E00C11FDA /* NPLayoutManager.m in Sources */,
 				105006171912AF2C009CCBFE /* NPUnderpageView.m in Sources */,
 				105006181912AF2C009CCBFE /* NSArray+Utilities.m in Sources */,
 				105006191912AF2C009CCBFE /* NPTextView.m in Sources */,
@@ -2313,6 +2323,7 @@
 				109F79901CCDF14D001BF846 /* NPNotesArraySortDescriptor.m in Sources */,
 				109F79911CCDF14D001BF846 /* NPWrappedPersistentDocument.m in Sources */,
 				109F79921CCDF14D001BF846 /* NPRoundedView.m in Sources */,
+				10D74DDA1F76A33E00C11FDA /* NPLayoutManager.m in Sources */,
 				109F79931CCDF14D001BF846 /* NSPersistentDocument+WrapperSUpport.m in Sources */,
 				109F79941CCDF14D001BF846 /* NPStoreKitManager.m in Sources */,
 				109F79951CCDF14D001BF846 /* NPPageController.m in Sources */,
@@ -2405,6 +2416,7 @@
 				1077977A1823C7D20031920C /* NPAboutPanelController.m in Sources */,
 				10CAAF7516C900AC00C505FD /* NPRTFDataToAttributedStringTransformer.m in Sources */,
 				10CAAF7816C904F600C505FD /* NPDocumentController.m in Sources */,
+				10D74DD81F76A33E00C11FDA /* NPLayoutManager.m in Sources */,
 				1032470C1B67D3B000678639 /* NPAddEllipsisValueTransformer.m in Sources */,
 				105005C21912616C009CCBFE /* kCheckPreferences.m in Sources */,
 				10DF90071F6E82AF001D6518 /* NPTitlebarTeaserController.m in Sources */,

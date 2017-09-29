@@ -644,10 +644,11 @@
                 if (self.overlap) {
                     [self setOverlappedViewOffset:offset];
                 } else {
-                    [attachedViewConstraint.animator setConstant:attachedViewConstraint.constant + offset];
+                    [attachedViewConstraint setConstant:attachedViewConstraint.constant + offset];
                 }
             }
             
+
             // we're done!
             return YES;
             
@@ -671,6 +672,8 @@
     NSEdgeInsets contentInsets = scrollView.contentInsets;
     if (self.hideSlidingToBottom) {
         contentInsets.bottom += offset;
+//        scrollView.scrollerInsets = contentInsets;
+//        return;
     } else {
         contentInsets.top += offset;
 //        if (offset > 0) {
@@ -679,6 +682,19 @@
 //            [scrollView.contentView scrollToPoint:origin];
 //        }
     }
+    
+//    if (!NSEdgeInsetsEqual(contentInsets, NSEdgeInsetsZero)) {
+//        NSView *clipView = scrollView.contentView;
+//        NSRect clipFrame = clipView.frame;
+//        CGFloat topOffset = contentInsets.top;
+//        if (scrollView.hasHorizontalRuler) {
+//            topOffset += scrollView.horizontalRulerView.bounds.size.height;
+//        }
+//        clipFrame.origin.y += topOffset;
+//        clipFrame.size.height -= topOffset;
+//        [scrollView.contentView setFrame:clipFrame];
+//    }
+    
     [scrollView.animator setContentInsets: contentInsets];
     
 }

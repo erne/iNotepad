@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="12118" systemVersion="16G29" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="12121" systemVersion="16G29" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="12118"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="12121"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -20,23 +20,23 @@
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
             <rect key="contentRect" x="67" y="370" width="637" height="745"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1418"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1417"/>
             <value key="minSize" type="size" width="200" height="200"/>
             <view key="contentView" id="7">
                 <rect key="frame" x="0.0" y="0.0" width="637" height="745"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
                     <scrollView horizontalLineScroll="10" horizontalPageScroll="10" verticalLineScroll="10" verticalPageScroll="10" hasHorizontalScroller="NO" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="8">
-                        <rect key="frame" x="-1" y="0.0" width="639" height="746"/>
+                        <rect key="frame" x="-1" y="23" width="639" height="723"/>
                         <clipView key="contentView" id="SwR-bH-pjA">
-                            <rect key="frame" x="1" y="1" width="637" height="744"/>
+                            <rect key="frame" x="1" y="1" width="637" height="721"/>
                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                             <subviews>
                                 <textView usesFontPanel="YES" findStyle="bar" allowsDocumentBackgroundColorChange="YES" allowsUndo="YES" allowsImageEditing="YES" usesRuler="YES" allowsNonContiguousLayout="YES" spellingCorrection="YES" smartInsertDelete="YES" id="9" customClass="NPTextView">
-                                    <rect key="frame" x="0.0" y="0.0" width="637" height="744"/>
+                                    <rect key="frame" x="0.0" y="0.0" width="637" height="721"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
-                                    <size key="minSize" width="637" height="744"/>
+                                    <size key="minSize" width="637" height="721"/>
                                     <size key="maxSize" width="828" height="10000000"/>
                                     <color key="insertionPointColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                     <connections>
@@ -51,11 +51,11 @@
                             <autoresizingMask key="autoresizingMask"/>
                         </scroller>
                         <scroller key="verticalScroller" verticalHuggingPriority="750" doubleValue="0.9285714285714286" horizontal="NO" id="11">
-                            <rect key="frame" x="622" y="1" width="16" height="744"/>
+                            <rect key="frame" x="622" y="1" width="16" height="721"/>
                             <autoresizingMask key="autoresizingMask"/>
                         </scroller>
                     </scrollView>
-                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="163" customClass="NPVibrantScopeBar">
+                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="163" customClass="NPScopeBar">
                         <rect key="frame" x="-1" y="0.0" width="638" height="24"/>
                         <subviews>
                             <tokenField focusRingType="none" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="218">
@@ -105,7 +105,7 @@
                     <constraint firstItem="8" firstAttribute="leading" secondItem="7" secondAttribute="leading" constant="-1" id="183"/>
                     <constraint firstItem="8" firstAttribute="top" secondItem="7" secondAttribute="top" constant="-1" id="187"/>
                     <constraint firstAttribute="bottom" secondItem="163" secondAttribute="bottom" id="188"/>
-                    <constraint firstAttribute="bottom" secondItem="8" secondAttribute="bottom" id="189"/>
+                    <constraint firstAttribute="bottom" secondItem="8" secondAttribute="bottom" constant="23" id="189"/>
                     <constraint firstAttribute="trailing" secondItem="163" secondAttribute="trailing" id="193"/>
                     <constraint firstItem="163" firstAttribute="leading" secondItem="7" secondAttribute="leading" constant="-1" id="195"/>
                 </constraints>
@@ -329,13 +329,13 @@
                             <action selector="toggleInfoPanel:" target="-1" id="157"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="F58525DD-010D-4A1C-92D8-A496C85CEA9B" explicitItemIdentifier="com.apimac.inotepad.deletetool" label="Delete Note" paletteLabel="Delete Note" toolTip="Delete Selected Notes" image="NSRemoveTemplate" id="158" customClass="NPControlToolBarItem">
+                    <toolbarItem implicitItemIdentifier="F58525DD-010D-4A1C-92D8-A496C85CEA9B" explicitItemIdentifier="com.apimac.inotepad.deletetool" label="Delete Note" paletteLabel="Delete Note" toolTip="Delete This Note" image="TB_Delete_Template" id="158" customClass="NPControlToolBarItem">
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="25"/>
                         <button key="view" verticalHuggingPriority="750" id="159">
                             <rect key="frame" x="14" y="14" width="42" height="25"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                            <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="NSRemoveTemplate" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="160">
+                            <buttonCell key="cell" type="roundTextured" title="Round Textured" bezelStyle="texturedRounded" image="TB_Delete_Template" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="160">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
                             </buttonCell>
@@ -408,9 +408,9 @@
     <resources>
         <image name="NSColorPanel" width="32" height="32"/>
         <image name="NSListViewTemplate" width="14" height="10"/>
-        <image name="NSRemoveTemplate" width="11" height="11"/>
         <image name="NSShareTemplate" width="11" height="16"/>
         <image name="TB_DefaultFont_Template" width="18" height="14"/>
+        <image name="TB_Delete_Template" width="15" height="17"/>
         <image name="TB_FontBigger_Template" width="18" height="18"/>
         <image name="TB_FontSmaller_Template" width="16" height="18"/>
         <image name="TB_Fonts_Template" width="16" height="16"/>

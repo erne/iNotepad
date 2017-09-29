@@ -9,6 +9,7 @@
 #import "NPTextView.h"
 #import "NSFileManager+Additions.h"
 #import "NPControlToolBarItem.h"
+#import "NPLayoutManager.h"
 
 @interface NPTextView ()
 
@@ -57,6 +58,22 @@
 @implementation NPTextView
 
 @dynamic delegate;
+
+//- (id)initWithFrame:(NSRect)frameRect
+//{
+//    if (self = [super initWithFrame:frameRect]) {
+//        [self.textContainer replaceLayoutManager:[[NPLayoutManager alloc] init]];
+//    }
+//    return self;
+//}
+//
+//- (id)initWithCoder:(NSCoder *)coder
+//{
+//    if (self = [super initWithCoder:coder]) {
+//        [self.textContainer replaceLayoutManager:[[NPLayoutManager alloc] init]];
+//    }
+//    return self;
+//}
 
 - (void)awakeFromNib
 {
@@ -934,5 +951,31 @@
 ////    [super updateDraggingItemsForDrag:sender];
 //    
 //}
+
+@end
+
+@implementation NPTextScrollView
+
+- (void)tile
+{
+    [super tile];
+    
+    if (!NSEdgeInsetsEqual(self.contentInsets, NSEdgeInsetsZero)) {
+        NSSize clipSize = self.contentView.frame.size;
+        clipSize.height -= (self.contentInsets.bottom + self.contentInsets.top);
+        [self.contentView setFrameSize:clipSize];
+    }
+//    if (self.hasHorizontalRuler &&
+//        self.rulersVisible &&
+//        !NSEdgeInsetsEqual(self.contentInsets, NSEdgeInsetsZero)) {
+//        NSRect clipFrame = self.contentView.frame;
+//        CGFloat topOffset = clipFrame.origin.y;
+//        topOffset += self.horizontalRulerView.bounds.size.height;
+//        clipFrame.origin.y += topOffset;
+//        clipFrame.size.height -= topOffset;
+//        [self.contentView setFrame:clipFrame];
+//    }
+    
+}
 
 @end
