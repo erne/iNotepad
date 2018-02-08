@@ -53,7 +53,7 @@
  @param completionHandler
  A completion handler block to be executed once the flashing animation has completed.
  */
-- (void)flashWithCompletionHandler:(void(^)())completionHandler;
+- (void)flashWithCompletionHandler:(void(^)(void))completionHandler;
 
 /*!
  Method to set the flipped state of the flashing image.

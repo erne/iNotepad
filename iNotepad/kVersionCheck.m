@@ -140,122 +140,234 @@ NSString * const kVersionCheckErrorKey = @"error";
 - (void)checkVersion
 {
     
-    NSError *__autoreleasing error;
+//    NSError *__autoreleasing error;
     
     // the URL where versions file resides
-    NSString *versionURLString = @"http://www.apimac.com/version_checking/iNotepad.xml"; // @"http://www.apimac.com/version_checking/versions.txt"
+    NSString *versionURLString = @"https://www.apimac.com/version_checking/iNotepad.xml"; // @"http://www.apimac.com/version_checking/versions.txt"
     NSURL *versionsURL = [NSURL URLWithString:versionURLString];
-    NSURLRequest *request = [NSURLRequest requestWithURL:versionsURL
-                                             cachePolicy:NSURLRequestReloadIgnoringCacheData
-                                         timeoutInterval:5];
-    NSURLResponse *__autoreleasing response = nil;
-    NSData *versionData = [NSURLConnection sendSynchronousRequest:request
-                                                returningResponse:&response
-                                                            error:&error];
-    if (error) {
-        // no versions string, stuff the error into the dictionary
-        NSLog(@"Error retrieving versions data: %@", error.localizedDescription);
-        // an instance of our custom error class
-        self.versionDictionary = @{kVersionCheckErrorKey: [kVersionCheckError errorWithDomain:error.domain
-                                                                                         code:error.code
-                                                                                     userInfo:error.userInfo] };
-    } else {
+//    NSURLRequest *request = [NSURLRequest requestWithURL:versionsURL
+//                                             cachePolicy:NSURLRequestReloadIgnoringCacheData
+//                                         timeoutInterval:5];
+//    NSURLResponse *__autoreleasing response = nil;
+//    NSData *versionData = [NSURLConnection sendSynchronousRequest:request
+//                                                returningResponse:&response
+//                                                            error:&error];
+    
+    NSURLSessionDataTask *task = [[NSURLSession sharedSession] dataTaskWithURL:versionsURL completionHandler:^(NSData * _Nullable data, NSURLResponse * _Nullable response, NSError * _Nullable error) {
         
-        //    // attempt to get the contents of the versions file into a string
-        //    NSString *versionsString = [NSString stringWithContentsOfURL:versionsURL
-        //                                                        encoding:NSUTF8StringEncoding
-        //                                                           error:&error];
-        
-        // attempt to get the contents of the versions file into a string
-        NSString *versionsString = [[NSString alloc] initWithData:versionData
-                                                         encoding:NSUTF8StringEncoding];
-        
-        if (!versionsString) {
+        if (error) {
             // no versions string, stuff the error into the dictionary
             NSLog(@"Error retrieving versions data: %@", error.localizedDescription);
-            //        NSString *localizedDescription = NSLocalizedStringFromTable(@"Error retrieving versions data.", @"Registration", @"Error retrieving versions data");
-            NSString *localizedDescription = NSLocalizedStringFromTable(@"Version check failed.", @"Registration", @"Version check failed");
-            NSString *localizedFailureReason = NSLocalizedStringFromTable(@"Versions data is invalid.", @"Registration", @"Versions data is invalid");
-            NSDictionary *errorDictionary = @{NSLocalizedDescriptionKey: localizedDescription,
-                                              NSLocalizedFailureReasonErrorKey: localizedFailureReason};
-            error = [kVersionCheckError errorWithDomain:kVersionCheckErrorDomain
-                                                   code:kVersionCheckErrorNoData
-                                               userInfo:errorDictionary];
-            
-            self.versionDictionary = @{kVersionCheckErrorKey: error};
-            
+            // an instance of our custom error class
+            self.versionDictionary = @{kVersionCheckErrorKey: [kVersionCheckError errorWithDomain:error.domain
+                                                                                             code:error.code
+                                                                                         userInfo:error.userInfo] };
         } else {
             
-            // reset the error (just in case)
-            error = nil;
+            //    // attempt to get the contents of the versions file into a string
+            //    NSString *versionsString = [NSString stringWithContentsOfURL:versionsURL
+            //                                                        encoding:NSUTF8StringEncoding
+            //                                                           error:&error];
             
-            if ([self parseString:versionsString error:&error]) {
-                // parsing succeeded
+            // attempt to get the contents of the versions file into a string
+            NSString *versionsString = [[NSString alloc] initWithData:data
+                                                             encoding:NSUTF8StringEncoding];
+            
+            if (!versionsString) {
+                // no versions string, stuff the error into the dictionary
+                NSLog(@"Error retrieving versions data: %@", error.localizedDescription);
+                //        NSString *localizedDescription = NSLocalizedStringFromTable(@"Error retrieving versions data.", @"Registration", @"Error retrieving versions data");
+                NSString *localizedDescription = NSLocalizedStringFromTable(@"Version check failed.", @"Registration", @"Version check failed");
+                NSString *localizedFailureReason = NSLocalizedStringFromTable(@"Versions data is invalid.", @"Registration", @"Versions data is invalid");
+                NSDictionary *errorDictionary = @{NSLocalizedDescriptionKey: localizedDescription,
+                                                  NSLocalizedFailureReasonErrorKey: localizedFailureReason};
+                error = [kVersionCheckError errorWithDomain:kVersionCheckErrorDomain
+                                                       code:kVersionCheckErrorNoData
+                                                   userInfo:errorDictionary];
                 
-                // set the current date as the last update check date into the user defaults
-                [[NSUserDefaults standardUserDefaults] setObject:[NSDate date] forKey:kLastUpdatesCheck];
+                self.versionDictionary = @{kVersionCheckErrorKey: error};
                 
-                // get the current app version
-                NSString *appVersionString = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
-                //            // convert it into a number
-                //            NSInteger appVersionNumber = [[appVersionString stringByReplacingOccurrencesOfString:@"." withString:@""] integerValue];
+            } else {
                 
-                /* temporary test !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                 appVersionNumber = 700;
-                 appVersionString = @"10.9.10";
-                 */
+                // reset the error (just in case)
+                error = nil;
                 
-                
-                // get the latest app version found in the versions file
-                NSString *lastAppVersionString = self.versionDictionary[kVersionCheckLastVersionKey];
-                //            // convert it into a number
-                //            NSInteger lastAppVersionNumber = [[lastAppVersionString stringByReplacingOccurrencesOfString:@"." withString:@""] integerValue];
-                
-                /* temporary test !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                 lastAppVersionString = @"1.10.0";
-                 */
-                
-                if ([lastAppVersionString compare:appVersionString
-                                          options:NSNumericSearch] == NSOrderedDescending) {
-                    // our app has got an update, tell it to the world
-                    [self updateAvailable];
+                if ([self parseString:versionsString error:&error]) {
+                    // parsing succeeded
+                    
+                    // set the current date as the last update check date into the user defaults
+                    [[NSUserDefaults standardUserDefaults] setObject:[NSDate date] forKey:kLastUpdatesCheck];
+                    
+                    // get the current app version
+                    NSString *appVersionString = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+                    //            // convert it into a number
+                    //            NSInteger appVersionNumber = [[appVersionString stringByReplacingOccurrencesOfString:@"." withString:@""] integerValue];
+                    
+                    /* temporary test !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+                     appVersionNumber = 700;
+                     appVersionString = @"10.9.10";
+                     */
+                    
+                    
+                    // get the latest app version found in the versions file
+                    NSString *lastAppVersionString = self.versionDictionary[kVersionCheckLastVersionKey];
+                    //            // convert it into a number
+                    //            NSInteger lastAppVersionNumber = [[lastAppVersionString stringByReplacingOccurrencesOfString:@"." withString:@""] integerValue];
+                    
+                    /* temporary test !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+                     lastAppVersionString = @"1.10.0";
+                     */
+                    
+                    if ([lastAppVersionString compare:appVersionString
+                                              options:NSNumericSearch] == NSOrderedDescending) {
+                        // our app has got an update, tell it to the world
+                        [self updateAvailable];
+                        
+                    } else {
+                        // our app is up to date
+                        // pass a meaningful error to the dictionary
+                        NSString *tag = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
+                        tag = [NSString stringWithFormat:@"%@ %@", tag, appVersionString];
+                        NSString *localizedDescription = NSLocalizedStringFromTable(@"You're up-to-date.", @"Registration", @"You're up-to-date");
+                        NSString *localizedFailureReason = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Application is up to date.", @"Registration", @"Application is up to date"), tag];
+                        NSString *localizedRecoverySuggestion = [NSString stringWithFormat:NSLocalizedStringFromTable(@"%@ is currently the newest version available.", @"Registration", @"This is currently the newest version available"), tag];
+                        //                NSString *localizedDescription = [NSString stringWithFormat:NSLocalizedStringFromTable(@"No updates available for %@.", @"Registration", @"No updates available"), tag];
+                        NSDictionary *errorDictionary = @{NSLocalizedDescriptionKey: localizedDescription,
+                                                          NSLocalizedFailureReasonErrorKey: localizedFailureReason,
+                                                          NSLocalizedRecoverySuggestionErrorKey: localizedRecoverySuggestion};
+                        error = [kVersionCheckError errorWithDomain:kVersionCheckErrorDomain
+                                                               code:kVersionCheckErrorNoUpdates
+                                                           userInfo:errorDictionary];
+                        
+                        self.versionDictionary = @{kVersionCheckErrorKey: error};
+                        
+                    }
                     
                 } else {
-                    // our app is up to date
-                    // pass a meaningful error to the dictionary
-                    NSString *tag = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
-                    tag = [NSString stringWithFormat:@"%@ %@", tag, appVersionString];
-                    NSString *localizedDescription = NSLocalizedStringFromTable(@"You're up-to-date.", @"Registration", @"You're up-to-date");
-                    NSString *localizedFailureReason = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Application is up to date.", @"Registration", @"Application is up to date"), tag];
-                    NSString *localizedRecoverySuggestion = [NSString stringWithFormat:NSLocalizedStringFromTable(@"%@ is currently the newest version available.", @"Registration", @"This is currently the newest version available"), tag];
-                    //                NSString *localizedDescription = [NSString stringWithFormat:NSLocalizedStringFromTable(@"No updates available for %@.", @"Registration", @"No updates available"), tag];
-                    NSDictionary *errorDictionary = @{NSLocalizedDescriptionKey: localizedDescription,
-                                                      NSLocalizedFailureReasonErrorKey: localizedFailureReason,
-                                                      NSLocalizedRecoverySuggestionErrorKey: localizedRecoverySuggestion};
-                    error = [kVersionCheckError errorWithDomain:kVersionCheckErrorDomain
-                                                           code:kVersionCheckErrorNoUpdates
-                                                       userInfo:errorDictionary];
-                    
+                    // parsing failed, pass the error to the dictionary
                     self.versionDictionary = @{kVersionCheckErrorKey: error};
                     
                 }
                 
-            } else {
-                // parsing failed, pass the error to the dictionary
-                self.versionDictionary = @{kVersionCheckErrorKey: error};
-                
             }
             
         }
+        
+        // notify that a version check has been perfomed
+        NSNotification *aNotification = [NSNotification notificationWithName:kVersionCheckNotification
+                                                                      object:self
+                                                                    userInfo:self.versionDictionary];
+        [[NSNotificationCenter defaultCenter] postNotification:aNotification];
+        [self.delegate versionCheckCompleteNotification:aNotification];
 
-    }
+    }];
     
-    // notify that a version check has been perfomed
-    NSNotification *aNotification = [NSNotification notificationWithName:kVersionCheckNotification
-                                                                  object:self
-                                                                userInfo:self.versionDictionary];
-    [[NSNotificationCenter defaultCenter] postNotification:aNotification];
-    [self.delegate versionCheckCompleteNotification:aNotification];
+    [task resume];
+    
+//    if (error) {
+//        // no versions string, stuff the error into the dictionary
+//        NSLog(@"Error retrieving versions data: %@", error.localizedDescription);
+//        // an instance of our custom error class
+//        self.versionDictionary = @{kVersionCheckErrorKey: [kVersionCheckError errorWithDomain:error.domain
+//                                                                                         code:error.code
+//                                                                                     userInfo:error.userInfo] };
+//    } else {
+//
+//        //    // attempt to get the contents of the versions file into a string
+//        //    NSString *versionsString = [NSString stringWithContentsOfURL:versionsURL
+//        //                                                        encoding:NSUTF8StringEncoding
+//        //                                                           error:&error];
+//
+//        // attempt to get the contents of the versions file into a string
+//        NSString *versionsString = [[NSString alloc] initWithData:versionData
+//                                                         encoding:NSUTF8StringEncoding];
+//
+//        if (!versionsString) {
+//            // no versions string, stuff the error into the dictionary
+//            NSLog(@"Error retrieving versions data: %@", error.localizedDescription);
+//            //        NSString *localizedDescription = NSLocalizedStringFromTable(@"Error retrieving versions data.", @"Registration", @"Error retrieving versions data");
+//            NSString *localizedDescription = NSLocalizedStringFromTable(@"Version check failed.", @"Registration", @"Version check failed");
+//            NSString *localizedFailureReason = NSLocalizedStringFromTable(@"Versions data is invalid.", @"Registration", @"Versions data is invalid");
+//            NSDictionary *errorDictionary = @{NSLocalizedDescriptionKey: localizedDescription,
+//                                              NSLocalizedFailureReasonErrorKey: localizedFailureReason};
+//            error = [kVersionCheckError errorWithDomain:kVersionCheckErrorDomain
+//                                                   code:kVersionCheckErrorNoData
+//                                               userInfo:errorDictionary];
+//
+//            self.versionDictionary = @{kVersionCheckErrorKey: error};
+//
+//        } else {
+//
+//            // reset the error (just in case)
+//            error = nil;
+//
+//            if ([self parseString:versionsString error:&error]) {
+//                // parsing succeeded
+//
+//                // set the current date as the last update check date into the user defaults
+//                [[NSUserDefaults standardUserDefaults] setObject:[NSDate date] forKey:kLastUpdatesCheck];
+//
+//                // get the current app version
+//                NSString *appVersionString = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+//                //            // convert it into a number
+//                //            NSInteger appVersionNumber = [[appVersionString stringByReplacingOccurrencesOfString:@"." withString:@""] integerValue];
+//
+//                /* temporary test !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+//                 appVersionNumber = 700;
+//                 appVersionString = @"10.9.10";
+//                 */
+//
+//
+//                // get the latest app version found in the versions file
+//                NSString *lastAppVersionString = self.versionDictionary[kVersionCheckLastVersionKey];
+//                //            // convert it into a number
+//                //            NSInteger lastAppVersionNumber = [[lastAppVersionString stringByReplacingOccurrencesOfString:@"." withString:@""] integerValue];
+//
+//                /* temporary test !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+//                 lastAppVersionString = @"1.10.0";
+//                 */
+//
+//                if ([lastAppVersionString compare:appVersionString
+//                                          options:NSNumericSearch] == NSOrderedDescending) {
+//                    // our app has got an update, tell it to the world
+//                    [self updateAvailable];
+//
+//                } else {
+//                    // our app is up to date
+//                    // pass a meaningful error to the dictionary
+//                    NSString *tag = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
+//                    tag = [NSString stringWithFormat:@"%@ %@", tag, appVersionString];
+//                    NSString *localizedDescription = NSLocalizedStringFromTable(@"You're up-to-date.", @"Registration", @"You're up-to-date");
+//                    NSString *localizedFailureReason = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Application is up to date.", @"Registration", @"Application is up to date"), tag];
+//                    NSString *localizedRecoverySuggestion = [NSString stringWithFormat:NSLocalizedStringFromTable(@"%@ is currently the newest version available.", @"Registration", @"This is currently the newest version available"), tag];
+//                    //                NSString *localizedDescription = [NSString stringWithFormat:NSLocalizedStringFromTable(@"No updates available for %@.", @"Registration", @"No updates available"), tag];
+//                    NSDictionary *errorDictionary = @{NSLocalizedDescriptionKey: localizedDescription,
+//                                                      NSLocalizedFailureReasonErrorKey: localizedFailureReason,
+//                                                      NSLocalizedRecoverySuggestionErrorKey: localizedRecoverySuggestion};
+//                    error = [kVersionCheckError errorWithDomain:kVersionCheckErrorDomain
+//                                                           code:kVersionCheckErrorNoUpdates
+//                                                       userInfo:errorDictionary];
+//
+//                    self.versionDictionary = @{kVersionCheckErrorKey: error};
+//
+//                }
+//
+//            } else {
+//                // parsing failed, pass the error to the dictionary
+//                self.versionDictionary = @{kVersionCheckErrorKey: error};
+//
+//            }
+//
+//        }
+//
+//    }
+//
+//    // notify that a version check has been perfomed
+//    NSNotification *aNotification = [NSNotification notificationWithName:kVersionCheckNotification
+//                                                                  object:self
+//                                                                userInfo:self.versionDictionary];
+//    [[NSNotificationCenter defaultCenter] postNotification:aNotification];
+//    [self.delegate versionCheckCompleteNotification:aNotification];
     
 }
 

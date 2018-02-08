@@ -62,6 +62,9 @@
 /* Can't find Application Support folder */
 "Can't find Application Support folder." = "Non trovo la cartella Supporto Applicazioni.";
 
+/* Your email label */
+"Your email:"= "La tua email:";
+
 /* Register */
 "Register" = "Registra";
 

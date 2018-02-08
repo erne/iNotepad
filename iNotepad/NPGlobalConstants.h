@@ -10,7 +10,7 @@
 #import <CoreData/CoreData.h>
 
 #define NSNotFoundRange ((NSRange){.location = (NSUInteger)NSNotFound, .length = 0UL})
-typedef void (^AnimationCompletionBlock)();
+typedef void (^AnimationCompletionBlock)(void);
 
 /*!
  A place to store globally useful constants and methods.

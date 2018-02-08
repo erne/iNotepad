@@ -128,7 +128,9 @@
 - (void)popoverDidClose:(NSNotification *)notification
 {
     
-    // release our popver
+    // release our popover
+    self.popover.contentViewController = nil;
+    self.popover.delegate = nil;
     self.popover = nil;
     
     if ([self.delegate respondsToSelector:@selector(addCategoryPopoverViewControllerDidClose:contextInfo:)]) {

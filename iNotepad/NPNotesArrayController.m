@@ -1272,7 +1272,7 @@ const NSInteger kBatchCount = 15;
         // tell it to the delegate
         [self.delegate tableArrayController:self
                                 importNotes:notes
-                             intoCategories:nil
+                             intoCategories:[self selectedCategories]
                           completionHandler:NULL];
     } else {
         // do it ourselves

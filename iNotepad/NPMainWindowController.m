@@ -608,6 +608,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // tell it to the document
     [self.document noteDataProviderDidResignMain:self];
 
+#ifdef REGISTRATION_REQUIRED
     // remove here observation of document since dealloc may be too late
     [self.document removeObserver:self
                        forKeyPath:@"isCool"
@@ -615,6 +616,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     [self.document removeObserver:self
                        forKeyPath:@"requirePassword"
                           context:KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED];
+#endif  //  REGISTRATION_REQUIRED
     
     // text editing options
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
@@ -798,10 +800,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // make sure we call super
     [super windowDidLoad];
     
+#ifndef TIME_TRIAL
     if (!self.document.isCool) {
         [self insertTitlebarTeaser];
     }
-  
+#endif // TIME_TRIAL
+
     // this seems broken
 //    [self.window setMovableByWindowBackground:YES];
     
@@ -902,13 +906,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                    forKeyPath:@"smartDashes"
                       options:NSKeyValueObservingOptionNew
                       context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
-    
+ 
+#ifdef REGISTRATION_REQUIRED
     // observe several properties of document, we will remove these observation in windowWillClose notification handler since dealloc will be too late
     // observe the isCool property of document
     [self.document addObserver:self
                     forKeyPath:@"isCool"
                        options:NSKeyValueObservingOptionNew
                        context:KVO_CONTEXT_COOL_STATE_CHANGED];
+#endif
     
     // observe the requirePassword property of document
     [self.document addObserver:self
@@ -2030,14 +2036,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if (self.document.isCool) {
         
         [self insertCoolToolbarItems];
+#ifndef TIME_TRIAL
         [self removeTitlebarTeaser];
-        
+#endif // TIME_TRIAL
         
     } else {
         
         [self removeCoolToolbarItems];
+#ifndef TIME_TRIAL
         [self insertTitlebarTeaser];
-        
+#endif // TIME_TRIAL
+
     }
 
     // make sure the tags bar is visible

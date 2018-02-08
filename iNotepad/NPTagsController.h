@@ -30,12 +30,12 @@
 /*!
  Hook to the Categories array controller, we need it to keep track of selected categories and handle autocompletion for tags adding.
  */
-@property (weak) IBOutlet NPCategoriesArrayController *categoriesController;
+@property (strong) IBOutlet NPCategoriesArrayController *categoriesController;
 
 /*!
  Hook to the Notes array controller, used to use the controller in a multiple notes mode.
  */
-@property (weak) IBOutlet NPNotesArrayController *notesController;
+@property (strong) IBOutlet NPNotesArrayController *notesController;
 
 /*!
  The Note object whose assigned categories we want to represent.

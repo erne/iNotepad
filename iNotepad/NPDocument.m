@@ -677,6 +677,7 @@ const NSInteger BATCH_COUNT = 15;
 - (BOOL)checkAddNoteRegistrationLimit:(NSInteger)notesToAdd showWarning:(BOOL)showWarning
 {
     
+#ifndef TIME_TRIAL
 #ifdef REG_REQUIRED
     
     if (![[self documentController] isCool]) {
@@ -702,6 +703,7 @@ const NSInteger BATCH_COUNT = 15;
     }
    
 #endif // REG_REQUIRED
+#endif // !TIME_TRIAL
     
     
     return YES;
@@ -711,6 +713,7 @@ const NSInteger BATCH_COUNT = 15;
 - (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning
 {
     
+#ifndef TIME_TRIAL
 #ifdef REG_REQUIRED
     
     if (![[self documentController] isCool]) {
@@ -746,7 +749,7 @@ const NSInteger BATCH_COUNT = 15;
     }
     
 #endif // REG_REQUIRED
-    
+#endif // !TIME_TRIAL
     
     return YES;
     

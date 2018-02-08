@@ -11,6 +11,7 @@
 #import "NSAlert+Blocks.h"
 #import "NPGlobalConstants.h"
 #import "NPDocumentController.h"
+#import "NSString+Additions.h"
 
 #ifndef XSTORE
 
@@ -132,6 +133,10 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
                                 options:NSKeyValueObservingOptionNew
                                 context:KVO_CONTEXT_IS_COOL_CHANGED];
         
+#ifdef USE_PADDLE
+        self.userNameLabel = NSLocalizedStringFromTable(@"Your email:", @"Registration", @"Your email label");
+#endif
+
 #ifndef XSTORE
         
         // in the site app the tab to show when registered is 1
@@ -483,7 +488,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 
 }
 
-- (NSUInteger)validModesForFontPanel:(NSFontPanel *)fontPanel
+- (NSFontPanelModeMask)validModesForFontPanel:(NSFontPanel *)fontPanel
 {
     
     return (NSFontPanelFaceModeMask |
@@ -639,19 +644,8 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 
 - (IBAction)buy:(id)sender {
     
-#ifndef XSTORE
-    
-    // the site version of the app goes the site web page
-    
-    // get the document controller
-    NPDocumentController *documentController = [self documentController];
-    
-    // make a dummy object, tag 2 stands for the site store page
-    NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:storeURL];
-    // pass
-    [documentController openURL:messenger];
-    
-#elif defined XSTORE_LITE
+#ifdef XSTORE
+#ifdef XSTORE_LITE
     
     // reset the buy button label to the price of the app
     self.purchaseButtonLabel = [self.product localizedPrice];
@@ -662,7 +656,51 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     // finally ask the Store to purchase the product
     [[NPStoreKitManager sharedInstance] purchaseProduct:self.product withDelegate:self];
     
-#endif  // !XSTORE
+#endif // XSTORE_LITE
+#else
+
+    // get the document controller
+    NPDocumentController *documentController = [self documentController];
+
+#ifdef USE_PADDLE
+ 
+    [documentController buyWithWindow:self.window];
+
+#else
+    // the site version of the app goes the site web page
+    
+    // make a dummy object, tag 2 stands for the site store page
+    NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:storeURL];
+    // pass
+    [documentController openURL:messenger];
+
+#endif //USE_PADDLE
+#endif // XSTORE
+    
+//#ifndef XSTORE
+//
+//    // the site version of the app goes the site web page
+//
+//    // get the document controller
+//    NPDocumentController *documentController = [self documentController];
+//
+//    // make a dummy object, tag 2 stands for the site store page
+//    NPTagMessenger *messenger = [[NPTagMessenger alloc] initWithTag:storeURL];
+//    // pass
+//    [documentController openURL:messenger];
+//
+//#elif defined XSTORE_LITE
+//
+//    // reset the buy button label to the price of the app
+//    self.purchaseButtonLabel = [self.product localizedPrice];
+//    // keep the window visible while the App Store sends its dialogs
+//    self.window.hidesOnDeactivate = NO;
+//    // move to the progress indicator tab
+//    self.registrationTabIndex = 1;
+//    // finally ask the Store to purchase the product
+//    [[NPStoreKitManager sharedInstance] purchaseProduct:self.product withDelegate:self];
+//
+//#endif  // !XSTORE
     
 }
 
@@ -729,7 +767,13 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     pref = [pref stringByReplacingOccurrencesOfString:@"" withString:@""];
     
     // enable register if there's an user name and a fitting code
-    return (self.nameTextField.stringValue.length > 0) && (pref.length == 13);
+#ifdef USE_PADDLE
+    BOOL enable = (self.nameTextField.stringValue.isValidEmail) && (pref.length == 40);
+#else
+    BOOL enable = (self.nameTextField.stringValue.length > 0) && (pref.length == 13);
+#endif // USE_PADDLE
+    
+    return enable;
     
 }
 
@@ -765,6 +809,11 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
         
     } else {
         
+#ifdef USE_PADDLE
+        [documentController coolWithDictionary:@{kUserName: self.nameTextField.stringValue,
+                                                 kPref: self.codeTextField.stringValue}
+                                      inWindow:self.window];
+#else
         if (![documentController coolWithDictionary:@{kUserName: self.nameTextField.stringValue,
                                                       kPref: self.codeTextField.stringValue}]) {
             
@@ -779,6 +828,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
                                     onCancel:nil];
             
         }
+#endif // !USE_PADDLE
         
     }
     

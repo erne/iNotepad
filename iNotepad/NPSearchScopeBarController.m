@@ -15,10 +15,11 @@
 // override view prop
 @dynamic view;
 
-- (void)dealloc {
-    // make sure to cleanup the scopebar
-    [self.view cleanup];
-}
+// disabled for non vibrant scopebar
+//- (void)dealloc {
+//    // make sure to cleanup the scopebar
+//    [self.view cleanup];
+//}
 
 - (void)updateSearchScopeBarForCategories:(NSArray *)categories
 {

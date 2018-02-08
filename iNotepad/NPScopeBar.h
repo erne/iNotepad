@@ -109,7 +109,7 @@
  @param completionHandler
  A block to be executed once the animation is completed.
  */
-- (void)hideAnimating:(BOOL)animate withCompletionHandler:(void(^)())completionHandler;
+- (void)hideAnimating:(BOOL)animate withCompletionHandler:(void(^)(void))completionHandler;
 
 /*!
  Method to show the scope bar animating it if requested.
@@ -127,7 +127,7 @@
  @param completionHandler
  A block to be executed once the animation is completed.
  */
-- (void)showAnimating:(BOOL)animate withCompletionHandler:(void(^)())completionHandler;
+- (void)showAnimating:(BOOL)animate withCompletionHandler:(void(^)(void))completionHandler;
 
 /*!
  Method to show or hide the scope bar as appropriate.
@@ -145,7 +145,7 @@
  @param completionHandler
  A block to be executed once the animation is completed.
  */
-- (void)toggleAnimating:(BOOL)animate withCompletionHandler:(void(^)())completionHandler;
+- (void)toggleAnimating:(BOOL)animate withCompletionHandler:(void(^)(void))completionHandler;
 
 /*!
  This method will compute if the scope bar contains visible views that don't fit inside its current size or vice versa hidden views that could be displayed. The list of disposable items will be used to decide what can be removed from view.

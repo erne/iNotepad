@@ -7,7 +7,7 @@ typedef void (^DismissBlock)(NSInteger buttonIndex, BOOL suppress);
 /*!
  The signature of the code block to be executed when the user cancels the alert.
  */
-typedef void (^CancelBlock)();
+typedef void (^CancelBlock)(void);
 
 /*!
  NSAlert class extension to handle the dialog results with blocks.

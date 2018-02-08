@@ -22,6 +22,7 @@
             self = nil;
         }
 
+        self.category = category;
         self.categoryName = category.categoryName;
         self.categoryURIRepresentation = category.objectID.URIRepresentation;
 

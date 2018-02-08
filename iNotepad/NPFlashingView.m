@@ -156,7 +156,7 @@
     
 }
 
-- (void)flashWithCompletionHandler:(void(^)())completionHandler
+- (void)flashWithCompletionHandler:(void(^)(void))completionHandler
 {
  
     BOOL hide = ([self isHidden] ? NO : YES);

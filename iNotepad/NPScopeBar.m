@@ -119,7 +119,7 @@
 /*!
  A block to be executed once toggle has completed.
  */
-@property (copy, nonatomic) void(^completionBlock)();
+@property (copy, nonatomic) void(^completionBlock)(void);
 
 @end
 
@@ -850,7 +850,7 @@
 	
 }
 
-- (void)hideAnimating:(BOOL)animate withCompletionHandler:(void (^)())completionHandler
+- (void)hideAnimating:(BOOL)animate withCompletionHandler:(void (^)(void))completionHandler
 {
     
     self.completionBlock = completionHandler;
@@ -868,7 +868,7 @@
 	
 }
 
-- (void)showAnimating:(BOOL)animate withCompletionHandler:(void (^)())completionHandler
+- (void)showAnimating:(BOOL)animate withCompletionHandler:(void (^)(void))completionHandler
 {
     
     self.completionBlock = completionHandler;
@@ -890,7 +890,7 @@
 	
 }
 
-- (void)toggleAnimating:(BOOL)animate withCompletionHandler:(void (^)())completionHandler
+- (void)toggleAnimating:(BOOL)animate withCompletionHandler:(void (^)(void))completionHandler
 {
     
     self.completionBlock = completionHandler;

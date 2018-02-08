@@ -51,7 +51,6 @@
 - (void)updateCoolMenuState;
 
 #ifndef XSTORE
-
 - (NSURL *)coolFileUrl;
 - (NSURL *)applicationSupportFolder;
 - (BOOL)checkPreferences:(NSURL *)preferencesURL;
@@ -226,13 +225,16 @@ NSString * const kApplicationFolderName = @"iNotepad";
 }
 
 #pragma mark - registration
+
 - (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning
 {
 
 #ifdef REG_REQUIRED
+#ifndef TIME_TRIAL
 
     return [self.currentDocument checkAddCategoryRegistrationLimit:categoriesToAdd showWarning:showWarning];
     
+#endif // #if !TIME_TRIAL
 #endif // #if REG_REQUIRED
 
     return YES;
@@ -241,36 +243,41 @@ NSString * const kApplicationFolderName = @"iNotepad";
 
 #ifdef REG_REQUIRED
 
-
 - (void)updateCoolMenuState
 {
     
-    // init a menu objiect
+#ifdef TIME_TRIAL
+    BOOL hide = NO;
+#else
+    BOOL hide = !self.isCool;
+#endif  // TIME_TRIAL
+    
+    // init a menu object
     NSMenu *theMenu;
     
     // the File menu
     theMenu = [[[NSApp mainMenu] itemWithTag:201] submenu];
     // Require Password
-    [[theMenu itemWithTag:1] setHidden:!self.isCool];
+    [[theMenu itemWithTag:1] setHidden:hide];
     
     // the Edit menu
     theMenu = [[[NSApp mainMenu] itemWithTag:301] submenu];
     // Edit Image
-    [[theMenu itemWithTag:2] setHidden:!self.isCool];
+    [[theMenu itemWithTag:2] setHidden:hide];
     
     // the Notes menu
     theMenu = [[[NSApp mainMenu] itemWithTag:401] submenu];
     // Open in Separate Window
-    [[theMenu itemWithTag:1] setHidden:!self.isCool];
+    [[theMenu itemWithTag:1] setHidden:hide];
     
     // the View menu
     theMenu = [[[NSApp mainMenu] itemWithTag:601] submenu];
     // Toggle tags
-    [[theMenu itemWithTag:1] setHidden:!self.isCool];
-    
+    [[theMenu itemWithTag:1] setHidden:hide];
     
 }
 
+#ifndef TIME_TRIAL
 - (void)unregisteredFeatureWarning:(unregisteredFeature)feature
 {
     
@@ -340,6 +347,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
     
 }
+#endif // !TIME_TRIAL
 
 #ifdef XSTORE_LITE
 
@@ -461,6 +469,39 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 }
 
+#ifdef USE_PADDLE
+
+- (void)buyWithWindow:(NSWindow *)window {
+    Paddle *paddle = Paddle.sharedInstance;
+    [paddle startPurchaseWithWindow:window completionBlock:^(NSString * _Nullable email, NSString * _Nullable licenceCode, BOOL activate, NSDictionary * _Nullable checkoutData) {
+        if (activate && licenceCode) {
+            [self coolWithDictionary:@{kPref: licenceCode,
+                                       kUserName: email}
+                            inWindow:window];
+        }
+    }];
+}
+
+- (void)coolWithDictionary:(NSDictionary *)coolDictionary inWindow:(NSWindow *)window {
+    [Paddle.sharedInstance activateLicence:coolDictionary[kPref]
+                                     email:coolDictionary[kUserName]
+                       withCompletionBlock:^(BOOL activated, NSError * _Nonnull error) {
+                           if (error) {
+                               [NSAlert showSheetModalForWindow:window
+                                                        message:error.localizedDescription
+                                                informativeText:error.localizedFailureReason
+                                                     alertStyle:NSWarningAlertStyle
+                                              cancelButtonTitle:nil
+                                              otherButtonTitles:@[NSLocalizedString(@"OK", @"OK")]
+                                         suppressionButtonTitle:nil
+                                                      onDismiss:nil
+                                                       onCancel:nil];
+                           }
+                       }];
+}
+
+#else
+
 - (BOOL)coolWithDictionary:(NSDictionary *)coolDictionary
 {
     
@@ -477,14 +518,29 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 }
 
+#endif // USE_PADDLE
+
+- (void)removePrefsInfo
+{
+    
+    NSFileManager *fileManager = [[NSFileManager alloc] init];
+    [fileManager removeItemAtURL:[self coolFileUrl] error:nil];
+    
+}
+
 - (void)unCool
 {
 
     self.isCool = NO;
     self.userName = @"";
     [self removePrefsInfo];
+    
+#ifdef USE_PADDLE
+    [Paddle.sharedInstance deactivateLicence];
+#else
     [self updateCoolMenuState];
-   
+#endif
+
 }
 
 - (IBAction)unCool:(id)sender {
@@ -493,13 +549,34 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 }
 
-- (void)removePrefsInfo
-{
-	
-	NSFileManager *fileManager = [[NSFileManager alloc] init];
-    [fileManager removeItemAtURL:[self coolFileUrl] error:nil];
-    
+#pragma mark - Paddle delegate
+
+#ifdef USE_PADDLE
+
+// redeem: D4C0E155
+
+- (int)failedAttemptsBeforeLicenceDestruction {
+    return 10;
 }
+
+- (void)licenceActivated {
+    // make sure to set these on main thread since they can have effect on the UI
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self.userName = Paddle.sharedInstance.activatedEmail;
+        self.isCool = YES;
+    });
+}
+
+- (void)licenceDeactivated:(BOOL)deactivated message:(NSString *)deactivateMessage productId:(NSString *)productId {
+    // make sure to set these on main thread since they can have effect on the UI
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self.userName = @"";
+        self.isCool = NO;
+    });
+}
+
+#endif // US_PADDLE
+
 
 #pragma mark - version check
 
@@ -577,13 +654,15 @@ NSString * const kApplicationFolderName = @"iNotepad";
     NSError *error = versionDictionary[kVersionCheckErrorKey];
     if (error) {
         // error found, display it in an alert
-        NSAlert *alert = [NSAlert alertWithError:error];
-        alert.alertStyle = NSInformationalAlertStyle;
-        BOOL showMore = (error.code != kVersionCheckErrorNoUpdates);
-        NSModalResponse response = [alert runModal];
-        if (showMore && response == NSAlertFirstButtonReturn) {
-            [self openURL:[[NPTagMessenger alloc] initWithTag:downloadURL]];
-        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            NSAlert *alert = [NSAlert alertWithError:error];
+            alert.alertStyle = NSInformationalAlertStyle;
+            BOOL showMore = (error.code != kVersionCheckErrorNoUpdates);
+            NSModalResponse response = [alert runModal];
+            if (showMore && response == NSAlertFirstButtonReturn) {
+                [self openURL:[[NPTagMessenger alloc] initWithTag:downloadURL]];
+            }
+        });
     }
     
     // job done, make sure to remove us as delegate of the kCheckVersion shared instance
@@ -705,6 +784,21 @@ NSString * const kApplicationFolderName = @"iNotepad";
                       options:NSKeyValueObservingOptionNew
                       context:NULL];
     
+#ifdef USE_PADDLE
+    
+    // Paddle implementation
+    Paddle *paddle = Paddle.sharedInstance;
+    paddle.productId = @"523760";
+    paddle.vendorId = @"28973";
+    paddle.apiKey = @"bb655ae0fb005f95859daad1b4a70a6d";
+    // crack safeguard
+    paddle.shouldRemoveAmbiguousLicenses = YES;
+    paddle.delegate = self;
+    
+    [PaddleAnalyticsKit disableTracking];
+    
+#endif // USE_PADDLE
+    
 #endif //XSTORE_LITE
     
     [self updateCoolMenuState];
@@ -788,7 +882,37 @@ NSString * const kApplicationFolderName = @"iNotepad";
     if (!self.isCool) {
         
         // the app is not registered so show a reminder window
-        //        if (timesLaunched > 0) { //from second launch on
+
+#ifdef USE_PADDLE
+        
+        Paddle *paddle = Paddle.sharedInstance;
+
+        NSDictionary *productInfo = @{kPADCurrentPrice: @"29.95",
+                                      kPADDevName: @"Erne",
+                                      kPADCurrency: @"USD",
+                                      kPADImage: @"https://dl2.macupdate.com/images/icons256/59835.png?d=1515960717",
+                                      kPADProductName: @"iNotepad",
+                                      kPADTrialDuration: @"14",
+                                      kPADTrialText: @"Thanks for downloading iNotepad",
+                                      kPADProductImage: @"iNotepadIcon"
+                                      };
+        
+        [paddle startLicensing:productInfo timeTrial:YES withWindow:nil];
+        
+        if (paddle.productActivated) {
+            [paddle verifyLicenceWithCompletionBlock:^(BOOL verified, NSError * _Nullable error) {
+                if (verified) {
+                    NSLog(@"Verified");
+                } else {
+                    NSLog(@"Not verified: %@", [error localizedDescription]);
+                }
+            }];
+            self.userName = paddle.activatedEmail;
+            self.isCool = YES;
+        }
+
+#else
+        
         // show teaser right away
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.25 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             // wait a cycle so the modal is guaranteed on top
@@ -797,8 +921,9 @@ NSString * const kApplicationFolderName = @"iNotepad";
             //        NPSharewareReminderWindowController *reminderController = [[NPSharewareReminderWindowController alloc] init];
             //        [reminderController showWindow:self];
         });
-//        }
 
+#endif // USE_PADDLE
+        
     }
     
     [defaults setInteger:++timesLaunched forKey:kTimesLaunched];
@@ -1152,6 +1277,18 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
     [self.aboutPanelController showWindow:self];
     
+}
+
+- (IBAction)buy:(id)sender
+{
+#ifdef USE_PADDLE
+    if (!self.isCool) {
+        [self buyWithWindow:nil];
+        return;
+    }
+#endif
+    // go to the store site
+    [self openURL:sender];
 }
 
 - (IBAction)showLicenseAgreement:(id)sender

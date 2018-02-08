@@ -98,7 +98,7 @@
 /*!
  A copy of object value array of the token field, to avoid unnecessary processing.
  */
-@property (strong,readwrite) NSArray *initialObjectValue;
+@property (strong, readwrite) NSArray *initialObjectValue;
 
 /*!
  @var registeredEditors
@@ -124,8 +124,6 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
     self.registeredEditors = [NSMutableArray array];
     
     self.addCategoryPopoverItems = [NSMutableArray array];
-
-//    [self tagsManagedObjectContext] = self.notesController.managedObjectContext;
     
     // the token menu template, will be reused for every token
     self.tokenMenu = [[NSMenu alloc] init];
@@ -270,7 +268,11 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
     // the content dictionary with only one "categories" key will hold the tokens array
     id content = [NSMutableDictionary dictionaryWithDictionary:@{kCategories: [NSArray arrayWithArray:categoryTokens]}];
     
-    [self setContent:content];
+    // force content change observing
+    [self setContent:nil];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self setContent:content];
+    });
 
 }
 
@@ -369,27 +371,32 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
 
 #pragma mark - Utility methods
 
-//- (NSArrayController *)categoriesController
-//{
-//    
-//    return self.notesController.categoriesController;
-//    
-//}
-
 - (NPCategory *)categoryFromToken:(NPCategoryToken *)categoryToken
 {
     
-    NPCategory *category = nil;
+    NPCategory *category = categoryToken.category;
     
-    NSManagedObjectID *objectID = [[self tagsManagedObjectContext].persistentStoreCoordinator managedObjectIDForURIRepresentation:categoryToken.categoryURIRepresentation];
-    if (objectID) {
-        // get the object from the context, but only if it actually exists
-        NSManagedObject *object = [[self tagsManagedObjectContext] objectRegisteredForID:objectID];
-        
-        if ([object isKindOfClass:[NPCategory class]]) {
-            category = (NPCategory *)object;
+    if (!category) {
+        // try to resolve the category by its URI representation
+        NSManagedObjectID *objectID = [[self tagsManagedObjectContext].persistentStoreCoordinator managedObjectIDForURIRepresentation:categoryToken.categoryURIRepresentation];
+        if (objectID && !objectID.temporaryID) {
+            // get the object from the context, but only if it actually exists
+            NSError __autoreleasing *error = nil;
+            NSManagedObject *object = [[self tagsManagedObjectContext] existingObjectWithID:objectID error:&error];
+            if (error) {
+                NSLog(@"ID error: %@", error);
+            }
+            
+            if ([object isKindOfClass:[NPCategory class]]) {
+                // make sure the object is of the right type
+                category = (NPCategory *)object;
+            }
+            
         }
-        
+//        else {
+//            // object is not yet registered in context, check if it has been just added.
+////            category = self.addedCategories[categoryToken.categoryURIRepresentation.absoluteString];
+//        }
     }
 
     return category;
@@ -716,6 +723,7 @@ completionsForSubstring:(NSString *)substring
     if (!representedObject) {
         // we ain't got a matching category, ask if a new one should be added
         
+#ifndef TIME_TRIAL
 #ifdef REG_REQUIRED
         NPDocumentController *controller = (NPDocumentController *)[NSDocumentController sharedDocumentController];
         if (!controller.isCool) {
@@ -738,8 +746,12 @@ completionsForSubstring:(NSString *)substring
                         // refresh our content
                         NSMutableDictionary *content = [NSMutableDictionary dictionaryWithDictionary:@{kCategories: [NSArray arrayWithArray:objectValue]}];
                         
-                        [self setContent:content];
-                        
+                        // force content change observing
+                        [self setContent:nil];
+                        dispatch_async(dispatch_get_main_queue(), ^{
+                            [self setContent:content];
+                        });
+
                         // force the insertion point after the added token
                         [tokenField.window makeFirstResponder:tokenField];
                         NSText *fieldEditor = [tokenField currentEditor];
@@ -758,6 +770,7 @@ completionsForSubstring:(NSString *)substring
         
         }
 #endif // REG_REQUIRED
+#endif //!TIME_TRIAL
         
         // try to avoid duplicates
        
@@ -908,9 +921,16 @@ completionsForSubstring:(NSString *)substring
         // create a new category here
         NPCategory *category = [self.categoriesController newCategoryWithName:controller.categoryDictionary[@"categoryName"] selectIt:NO];
         
+        // be sure to save the document here
+//        [NSDocumentController.sharedDocumentController.currentDocument saveDocument:self];
+//        [[self tagsManagedObjectContext] save:nil];
+        
         if (tokenIndex != NSNotFound) {
             // replace the corresponding string with a proper token object
             NPCategoryToken *categoryToken = [[NPCategoryToken alloc] initWithCategory:category];
+            // store here the just created category, we may need it when trying to resolve the token if context has not yet registered it
+//            self.addedCategories[categoryToken.categoryURIRepresentation.absoluteString] = category;
+            // update the token object
             [objectValue replaceObjectAtIndex:tokenIndex withObject:categoryToken];
         }
         
@@ -922,23 +942,28 @@ completionsForSubstring:(NSString *)substring
     // refresh our content
     NSMutableDictionary *content = [NSMutableDictionary dictionaryWithDictionary:@{kCategories: [NSArray arrayWithArray:objectValue]}];
 
-    [self setContent:content];
-    
+    // force content change observing
+    [self setContent:nil];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self setContent:content];
+        // force the insertion point after the added token
+        [tokenField.window makeFirstResponder:tokenField];
+        NSText *fieldEditor = [tokenField currentEditor];
+        [fieldEditor setSelectedRange:NSMakeRange([[fieldEditor string] length], 0)];
+        //    [tokenField.window makeFirstResponder:nil];
+        
+        if (self.addCategoryPopoverItems.count > 0) {
+            // other items ask to be added, show the popover again
+            [self showAddCategoryPopover];
+        } else {
+            // kill our add category view controller
+            self.addCategoryPopoverViewController.delegate = nil;
+            self.addCategoryPopoverViewController = nil;
+        }
+    });
+
 //    [tokenField setObjectValue:[NSArray arrayWithArray:objectValue]];
     
-    // force the insertion point after the added token
-    [tokenField.window makeFirstResponder:tokenField];
-	NSText *fieldEditor = [tokenField currentEditor];
-	[fieldEditor setSelectedRange:NSMakeRange([[fieldEditor string] length], 0)];
-    //    [tokenField.window makeFirstResponder:nil];
-    
-    if (self.addCategoryPopoverItems.count > 0) {
-        // other items ask to be added, show the popover again
-        [self showAddCategoryPopover];
-    } else {
-        // kill our add category view controller
-        self.addCategoryPopoverViewController = nil;
-    }
     
 }
 
@@ -1041,7 +1066,13 @@ completionsForSubstring:(NSString *)substring
     if (objectIndex != NSNotFound) {
         // set our content and trigger the token field binding
         [tokenCategories removeObjectAtIndex:objectIndex];
-        [self setContent:@{kCategories: [NSArray arrayWithArray:tokenCategories]}];
+        id content = [NSMutableDictionary dictionaryWithDictionary:@{kCategories: [NSArray arrayWithArray:tokenCategories]}];
+        // force content change observing
+        [self setContent:nil];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self setContent:content];
+        });
+
         // make sure the action will be noticed
         self.editingBegun = YES;
         // trigger action right now

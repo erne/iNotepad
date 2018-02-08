@@ -9,12 +9,25 @@
 #import "NPWindowControllerDelegate.h"
 #import "NPDocument.h"
 
+#ifdef USE_PADDLE
+#import "Paddle/Paddle.h"
+#import <Paddle/PaddleAnalyticsKit.h>
+
+/*!
+ @class NPDocumentController
+ 
+ A subclass of NSDocumentController that will be the app delegate to handle some application wide functionalities such as the History menu, the default style and the password setting as well as several utility windows such as Preferences, Welcome etc..
+ */
+@interface NPDocumentController : NSDocumentController <NSApplicationDelegate, NSMenuDelegate, NPWindowControllerDelegate, PaddleDelegate>
+#else
+
 /*!
  @class NPDocumentController
  
  A subclass of NSDocumentController that will be the app delegate to handle some application wide functionalities such as the History menu, the default style and the password setting as well as several utility windows such as Preferences, Welcome etc..
  */
 @interface NPDocumentController : NSDocumentController <NSApplicationDelegate, NSMenuDelegate, NPWindowControllerDelegate>
+#endif
 
 /*!
  @var historyMenu
@@ -82,9 +95,12 @@
 - (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning;
 
 #ifdef REG_REQUIRED
+#ifndef TIME_TRIAL
 
 // unregistered feature warning
 - (void)unregisteredFeatureWarning:(unregisteredFeature)feature;
+
+#endif // !TIME_TRIAL
 
 #ifndef XSTORE
 
@@ -93,12 +109,21 @@
  */
 - (IBAction)unCool:(id)sender;
 
+#ifdef USE_PADDLE
+
+- (void)buyWithWindow:(NSWindow *)window;
+- (void)coolWithDictionary:(NSDictionary *)coolDictionary inWindow:(NSWindow *)window;
+
+#else
+
 /*!
  Method to register the app.
  @param coolDictionary
  A dictionary object containing the registration data.
  */
 - (BOOL)coolWithDictionary:(NSDictionary *)coolDictionary;
+
+#endif //USE_PADDLE
 
 /*!
  Method to check if the app is up to date.

@@ -168,6 +168,8 @@
 
 @property (readwrite) NSString *purchaseButtonLabel;
 
+@property (readwrite) NSString *userNameLabel;
+
 /*!
  Property observed by the registration pane to set the transaction status.
  */

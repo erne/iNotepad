@@ -91,9 +91,12 @@ enum passMode {
 	self.password = password;
 	
 	self.mode = askPassword;
+    
+//    [self lockIcon:YES];
 	
 	// when asking for password use a modal window
-	return [NSApp runModalForWindow:[self window]] == NSModalResponseOK;
+    NSModalResponse response = [NSApp runModalForWindow:[self window]];
+	return response == NSModalResponseOK;
 	
 }
 
@@ -111,7 +114,8 @@ enum passMode {
 	self.mode = setPassword;
 	
 	// start with an open lock icon and an empty pass field
-	[self.lockIconView setImage:[NSImage imageNamed:@"OpenedPadlockIcon"]];
+    [self lockIcon:NO];
+//    [self.lockIconView setImage:[NSImage imageNamed:@"OpenedPadlockIcon"]];
 	[self.passwordCaption setStringValue:NSLocalizedString(@"Please enter the new password:", @"Enter New Password Caption")];
 	[self.passwordField setStringValue:@""];
 	
@@ -131,6 +135,15 @@ enum passMode {
 }
 
 #pragma mark - private methods
+
+- (void)lockIcon:(BOOL)value
+{
+    if (value) {
+        self.lockIconView.image = [NSImage imageNamed:NSImageNameLockLockedTemplate];
+    } else {
+        self.lockIconView.image = [NSImage imageNamed:NSImageNameLockUnlockedTemplate];
+    }
+}
 
 - (void)vibrate
 {
@@ -169,7 +182,9 @@ enum passMode {
     animation.animationBlockingMode = NSAnimationNonblockingThreaded;
     
     // let's run
+//    dispatch_async(dispatch_get_main_queue(), ^{
     [animation startAnimation];
+//    });
     
 }
 
@@ -189,7 +204,8 @@ enum passMode {
 		[self.passwordField setStringValue:@""];
         
 		// show a closed lock icon
-		[self.lockIconView setImage:[NSImage imageNamed:@"ClosedPadlockIcon"]];
+        [self lockIcon:YES];
+//        [self.lockIconView setImage:[NSImage imageNamed:@"ClosedPadlockIcon"]];
         
 		// ask again for password confirmation
 		[self.passwordCaption setStringValue:NSLocalizedString(@"Please re-enter the password:", @"Re-enter Password Caption")];
@@ -222,9 +238,15 @@ enum passMode {
 	
 	if ([self.password isEqualToString:self.passwordField.stringValue]) {
 		// user entered correct password, end the modal session with OK code
-		[self close];
-        [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseOK];
-//		[NSApp stopModalWithCode:NSModalResponseOK];
+        [self lockIcon:NO];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.35 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            if ([[self window] sheetParent]) {
+                [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseOK];
+            } else {
+                [self close];
+                [NSApp stopModalWithCode:NSModalResponseOK];
+            }
+        });
         
 	} else {
         // user entered incorrect password, end the modal session with Cancel code
@@ -232,10 +254,14 @@ enum passMode {
             // 3 attempts is the max allowed
 			//[self incorrectAlert];  // disabled alert, the caller will take responsability to warn the user
             // time to close
-			[self close];
+//            [self close];
             // stop the  modal session
-            [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseCancel];
-//			[NSApp stopModalWithCode:NSModalResponseCancel];
+            if ([[self window] sheetParent]) {
+                [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseCancel];
+            } else {
+                [self close];
+                [NSApp stopModalWithCode:NSModalResponseCancel];
+            }
             
 		} else {
             // increment the attempts count
@@ -256,16 +282,35 @@ enum passMode {
     // clear var
     self.password = nil;
     
-	if (self.mode == askPassword) {
-		// stop verifing password for access
-		[self close];
+    if ([[self window] sheetParent]) {
         [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseCancel];
-//		[NSApp stopModalWithCode:NSModalResponseCancel];
-	} else {
-		// cancel password setup
-        [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseCancel];
-//		[NSApp endSheet:[self window] returnCode:NSModalResponseCancel];
-	}
+    } else {
+        [self close];
+        [NSApp stopModalWithCode:NSModalResponseCancel];
+    }
+
+//    if (self.mode == askPassword) {
+//        // stop verifing password for access
+//        if ([[self window] sheetParent]) {
+//            [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseCancel];
+//        } else {
+//            [self close];
+//            [NSApp stopModalWithCode:NSModalResponseCancel];
+//        }
+////        [self close];
+////        [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseCancel];
+////        [NSApp stopModalWithCode:NSModalResponseCancel];
+//    } else {
+//        // cancel password setup
+//        if ([[self window] sheetParent]) {
+//            [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseCancel];
+//        } else {
+//            [self close];
+//            [NSApp stopModalWithCode:NSModalResponseCancel];
+//        }
+////        [[[self window] sheetParent] endSheet:[self window] returnCode:NSModalResponseCancel];
+////        [NSApp endSheet:[self window] returnCode:NSModalResponseCancel];
+//    }
 	
 }
 

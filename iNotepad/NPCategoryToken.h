@@ -20,6 +20,8 @@
  */
 - (id)initWithCategory:(NPCategory *)category;
 
+@property (strong, nonatomic) NPCategory *category;
+
 /*!
  The name of the represented category to be displayed as a tag token.
  */
