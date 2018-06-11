@@ -453,7 +453,10 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
 {
     
-
+    if (self.ignoreObservation) {
+        return;
+    }
+    
     if (context == KVO_CONTEXT_NOTES_TO_CHECK_IF_CONTAINED) {
         
         [self notesToCheckChanged];

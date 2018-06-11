@@ -39,6 +39,11 @@ extern const NSInteger kNotesListContextMenuOpenSeparateWindowTag;
 @property (unsafe_unretained) IBOutlet NSPageController *pageController;
 
 /*!
+ Flag to determine if the observation must be suspended.
+ */
+@property (readwrite, nonatomic) BOOL ignoreObservation;
+
+/*!
  Public method to toggle the visible state of the Creation Date column.
  */
 - (void)toggleNoteCreatedColumn;

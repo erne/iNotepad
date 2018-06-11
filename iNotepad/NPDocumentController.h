@@ -9,7 +9,7 @@
 #import "NPWindowControllerDelegate.h"
 #import "NPDocument.h"
 
-#ifdef USE_PADDLE
+#if defined (USE_PADDLE) || defined (CHECK_PADDLE)
 #import "Paddle/Paddle.h"
 #import <Paddle/PaddleAnalyticsKit.h>
 

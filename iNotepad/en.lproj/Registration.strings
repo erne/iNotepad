@@ -49,6 +49,12 @@
 /* Purchase button */
 "Purchase %@…" = "Purchase %@…";
 
+/* Thank You Message */
+"Thank you for registering %@." = "Thank you for registering %@.";
+
+/* Activated */
+"Activated" = "Activated";
+
 /* Can't find Application Support folder */
 "Can't find Application Support folder." = "Can't find Application Support folder.";
 

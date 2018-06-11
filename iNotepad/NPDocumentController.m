@@ -14,6 +14,7 @@
 #import "NPAboutPanelController.h"
 #import "NPMessageWindowController.h"
 #import "NPMainWindowController.h"
+#import "NSAlert+Blocks.m"
 
 //#import "RVNReceiptValidation.h"
 
@@ -315,7 +316,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
 #else
 
     NSString *purchaseButtonText = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Purchase %@…", @"Registration", @"Purchase button"), appName];
-    
+   
 #endif
     
     [NSAlert showSheetModalForWindow:window
@@ -535,7 +536,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     self.userName = @"";
     [self removePrefsInfo];
     
-#ifdef USE_PADDLE
+#if defined (USE_PADDLE) || defined (CHECK_PADDLE)
     [Paddle.sharedInstance deactivateLicence];
 #else
     [self updateCoolMenuState];
@@ -564,6 +565,19 @@ NSString * const kApplicationFolderName = @"iNotepad";
     dispatch_async(dispatch_get_main_queue(), ^{
         self.userName = Paddle.sharedInstance.activatedEmail;
         self.isCool = YES;
+
+        NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
+        NSString *thankYouMessage = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Thank you for registering %@.", @"Registration", @"Thank You Message"), appName];
+        
+        [NSAlert showSheetModalForWindow:nil
+                                 message:NSLocalizedStringFromTable(@"Activated", @"Registration", @"Activated")
+                         informativeText:thankYouMessage
+                              alertStyle:NSInformationalAlertStyle
+                       cancelButtonTitle:nil
+                       otherButtonTitles:nil
+                  suppressionButtonTitle:nil
+                               onDismiss:nil
+                                onCancel:nil];
     });
 }
 
@@ -784,8 +798,8 @@ NSString * const kApplicationFolderName = @"iNotepad";
                       options:NSKeyValueObservingOptionNew
                       context:NULL];
     
-#ifdef USE_PADDLE
-    
+#if defined (USE_PADDLE) || defined (CHECK_PADDLE)
+
     // Paddle implementation
     Paddle *paddle = Paddle.sharedInstance;
     paddle.productId = @"523760";
@@ -797,7 +811,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
     [PaddleAnalyticsKit disableTracking];
     
-#endif // USE_PADDLE
+#endif // USE_PADDLE || CHECK_PADDLE
     
 #endif //XSTORE_LITE
     
@@ -878,13 +892,13 @@ NSString * const kApplicationFolderName = @"iNotepad";
         // well you really love this app!
         timesLaunched = 1;
     }
+
+#if defined (USE_PADDLE) || defined (CHECK_PADDLE)
     
     if (!self.isCool) {
         
-        // the app is not registered so show a reminder window
+        // the app is not registered so check paddle state
 
-#ifdef USE_PADDLE
-        
         Paddle *paddle = Paddle.sharedInstance;
 
         NSDictionary *productInfo = @{kPADCurrentPrice: @"29.95",
@@ -897,7 +911,15 @@ NSString * const kApplicationFolderName = @"iNotepad";
                                       kPADProductImage: @"iNotepadIcon"
                                       };
         
+#ifdef USE_PADDLE
+        
         [paddle startLicensing:productInfo timeTrial:YES withWindow:nil];
+        
+#else
+
+        [paddle startLicensingSilently:productInfo timeTrial:YES];
+
+#endif
         
         if (paddle.productActivated) {
             [paddle verifyLicenceWithCompletionBlock:^(BOOL verified, NSError * _Nullable error) {
@@ -911,8 +933,13 @@ NSString * const kApplicationFolderName = @"iNotepad";
             self.isCool = YES;
         }
 
-#else
+    }
+#endif // USE_PADDLE
+
+#ifndef USE_PADDLE
         
+    if (!self.isCool) {
+        // still not registered
         // show teaser right away
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.25 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             // wait a cycle so the modal is guaranteed on top
@@ -921,10 +948,10 @@ NSString * const kApplicationFolderName = @"iNotepad";
             //        NPSharewareReminderWindowController *reminderController = [[NPSharewareReminderWindowController alloc] init];
             //        [reminderController showWindow:self];
         });
-
-#endif // USE_PADDLE
         
     }
+
+#endif // USE_PADDLE
     
     [defaults setInteger:++timesLaunched forKey:kTimesLaunched];
     

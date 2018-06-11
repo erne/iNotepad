@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="13196" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="14113" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="13196"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="14113"/>
         <capability name="box content view" minToolsVersion="7.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
         <capability name="stacking Non-gravity area distributions on NSStackView" minToolsVersion="7.0" minSystemVersion="10.11"/>
@@ -281,7 +281,7 @@
                                                             <color key="backgroundColor" name="_sourceListBackgroundColor" catalog="System" colorSpace="catalog"/>
                                                             <color key="gridColor" name="gridColor" catalog="System" colorSpace="catalog"/>
                                                             <tableColumns>
-                                                                <tableColumn width="147" minWidth="110" maxWidth="300" id="101148" userLabel="Table Column - Categories">
+                                                                <tableColumn identifier="" width="147" minWidth="110" maxWidth="300" id="101148" userLabel="Table Column - Categories">
                                                                     <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" alignment="left" title="Category">
                                                                         <font key="font" metaFont="smallSystem"/>
                                                                         <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
@@ -425,9 +425,9 @@
                                                                                         <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                                                                     </textFieldCell>
                                                                                     <connections>
-                                                                                        <binding destination="101231" name="value" keyPath="objectValue.noteTitle" id="102947">
+                                                                                        <binding destination="101231" name="value" keyPath="objectValue.noteTitle" id="a85-t7-7Bk">
                                                                                             <dictionary key="options">
-                                                                                                <string key="NSNullPlaceholder">New Note</string>
+                                                                                                <string key="NSNullPlaceholder">Nuova Nota</string>
                                                                                             </dictionary>
                                                                                         </binding>
                                                                                         <outlet property="delegate" destination="100387" id="102941"/>
@@ -869,7 +869,7 @@
                                                     <stackView distribution="fill" orientation="vertical" alignment="centerX" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" translatesAutoresizingMaskIntoConstraints="NO" id="Q5v-IE-7Il">
                                                         <rect key="frame" x="8" y="3" width="744" height="19"/>
                                                         <subviews>
-                                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Ay6-95-vCS">
+                                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" translatesAutoresizingMaskIntoConstraints="NO" id="Ay6-95-vCS">
                                                                 <rect key="frame" x="183" y="0.0" width="379" height="19"/>
                                                                 <subviews>
                                                                     <button verticalHuggingPriority="750" tag="3" translatesAutoresizingMaskIntoConstraints="NO" id="WX3-2f-3oN">
@@ -885,7 +885,6 @@
                                                                         </buttonCell>
                                                                         <connections>
                                                                             <action selector="showPreferencesPanel:" target="-1" id="3AS-CI-1gI"/>
-                                                                            <binding destination="-2" name="hidden" keyPath="self.document.isCool" id="tiO-Fo-TIZ"/>
                                                                         </connections>
                                                                     </button>
                                                                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="PQh-o9-kgS">
@@ -895,9 +894,6 @@
                                                                             <color key="textColor" red="0.5874391296109891" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                                                         </textFieldCell>
-                                                                        <connections>
-                                                                            <binding destination="-2" name="hidden" keyPath="self.document.isCool" id="tM7-1W-mDN"/>
-                                                                        </connections>
                                                                     </textField>
                                                                 </subviews>
                                                                 <constraints>
@@ -919,6 +915,9 @@
                                                         <customSpacing>
                                                             <real value="3.4028234663852886e+38"/>
                                                         </customSpacing>
+                                                        <connections>
+                                                            <binding destination="-2" name="hidden" keyPath="self.document.isCool" id="ORJ-20-OH5"/>
+                                                        </connections>
                                                     </stackView>
                                                 </subviews>
                                                 <constraints>

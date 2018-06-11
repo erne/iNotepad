@@ -66,6 +66,15 @@
         
     // Notes is what we're after
     NSFetchRequest *request = [[NSFetchRequest alloc] initWithEntityName:@"Note"];
+//    request.returnsObjectsAsFaults = NO;
+//    request.fetchBatchSize = 1000;
+    request.propertiesToFetch = @[@"noteCreated",
+                                  @"noteModified",
+                                  @"noteName",
+                                  @"noteTitle",
+                                  @"omitFlag",
+                                  @"selFlag",
+                                  @"trashFlag"];
     
     if ([self.categoryID isEqualToString:kRecentNotesCategoryIdentifier]) {
         // special case to handle recent notes

@@ -379,6 +379,12 @@ const NSInteger BATCH_COUNT = 15;
     
 }
 
+//- (void)setManagedObjectContext:(NSManagedObjectContext *)managedObjectContext {
+//    NSManagedObjectContext *moc = [[NSManagedObjectContext alloc] initWithConcurrencyType:NSMainQueueConcurrencyType];
+//    [moc setPersistentStoreCoordinator:managedObjectContext.persistentStoreCoordinator];
+//    [super setManagedObjectContext:moc];
+//}
+
 - (id)init
 {
     self = [super init];
@@ -581,7 +587,7 @@ const NSInteger BATCH_COUNT = 15;
 
     if (!_prefsContext) {
         // set up a context for preferences
-        _prefsContext = [[NSManagedObjectContext alloc] init];
+        _prefsContext = [[NSManagedObjectContext alloc] initWithConcurrencyType:NSMainQueueConcurrencyType];
         [_prefsContext setPersistentStoreCoordinator:[self.managedObjectContext persistentStoreCoordinator]];
         _prefsContext.undoManager = nil;
     }
@@ -784,7 +790,7 @@ const NSInteger BATCH_COUNT = 15;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
 //        _undoViewMessenger = [[OverlayViewController alloc] init];
-        _undoWindowMessenger = [[OverlayWindowController alloc] init];
+        self->_undoWindowMessenger = [[OverlayWindowController alloc] init];
     });
     
     // we use an overlay window when no note is selected to work around a bug in the note background showing black artifacts when using the overlay view. On the other hand overlay window has its own glitches so I prefer to use the view whenever possible.
@@ -1257,6 +1263,16 @@ const NSInteger BATCH_COUNT = 15;
     
     // get our managed object context
     NSManagedObjectContext *context = self.managedObjectContext;
+    
+//    // make sure objects are valid in context
+//    NSError * __autoreleasing error;
+//    if (context.persistentStoreCoordinator.persistentStores.count > 0) {
+//        // we're going to delete these notes, so make sure we're up to date
+//        if (![context save:&error]) {
+//            NSLog(@"save failed in new empty note creation: %@", error.localizedDescription);
+//        }
+//    }
+
     for (NPNote *note in notesToDelete) {
         
         // handle note windows
@@ -1266,12 +1282,11 @@ const NSInteger BATCH_COUNT = 15;
             [noteWindowController close];
         }
         
-        // kill relationships
-        [note setCategories:nil];
-        
-        // do the thing
-        [context deleteObject:note];
-        
+            // kill relationships
+            [note setCategories:nil];
+            // do the thing
+            [context deleteObject:note];
+
     }
     
 }
@@ -3394,7 +3409,15 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 - (BOOL)isCool
 {
     
+#ifdef USE_PADDLE
+
+    return true;
+
+#else
+    
     return self.documentController.isCool;
+    
+#endif
     
 }
 

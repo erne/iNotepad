@@ -41,6 +41,11 @@
 @property (strong, nonatomic) NPFetchedNotesCategory *noCategory;
 
 /*!
+ Flag to determine if the observation must be suspended.
+ */
+@property (readwrite, nonatomic) BOOL ignoreObservation;
+
+/*!
  Flag to determine if the Recent Notes category should be displayed.
  */
 @property (readwrite, nonatomic) BOOL showRecentNotesCategory;

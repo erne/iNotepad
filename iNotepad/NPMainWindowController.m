@@ -1130,7 +1130,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	
     // make sure prefs get saved in context
     if (self.prefsContext.persistentStoreCoordinator.persistentStores.count > 0) {
-        [self.prefsContext save:NULL];
+        [self.prefsContext performBlock:^{
+            [self.prefsContext save:NULL];
+        }];
     }
 
 }
@@ -1811,6 +1813,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // save the document status here
     [self savePreferences];
 
+    // remove here observation of document since dealloc may be too late
+    [self removeObservations];
+    
+    // stop the array controllers oberving
+    self.categoriesController.ignoreObservation = YES;
+    self.notesController.ignoreObservation = YES;
+
 }
 
 - (void)noteSelectionChanged
@@ -1851,7 +1860,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             NSUndoManager *undoManager = lastSelectedNote.undoManager;
             if (!(undoManager.canUndo || undoManager.canRedo)) {
                 // nobody is using its text storage, free its memory
-                [lastSelectedNote.textStorage removeLayoutManager:self.noteTextView.layoutManager];
+//                [lastSelectedNote.textStorage removeLayoutManager:self.noteTextView.layoutManager];
                 lastSelectedNote.textStorage = nil;
             }
         }
@@ -3956,7 +3965,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // we're about to close the window
     
     // remove here observation of document since dealloc may be too late
-    [self removeObservations];
+//    [self removeObservations];
     
 //    // if focus is in Note text we may need to save the selection range
 //    BOOL shouldSaveSelectionRange = (self.window.firstResponder == self.noteTextView);

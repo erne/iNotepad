@@ -540,6 +540,9 @@
 		10B89B1D1B64D1200048ACB2 /* NPCategoriesScrollView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A1C50519F403F200CF0A23 /* NPCategoriesScrollView.m */; };
 		10BAAFBD17C9EC9800C84E6C /* Model4to5.xcmappingmodel in Sources */ = {isa = PBXBuildFile; fileRef = 10BAAFBC17C9EC9800C84E6C /* Model4to5.xcmappingmodel */; };
 		10BAAFC617CA418A00C84E6C /* NPFetchedNotesCategory.m in Sources */ = {isa = PBXBuildFile; fileRef = 10BAAFC517CA418A00C84E6C /* NPFetchedNotesCategory.m */; };
+		10BAD9F620BC4AEB00CEAA3B /* Paddle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 10D1E8E12028D40400BA29DD /* Paddle.framework */; };
+		10BAD9F720BC4AF500CEAA3B /* Paddle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 10D1E8E12028D40400BA29DD /* Paddle.framework */; };
+		10BAD9F820BC4AF500CEAA3B /* Paddle.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 10D1E8E12028D40400BA29DD /* Paddle.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		10BB84081839222200F72D29 /* NPControllerObjectProxy.m in Sources */ = {isa = PBXBuildFile; fileRef = 10BB84071839222200F72D29 /* NPControllerObjectProxy.m */; };
 		10BBF4DF1813ED6D00650090 /* NPPreferencesWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10BBF4DD1813ED6D00650090 /* NPPreferencesWindowController.m */; };
 		10BBF4E41813FB6800650090 /* EncodingManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 10BBF4E31813FB6800650090 /* EncodingManager.m */; };
@@ -604,7 +607,6 @@
 		10CE0A46172924FD00D9637A /* NPGlobalConstants.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CE0A45172924FD00D9637A /* NPGlobalConstants.m */; };
 		10CE0A4C1729769700D9637A /* NPSegmentedToolbarItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CE0A4B1729769700D9637A /* NPSegmentedToolbarItem.m */; };
 		10CE0A5217297CAB00D9637A /* NPFadingText.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CE0A5117297CAB00D9637A /* NPFadingText.m */; };
-		10D1E8E32028D41900BA29DD /* Paddle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 10D1E8E12028D40400BA29DD /* Paddle.framework */; };
 		10D1E8E82028D4B800BA29DD /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CAAF1716C7FDED00C505FD /* main.m */; };
 		10D1E8E92028D4B800BA29DD /* NPDocument.m in Sources */ = {isa = PBXBuildFile; fileRef = 10CAAF1E16C7FDED00C505FD /* NPDocument.m */; };
 		10D1E8EA2028D4B800BA29DD /* EncodingManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 10BBF4E31813FB6800650090 /* EncodingManager.m */; };
@@ -819,6 +821,17 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		10BAD9F920BC4AF500CEAA3B /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				10BAD9F820BC4AF500CEAA3B /* Paddle.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		10D1E98D2028D4B800BA29DD /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1208,8 +1221,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				10BAD9F620BC4AEB00CEAA3B /* Paddle.framework in Frameworks */,
+				10BAD9F720BC4AF500CEAA3B /* Paddle.framework in Frameworks */,
 				1022952517DDD79A00C2891F /* Quartz.framework in Frameworks */,
-				10D1E8E32028D41900BA29DD /* Paddle.framework in Frameworks */,
 				100F7BF217BEA19D001D7649 /* QuartzCore.framework in Frameworks */,
 				10CAAF0C16C7FDED00C505FD /* Cocoa.framework in Frameworks */,
 			);
@@ -1918,6 +1932,7 @@
 				10CAAF0416C7FDED00C505FD /* Sources */,
 				10CAAF0516C7FDED00C505FD /* Frameworks */,
 				10CAAF0616C7FDED00C505FD /* Resources */,
+				10BAD9F920BC4AF500CEAA3B /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -1970,7 +1985,7 @@
 			isa = PBXProject;
 			attributes = {
 				CLASSPREFIX = NP;
-				LastUpgradeCheck = 0920;
+				LastUpgradeCheck = 0930;
 				ORGANIZATIONNAME = "Ernesto Giannotta";
 				TargetAttributes = {
 					1003B91D1B7CDDFD007BCCAC = {
@@ -3333,11 +3348,13 @@
 				CLANG_WARN_BOOL_CONVERSION = YES;
 				CLANG_WARN_COMMA = YES;
 				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
 				CLANG_WARN_EMPTY_BODY = YES;
 				CLANG_WARN_ENUM_CONVERSION = YES;
 				CLANG_WARN_INFINITE_RECURSION = YES;
 				CLANG_WARN_INT_CONVERSION = YES;
 				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
@@ -3384,11 +3401,13 @@
 				CLANG_WARN_BOOL_CONVERSION = YES;
 				CLANG_WARN_COMMA = YES;
 				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
 				CLANG_WARN_EMPTY_BODY = YES;
 				CLANG_WARN_ENUM_CONVERSION = YES;
 				CLANG_WARN_INFINITE_RECURSION = YES;
 				CLANG_WARN_INT_CONVERSION = YES;
 				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
@@ -3474,7 +3493,10 @@
 				INFOPLIST_FILE = "iNotepad/iNotepad-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				LLVM_VECTORIZE_LOOPS = YES;
-				OTHER_CFLAGS = "-DREG_REQUIRED";
+				OTHER_CFLAGS = (
+					"-DREG_REQUIRED",
+					"-DCHECK_PADDLE",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = "com.apimac.${PRODUCT_NAME:rfc1034identifier}Mac";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
@@ -3504,7 +3526,10 @@
 				INFOPLIST_FILE = "iNotepad/iNotepad-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				LLVM_VECTORIZE_LOOPS = YES;
-				OTHER_CFLAGS = "-DREG_REQUIRED";
+				OTHER_CFLAGS = (
+					"-DREG_REQUIRED",
+					"-DCHECK_PADDLE",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = "com.apimac.${PRODUCT_NAME:rfc1034identifier}Mac";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";

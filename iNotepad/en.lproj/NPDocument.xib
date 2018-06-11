@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="13771" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="14113" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="13771"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="14113"/>
         <capability name="box content view" minToolsVersion="7.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
         <capability name="stacking Non-gravity area distributions on NSStackView" minToolsVersion="7.0" minSystemVersion="10.11"/>
@@ -22,7 +22,6 @@
                 <outlet property="searchField" destination="102010" id="102025"/>
                 <outlet property="searchScopeBarController" destination="103178" id="103192"/>
                 <outlet property="splitView" destination="101120" id="101438"/>
-                <outlet property="tagsController" destination="104394" id="163-bo-8s3"/>
                 <outlet property="tagsToolbarButton" destination="rjb-AG-Zkc" id="UgU-o9-Pbk"/>
                 <outlet property="turnaroundView" destination="103310" id="103320"/>
                 <outlet property="window" destination="101118" id="101403"/>
@@ -282,7 +281,7 @@
                                                             <color key="backgroundColor" name="_sourceListBackgroundColor" catalog="System" colorSpace="catalog"/>
                                                             <color key="gridColor" name="gridColor" catalog="System" colorSpace="catalog"/>
                                                             <tableColumns>
-                                                                <tableColumn width="147" minWidth="110" maxWidth="300" id="101148" userLabel="Table Column - Categories">
+                                                                <tableColumn identifier="" width="147" minWidth="110" maxWidth="300" id="101148" userLabel="Table Column - Categories">
                                                                     <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" alignment="left" title="Category">
                                                                         <font key="font" metaFont="smallSystem"/>
                                                                         <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
@@ -685,9 +684,9 @@
                                                         </textFieldCell>
                                                     </textField>
                                                     <matrix verticalHuggingPriority="750" allowsEmptySelection="NO" autorecalculatesCellSize="YES" translatesAutoresizingMaskIntoConstraints="NO" id="103003">
-                                                        <rect key="frame" x="80" y="4" width="190" height="20"/>
+                                                        <rect key="frame" x="80" y="4" width="188" height="20"/>
                                                         <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
-                                                        <size key="cellSize" width="93" height="19"/>
+                                                        <size key="cellSize" width="92" height="20"/>
                                                         <size key="intercellSpacing" width="4" height="2"/>
                                                         <buttonCell key="prototype" type="radio" title="Radio" imagePosition="left" alignment="left" tag="-1" inset="2" id="103007" userLabel="Button Cell - Background">
                                                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -870,7 +869,7 @@
                                                     <stackView distribution="fill" orientation="vertical" alignment="centerX" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" translatesAutoresizingMaskIntoConstraints="NO" id="Tfr-Oo-5c0">
                                                         <rect key="frame" x="8" y="3" width="744" height="19"/>
                                                         <subviews>
-                                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="w2p-Xx-5V6">
+                                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" translatesAutoresizingMaskIntoConstraints="NO" id="w2p-Xx-5V6">
                                                                 <rect key="frame" x="227" y="0.0" width="291" height="19"/>
                                                                 <subviews>
                                                                     <button verticalHuggingPriority="750" tag="3" translatesAutoresizingMaskIntoConstraints="NO" id="5eq-RZ-D4q">
@@ -886,7 +885,6 @@
                                                                         </buttonCell>
                                                                         <connections>
                                                                             <action selector="showPreferencesPanel:" target="-1" id="dng-IS-18J"/>
-                                                                            <binding destination="-2" name="hidden" keyPath="self.document.isCool" id="aM1-7v-Qtj"/>
                                                                         </connections>
                                                                     </button>
                                                                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="16W-RW-b0d">
@@ -896,9 +894,6 @@
                                                                             <color key="textColor" red="0.58853373808066411" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                                                         </textFieldCell>
-                                                                        <connections>
-                                                                            <binding destination="-2" name="hidden" keyPath="self.document.isCool" id="NTA-BM-0eQ"/>
-                                                                        </connections>
                                                                     </textField>
                                                                 </subviews>
                                                                 <constraints>
@@ -920,6 +915,9 @@
                                                         <customSpacing>
                                                             <real value="3.4028234663852886e+38"/>
                                                         </customSpacing>
+                                                        <connections>
+                                                            <binding destination="-2" name="hidden" keyPath="self.document.isCool" id="0ZJ-Fl-PNx"/>
+                                                        </connections>
                                                     </stackView>
                                                 </subviews>
                                                 <constraints>

@@ -322,9 +322,16 @@ const NSInteger kBatchCount = 15;
                     [self.delegate tableArrayController:self
                                       objectDataChanged:note];
                 }
-                // weird hack to force refresh on one note lists
-                if ([self.arrangedObjects count] == 1) {
-                    [self.tableView viewAtColumn:0 row:0 makeIfNecessary:YES];
+                NSUInteger index = self.selectionIndex;
+                [self.tableView scrollRowToVisible:index];
+                // weird hack to force refresh on last note in list
+                if ([self.arrangedObjects count] == index + 1) {
+                    NSTextField *textField = [[self.tableView viewAtColumn:0
+                                                                       row:index
+                                                           makeIfNecessary:YES] textField];
+                    if (![[textField stringValue] isEqualToString:note.noteTitle]) {
+                        [textField setStringValue:note.noteTitle];
+                    }
                 }
             }
             
@@ -895,6 +902,8 @@ const NSInteger kBatchCount = 15;
     
     NSManagedObjectContext *context = self.managedObjectContext;
     
+    NSMutableArray *notesToDelete = [notes mutableCopy];
+        
     NSUndoManager *undoManager = context.undoManager;
     
     // handle the undo
@@ -932,9 +941,10 @@ const NSInteger kBatchCount = 15;
 
             if (notes.count > 1) {
                 // remove it from the array
-                NSMutableArray *newNotes = [notes mutableCopy];
-                [newNotes removeObjectAtIndex:emptyNoteIndex];
-                notes = [NSArray arrayWithArray:newNotes];
+                [notesToDelete removeObjectAtIndex:emptyNoteIndex];
+//                NSMutableArray *newNotes = [notes mutableCopy];
+//                [newNotes removeObjectAtIndex:emptyNoteIndex];
+//                notes = [NSArray arrayWithArray:newNotes];
             } else {
                 // job done already
                 return;
@@ -944,29 +954,37 @@ const NSInteger kBatchCount = 15;
         
     }
     
+    self.categoriesController.ignoreObservation = YES;
+    
     if ([self.delegate respondsToSelector:@selector(deleteNotes:)]) {
         
         // leave it to the delegate
-        [self.delegate deleteNotes:notes];
+        [self.delegate deleteNotes:notesToDelete];
         
     } else {
         
         // talk to the MOC ourselves
-        NSManagedObjectContext *context = self.managedObjectContext;
-        for (NPNote *note in notes) {
-            if ([note isEqualTo:self.emptyNote]) {
-                self.emptyNote = nil;
+//        [context performBlockAndWait:^{
+            for (NPNote *note in notesToDelete) {
+                if ([note isEqualTo:self.emptyNote]) {
+                    self.emptyNote = nil;
+                }
+                // kill relationships
+                [note setCategories:nil];
+                // delete the note
+                [context deleteObject:note];
             }
-            // kill relationships
-            [note setCategories:nil];
-            // delete the note
-            [context deleteObject:note];
-        }
-        
+//        }];
+
     }
-    
+        
+    self.categoriesController.ignoreObservation = NO;
+
     // kill relationships - removed, done by delete methods
 //    [self removeObjects:notes];
+    
+    // trigger parent controller observation
+    [self.categoriesController rearrangeObjects];
 
 }
 
