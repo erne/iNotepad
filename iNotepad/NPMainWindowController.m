@@ -608,15 +608,16 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // tell it to the document
     [self.document noteDataProviderDidResignMain:self];
 
-#ifdef REGISTRATION_REQUIRED
+#ifdef REG_REQUIRED
     // remove here observation of document since dealloc may be too late
     [self.document removeObserver:self
                        forKeyPath:@"isCool"
                           context:KVO_CONTEXT_COOL_STATE_CHANGED];
+#endif  //  REGISTRATION_REQUIRED
+
     [self.document removeObserver:self
                        forKeyPath:@"requirePassword"
                           context:KVO_CONTEXT_REQUIRE_PASSWORD_CHANGED];
-#endif  //  REGISTRATION_REQUIRED
     
     // text editing options
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
@@ -907,7 +908,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                       options:NSKeyValueObservingOptionNew
                       context:KVO_CONTEXT_TEXT_OPTIONS_CHANGED];
  
-#ifdef REGISTRATION_REQUIRED
+#ifdef REG_REQUIRED
     // observe several properties of document, we will remove these observation in windowWillClose notification handler since dealloc will be too late
     // observe the isCool property of document
     [self.document addObserver:self
@@ -1457,7 +1458,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                             NSLocalizedString(@"to open notes in separate windows", @"Separate Windows Teaser")];
     
     self.bottomBarController.proTeaserText.stringValue = teaseArray[count];
-    
+#ifdef REG_REQUIRED
+#ifndef TIME_TRIAL
+    if (!self.document.isCool) {
+        self.bottomBarController.view.startingColor = [NSColor yellowColor];
+    }
+#endif
+#endif
+
     count ++;
     if (count == teaseArray.count) {
         count = 0;
@@ -2047,6 +2055,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         [self insertCoolToolbarItems];
 #ifndef TIME_TRIAL
         [self removeTitlebarTeaser];
+        self.bottomBarController.view.startingColor = [NSColor clearColor];
 #endif // TIME_TRIAL
         
     } else {
@@ -2054,6 +2063,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         [self removeCoolToolbarItems];
 #ifndef TIME_TRIAL
         [self insertTitlebarTeaser];
+        self.bottomBarController.view.startingColor = [NSColor yellowColor];
 #endif // TIME_TRIAL
 
     }
@@ -2062,6 +2072,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if (!self.tagsBarVisible) {
         [self toggleTagsBar:nil];
     }
+    [self.bottomBarController.view setNeedsDisplay:YES];
     
     // take care to update the Note info window if visible
     [self.document updateSelectionForProvider:self];
@@ -4569,7 +4580,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         if (image) {
             // the cell has an image
             
-            [self.document.undoManager removeAllActionsWithTarget:aTextView.textStorage];
+//            [self.document.undoManager removeAllActionsWithTarget:aTextView.textStorage];
             
             [self.noteTextView editImage:image
                                  forCell:(NSTextAttachmentCell *)cell

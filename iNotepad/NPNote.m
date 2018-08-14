@@ -72,7 +72,7 @@
         // set the name for the note
         self.noteName = noteTitle;
     }
-    
+        
     // assign a proper undo action name
     [self.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Change Note Title", @"Undo Change Note Title")];
     

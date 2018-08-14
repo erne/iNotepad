@@ -13,20 +13,22 @@
 - (void)awakeFromNib
 {
     
-    if (self.foregroundColor) {
-        
+    NSMutableDictionary *attributes = [NSMutableDictionary dictionary];
+    
+    attributes[NSForegroundColorAttributeName] = self.foregroundColor;
+    attributes[NSBackgroundColorAttributeName] = self.backgroundColor;
+    
+    if (attributes.count > 0) {
         NSMutableAttributedString *colorTitle = [[NSMutableAttributedString alloc] initWithAttributedString:self.attributedTitle];
         
-        NSRange titleRange = NSMakeRange(0, colorTitle.length);
+        NSRange range = NSMakeRange(0, colorTitle.length);
         
-        [colorTitle addAttribute:NSForegroundColorAttributeName
-                           value:self.foregroundColor
-                           range:titleRange];
-        
+        [colorTitle addAttributes:attributes range:range];
+
         self.attributedTitle = colorTitle;
-        
+
     }
-    
+
 }
 
 @end

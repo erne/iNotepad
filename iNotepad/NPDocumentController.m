@@ -536,8 +536,12 @@ NSString * const kApplicationFolderName = @"iNotepad";
     self.userName = @"";
     [self removePrefsInfo];
     
-#if defined (USE_PADDLE) || defined (CHECK_PADDLE)
+#if defined (USE_PADDLE) // || defined (CHECK_PADDLE)
     [Paddle.sharedInstance deactivateLicence];
+#elif defined (CHECK_PADDLE)
+    [Paddle.sharedInstance deactivateLicenceWithCompletionBlock:^(BOOL deactivated, NSString * _Nullable deactivateMessage) {
+        NSLog(@"Paddle deactivate meassage: %@", deactivateMessage);
+    }];
 #else
     [self updateCoolMenuState];
 #endif
@@ -590,7 +594,6 @@ NSString * const kApplicationFolderName = @"iNotepad";
 }
 
 #endif // US_PADDLE
-
 
 #pragma mark - version check
 
@@ -917,6 +920,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
         
 #else
 
+        [[Paddle sharedInstance] setWillShowLicensingWindow:NO];
         [paddle startLicensingSilently:productInfo timeTrial:YES];
 
 #endif

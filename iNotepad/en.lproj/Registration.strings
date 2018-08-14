@@ -61,6 +61,9 @@
 /* Your email label */
 "Your email:"= "Your email:";
 
+/* Your name label */
+"Your name:"= "Your name:";
+
 /* Register */
 "Register" = "Register";
 

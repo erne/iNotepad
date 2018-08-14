@@ -135,6 +135,8 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
         
 #ifdef USE_PADDLE
         self.userNameLabel = NSLocalizedStringFromTable(@"Your email:", @"Registration", @"Your email label");
+#else
+        self.userNameLabel = NSLocalizedStringFromTable(@"Your name:", @"Registration", @"Your name label");
 #endif
 
 #ifndef XSTORE

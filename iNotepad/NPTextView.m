@@ -552,13 +552,23 @@
     NSDictionary *attributes = [self.textStorage attributesAtIndex:charIndex effectiveRange:NULL];
     // get the attachment attribute
     NSTextAttachment *textAttachment = attributes[@"NSAttachment"];
+    // get the image cell
+    NSImageCell *imageCell = (NSImageCell *)textAttachment.attachmentCell;
     if (textAttachment) {
+        // set up the undo
+        if (![self.undoManager isRedoing]) {
+            [self.undoManager setActionName:NSLocalizedString(@"Edit Image", @"Edit Image")];
+        }
+        NSImage *oldImage = imageCell.image;
+        [self.undoManager registerUndoWithTarget:self handler:^(id  _Nonnull target) {
+            [target setImage:oldImage forCellAtIndex:charIndex];
+        }];
         // got it, get its current wrapper file name and assign it to our new file wrapper
         fileWrapper.preferredFilename = textAttachment.fileWrapper.preferredFilename;
         // store our new file wrapper into the attachment
         [textAttachment setFileWrapper:fileWrapper];
         // make sure to display the new image into the attachment cell
-        [(NSCell *)textAttachment.attachmentCell setImage:image];
+        [imageCell setImage:image];
         // now store these modified attributes at the passed index inside the text
         [self.textStorage setAttributes:attributes range:NSMakeRange(charIndex, 1)];
         // notify ourselves about the change

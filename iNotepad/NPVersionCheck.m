@@ -48,7 +48,9 @@
 //        
 //        self.versionCheckWindowController.messageTextField.stringValue = self.versionDictionary[kVersionCheckInfoTextKey];
         
-        [self.versionCheckWindowController showWindow:self];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self.versionCheckWindowController showWindow:self];
+        });
         
     }
 

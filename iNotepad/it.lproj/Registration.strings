@@ -71,6 +71,9 @@
 /* Your email label */
 "Your email:"= "La tua email:";
 
+/* Your name label */
+"Your name:"= "Il tuo nome:";
+
 /* Register */
 "Register" = "Registra";
 

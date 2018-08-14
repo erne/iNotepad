@@ -251,7 +251,7 @@
             <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <rect key="contentRect" x="539" y="365" width="1381" height="800"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1418"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1417"/>
             <value key="minSize" type="size" width="500" height="300"/>
             <view key="contentView" wantsLayer="YES" id="101119">
                 <rect key="frame" x="0.0" y="0.0" width="1381" height="800"/>
@@ -870,13 +870,13 @@
                                                         <rect key="frame" x="8" y="3" width="744" height="19"/>
                                                         <subviews>
                                                             <stackView distribution="fill" orientation="horizontal" alignment="centerY" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" translatesAutoresizingMaskIntoConstraints="NO" id="w2p-Xx-5V6">
-                                                                <rect key="frame" x="227" y="0.0" width="291" height="19"/>
+                                                                <rect key="frame" x="218" y="0.0" width="309" height="19"/>
                                                                 <subviews>
                                                                     <button verticalHuggingPriority="750" tag="3" translatesAutoresizingMaskIntoConstraints="NO" id="5eq-RZ-D4q">
-                                                                        <rect key="frame" x="0.0" y="0.0" width="118" height="19"/>
+                                                                        <rect key="frame" x="0.0" y="0.0" width="125" height="19"/>
                                                                         <buttonCell key="cell" type="roundRect" title="Enable Pro Features" bezelStyle="roundedRect" alignment="center" imageScaling="proportionallyDown" inset="2" id="vwr-w8-pIF" customClass="NPColorButtonCell">
                                                                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                                            <font key="font" metaFont="cellTitle"/>
+                                                                            <font key="font" metaFont="systemBold" size="12"/>
                                                                             <userDefinedRuntimeAttributes>
                                                                                 <userDefinedRuntimeAttribute type="color" keyPath="foregroundColor">
                                                                                     <color key="value" red="0.0" green="0.46928394890000003" blue="1" alpha="1" colorSpace="calibratedRGB"/>
@@ -888,9 +888,9 @@
                                                                         </connections>
                                                                     </button>
                                                                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="16W-RW-b0d">
-                                                                        <rect key="frame" x="116" y="2" width="177" height="16"/>
+                                                                        <rect key="frame" x="123" y="2" width="188" height="16"/>
                                                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="to edit and create custom tags" id="dDL-NK-NwC">
-                                                                            <font key="font" metaFont="cellTitle"/>
+                                                                            <font key="font" metaFont="systemBold" size="12"/>
                                                                             <color key="textColor" red="0.58853373808066411" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                                                         </textFieldCell>

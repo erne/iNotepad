@@ -50,7 +50,6 @@
 
 - (BOOL)makeFirstResponder:(NSResponder *)aResponder
 {
-    
     // weird tricks to handle data committing by binding mechanism.
     // it looks like to make for a generic way to trigger the core data bindings saving mechanism the framework will remove the first responder status of an editor making the window the first responder; this will remove the focus from the view being edited and it is not what I as the user would like to see.
     // this override, coupled with the edited object registering itself as the focused object when start editing, will try to ensure that the focus remains on the object being edited.

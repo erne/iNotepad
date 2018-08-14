@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="12121" systemVersion="16G29" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="14113" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="12121"/>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="14113"/>
+        <capability name="box content view" minToolsVersion="7.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -13,31 +15,54 @@
         <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
         <customObject id="-3" userLabel="Application" customClass="NSObject"/>
         <customView id="7e7-3m-Dex">
-            <rect key="frame" x="0.0" y="0.0" width="200" height="21"/>
+            <rect key="frame" x="0.0" y="0.0" width="200" height="22"/>
             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
             <subviews>
-                <button verticalHuggingPriority="750" tag="3" translatesAutoresizingMaskIntoConstraints="NO" id="9ji-h5-t8S">
-                    <rect key="frame" x="66" y="-6" width="131" height="28"/>
+                <box boxType="custom" cornerRadius="4" title="Box" translatesAutoresizingMaskIntoConstraints="NO" id="FgT-gh-jzY">
+                    <rect key="frame" x="33" y="0.0" width="134" height="19"/>
+                    <view key="contentView" id="DM4-Fv-1fa">
+                        <rect key="frame" x="1" y="1" width="132" height="17"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <button verticalHuggingPriority="750" tag="3" translatesAutoresizingMaskIntoConstraints="NO" id="9ji-h5-t8S">
+                                <rect key="frame" x="3" y="0.0" width="126" height="18"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="18" id="yPv-U8-b48"/>
+                                </constraints>
+                                <buttonCell key="cell" type="bevel" title="Enable Pro Features" bezelStyle="rounded" alignment="center" imageScaling="proportionallyDown" inset="2" id="aG0-23-P2J" customClass="NPColorButtonCell">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                    <userDefinedRuntimeAttributes>
+                                        <userDefinedRuntimeAttribute type="color" keyPath="foregroundColor">
+                                            <color key="value" white="1" alpha="1" colorSpace="calibratedWhite"/>
+                                        </userDefinedRuntimeAttribute>
+                                        <userDefinedRuntimeAttribute type="color" keyPath="backgroundColor">
+                                            <color key="value" red="0.0" green="0.55027586220000002" blue="0.87426495550000005" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </userDefinedRuntimeAttribute>
+                                    </userDefinedRuntimeAttributes>
+                                    <connections>
+                                        <action selector="showPreferencesPanel:" target="-1" id="5ev-GG-5fL"/>
+                                    </connections>
+                                </buttonCell>
+                            </button>
+                        </subviews>
+                        <constraints>
+                            <constraint firstItem="9ji-h5-t8S" firstAttribute="centerY" secondItem="DM4-Fv-1fa" secondAttribute="centerY" id="5wN-YO-v5M"/>
+                            <constraint firstItem="9ji-h5-t8S" firstAttribute="leading" secondItem="DM4-Fv-1fa" secondAttribute="leading" constant="3" id="T7X-AC-0Rz"/>
+                            <constraint firstItem="9ji-h5-t8S" firstAttribute="centerX" secondItem="DM4-Fv-1fa" secondAttribute="centerX" id="ZxL-dI-xHH"/>
+                            <constraint firstAttribute="trailing" secondItem="9ji-h5-t8S" secondAttribute="trailing" constant="3" id="wKe-Ad-pxd"/>
+                        </constraints>
+                    </view>
                     <constraints>
-                        <constraint firstAttribute="height" constant="18" id="yPv-U8-b48"/>
+                        <constraint firstAttribute="height" constant="19" id="6r2-oI-Ikg"/>
                     </constraints>
-                    <buttonCell key="cell" type="push" title="Enable Pro Features" bezelStyle="rounded" alignment="center" controlSize="small" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="aG0-23-P2J" customClass="NPColorButtonCell">
-                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="smallSystem"/>
-                        <userDefinedRuntimeAttributes>
-                            <userDefinedRuntimeAttribute type="color" keyPath="foregroundColor">
-                                <color key="value" red="0.58853373808066411" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                            </userDefinedRuntimeAttribute>
-                        </userDefinedRuntimeAttributes>
-                        <connections>
-                            <action selector="showPreferencesPanel:" target="-1" id="5ev-GG-5fL"/>
-                        </connections>
-                    </buttonCell>
-                </button>
+                    <color key="fillColor" red="0.0" green="0.55027586220000002" blue="0.87426495550000005" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                </box>
             </subviews>
             <constraints>
-                <constraint firstItem="9ji-h5-t8S" firstAttribute="top" secondItem="7e7-3m-Dex" secondAttribute="top" constant="3" id="OJG-0F-xTD"/>
-                <constraint firstAttribute="trailing" secondItem="9ji-h5-t8S" secondAttribute="trailing" constant="8" id="Ph3-qI-ch8"/>
+                <constraint firstItem="FgT-gh-jzY" firstAttribute="centerX" secondItem="7e7-3m-Dex" secondAttribute="centerX" id="X7m-xu-bRk"/>
+                <constraint firstItem="FgT-gh-jzY" firstAttribute="top" secondItem="7e7-3m-Dex" secondAttribute="top" constant="3" id="ZsZ-M3-2bf"/>
+                <constraint firstAttribute="bottom" secondItem="FgT-gh-jzY" secondAttribute="bottom" priority="250" id="isP-i1-Wb5"/>
             </constraints>
             <point key="canvasLocation" x="13" y="107.5"/>
         </customView>

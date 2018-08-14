@@ -284,8 +284,11 @@ const NSInteger kBatchCount = 15;
 //            
 //        }
         
-        // be sure to call super observer
-        [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+        // be sure to call super observer, but do it in next cycle to avoid interference with binding mechanism
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+//            [self rearrangeObjects];
+        });
 
         // we are registered as noteTitle observer via bindings, take advantage of it to update the trashFlag
         if ([keyPath isEqualToString:@"noteTitle"]) {
@@ -325,14 +328,15 @@ const NSInteger kBatchCount = 15;
                 NSUInteger index = self.selectionIndex;
                 [self.tableView scrollRowToVisible:index];
                 // weird hack to force refresh on last note in list
-                if ([self.arrangedObjects count] == index + 1) {
-                    NSTextField *textField = [[self.tableView viewAtColumn:0
-                                                                       row:index
-                                                           makeIfNecessary:YES] textField];
-                    if (![[textField stringValue] isEqualToString:note.noteTitle]) {
-                        [textField setStringValue:note.noteTitle];
-                    }
-                }
+//                if ([self.arrangedObjects count] == index + 1) {
+//                    NSTextField *textField = [[self.tableView viewAtColumn:0
+//                                                                       row:index
+//                                                           makeIfNecessary:YES] textField];
+//                    if (note.noteTitle &&
+//                        ![[textField stringValue] isEqualToString:note.noteTitle]) {
+//                        [textField setStringValue:note.noteTitle];
+//                    }
+//                }
             }
             
         }
@@ -643,6 +647,10 @@ const NSInteger kBatchCount = 15;
     // first check
     if (self.emptyNote) {
         // got an empty note already, make sure to fill it with blank info
+//        if ((self.selectedObjects.count == 1) &&
+//            (self.selectedObjects[0] == self.emptyNote)) {
+//            return self.emptyNote;
+//        }
         [NPNote blankNote:self.emptyNote
                  withName:nil
             forCategories:nil];
@@ -1736,7 +1744,7 @@ const NSInteger kBatchCount = 15;
     
 }
 
-#pragma mark Menu Delegate
+#pragma mark - Menu Delegate
 // we're the delegate of our contextual menu, this breaks the MVC paradigm since the target of the menu actions is the Main window controller but it's handy to have separate menu delegation handling so to avoid checking which menu is calling delegate methods in Main window controller.
 - (void)menuNeedsUpdate:(NSMenu *)menu {
 	
