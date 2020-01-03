@@ -269,10 +269,10 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
     id content = [NSMutableDictionary dictionaryWithDictionary:@{kCategories: [NSArray arrayWithArray:categoryTokens]}];
     
     // force content change observing
-    [self setContent:nil];
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [self setContent:content];
-    });
+//    [self setContent:nil]; //][NSDictionary dictionary]];
+//     dispatch_async(dispatch_get_main_queue(), ^{
+    [self setContent:content];
+//    });
 
 }
 
@@ -639,19 +639,20 @@ static void* const KVO_CONTEXT_NOTE_CATEGORIES_CHANGED = (void *)@"KVO_CONTEXT_N
 
         // cast the proper object
         NPCategoryToken *categoryToken = (NPCategoryToken *)representedObject;
+        return categoryToken.categoryName;
         
-        NSString *mark = @"";
-        
-        // work with objects
-        NPCategory *category = [self categoryFromToken:categoryToken];
-        if ([self.categoriesController.selectedObjects containsObject:category]) {
-            
-            // category with this name is selected, mark it
-            mark = @"◆ ";
- 
-        }
-
-        return [NSString stringWithFormat:@"%@%@", mark, categoryToken.categoryName];
+//        NSString *mark = @"";
+//
+//        // work with objects
+//        NPCategory *category = [self categoryFromToken:categoryToken];
+//        if ([self.categoriesController.selectedObjects containsObject:category]) {
+//
+//            // category with this name is selected, mark it
+//            mark = @"◆ ";
+//
+//        }
+//
+//        return [NSString stringWithFormat:@"%@%@", mark, categoryToken.categoryName];
 
     }
     
@@ -857,7 +858,7 @@ completionsForSubstring:(NSString *)substring
     if (objectsString) {
         
         // build a suitable array
-        NSArray *stringsArray = [objectsString componentsSeparatedByString:@","];
+        NSArray *stringsArray = [objectsString componentsSeparatedByString:@"\n"]; //@","];
         
         // init an array to be modified inside a block
         __block NSMutableArray *representedObjects = [NSMutableArray arrayWithCapacity:stringsArray.count];

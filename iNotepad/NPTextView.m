@@ -78,6 +78,7 @@
 - (void)awakeFromNib
 {
     [super awakeFromNib];
+//    self.backgroundColor = [NSColor whiteColor];
     self.zoomFactor = 1.0;
     self.zooming = NO;
 }

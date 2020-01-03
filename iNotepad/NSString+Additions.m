@@ -18,4 +18,19 @@
     NSPredicate *emailTest = [NSPredicate predicateWithFormat:@"SELF MATCHES %@", emailRegex];
     return [emailTest evaluateWithObject:self];
 }
+
+- (NSString *_Nullable)fileTypeExtension;
+{
+    CFDictionaryRef declaration = UTTypeCopyDeclaration((__bridge CFStringRef _Nonnull)(self));
+    CFDictionaryRef specification = CFDictionaryGetValue(declaration, kUTTypeTagSpecificationKey);
+    CFArrayRef tagSpecifications = CFDictionaryGetValue(specification, kUTTypeTagSpecificationKey);
+    CFStringRef ext = CFArrayGetValueAtIndex(tagSpecifications, 0);
+
+    NSString *extension = (__bridge NSString *)ext;
+
+    CFRelease(declaration);
+    
+    return extension;
+}
+
 @end

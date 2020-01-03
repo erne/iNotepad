@@ -18,7 +18,7 @@
 
 - (void)updateAvailable
 {
-    
+    // should be called on main thread or bad things will happen
     NSString *versionToSkip = [[NSUserDefaults standardUserDefaults] valueForKey:kSkipUpdateVersion];
     if ([versionToSkip isEqualToString:[self lastVersion]]) {
         // user decided to skip this version update
@@ -48,9 +48,7 @@
 //        
 //        self.versionCheckWindowController.messageTextField.stringValue = self.versionDictionary[kVersionCheckInfoTextKey];
         
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [self.versionCheckWindowController showWindow:self];
-        });
+        [self.versionCheckWindowController showWindow:self];
         
     }
 

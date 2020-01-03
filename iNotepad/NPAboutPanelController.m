@@ -75,7 +75,15 @@
 	// set the title of the about window
 	[[self window] setTitle:NSLocalizedString(@"About iNotepad", @"About iNotepad Title")];
 	// set background of the window to white
-	[[self window] setBackgroundColor:[NSColor whiteColor]];
+    [[self window] setBackgroundColor:[NSColor textBackgroundColor]];
+
+//    if (@available(macOS 10.13, *)) {
+//        [[self window] setBackgroundColor:[NSColor colorNamed:@"AboutBackgroundColor"]];
+//    } else {
+//        // Fallback on earlier versions
+//        [[self window] setBackgroundColor:[NSColor whiteColor]];
+//    }
+
 	// center the window
 	[[self window] center];
 	

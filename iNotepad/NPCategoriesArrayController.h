@@ -9,6 +9,7 @@
 #import "NPTableManagedObjectsArrayController.h"
 #import "NPCategory+Additions.h"
 #import "NPAddCategoryPopoverViewController.h"
+#import "NPPasteboardCategoryRow.h"
 
 @class NPFetchedNotesCategory;
 @class NPNotesArrayController;
@@ -16,7 +17,7 @@
 /*!
  NPTableManagedObjectsArrayController subclass managing an array of NPCategory objects. It conforms to the NSMenuDelegate protocol to handle the Categories table contextual menu.
  */
-@interface NPCategoriesArrayController : NPTableManagedObjectsArrayController <NSMenuDelegate>
+@interface NPCategoriesArrayController : NPTableManagedObjectsArrayController <NSMenuDelegate, NPPasteboardCategoryRowDelegate>
 
 @property (weak) IBOutlet NSView *bottomBarView;
 

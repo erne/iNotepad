@@ -29,7 +29,12 @@
     //    self.view.allowWindowDrag = YES; // seems broken
     
     // full white background
-    self.view.startingColor = [NSColor colorWithCalibratedWhite:1.0 alpha:1.0];
+    if (@available(macOS 10.13, *)) {
+        self.view.startingColor = [NSColor colorNamed:@"BottomBarBackgroundColor"];
+    } else {
+        // Fallback on earlier versions
+        self.view.startingColor = [NSColor colorWithCalibratedWhite:1.0 alpha:1.0];
+    }
     self.view.endingColor = nil; //[NSColor colorWithCalibratedWhite:1.0 alpha:1.0];
     
     // match the divider color with the bottom bar border color

@@ -221,7 +221,9 @@ NSString * const kVersionCheckErrorKey = @"error";
                     if ([lastAppVersionString compare:appVersionString
                                               options:NSNumericSearch] == NSOrderedDescending) {
                         // our app has got an update, tell it to the world
-                        [self updateAvailable];
+                        dispatch_async(dispatch_get_main_queue(), ^{
+                            [self updateAvailable];
+                        });
                         
                     } else {
                         // our app is up to date

@@ -54,11 +54,11 @@
     
     BOOL result = NO;
     
-#if DEBUG
-    
-    return result;
-    
-#endif
+//#if DEBUG
+//
+//    return result;
+//
+//#endif
     
     NSDictionary *receiptInfo = RVNReceiptInfo();
     
@@ -82,8 +82,11 @@
         
         NSString *inAppProductID = product[kRVNReceiptInfoKeyInAppProductID];
         
-        result = [inAppProductID isEqualToString:iNotepadActivation];
-        
+        if ([inAppProductID isEqualToString:iNotepadActivation]) {
+            result = YES;
+            break;
+        }
+
     }
     
     return result;

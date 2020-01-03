@@ -12,6 +12,7 @@
 #import "NPCategoriesArrayController.h"
 #import "NPProgressPanelController.h"
 #import "NPMainWindowController.h"
+#import "NSString+Additions.h"
 //#import "NPTableRowPasteboardItem.h"
 
 @interface NPNotesArrayController ()
@@ -126,6 +127,8 @@
 //@property (strong, nonatomic) NSIndexSet *categorySelectionIndexes;
 @property (strong, nonatomic) NSSet *lastSelectedCategories;
 
+@property (readwrite, nonatomic) BOOL filtering;
+
 @end
 
 // useful constants
@@ -172,12 +175,12 @@ const NSInteger kBatchCount = 15;
             // avoid repeated calls
             
             // NSAppearance is OS 9 + only
-            if (floor(NSAppKitVersionNumber) > NSAppKitVersionNumber10_8) {
-                NSAppearance *appereance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
-                if (appereance) {
-                    [self.tableView setAppearance:appereance];
-                }
-            }
+//            if (floor(NSAppKitVersionNumber) > NSAppKitVersionNumber10_8) {
+//                NSAppearance *appereance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
+//                if (appereance) {
+//                    [self.tableView setAppearance:appereance];
+//                }
+//            }
             
             // init drag operation mask
             [self.tableView setDraggingSourceOperationMask:NSDragOperationEvery forLocal:NO];
@@ -283,13 +286,6 @@ const NSInteger kBatchCount = 15;
 //            [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
 //            
 //        }
-        
-        // be sure to call super observer, but do it in next cycle to avoid interference with binding mechanism
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
-//            [self rearrangeObjects];
-        });
-
         // we are registered as noteTitle observer via bindings, take advantage of it to update the trashFlag
         if ([keyPath isEqualToString:@"noteTitle"]) {
             
@@ -326,7 +322,9 @@ const NSInteger kBatchCount = 15;
                                       objectDataChanged:note];
                 }
                 NSUInteger index = self.selectionIndex;
-                [self.tableView scrollRowToVisible:index];
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    [self.tableView scrollRowToVisible:index];
+                });
                 // weird hack to force refresh on last note in list
 //                if ([self.arrangedObjects count] == index + 1) {
 //                    NSTextField *textField = [[self.tableView viewAtColumn:0
@@ -337,6 +335,14 @@ const NSInteger kBatchCount = 15;
 //                        [textField setStringValue:note.noteTitle];
 //                    }
 //                }
+            }
+            
+            // be sure to call super observer, but do it in next cycle to avoid interference with binding mechanism
+            if (!self.filtering) {
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+                    // [self rearrangeObjects];
+                });
             }
             
         }
@@ -1130,8 +1136,10 @@ const NSInteger kBatchCount = 15;
     }
     
     // set the new filter
+    self.filtering = YES;
     self.filterPredicate = filterPredicate;
-    
+    self.filtering = NO;
+
     if ([self.arrangedObjects count] > 0) {
         // something found
         
@@ -1419,12 +1427,53 @@ const NSInteger kBatchCount = 15;
 
 - (IBAction)unlinkAllNotes:(id)sender
 {
-    
     [self removeNotes:self.arrangedObjects];
-    
 }
 
 #pragma mark - Table View Datasource
+
+- (NSString *_Nonnull)fileType
+{
+    return [[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey];
+}
+
+- (NSString *_Nonnull)filePromiseProvider:(NSFilePromiseProvider *)filePromiseProvider
+                          fileNameForType:(NSString *)fileType
+{
+    NSString *noteName = NSLocalizedString(@"Note", @"Note");
+    NSString *ext = [[NSWorkspace sharedWorkspace] preferredFilenameExtensionForType:fileType];
+
+    if ([filePromiseProvider isKindOfClass:[NPPasteboardNoteRow class]]) {
+        NPPasteboardNoteRow *row = (NPPasteboardNoteRow *)filePromiseProvider;
+        NPNote *note = self.arrangedObjects[[row rowIndex].firstIndex];
+        if (note) {
+            // get a name for the file
+            noteName = [[note.noteTitle stringByReplacingOccurrencesOfString:@":" withString:@"-"]
+                        stringByReplacingOccurrencesOfString:@"/" withString:@"-"];
+        }
+    }
+
+    if (ext) {
+        // add the extension if we got one
+        noteName = [noteName stringByAppendingPathExtension:ext];
+    }
+    return noteName;
+}
+
+- (void)filePromiseProvider:(NSFilePromiseProvider *)filePromiseProvider
+          writePromiseToURL:(NSURL *)url
+          completionHandler:(void (^)(NSError * _Nullable))completionHandler
+{
+    if ([filePromiseProvider isKindOfClass:[NPPasteboardNoteRow class]]) {
+        NPPasteboardNoteRow *row = (NPPasteboardNoteRow *)filePromiseProvider;
+        NPNote *note = self.arrangedObjects[[row rowIndex].firstIndex];
+
+        [self exportNotes:@[note]
+                    toURL:url
+       exportedFilesNames:nil];
+    }
+    completionHandler(nil);
+}
 
 // Drag & drop
 - (NSDragOperation)tableView:(NSTableView *)aTableView
@@ -1509,6 +1558,21 @@ const NSInteger kBatchCount = 15;
     // no valid data found, invalidate the drop
     return NSDragOperationNone;
 
+}
+
+
+- (void)tableView:(NSTableView *)tableView updateDraggingItemsForDrag:(id<NSDraggingInfo>)draggingInfo {
+    // get the dragging source
+    id dragSource = [draggingInfo draggingSource];
+    if ([dragSource isKindOfClass:[NPTableView class]]) {
+        // dragging source is one of our application tables, cast it properly and get its controller
+        NPTableManagedObjectsArrayController *sourceController = (NPTableManagedObjectsArrayController *)[(NSTableView *)dragSource dataSource];
+        // self drop don't change formation
+        if (sourceController == self) {
+            return;
+        }
+    }
+    draggingInfo.draggingFormation = NSDraggingFormationPile;
 }
 
 // Invoked by aTableView when the mouse button is released over a table view that previously decided to allow a drop.
@@ -1635,6 +1699,48 @@ const NSInteger kBatchCount = 15;
     return components;
 }
 
+- (void)tableView:(NSTableView *)tableView
+  draggingSession:(NSDraggingSession *)session
+ willBeginAtPoint:(NSPoint)screenPoint
+    forRowIndexes:(nonnull NSIndexSet *)rowIndexes {
+    session.draggingFormation = NSDraggingFormationDefault;
+}
+
+- (void)tableView:(NSTableView *)tableView draggingSession:(nonnull NSDraggingSession *)session endedAtPoint:(NSPoint)screenPoint operation:(NSDragOperation)operation {
+    if (operation == NSDragOperationDelete) {
+        // get the data for the row index type
+        NSMutableIndexSet *rowIndexes = [[NSMutableIndexSet alloc] init];
+        
+        // set drop frames
+        NSView *referenceView = tableView;
+        [session enumerateDraggingItemsWithOptions:NSDraggingItemEnumerationClearNonenumeratedImages
+                                           forView:referenceView
+                                           classes:@[NSPasteboardItem.class]
+                                     searchOptions:@{}
+                                        usingBlock:^(NSDraggingItem * _Nonnull draggingItem, NSInteger idx, BOOL * _Nonnull stop) {
+            id item = draggingItem.item;
+            
+            NSData *data = [(NSPasteboardItem *)item  dataForType:kRowIndexesDataType];
+            if (data) {
+                NSIndexSet *rowIndex = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+                [rowIndexes addIndexes:rowIndex];
+            }
+        }];
+        
+        NSMutableArray<NPNote *> *notes = [[NSMutableArray<NPNote *> alloc ] init];
+        [rowIndexes enumerateIndexesUsingBlock:^(NSUInteger idx, BOOL * _Nonnull stop) {
+            [notes addObject:self.arrangedObjects[idx]];
+        }];
+        
+        [self deleteNotes:notes];
+    }
+}
+
+- (id<NSPasteboardWriting>)tableView:(NSTableView *)tableView pasteboardWriterForRow:(NSInteger)row
+{
+    return [[NPPasteboardNoteRow alloc] initWithRow:[NSIndexSet indexSetWithIndex:row] andDelegate:self];
+}
+
 // Returns a Boolean value that indicates whether a drag operation is allowed.
 - (BOOL)tableView:(NSTableView *)aTableView writeRowsWithIndexes:(NSIndexSet *)rowIndexes toPasteboard:(NSPasteboard *)pboard
 {
@@ -1647,7 +1753,7 @@ const NSInteger kBatchCount = 15;
     
 	[pboard setData:data forType:kRowIndexesDataType];
 	
-	[pboard setPropertyList:[NSArray arrayWithObject:[[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey]]
+	[pboard setPropertyList:[NSArray arrayWithObject:[self fileType]]
 					forType:NSFilesPromisePboardType];
 	
 	return YES;

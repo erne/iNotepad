@@ -490,6 +490,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 
 }
 
+//- (NSFontPanelModeMask)validModesForFontPanel:(NSFontPanel *)fontPanel
 - (NSFontPanelModeMask)validModesForFontPanel:(NSFontPanel *)fontPanel
 {
     

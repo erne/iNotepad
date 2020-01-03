@@ -25,6 +25,11 @@
 - (NPNote *)noteItem;
 
 /*!
+ Returns the Note object currently in use by the provider. Required by the NPNoteDataProvider protocol.
+ */
+- (NPNote *)noteAtIndex:(NSInteger)index;
+
+/*!
  Returns an array of the Note objects currently in use by the provider. Required by the NPNoteDataProvider protocol.
  */
 - (NSArray *)selectedNotes;

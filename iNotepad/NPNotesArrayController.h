@@ -7,6 +7,7 @@
 //
 
 #import "NPTableManagedObjectsArrayController.h"
+#import "NPPasteboardNoteRow.h"
 
 @class NPCategoriesArrayController;
 @class NPNote;
@@ -14,9 +15,11 @@
 /*!
 NPTableManagedObjectsArrayController subclass managing an array of NPNote objects. It conforms to the NSMenuDelegate protocol to handle the Notes table contextual menu.
 */
-@interface NPNotesArrayController : NPTableManagedObjectsArrayController <NSMenuDelegate>
+@interface NPNotesArrayController : NPTableManagedObjectsArrayController <NSMenuDelegate, NPPasteboardNoteRowDelegate>
 
 extern const NSInteger kNotesListContextMenuOpenSeparateWindowTag;
+
+NS_ASSUME_NONNULL_BEGIN
 
 /*!
  Hook to the Categories Controller.
@@ -81,7 +84,7 @@ extern const NSInteger kNotesListContextMenuOpenSeparateWindowTag;
 /*!
  A property that will hold reference to a new empty note if there is one.
  */
-@property (strong, nonatomic) NPNote *emptyNote;
+@property (strong, nonatomic) NPNote * _Nullable emptyNote;
 
 // notes handling
 /*!
@@ -93,6 +96,11 @@ extern const NSInteger kNotesListContextMenuOpenSeparateWindowTag;
  Public method to remove a new Note object
  */
 - (void)removeNewNote;
+
+/*!
+Public method to define a file type for exported notes, required by NPNoteFilePromiseProviderDelegate protocol.
+*/
+- (NSString *_Nonnull)fileType;
 
 /*!
  Public method to get an appropriate title for the Delete menu
@@ -133,20 +141,23 @@ extern const NSInteger kNotesListContextMenuOpenSeparateWindowTag;
 
 - (void)resetFilter;
 
+NS_ASSUME_NONNULL_END
+
 // actions
 /*!
  Action method to remove the relationship between the selected Note objects and the Category objects selected in the Category controller
  */
-- (IBAction)unlinkSelectedNotes:(id)sender;
+- (IBAction)unlinkSelectedNotes:(id _Nullable)sender;
 
 /*!
  Action method to remove the relationship between the clicked Note object and the Category objects selected in the Category controller
  */
-- (IBAction)unlinkClickedNote:(id)sender;
+- (IBAction)unlinkClickedNote:(id _Nullable)sender;
 
 /*!
  Action method to remove the relationship between the all the Note objects in the list and the Category objects selected in the Category controller
  */
-- (IBAction)unlinkAllNotes:(id)sender;
+- (IBAction)unlinkAllNotes:(id _Nullable)sender;
+
 
 @end

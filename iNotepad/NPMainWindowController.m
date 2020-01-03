@@ -1804,7 +1804,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 #pragma mark -  events handling
 
 - (void)documentWillClose {
+
+    // remove here observation of document since dealloc may be too late
+    [self removeObservations];
     
+    // stop the array controllers oberving
+    self.categoriesController.ignoreObservation = YES;
+    self.notesController.ignoreObservation = YES;
+
     // if focus is in Note text we may need to save the selection range
     BOOL shouldSaveSelectionRange = (self.window.firstResponder == self.noteTextView);
     
@@ -1820,13 +1827,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // save the document status here
     [self savePreferences];
-
-    // remove here observation of document since dealloc may be too late
-    [self removeObservations];
-    
-    // stop the array controllers oberving
-    self.categoriesController.ignoreObservation = YES;
-    self.notesController.ignoreObservation = YES;
 
 }
 
@@ -1868,13 +1868,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             NSUndoManager *undoManager = lastSelectedNote.undoManager;
             if (!(undoManager.canUndo || undoManager.canRedo)) {
                 // nobody is using its text storage, free its memory
-//                [lastSelectedNote.textStorage removeLayoutManager:self.noteTextView.layoutManager];
+                if (!(floor(NSAppKitVersionNumber) > NSAppKitVersionNumber10_11)) {
+                    [lastSelectedNote.textStorage removeLayoutManager:self.noteTextView.layoutManager];
+                }
                 lastSelectedNote.textStorage = nil;
             }
         }
         
         // take care to trigger the observation notification in our document
-        [self.document willChangeValueForKey:@"selectedNote"];
+//        [self.document willChangeValueForKey:@"selectedNote"];
         
         if (self.noteTextView.editingViewController.popoverVisible) {
             // close the image editor if it's in use
@@ -1884,7 +1886,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         [self updateNoteText:[self selectedNote]];
         
         // take care to trigger the observation notification in our document
-        [self.document didChangeValueForKey:@"selectedNote"];
+//        [self.document didChangeValueForKey:@"selectedNote"];
         
 
     });
@@ -3976,7 +3978,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // we're about to close the window
     
     // remove here observation of document since dealloc may be too late
-//    [self removeObservations];
+    [self removeObservations];
     
 //    // if focus is in Note text we may need to save the selection range
 //    BOOL shouldSaveSelectionRange = (self.window.firstResponder == self.noteTextView);
@@ -4134,6 +4136,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar
 {
     
+    // get the default toolbar configuration from user defaults
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    NSDictionary *toolbarConfiguration = [defaults objectForKey:[NSString stringWithFormat:@"%@ %@", kToolbarConfigurationKey, toolbar.identifier]];
+    NSArray *defaultIdentifiers = toolbarConfiguration[kToolbarDefaultItemIdentifiersKey];
+    
 #ifdef REG_REQUIRED
     
     if (self.document.isCool) {
@@ -4149,9 +4156,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         }
 
         // get the default toolbar configuration from user defaults
-        NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-        NSDictionary *toolbarConfiguration = [defaults objectForKey:[NSString stringWithFormat:@"%@ %@", kToolbarConfigurationKey, toolbar.identifier]];
-        NSMutableArray *defaultItems = [NSMutableArray arrayWithArray:toolbarConfiguration[kToolbarDefaultItemIdentifiersKey]];
+        NSMutableArray *defaultItems = [NSMutableArray arrayWithArray:defaultIdentifiers];
         
         if (defaultItems.count == 0) {
             // no configuration in user defaults yet, get the toolbar ones (likely set from IB)
@@ -4204,7 +4209,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 #endif
     
-    return nil;
+    return defaultIdentifiers;
     
 }
 

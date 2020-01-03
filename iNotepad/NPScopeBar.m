@@ -130,9 +130,16 @@
 - (id)initWithFrame:(NSRect)frameRect {
 	if ((self = [super initWithFrame:frameRect])) {
         // default is a grey gradient
-		[self setStartingColor:[NSColor colorWithCalibratedWhite:0.75 alpha:1.0]];
-		[self setEndingColor:[NSColor colorWithCalibratedWhite:0.90 alpha:1.0]];
-		[self setBorderColor:[NSColor colorWithCalibratedWhite:0.69 alpha:1.0]];
+        if (@available(macOS 10.13, *)) {
+            [self setStartingColor:[NSColor colorNamed:@"ScopebarStartingGrey"]];
+            [self setEndingColor:[NSColor colorNamed:@"ScopebarEndingGrey"]];
+            [self setBorderColor:[NSColor colorNamed:@"ScopebarBorderGrey"]];
+        } else {
+            // Fallback on earlier versions
+            [self setStartingColor:[NSColor colorWithCalibratedWhite:0.75 alpha:1.0]];
+            [self setEndingColor:[NSColor colorWithCalibratedWhite:0.90 alpha:1.0]];
+            [self setBorderColor:[NSColor colorWithCalibratedWhite:0.69 alpha:1.0]];
+        }
 		self.angle = 90;
 	}
 	return self;

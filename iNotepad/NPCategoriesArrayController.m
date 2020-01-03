@@ -19,6 +19,7 @@
 //#import "NPTableRowPasteboardItem.h"
 #import "NPDocumentController.h"
 #import "NPMainWindowController.h"
+#import "NPSourceListRowView.h"
 
 @interface NPCategoriesArrayController ()
 
@@ -224,7 +225,8 @@
  Creates a new directory folder at the Finder location represented by the passed URL object with the name of passed Category object and creates therein a text file for each Note object the category is related to.
  */
 - (NSString *)exportNotesInCategory:(NPCategory *)category
-                              toURL:(NSURL *)categoryURL;
+                              toURL:(NSURL *)categoryURL
+               createCategoryFolder:(BOOL)createCategoryFolder;
 
 /*!
  Creates a text file on disk at the location pointed by the passed URL object for each of the passed Note objects.
@@ -319,10 +321,22 @@
  @param dropOperation
  The drop operation.
  */
-- (BOOL)acceptDroppedFiles:(NSArray *)filePaths
+- (BOOL)acceptDroppedFiles:(NSArray<NSString *> *)filePaths
                      atRow:(NSInteger)row
              dropOperation:(NSTableViewDropOperation)operation;
 
+/*!
+ Private method to handle drop of files or folders.
+ @param filePaths
+ The urls to the dropped files.
+ @param atRow
+ The row that is destination of the drop.
+ @param dropOperation
+ The drop operation.
+ */
+- (BOOL)acceptDroppedUrls:(NSArray<NSURL *> *)fileUrls
+                     atRow:(NSInteger)row
+             dropOperation:(NSTableViewDropOperation)operation;
 
 ///*!
 // Method to check if Category creation limit for unregistered app has been reached.
@@ -1401,7 +1415,9 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     
     for (NPCategory *category in categoriesToExport) {
 
-        NSString *categoryFolderName = [self exportNotesInCategory:category toURL:categoryURL];
+        NSString *categoryFolderName = [self exportNotesInCategory:category
+                                                             toURL:categoryURL
+                                              createCategoryFolder:YES];
         
         if (categoryFolderName) {
             // add the name to the array passed by reference
@@ -1413,14 +1429,15 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 }
 
 - (NSString *)exportNotesInCategory:(NPCategory *)category
-                              toURL:(NSURL *)categoryURL
+               toURL:(NSURL *)categoryURL
+createCategoryFolder:(BOOL)createCategoryFolder;
 {
 
     // init folder name var
     NSString *categoryFolderName = nil;
     
     // init an URL for the new folder
-    NSURL *exportedCategoryURL = nil;
+    NSURL *exportedCategoryURL = categoryURL;
     // get the file manager
     NSFileManager *fileManager = [[NSFileManager alloc] init];
 
@@ -1430,11 +1447,12 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 //    if ([fileManager fileExistsAtPath:categoryURL.path isDirectory:&isDirectory] && isDirectory) {
 //        // the passed URL points to a valid existing folder - check removed since the createDirectoryAtURL will gracefully handle the creation of intermediate folders if they don't exist
     
-    // get an unique name for the folder
-    categoryFolderName = [fileManager uniqueFileName:category.categoryName forPath:categoryURL.path];
-    
-    // build an URL for the folder
-    exportedCategoryURL = [NSURL fileURLWithPath:[categoryURL.path stringByAppendingPathComponent:categoryFolderName]];
+    if (createCategoryFolder) {
+        // get an unique name for the folder
+        categoryFolderName = [fileManager uniqueFileName:category.categoryName forPath:categoryURL.path];
+        // build an URL for the folder
+        exportedCategoryURL = [NSURL fileURLWithPath:[categoryURL.path stringByAppendingPathComponent:categoryFolderName]];
+    }
     
     // create the folder
     NSError * __autoreleasing error;
@@ -1516,7 +1534,68 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     
 }
 
+#pragma mark - Table View Delegate
+
+//- (NSTableRowView *)tableView:(NSTableView *)tableView rowViewForRow:(NSInteger)row
+//{
+//    NPSourceListRowView *rowView = [tableView makeViewWithIdentifier:@"CategoryRowView" owner:nil];
+//    if (!rowView) {
+//        rowView = [[NPSourceListRowView alloc] init];
+//    }
+//    return rowView;
+//}
+
 #pragma mark - Table View Datasource
+
+- (NSString *_Nonnull)fileType
+{
+    return (NSString *)kUTTypeFolder;
+}
+
+- (NSString *_Nullable)stringForRow:(NSUInteger)row
+{
+    if ([self.arrangedObjects indexValid:row]) {
+        return [self.arrangedObjects[row] categoryName];
+    } else {
+        return nil;
+    }
+}
+
+- (NSString *_Nonnull)filePromiseProvider:(NSFilePromiseProvider *)filePromiseProvider
+                          fileNameForType:(NSString *)fileType
+{
+    NSString *categoryName = NSLocalizedString(@"Category", @"Category");
+    NSString *ext = [[NSWorkspace sharedWorkspace] preferredFilenameExtensionForType:fileType];
+
+    if ([filePromiseProvider isKindOfClass:[NPPasteboardNoteRow class]]) {
+        NPPasteboardNoteRow *row = (NPPasteboardNoteRow *)filePromiseProvider;
+        NPCategory *category = self.arrangedObjects[[row rowIndex].firstIndex];
+        if (category) {
+            // get a name for the category
+            categoryName = [[category.categoryName stringByReplacingOccurrencesOfString:@":" withString:@"-"]
+                        stringByReplacingOccurrencesOfString:@"/" withString:@"-"];
+        }
+    }
+
+    if (ext) {
+        // add the extension if we got one
+        categoryName = [categoryName stringByAppendingPathExtension:ext];
+    }
+    return categoryName;
+}
+
+- (void)filePromiseProvider:(NSFilePromiseProvider *)filePromiseProvider
+          writePromiseToURL:(NSURL *)url
+          completionHandler:(void (^)(NSError * _Nullable))completionHandler
+{
+    if ([filePromiseProvider isKindOfClass:[NPPasteboardNoteRow class]]) {
+        NPPasteboardNoteRow *row = (NPPasteboardNoteRow *)filePromiseProvider;
+        NPCategory *category = self.arrangedObjects[[row rowIndex].firstIndex];
+
+        [self exportNotesInCategory:category toURL:url createCategoryFolder:NO];
+    }
+    completionHandler(nil);
+}
 
 // Drag & drop
 - (NSDragOperation)tableView:(NSTableView *)aTableView
@@ -1546,7 +1625,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     // get the dragging source
     id dragSource = [info draggingSource];
     
-    if ([dragSource isKindOfClass:[NSTableView class]]) {
+    if ([dragSource isKindOfClass:[NPTableView class]]) {
         // dragging source is one of our application tables, cast it properly and get its controller
         NPTableManagedObjectsArrayController *sourceController = (NPTableManagedObjectsArrayController *)[(NSTableView *)dragSource dataSource];
         
@@ -1680,7 +1759,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
                         // we want drop in blank space
                         dropRow = -1;
                     }
-                    
+                    // don't allow drop above operations for notes, always force a drop on
                     acceptDrop = [self onlyFoldersInFilePaths:filePaths];
                     
                 }
@@ -1708,7 +1787,8 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     }
     
     if (acceptDrop) {
-        // don't allow drop above operations for notes, always force a drop on
+        // allow animation of dropped items
+        info.animatesToDestination = YES; //(dropOperation == NSTableViewDropOn);
         [aTableView setDropRow:dropRow dropOperation:dropOperation];
         // ready to return the wanted operation
         return dragOperation;
@@ -1719,18 +1799,75 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     
 }
 
+- (void)tableView:(NSTableView *)tableView draggingSession:(NSDraggingSession *)session willBeginAtPoint:(NSPoint)screenPoint forRowIndexes:(NSIndexSet *)rowIndexes
+{
+    session.draggingFormation = NSDraggingFormationList;
+}
+
+- (void)tableView:(NSTableView *)tableView updateDraggingItemsForDrag:(id<NSDraggingInfo>)draggingInfo {
+    // get the dragging source
+    id dragSource = [draggingInfo draggingSource];
+    if ([dragSource isKindOfClass:[NPTableView class]]) {
+        // dragging source is one of our application tables, cast it properly and get its controller
+        NPTableManagedObjectsArrayController *sourceController = (NPTableManagedObjectsArrayController *)[(NSTableView *)dragSource dataSource];
+        // self drop don't change formation
+        if (sourceController == self) {
+            return;
+        }
+    }
+
+    draggingInfo.draggingFormation = NSDraggingFormationPile;
+}
+
 - (BOOL)tableView:(NSTableView *)aTableView
        acceptDrop:(id<NSDraggingInfo>)info
               row:(NSInteger)row
     dropOperation:(NSTableViewDropOperation)operation
 {
-    
     // get the data for the row index type
-	NSData *data = [[info draggingPasteboard] dataForType:kRowIndexesDataType];
-	if (data) {
+    NSMutableIndexSet *rowIndexes = [[NSMutableIndexSet alloc] init];
+    NSMutableArray<NSURL *> *fileUrls = [[NSMutableArray<NSURL *> alloc] init];
+    
+    // set drop frames
+    NSView *referenceView = aTableView;
+    if (row >= 0 && row < aTableView.numberOfRows) {
+        referenceView = [aTableView viewAtColumn:0 row:row makeIfNecessary:NO];
+    }
+    [info enumerateDraggingItemsWithOptions:NSDraggingItemEnumerationClearNonenumeratedImages
+                                    forView:referenceView
+                                    classes:@[NSPasteboardItem.class, NSURL.class]
+                              searchOptions:@{}
+                                 usingBlock:^(NSDraggingItem * _Nonnull draggingItem, NSInteger idx, BOOL * _Nonnull stop) {
+                                     id item = draggingItem.item;
+                                     
+                                     if ([item isKindOfClass:NSPasteboardItem.class]) {
+                                         NSData *data = [(NSPasteboardItem *)item  dataForType:kRowIndexesDataType];
+                                         
+                                         if (data) {
+                                             NSIndexSet *rowIndex = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+                                             [rowIndexes addIndexes:rowIndex];
+                                         }
+                                     } else if ([item isKindOfClass:NSURL.class]) {
+                                         [fileUrls addObject:item];
+                                     }
+                                     
+                                     if (info.animatesToDestination) {
+                                         NSRect frame = draggingItem.draggingFrame;
+                                         CGFloat y = (row >= 0 && row < aTableView.numberOfRows) ? 0.0 : (referenceView.bounds.size.height / 2) - frame.size.height;
+                                         frame.origin = NSMakePoint(referenceView.bounds.size.width / 4, y);
+                                         [draggingItem setDraggingFrame:frame];
+                                     }
+                                 }];
+    
+//    for (NSPasteboardItem *pasteboardItem in info.draggingPasteboard.pasteboardItems) {
+//        NSData *data = [pasteboardItem dataForType:kRowIndexesDataType];
+//        if (data) {
+//            NSIndexSet *rowIndex = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+//            [rowIndexes addIndexes:rowIndex];
+//        }
+//    }
 
-		// data passed by drag was an index set, the notes list dragged rows want to be linked to category
-		NSIndexSet *rowIndexes = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+    if (rowIndexes.count > 0) {
         // get the dragging source
         id dragSource = [info draggingSource];
         
@@ -1738,8 +1875,30 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
                                fromSource:dragSource
                                     atRow:row
                             dropOperation:operation];
-        
-	}
+    }
+    
+    if (fileUrls.count > 0) {
+
+        return [self acceptDroppedUrls:fileUrls
+                                 atRow:row
+                         dropOperation:operation];
+
+    }
+
+//    NSData *data = [[info draggingPasteboard] dataForType:kRowIndexesDataType];
+//	if (data) {
+//
+//		// data passed by drag was an index set, the notes list dragged rows want to be linked to category
+//		NSIndexSet *rowIndexes = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+//        // get the dragging source
+//        id dragSource = [info draggingSource];
+//
+//        return [self acceptDroppedIndexes:rowIndexes
+//                               fromSource:dragSource
+//                                    atRow:row
+//                            dropOperation:operation];
+//
+//	}
 	
     // no row index data, check for files
     NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSFilenamesPboardType];
@@ -1755,6 +1914,11 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     // if we reach here, then no valid data were found and drop was not accepted
 	return NO;
     
+}
+
+- (id<NSPasteboardWriting>)tableView:(NSTableView *)tableView pasteboardWriterForRow:(NSInteger)row
+{
+    return [[NPPasteboardCategoryRow alloc] initWithRow:[NSIndexSet indexSetWithIndex:row] andDelegate:self];
 }
 
 // Returns a Boolean value that indicates whether a drag operation is allowed.
@@ -1774,7 +1938,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
     // add also comma separated string representation
     NSArray *categoriesArray = [self.arrangedObjects objectsAtIndexes:rowIndexes];
     NSArray *categoryNamesArray = [categoriesArray valueForKey:@"categoryName"];
-    NSString *categoryNames = [categoryNamesArray componentsJoinedByString:@","];
+    NSString *categoryNames = [categoryNamesArray componentsJoinedByString:@"\n"]; //@","];
     
     [pboard setString:categoryNames forType:NSStringPboardType];
 	
@@ -2022,7 +2186,20 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 
 }
 
-- (BOOL)acceptDroppedFiles:(NSArray *)filePaths
+- (BOOL)acceptDroppedFiles:(NSArray<NSString *> *)filePaths
+                    atRow:(NSInteger)row
+            dropOperation:(NSTableViewDropOperation)operation
+{
+    // need to pass an URLs array
+    NSMutableArray<NSURL *> *fileUrls = [[NSMutableArray<NSURL *> alloc] initWithCapacity:[filePaths count]];
+    for (NSString *filePath in filePaths) {
+        [fileUrls addObject:[NSURL fileURLWithPath:filePath]];
+    }
+    
+    return [self acceptDroppedUrls:fileUrls atRow:row dropOperation:operation];
+}
+
+- (BOOL)acceptDroppedUrls:(NSArray<NSURL *> *)fileUrls
                      atRow:(NSInteger)row
              dropOperation:(NSTableViewDropOperation)operation
 {
@@ -2032,15 +2209,9 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         if (![self.delegate tableArrayController:self
                               canHandleDropOnRow:row
                                      contextInfo:@{kDropExternal: @(YES),
-                                                   kDropCount: @(filePaths.count)}]) {
+                                                   kDropCount: @(fileUrls.count)}]) {
             return NO;
         }
-    }
-    
-    // need to pass an URLs array
-    NSMutableArray *URLs = [[NSMutableArray alloc] initWithCapacity:[filePaths count]];
-    for (NSString *filePath in filePaths) {
-        [URLs addObject:[NSURL fileURLWithPath:filePath]];
     }
     
     if (operation == NSTableViewDropAbove) { //(row < 0) {
@@ -2057,7 +2228,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         NSArray *previousCategories = [NSArray arrayWithArray:self.content];
         
         // import the folders
-        [self importCategoriesAtURLS:URLs];
+        [self importCategoriesAtURLS:fileUrls];
         
         // get the indexes of newly created categoty objects
         NSIndexSet *indexSet = [self.arrangedObjects indexesOfObjectsPassingTest:^BOOL(id  _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {
@@ -2098,7 +2269,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         }
         
         // do the import
-        [self importNotesAtURLs:URLs
+        [self importNotesAtURLs:fileUrls
                  intoCategories:categories];
         
     }

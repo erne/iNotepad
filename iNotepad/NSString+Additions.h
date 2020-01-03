@@ -8,4 +8,5 @@
 
 @interface NSString (additions)
 - (BOOL)isValidEmail;
+- (NSString *_Nullable)fileTypeExtension;
 @end

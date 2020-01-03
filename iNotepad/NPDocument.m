@@ -2040,10 +2040,17 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 		[noteFile setFileAttributes:fileAttributes];
 	}
     
-	return [noteFile writeToURL:noteURL
-						options:NSFileWrapperWritingAtomic
-			originalContentsURL:nil
-						  error:nil];
+    NSError __autoreleasing *error = nil;
+    BOOL success = [noteFile writeToURL:noteURL
+                               options:NSFileWrapperWritingAtomic
+                   originalContentsURL:nil
+                                 error:&error];
+    
+    if (!success) {
+        NSLog(@"%@", [error localizedDescription]);
+    }
+    
+    return success;
 	
 }
 
@@ -2232,9 +2239,20 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	if ([notesToExport count] > 15) {
 		// use a progress panel thread if exporting more than 15 notes
 		NPProgressPanelController *progressPanel = [[NPProgressPanelController alloc] init];
-		
+		// work with security scoped bookmark instead of plain URL
+        NSError __autoreleasing *error;
+        NSData *bookmarkData = [noteURL bookmarkDataWithOptions:NSURLBookmarkCreationWithSecurityScope
+                            includingResourceValuesForKeys:nil
+                                             relativeToURL:nil
+                                                          error:&error];
+        
+        if (error) {
+            NSLog(@"%@", error.localizedDescription);
+        }
+        
 		NSDictionary *userDictionary = @{@"notesToExport": notesToExport,
-                                         @"noteURL": noteURL};
+                                         @"bookmarkData": bookmarkData};
+//                                         @"noteURL": noteURL};
 
         // removed support for exportedFileNames because we will perform export in a thread and by the time the array is filled this method has already returned to the caller with an empty array. We could cheat here passing just note names that could however be incorrect at the end of the actual export operation.
 //		if (exportedFilesNames) {
@@ -2267,7 +2285,29 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	
 	NPProgressPanelController *progressPanel = exportDictionary[@"progressPanel"];  // [exportDictionary objectForKey:@"progressPanel"];
 	NSArray *notesToExport = exportDictionary[@"notesToExport"];  // [exportDictionary objectForKey:@"notesToExport"];
-	NSURL *noteURL = exportDictionary[@"noteURL"];  // [exportDictionary objectForKey:@"noteURL"];
+    NSData *bookmarkData = exportDictionary[@"bookmarkData"];
+    
+    // work with security scoped bookmarks instead of plain URL
+    NSError __autoreleasing *error;
+    NSURL *noteURL = [NSURL URLByResolvingBookmarkData:bookmarkData
+                                               options:NSURLBookmarkResolutionWithSecurityScope
+                                         relativeToURL:nil
+                                   bookmarkDataIsStale:nil
+                                                 error:&error];
+    
+    if (error) {
+        NSLog(@"%@", error.localizedDescription);
+        [progressPanel endProgress];
+        return;
+    }
+    
+    if (![noteURL startAccessingSecurityScopedResource]) {
+        NSLog(@"bookmark access denied");
+        [progressPanel endProgress];
+        return;
+    }
+    
+//	NSURL *noteURL = exportDictionary[@"noteURL"];  // [exportDictionary objectForKey:@"noteURL"];
     
     // removed support for exportedFileNames because we will perform export in a thread and caller needing this info has already returned
 //	NSMutableArray *exportedFilesNames = exportDictionary[@"exportedFilesNames"];
@@ -2277,6 +2317,8 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 				toURL:noteURL
    exportedFilesNames:nil
 	withProgressPanel:progressPanel];
+    
+    [noteURL stopAccessingSecurityScopedResource];
 	
 }
 

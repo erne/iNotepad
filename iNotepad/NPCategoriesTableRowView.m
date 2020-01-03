@@ -47,13 +47,10 @@
     
 }
 
-- (void)drawRect:(NSRect)dirtyRect
-{
-    // Drawing code here.
-    
+- (void)drawBackgroundInRect:(NSRect)dirtyRect {
     // let super do its job
-    [super drawRect:dirtyRect];
-    
+    [super drawBackgroundInRect:dirtyRect];
+        
     if (self.hilite) {
         // wants hilight, build a rounded rectangle bezier path inset 3 pixels in widht and 1 pixel in height
         NSBezierPath *path = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(self.bounds, 3.0, 1.0) xRadius:7.5 yRadius:7.5];
@@ -62,14 +59,7 @@
         [[NSColor selectedTextBackgroundColor] set];
         [path stroke];
     }
-    
-//    if (self.ghostSelect) {
-//        NSBezierPath *path = [NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:7.5 yRadius:7.5];
-//        path.lineWidth = 4.0;
-//        [[NSColor secondarySelectedControlColor] set];
-//        [path stroke];
-//    }
-    
+
 }
 
 @end

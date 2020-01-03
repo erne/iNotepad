@@ -6,10 +6,12 @@
 //  Copyright (c) 2013 Ernesto Giannotta. All rights reserved.
 //
 
+#import "NPSourceListRowView.h"
+
 /*!
  NSTableRowView subclass to allow the hilight of rows.
  */
-@interface NPCategoriesTableRowView : NSTableRowView
+@interface NPCategoriesTableRowView : NPSourceListRowView
 
 /*!
  Flag to signal if the row should be highlited.
