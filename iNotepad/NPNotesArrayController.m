@@ -234,7 +234,7 @@ const NSInteger kBatchCount = 15;
                                       context:KVO_CONTEXT_CATEGORY_SELECTION_INDEX];
     
     // nil the pageController (unsafe_unretained)
-    self.pageController = nil;
+//    self.pageController = nil;
     
 }
 
@@ -629,7 +629,7 @@ const NSInteger kBatchCount = 15;
 			} else {
 				// no prototype found, so use the key passed as argument to init our sorter
 				descriptor = [[NPNotesArraySortDescriptor alloc] initWithKey:key
-                                                                   ascending:NSOrderedAscending
+                                                                   ascending:NSOrderedAscending ? YES : NO
                                                                     selector:@selector(localizedCaseInsensitiveCompare:)];
 			}
 			

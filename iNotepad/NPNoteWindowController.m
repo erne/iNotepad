@@ -898,29 +898,33 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+- (NPNote *)noteAtIndex:(NSInteger)index {
+    return self.noteItem;
+}
+
 #pragma mark - Sharing Service Picker delegate
 
 //- (NSArray<NSSharingService *> *)sharingServicePicker:(NSSharingServicePicker *)sharingServicePicker
 //                              sharingServicesForItems:(NSArray *)items
 //                              proposedSharingServices:(NSArray<NSSharingService *> *)proposedServices
 //{
-//    
+//
 //#ifdef REG_REQUIRED
 //if (!self.document.isCool) {
 //    // share only via email for unregistered apps
-//    
+//
 //    NSSharingService *sharingService = [NSSharingService sharingServiceNamed:NSSharingServiceNameComposeEmail];
 //    if (sharingService) {
 //        return @[sharingService];
 //    }
-//    
+//
 //    return @[]; // return empty array
-//    
+//
 //}
 //#endif
 //
 //    return proposedServices;
-//    
+//
 //}
 
 #pragma mark Text View delegate
@@ -929,18 +933,18 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 //        willShowSharingServicePicker:(NSSharingServicePicker *)servicePicker
 //                            forItems:(NSArray *)items
 //{
-//    
+//
 //    //    NSLog(@"Items: %@", items);
-//    
+//
 //#ifdef REG_REQUIRED
 //    if (!self.document.isCool) {
 //        // share only via email for unregistered apps
 //        servicePicker.delegate = self;
 //    }
 //#endif
-//    
+//
 //    return servicePicker;
-//    
+//
 //}
 
 - (NSUndoManager *)undoManagerForTextView:(NSTextView *)view
@@ -991,9 +995,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             [self.document.undoManager removeAllActionsWithTarget:aTextView.textStorage];
             
             [self.noteTextView editImage:image
-                             forCell:(NSTextAttachmentCell *)cell
-                              inRect:cellFrame
-                             atIndex:charIndex];
+                                 forCell:(NSTextAttachmentCell *)cell
+                                  inRect:cellFrame
+                                 atIndex:charIndex];
             
         }
     }
@@ -1020,7 +1024,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     [textView.textStorage setAttributedString:self.noteItem.attributedString];
-
+    
 }
 
 - (void)textDidBeginEditing:(NSNotification *)aNotification
@@ -1099,10 +1103,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     newAttributes[NSFontAttributeName] = defaultAttributes[NSFontAttributeName];
     newAttributes[NSForegroundColorAttributeName] = defaultAttributes[NSForegroundColorAttributeName];
-
-	// used by the changeAttributes method of NSTextView
-	return newAttributes;
-	
+    
+    // used by the changeAttributes method of NSTextView
+    return newAttributes;
+    
 }
 
 #pragma mark - Sharing Handling
@@ -1137,7 +1141,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // get the item being added
     NSToolbarItem *item = [[notification userInfo] objectForKey:@"item"];
-
+    
     if ([[item itemIdentifier] isEqualToString:kZoomToolIdentifier]) {
         // it's the Zoom tool, update its text appropriately
         // get the popup
@@ -1159,28 +1163,28 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // flag the focus status of the Note text
     BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
-
+    
     if ([[theItem itemIdentifier] isEqualToString:kDefaultStyleToolIdentifier]) {
         // enable style tools if Note text has focus
-		return focusOnNoteText;
-	}
-	
-	if ([[theItem itemIdentifier] isEqualToString:kTextSizeToolIdentifier]) {
+        return focusOnNoteText;
+    }
+    
+    if ([[theItem itemIdentifier] isEqualToString:kTextSizeToolIdentifier]) {
         // enable size tools if Note text has focus
-		return focusOnNoteText;
-	}
-	
-//	if ([[theItem itemIdentifier] isEqualToString:kShareToolIdentifier]) {
-//        // enable share tools if Note text has focus
-//		return focusOnNoteText;
-//	}
+        return focusOnNoteText;
+    }
     
- 	if ([[theItem itemIdentifier] isEqualToString:kRulerTool]) {
+    //    if ([[theItem itemIdentifier] isEqualToString:kShareToolIdentifier]) {
+    //        // enable share tools if Note text has focus
+    //        return focusOnNoteText;
+    //    }
+    
+    if ([[theItem itemIdentifier] isEqualToString:kRulerTool]) {
         // enable ruler tool if Note text has focus
-		return focusOnNoteText;
-	}
+        return focusOnNoteText;
+    }
     
-	if ([[theItem itemIdentifier] isEqualToString:kImageToolIdentifier]) {
+    if ([[theItem itemIdentifier] isEqualToString:kImageToolIdentifier]) {
         // enable image tool if Note text has focus
         if (focusOnNoteText) {
             
@@ -1192,9 +1196,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             
         }
         
-	}
-
-	return theItem.isEnabled;
+    }
+    
+    return theItem.isEnabled;
     
 }
 
@@ -1213,16 +1217,16 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if (menuItem.action == @selector(deleteSelectedNotes:)) {
         menuItem.title = NSLocalizedString(@"Delete Note", @"Delete Note");
     }
-
+    
     if (menuItem.action == @selector(toggleTagsBar:)) {
-
+        
         // update the title
-		[menuItem setTitle:[self.bottomBarController.view isHidden] ?
-		 NSLocalizedString(@"Show Tags", @"Show Tags") :
-		 NSLocalizedString(@"Hide Tags", @"Hide Tags")];
+        [menuItem setTitle:[self.bottomBarController.view isHidden] ?
+         NSLocalizedString(@"Show Tags", @"Show Tags") :
+         NSLocalizedString(@"Hide Tags", @"Hide Tags")];
         
     }
-
+    
     if (menuItem.action == @selector(setDefaultStyle:)) {
         // flag the focus status of the Note text
         BOOL focusOnNoteText = (self.window.firstResponder == self.noteTextView);
@@ -1259,7 +1263,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // set state on if zooms match
         menuItem.state = (zoomFactor == menuZoomFactor);
     }
-
+    
     return YES;
     
 }
@@ -1269,9 +1273,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (NSInteger)numberOfItemsInMenu:(NSMenu *)menu
 {
-
+    
     // must be the share menu
-        
+    
     return [[NSSharingService sharingServicesForItems:@[@""]] count];
     
 }
@@ -1279,13 +1283,13 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (BOOL)menu:(NSMenu *)menu updateItem:(NSMenuItem *)item atIndex:(NSInteger)index shouldCancel:(BOOL)shouldCancel
 {
     
-	if (shouldCancel) {
-		// we don't need to show the menu, just remove all items after the one passed
-		for (NSInteger i = [menu numberOfItems]; i >= index; i--) {
-			[menu removeItemAtIndex:i];
-		}
-		return NO;
-	}
+    if (shouldCancel) {
+        // we don't need to show the menu, just remove all items after the one passed
+        for (NSInteger i = [menu numberOfItems]; i >= index; i--) {
+            [menu removeItemAtIndex:i];
+        }
+        return NO;
+    }
     
     // must be the share menu
     BOOL menuActive = ([self selectedString] != nil);
@@ -1299,8 +1303,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     item.target = self;
     [item setEnabled:menuActive];
     
-	return YES;
-	
+    return YES;
+    
 }
 
 #pragma mark - Window delegate
@@ -1325,7 +1329,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)windowDidResignKey:(NSNotification *)notification
 {
-
+    
     // trigger the end editing mechanism by removing focus from the Note text view
     [self.window makeFirstResponder:self.window];
     // restore focus to the Note text view
@@ -1335,89 +1339,89 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (BOOL)window:(NSWindow *)window shouldDragDocumentWithEvent:(NSEvent *)event from:(NSPoint)dragImageLocation withPasteboard:(NSPasteboard *)pasteboard
 {
-	
-	// use the content view of the window as a proxy to drag a file promise from the title bar document icon using self as source
-	[[window contentView] dragPromisedFilesOfTypes:[NSArray arrayWithObject:[[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey]]
-										  fromRect:NSMakeRect(dragImageLocation.x, dragImageLocation.y, 32, 32)
-											source:self
-										 slideBack:YES
-											 event:event];
-	
-	return NO;
-	
+    
+    // use the content view of the window as a proxy to drag a file promise from the title bar document icon using self as source
+    [[window contentView] dragPromisedFilesOfTypes:[NSArray arrayWithObject:[[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey]]
+                                          fromRect:NSMakeRect(dragImageLocation.x, dragImageLocation.y, 32, 32)
+                                            source:self
+                                         slideBack:YES
+                                             event:event];
+    
+    return NO;
+    
 }
 
 - (NSArray *)namesOfPromisedFilesDroppedAtDestination:(NSURL *)dropDestination
 {
-	
-	// we're the drag source that will handle the drag of the title bar document icon
-	NSMutableArray *exportedFilesNames = [[NSMutableArray alloc] initWithCapacity:1];
-	
-	// tell our document controller to do the heavy lifting
-	[self.document exportNotes:[NSArray arrayWithObject:[self noteItem]]
+    
+    // we're the drag source that will handle the drag of the title bar document icon
+    NSMutableArray *exportedFilesNames = [[NSMutableArray alloc] initWithCapacity:1];
+    
+    // tell our document controller to do the heavy lifting
+    [self.document exportNotes:[NSArray arrayWithObject:[self noteItem]]
                          toURL:dropDestination
             exportedFilesNames:exportedFilesNames];
-	
-	return exportedFilesNames;
+    
+    return exportedFilesNames;
     
 }
 
 - (BOOL)window:(NSWindow *)window shouldPopUpDocumentPathMenu:(NSMenu *)menu
 {
     
-	// Modify document path popup behavior
-	NSMenuItem *documentItem = [menu itemAtIndex:0];
-	// tell the document to show the main window
-	[documentItem setTarget:self];
-	[documentItem setAction:@selector(showMainWindow:)];
-	
-	// insert an indented item that will show our note in main window
-	NSMenuItem *newItem = [[NSMenuItem alloc] initWithTitle:[[self window] title]
-													 action:@selector(showNoteInMainWindow:)
-											  keyEquivalent:@""];
-	[newItem setTarget:self];
-	[newItem setImage:[NSImage imageNamed:@"Note"]];
-	[newItem setIndentationLevel:1];
-	[newItem setState:(([self.document selectedNote] == self.noteItem) ? NSOnState : NSOffState)];
-	[menu insertItem:newItem atIndex:1];
-	
-	return YES;
-	
+    // Modify document path popup behavior
+    NSMenuItem *documentItem = [menu itemAtIndex:0];
+    // tell the document to show the main window
+    [documentItem setTarget:self];
+    [documentItem setAction:@selector(showMainWindow:)];
+    
+    // insert an indented item that will show our note in main window
+    NSMenuItem *newItem = [[NSMenuItem alloc] initWithTitle:[[self window] title]
+                                                     action:@selector(showNoteInMainWindow:)
+                                              keyEquivalent:@""];
+    [newItem setTarget:self];
+    [newItem setImage:[NSImage imageNamed:@"Note"]];
+    [newItem setIndentationLevel:1];
+    [newItem setState:(([self.document selectedNote] == self.noteItem) ? NSOnState : NSOffState)];
+    [menu insertItem:newItem atIndex:1];
+    
+    return YES;
+    
 }
 
 - (NSRect)windowWillUseStandardFrame:(NSWindow *)window defaultFrame:(NSRect)newFrame
 {
-	
-	if ([[NSApp currentEvent] modifierFlags] & NSCommandKeyMask) {
-		return newFrame;
-	}
-	
-	// calculate the size of text
-	NSRect bestFrame = [self.noteTextView.textStorage boundingRectWithSize:newFrame.size options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingOneShot];
-	
-	// get the content rect
-	NSRect frame = [window contentRectForFrameRect:newFrame];
-	double widthToAdd = newFrame.size.width - frame.size.width;
-	double heightToAdd = newFrame.size.height - frame.size.height;
-	// add some width and height to accomodate scrollers and things
+    
+    if ([[NSApp currentEvent] modifierFlags] & NSCommandKeyMask) {
+        return newFrame;
+    }
+    
+    // calculate the size of text
+    NSRect bestFrame = [self.noteTextView.textStorage boundingRectWithSize:newFrame.size options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingOneShot];
+    
+    // get the content rect
+    NSRect frame = [window contentRectForFrameRect:newFrame];
+    double widthToAdd = newFrame.size.width - frame.size.width;
+    double heightToAdd = newFrame.size.height - frame.size.height;
+    // add some width and height to accomodate scrollers and things
     NSScroller *scroller = self.noteTextView.enclosingScrollView.verticalScroller;
     bestFrame.size.width += ([NSScroller scrollerWidthForControlSize:scroller.controlSize
                                                        scrollerStyle:scroller.scrollerStyle] +
                              [self.noteTextView textContainerInset].width +
                              widthToAdd);
-	bestFrame.size.height += heightToAdd;
-	// constrain in minimum size
-	bestFrame.size.width = fmax(bestFrame.size.width, [window minSize].width);
-	bestFrame.size.height = fmax(bestFrame.size.height, [window minSize].height);
-	// deal with origin
-	double minY = newFrame.origin.y + (newFrame.size.height - bestFrame.size.height);
-	bestFrame.origin.y = fmax(0, fmin([window frame].origin.y + [window frame].size.height - bestFrame.size.height, minY));
-	
-	double minX = newFrame.origin.x + (newFrame.size.width - bestFrame.size.width);
-	bestFrame.origin.x = fmax(0, fmin([window frame].origin.x, minX));
-	
-	return bestFrame;
-	
+    bestFrame.size.height += heightToAdd;
+    // constrain in minimum size
+    bestFrame.size.width = fmax(bestFrame.size.width, [window minSize].width);
+    bestFrame.size.height = fmax(bestFrame.size.height, [window minSize].height);
+    // deal with origin
+    double minY = newFrame.origin.y + (newFrame.size.height - bestFrame.size.height);
+    bestFrame.origin.y = fmax(0, fmin([window frame].origin.y + [window frame].size.height - bestFrame.size.height, minY));
+    
+    double minX = newFrame.origin.x + (newFrame.size.width - bestFrame.size.width);
+    bestFrame.origin.x = fmax(0, fmin([window frame].origin.x, minX));
+    
+    return bestFrame;
+    
 }
 
 - (void)windowWillClose:(NSNotification *)notification
@@ -1429,20 +1433,20 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // make sure to commit changes when closing the window
         [editor commitEditing];
     }
-
+    
     [self saveNoteWindowState];
     
-	NPDocument *document = [self document];
+    NPDocument *document = [self document];
     
-	if ([document selectedNote] != self.noteItem) {
-		// if main window is not showing our note, remove all undos referring to it
-		[[[self document] undoManager] removeAllActionsWithTarget:self.noteTextView.textStorage];
+    if ([document selectedNote] != self.noteItem) {
+        // if main window is not showing our note, remove all undos referring to it
+        [[[self document] undoManager] removeAllActionsWithTarget:self.noteTextView.textStorage];
         
-	}
+    }
     
     // make sure to remove our layout manager from the text storage, this is important!
     [self.noteTextView.textStorage removeLayoutManager:self.noteTextView.layoutManager];
-	
+    
 }
 
 - (NSUndoManager *)windowWillReturnUndoManager:(NSWindow *)window
@@ -1461,18 +1465,18 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (void)showMainWindow:(id)sender
 {
     
-	[[[self document] mainWindow] makeKeyAndOrderFront:sender];
-	
+    [[[self document] mainWindow] makeKeyAndOrderFront:sender];
+    
 }
 
 - (void)deleteNote
 {
-
+    
     // set undo name for the action
     [self.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Delete Note", @"Delete Note Undo")];
-	
-	// ask the document controller to do the delete
-	[[self document] deleteNotes:@[[self noteItem]]];
+    
+    // ask the document controller to do the delete
+    [[self document] deleteNotes:@[[self noteItem]]];
     
 }
 
@@ -1480,9 +1484,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 // NPTextViewDelegate method
 - (IBAction)deleteSelectedNotes:(id)sender {
-	
-	if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
-		// no option key pressed, ask for confirmation
+    
+    if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
+        // no option key pressed, ask for confirmation
         [NSAlert showSheetModalForWindow:self.window
                                  message:NSLocalizedString(@"Do you want to delete the note contained in this window?", @"Delete Note in Window Message")
                          informativeText:nil
@@ -1491,72 +1495,72 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                        otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete")]
                   suppressionButtonTitle:nil
                                onDismiss:^(NSInteger buttonIndex, BOOL suppress) {
-//                                  NSLog(@"button pressed %li", (long)buttonIndex);
-                                   
-                                   // delete notes from the store
-                                   [self deleteNote];
-                                   
-                               }
+            //                                  NSLog(@"button pressed %li", (long)buttonIndex);
+            
+            // delete notes from the store
+            [self deleteNote];
+            
+        }
                                 onCancel:^{
-//                                    NSLog(@"cancelled");
-                                    // do nothing
-                                    
-                                }];
+            //                                    NSLog(@"cancelled");
+            // do nothing
+            
+        }];
         
     } else {
         
-		// option key pressed, ask no question
-		[self deleteNote];
+        // option key pressed, ask no question
+        [self deleteNote];
         
-	}
-	
+    }
+    
 }
 
 - (IBAction)showNoteInMainWindow:(id)sender {
-	
+    
     // safety check
     if (!self.noteItem) {
         return;
     }
     
-	// ask our custom document controller to select our note
-	[[self document] showNotesInMainWindowList:@[self.noteItem]];
-	
-	// shift click prevents to bring main to front
-	if (([[NSApp currentEvent] modifierFlags] & NSShiftKeyMask) == NO) {
-		[self showMainWindow:sender];
-	}
+    // ask our custom document controller to select our note
+    [[self document] showNotesInMainWindowList:@[self.noteItem]];
     
-	// option click closes this window
-	if ([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask) {
-		[self close];
-	}
-	
+    // shift click prevents to bring main to front
+    if (([[NSApp currentEvent] modifierFlags] & NSShiftKeyMask) == NO) {
+        [self showMainWindow:sender];
+    }
+    
+    // option click closes this window
+    if ([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask) {
+        [self close];
+    }
+    
 }
 
 - (IBAction)exportSelectedNotes:(id)sender
 {
     
-	// our custom document controller will do the export
-	[[self document] exportNotes:[NSArray arrayWithObject:[self noteItem]]];
-	
+    // our custom document controller will do the export
+    [[self document] exportNotes:[NSArray arrayWithObject:[self noteItem]]];
+    
 }
 
 - (IBAction)setDefaultStyle:(id)sender {
     
-//    // use this custom method to work around changeAttributes losing image info where present
-//    [self.noteTextView setSelectedTextAttributes:self.document.defaultStringAttributes];
-
+    //    // use this custom method to work around changeAttributes losing image info where present
+    //    [self.noteTextView setSelectedTextAttributes:self.document.defaultStringAttributes];
+    
     // invoke the changeAttributes method of NSTextView which in turn will invoke our convertAttributes method
-	[self.noteTextView changeAttributes:self];
+    [self.noteTextView changeAttributes:self];
     
 }
 
 - (IBAction)toggleRuler:(id)sender {
     
-	// connect this action to the toolbar ruler button to get the toolbar validtion call
+    // connect this action to the toolbar ruler button to get the toolbar validtion call
     [self.noteTextView toggleRuler:sender];
-	
+    
 }
 
 - (IBAction)showSharingServicePicker:(id)sender
@@ -1600,14 +1604,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     [self.bottomBarController.view toggleAnimating:YES
                              withCompletionHandler:^{
-                                 
-                                 if ([self.window firstResponder] == self.window) {
-                                     
-                                     [self.window makeFirstResponder:self.noteTextView];
-                                     
-                                 }
-
-                             }];
+        
+        if ([self.window firstResponder] == self.window) {
+            
+            [self.window makeFirstResponder:self.noteTextView];
+            
+        }
+        
+    }];
     
 }
 
@@ -1615,22 +1619,22 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 //{
 //
 //    [self.document.managedObjectContext.undoManager setActionName:NSLocalizedString(@"Remove Tag", @"Remove Tag")];
-//    
+//
 //    id representedObject = [sender representedObject];
-//    
+//
 //    NSArray *objectValue = [self.categoriesTokenField objectValue];
-//    
+//
 //    objectValue = [objectValue filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF != %@", representedObject]];
-//    
+//
 //    // trigger observing
 //    [self.categoriesTokenField setObjectValue:objectValue];
-// 
-//    
+//
+//
 //    // disabled alternative method using the text editor
 ////    NSText *tokenFieldEditor = [self.categoriesTokenField currentEditor];
-////    
+////
 ////    [tokenFieldEditor replaceCharactersInRange:tokenFieldEditor.selectedRange withString:@""];
-//    
+//
 //}
 //
 
@@ -1680,7 +1684,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         [self updateZoomFactor:[zoomDictionary[kZoomFactorKey] floatValue]];
     }
 }
-                              
+
 - (void)updateZoomFactor:(CGFloat)zoomFactor
 {
     NSToolbarItem *zoomTool = [[self.window toolbar] itemForIdentifier:kZoomToolIdentifier];

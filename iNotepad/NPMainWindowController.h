@@ -93,7 +93,7 @@
  
  The NSTextView subclass used to display the Note Text.
  */
-@property (unsafe_unretained) IBOutlet NPTextView *noteTextView;
+@property (nonatomic, unsafe_unretained) IBOutlet NPTextView *noteTextView;
 
 /*!
  @var messageView

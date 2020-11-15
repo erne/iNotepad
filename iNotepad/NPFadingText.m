@@ -20,6 +20,8 @@
  */
 @property (strong, nonatomic) NSViewAnimation *fadingTextAnimation;
 
+@property (nonatomic) BOOL toggling;
+
 @end
 
 @implementation NPFadingText
@@ -43,11 +45,17 @@
 - (void)setHidden:(BOOL)flag
 {
 	
+    if (self.toggling) {
+        [super setHidden:flag];
+        return ;
+    }
+    
 	if ([self.fadingTextAnimation isAnimating]) {
 		// complete and stop animation in progress
 		[self.fadingTextAnimation setCurrentProgress:1.0f];
 		[self.fadingTextAnimation stopAnimation];
 		self.fadingTextAnimation = nil;
+        self.toggling = NO;
 	}
 	
 	if ([self isHidden] == flag) {
@@ -84,23 +92,28 @@
 
 - (BOOL)animationShouldStart:(NSAnimation *)animation
 {
-	
+    BOOL result = YES;
+    
 	if (self.fadingTextDelegate) {
         // got a delegate
 		if ([self.fadingTextDelegate respondsToSelector:@selector(fadingTextAnimationShouldStart:context:)]) {
             // ask it what to do
 			if ([self.fadingTextDelegate fadingTextAnimationShouldStart:self context:self.contextData]) {
                 // allowed
-				return YES;
+                result = YES;
+//                self.toggling = YES;
+//				return YES;
 			} else {
                 // not allowed, make sure to clear our contextData variable
 				self.contextData = nil;
-				return NO;
+                result = NO;
+//				return NO;
 			}
 		}
 	}
-	
-	return YES;
+
+    self.toggling = result;
+    return result;
 	
 }
 
@@ -118,7 +131,8 @@
 	
 	// clean up
 	self.fadingTextAnimation = nil;
-	
+    self.toggling = NO;
+
 	self.contextData = nil;
     
 }

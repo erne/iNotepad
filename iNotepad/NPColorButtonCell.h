@@ -10,7 +10,7 @@
 
 @interface NPColorButtonCell : NSButtonCell
 
-@property (nonatomic, strong) IBInspectable NSColor *foregroundColor;
-@property (nonatomic, strong) IBInspectable NSColor *backgroundColor;
+@property (nullable, copy) IBInspectable NSColor *foregroundColor;
+@property (nullable, copy) IBInspectable NSColor *backgroundColor;
 
 @end

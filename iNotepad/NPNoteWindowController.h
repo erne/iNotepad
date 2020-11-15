@@ -37,7 +37,7 @@
 /*!
  The hook to the Note text view.
  */
-@property (unsafe_unretained) IBOutlet NPTextView *noteTextView;
+@property (nonatomic, nonatomic, unsafe_unretained) IBOutlet NPTextView *noteTextView;
 
 /*!
  @var bottomBarController
@@ -67,8 +67,8 @@
 
 /*!
  Dirty flag, required also by NoteDataProvider protocol.
- */
-@property BOOL noteDirty;
+ */ 
+@property (nonatomic) BOOL noteDirty;
 
 @property BOOL skipTextStorageUpdate;
 

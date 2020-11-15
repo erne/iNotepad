@@ -1882,6 +1882,9 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 		return;
     }
 
+    // Make sure to save changes
+    [self.managedObjectContext processPendingChanges ];
+    
     // create a separate import context, this will gain benefits like unheard notificatios and disabled undo
     NSManagedObjectContext *importContext = [[NSManagedObjectContext alloc] initWithConcurrencyType:NSPrivateQueueConcurrencyType];
     NSPersistentStoreCoordinator *coordinator = [self.managedObjectContext persistentStoreCoordinator];
@@ -3182,7 +3185,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
             // more than 1 note selected, generic info needed
             NSFont *infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
             NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
-            NSString *noteName = [NSString stringWithFormat:NSLocalizedString(@"%d notes selected", @"multiple notes selected"), selectionCount];
+            NSString *noteName = [NSString stringWithFormat:NSLocalizedString(@"%lu notes selected", @"multiple notes selected"), (unsigned long)selectionCount];
             NSAttributedString *headInfo = [[NSAttributedString alloc] initWithString:noteName
                                                                            attributes:attributes];
             

@@ -2442,7 +2442,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		displayMessage = YES;
 		[self.messageView setFont:[NSFont boldSystemFontOfSize:18]];
         [self.messageView.cell setBackgroundStyle:NSBackgroundStyleRaised];
-		message = [NSString stringWithFormat:NSLocalizedString(@"%d notes selected", @"Notes Selected Message"), noteSelectionCount];
+        message = [NSString stringWithFormat:NSLocalizedString(@"%ld notes selected", @"Notes Selected Message"), (long)noteSelectionCount];
 		
 	} else if (noteSelectionCount == 0) {
 		
@@ -3930,11 +3930,18 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+- (NPNote *)noteAtIndex:(NSInteger)index {
+    if ([self.notesController indexValid:index]) {
+        return self.notesController.arrangedObjects[index];
+    }
+    return nil;
+}
+
 #pragma mark - Windows handling
 
 - (void)openNoteWindowsForNotes:(NSArray *)notes
 {
-	
+    
 #ifdef REG_REQUIRED
     // disable separate windows for unregistered apps
     if (!self.document.isCool) {
@@ -3966,10 +3973,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // tell the Categories controller that it can stop checking
     self.categoriesController.notesToCheckIfContained = nil;
-
+    
     // tell it to the document
     [self.document noteDataProviderDidResignMain:self];
-
+    
 }
 
 - (void)windowWillClose:(NSNotification *)notification
@@ -3980,29 +3987,29 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // remove here observation of document since dealloc may be too late
     [self removeObservations];
     
-//    // if focus is in Note text we may need to save the selection range
-//    BOOL shouldSaveSelectionRange = (self.window.firstResponder == self.noteTextView);
-//    
-//    if (shouldSaveSelectionRange && [self.registeredEditors containsObject:self.noteTextView]) {
-//        // Note text is being edited so the selection range will be saved when committing
-//        shouldSaveSelectionRange = NO;
-//    }
-//    
-//    if (shouldSaveSelectionRange) {
-//        // still need to save the selection range, let's do it now
-//        [self saveSelectionRange];
-//    }
-//    
-//    // save the document status here
-//    [self savePreferences];
-
+    //    // if focus is in Note text we may need to save the selection range
+    //    BOOL shouldSaveSelectionRange = (self.window.firstResponder == self.noteTextView);
+    //    
+    //    if (shouldSaveSelectionRange && [self.registeredEditors containsObject:self.noteTextView]) {
+    //        // Note text is being edited so the selection range will be saved when committing
+    //        shouldSaveSelectionRange = NO;
+    //    }
+    //    
+    //    if (shouldSaveSelectionRange) {
+    //        // still need to save the selection range, let's do it now
+    //        [self saveSelectionRange];
+    //    }
+    //    
+    //    // save the document status here
+    //    [self savePreferences];
+    
 }
 
 // NPMainWindowDelegate
 - (void)optionKeyChanged:(BOOL)pressed
 {
-	
-	// enable or disable the hilight categories feature
+    
+    // enable or disable the hilight categories feature
     if (pressed) {
         // tell the Categories controller that it must check whether the selected notes are contained in the displayed categories and hilight them accordingly
         self.categoriesController.notesToCheckIfContained = self.notesController.selectedObjects;
@@ -4032,22 +4039,22 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     // get the item being added
-	NSToolbarItem *item = [[notification userInfo] objectForKey:@"item"];
+    NSToolbarItem *item = [[notification userInfo] objectForKey:@"item"];
     
-	if ([[item itemIdentifier] isEqualToString:kHistoryToolIdentifier]) {
+    if ([[item itemIdentifier] isEqualToString:kHistoryToolIdentifier]) {
         // it's the History navigator, ask our Page controller to add a menu to it
-		[self.pageController setUpMenuForItem:item];
+        [self.pageController setUpMenuForItem:item];
         // we're done
         return;
-	}
+    }
     
-	if ([[item itemIdentifier] isEqualToString:kLockToolIdentifier]) {
+    if ([[item itemIdentifier] isEqualToString:kLockToolIdentifier]) {
         // it's the Lock tool, update its image appropriately
         [self setLockImage:self.document.requirePassword forToolbarItem:item];
         // we're done
         return;
-	}
-	
+    }
+    
     if ([[item itemIdentifier] isEqualToString:kZoomToolIdentifier]) {
         // it's the Zoom tool, update its text appropriately
         // get the popup
@@ -4067,7 +4074,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
 #ifdef REG_REQUIRED
-
+    
     if (self.document.isCool) {
         
 #endif
@@ -4109,9 +4116,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             return item;
             
         }
-
+        
 #ifdef REG_REQUIRED
-
+        
     }
     
 #endif
@@ -4130,7 +4137,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 #endif
     
     return @[kTagsToolIdentifier, kLockToolIdentifier, kImageToolIdentifier];
-        
+    
 }
 
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar
@@ -4146,7 +4153,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if (self.document.isCool) {
         
 #endif
-    
+        
         // flag to prevent deep recursive calling
         static BOOL flag = NO;
         
@@ -4154,7 +4161,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             // we're already into this, bail out
             return nil;
         }
-
+        
         // get the default toolbar configuration from user defaults
         NSMutableArray *defaultItems = [NSMutableArray arrayWithArray:defaultIdentifiers];
         
@@ -4171,7 +4178,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             flag = NO;
             
         }
-
+        
         
         // create an array with the tags tool identifier we're going to insert
         NSArray *objects = @[kTagsToolIdentifier];
@@ -4191,7 +4198,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                 } else {
                     // no space, we'll insert one
                     objects = @[NSToolbarFlexibleSpaceItemIdentifier, kTagsToolIdentifier];
-                 }
+                }
             }
             
             // insert at index
@@ -4202,7 +4209,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         }
         
         return [NSArray arrayWithArray:defaultItems];
-
+        
 #ifdef REG_REQUIRED
         
     }
@@ -4257,7 +4264,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                 index++;
             }
         }
-
+        
     }
     
     return index;
@@ -4268,38 +4275,38 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (NSRect)splitView:(NSSplitView *)splitView additionalEffectiveRectOfDividerAtIndex:(NSInteger)dividerIndex
 {
-	
-	// will return the splitter handle at the bottom of the list
+    
+    // will return the splitter handle at the bottom of the list
     
     // check if the lists pane is collapsed
-	if ([[[splitView subviews] objectAtIndex:0] isHidden]) {
+    if ([[[splitView subviews] objectAtIndex:0] isHidden]) {
         // lists collapsed, no rect needed
-		return NSZeroRect;
-	}
-	
-	NSRect splitRect, subViewRect;
-	CGFloat x, y;
-	
+        return NSZeroRect;
+    }
+    
+    NSRect splitRect, subViewRect;
+    CGFloat x, y;
+    
     // get the frame of the affected view
-	subViewRect = [[[splitView subviews] objectAtIndex:dividerIndex] frame];
-	
+    subViewRect = [[[splitView subviews] objectAtIndex:dividerIndex] frame];
+    
     // get coordinates of additional divider rect origin at the bottom right of the affected view
-	x = subViewRect.size.width - 15.00;
-	y = subViewRect.size.height - 23;
-	
+    x = subViewRect.size.width - 15.00;
+    y = subViewRect.size.height - 23;
+    
     // create the additional divider rect
-	splitRect = NSMakeRect(x, y, 15.00, 23.00);
-	
-	return splitRect;
-	
+    splitRect = NSMakeRect(x, y, 15.00, 23.00);
+    
+    return splitRect;
+    
 }
 
 - (BOOL)splitView:(NSSplitView *)splitView canCollapseSubview:(NSView *)subview
 {
-
+    
     // allow the collapsing of the Lists pane
     
-	if (splitView == self.splitView) {
+    if (splitView == self.splitView) {
         // make sure we're dealing with the main split view
         
         if (subview == splitView.subviews[1]) {
@@ -4312,7 +4319,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         
     }
     
-	return NO;
+    return NO;
     
 }
 
@@ -4320,7 +4327,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     // easy appkit method but forgets last divider position
-//    return !self.listsCollapsed;
+    //    return !self.listsCollapsed;
     
     if (!self.listsCollapsed) {
         // pass the job to our toggle method, so the last divider position will be preserved when expanding the pane
@@ -4329,7 +4336,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
             [self toggleLists];
         });
-
+        
     }
     
     // let the split view do the job, it will restore the pane to the size it had when collapsed
@@ -4339,7 +4346,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)splitViewDidResizeSubviews:(NSNotification *)aNotification
 {
-	
+    
     // get the collapsed state of the Lists pane
     BOOL listsCollapsed = [self.splitView isSubviewCollapsed:self.splitView.subviews[0]];
     
@@ -4357,15 +4364,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                 [self.bottomBarController hideBarAnimating:YES];
             }
         }
-//        [self.bottomBarController.view toggle:self];
+        //        [self.bottomBarController.view toggle:self];
         // this simple call will enable dragging by bottom bar - seems broken
-//        [self.window setMovableByWindowBackground:self.listsCollapsed];
+        //        [self.window setMovableByWindowBackground:self.listsCollapsed];
     }
     
-//    if (self.preferencesInited && [NSEvent pressedMouseButtons] == 0) {
-//        [self saveSplitterFramesPreferences];
-//    }
- 	
+    //    if (self.preferencesInited && [NSEvent pressedMouseButtons] == 0) {
+    //        [self saveSplitterFramesPreferences];
+    //    }
+    
 }
 
 - (void)toggleLists
@@ -4378,17 +4385,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // we want to collapse the lists pane if it's not
     BOOL collapsePane = ![self.splitView isSubviewCollapsed:self.splitView.subviews[0]];
-        
+    
     if (collapsePane) {
         // collapsing
         // save the current lists pane dividerposition, we'll need it when expanding
         self.dividerPosition = NSMaxX(self.listsSplitView.frame);
         // set the divider at 0
         [self.splitView setPosition:0 ofDividerAtIndex:0];
-	} else {
+    } else {
         // expanding, restore the saved divider position
         [self.splitView setPosition:self.dividerPosition ofDividerAtIndex:0];
-	}
+    }
     
 }
 
@@ -4396,7 +4403,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     return [self.notesController titleForDeleteMenu];
-
+    
 }
 
 #pragma mark - NPTableManagedObjectsArrayController delegate
@@ -4421,7 +4428,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 #ifdef REG_REQUIRED
     if ([controller isEqualTo:self.categoriesController]) {
-
+        
         // allow drop of new categories only for registered apps
         NSTableViewDropOperation operation = [info[kDropOperation] unsignedIntegerValue];
         BOOL external = [info[kDropExternal] boolValue];
@@ -4430,7 +4437,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
              operation == NSTableViewDropAbove)) {
             return self.document.isCool;
         }
-
+        
     }
 #endif
     
@@ -4458,7 +4465,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     // call the document method
-	[self.document addNotes:notes
+    [self.document addNotes:notes
              intoCategories:categories
           completionHandler:completionHandler];
     
@@ -4466,7 +4473,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)deleteNotes:(NSArray *)notes
 {
-        
+    
     // ask the document to do the job
     [self.document deleteNotes:notes];
     
@@ -4534,7 +4541,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                             forItems:(NSArray *)items
 {
     
-//    NSLog(@"Items: %@", items);
+    //    NSLog(@"Items: %@", items);
     
 #ifdef REG_REQUIRED
     if (!self.document.isCool) {
@@ -4564,7 +4571,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         
         [menu insertItem:[NSMenuItem separatorItem] atIndex:0];
         [menu insertItem:menuItem atIndex:0];
-
+        
     }
     
     return menu;
@@ -4585,7 +4592,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         if (image) {
             // the cell has an image
             
-//            [self.document.undoManager removeAllActionsWithTarget:aTextView.textStorage];
+            //            [self.document.undoManager removeAllActionsWithTarget:aTextView.textStorage];
             
             [self.noteTextView editImage:image
                                  forCell:(NSTextAttachmentCell *)cell
@@ -4594,7 +4601,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             
         }
     }
-
+    
 }
 
 - (void)fireInfoUpdate
@@ -4612,7 +4619,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         return;
     }
 #endif
-
+    
     static NSTimeInterval lastKeyStroke = 0;
     
     if (lastKeyStroke == 0) {
@@ -4639,7 +4646,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         [self fireInfoUpdate];
         
     }
-
+    
 }
 
 - (void)textDidBeginEditing:(NSNotification *)aNotification
@@ -4693,7 +4700,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // remove text view undos or they will overlap with the managed object context ones
     [self.document.undoManager removeAllActionsWithTarget:textView.textStorage];
-
+    
     // get the current note object
     NPNote *note = self.selectedNote;
     
@@ -4704,8 +4711,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     [self setAttributedString:textView.attributedString
                       forNote:note];
     
-//    note.selectedRange = textView.selectedRange;
-//    note.attributedString = textView.attributedString;
+    //    note.selectedRange = textView.selectedRange;
+    //    note.attributedString = textView.attributedString;
     
     return YES;
     
@@ -4716,11 +4723,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // get the current note object
     NPNote *note = self.selectedNote;
-
+    
     // just reload the stored values into the Note text view
     [textView.textStorage setAttributedString:note.attributedString];
     [textView setSelectedRange:note.selectedRange];
-
+    
 }
 
 #pragma mark - Font Manager protocol
@@ -4744,15 +4751,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         }
     }
     
-//    newAttributes[NSFontAttributeName] = defaultAttributes[NSFontAttributeName];
-//    newAttributes[NSForegroundColorAttributeName] = defaultAttributes[NSForegroundColorAttributeName];
-//    newAttributes[NSUnderlineStyleAttributeName] = defaultAttributes[NSUnderlineStyleAttributeName];
-//    newAttributes[NSBaselineOffsetAttributeName] = defaultAttributes[NSBaselineOffsetAttributeName];
+    //    newAttributes[NSFontAttributeName] = defaultAttributes[NSFontAttributeName];
+    //    newAttributes[NSForegroundColorAttributeName] = defaultAttributes[NSForegroundColorAttributeName];
+    //    newAttributes[NSUnderlineStyleAttributeName] = defaultAttributes[NSUnderlineStyleAttributeName];
+    //    newAttributes[NSBaselineOffsetAttributeName] = defaultAttributes[NSBaselineOffsetAttributeName];
     
     
-	// used by the changeAttributes method of NSTextView
-	return newAttributes;
-	
+    // used by the changeAttributes method of NSTextView
+    return newAttributes;
+    
 }
 
 #pragma mark - Page Controller delegate
@@ -4770,7 +4777,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // ask the object if it's available and bail out if it isn't
         return NO;
     }
-
+    
     // check if the Note object is flagged as temporary
     if ([note.trashFlag isEqualToNumber:[NSNumber numberWithBool:YES]]) {
         // Note object is flagged as temporary, allow access to it only if currently included in listed notes
@@ -4783,11 +4790,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (NSString *)itemTitle:(id)item
 {
- 
+    
     if (![item isKindOfClass:[NPNote class]]) {
         return NSLocalizedString(@"<No Selection>", @"<No Selection>");
     }
-
+    
     // cast the item to a Note object
     NPNote *note = item;
     
@@ -4805,10 +4812,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         }
     }
     
-//    if (![note objectAvailable]) {
-//        // note not available, mark it as deleted
-//        itemTitle = [itemTitle stringByAppendingString:NSLocalizedString(@" (deleted)", @"Deleted Note Token")];
-//    }
+    //    if (![note objectAvailable]) {
+    //        // note not available, mark it as deleted
+    //        itemTitle = [itemTitle stringByAppendingString:NSLocalizedString(@" (deleted)", @"Deleted Note Token")];
+    //    }
     
     return itemTitle;
     
@@ -4836,25 +4843,25 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     if (self.swipeNavigating) {
         
-//        [self.noteTextView setHidden:YES];
+        //        [self.noteTextView setHidden:YES];
         
         self.navigationObject = object;
         
-//        if ([object isEqualTo:[NSNull null]]) {
-//            self.notesController.selectionIndex = NSNotFound;
-//            return;
-//        }
-//        
-//        // select here the wanted note, but defer scrolling the table to avoid blocking the animation
-//        if (![self selectNotes:@[object] scrollingToSelection:NO]) {
-//            // something wrong, can't find the wanted note
-//            NSLog(@"something wrong, can't navigate to note %@", object);
-//            NSBeep();
-//            self.notesController.selectionIndex = NSNotFound;
-//        }
+        //        if ([object isEqualTo:[NSNull null]]) {
+        //            self.notesController.selectionIndex = NSNotFound;
+        //            return;
+        //        }
+        //        
+        //        // select here the wanted note, but defer scrolling the table to avoid blocking the animation
+        //        if (![self selectNotes:@[object] scrollingToSelection:NO]) {
+        //            // something wrong, can't find the wanted note
+        //            NSLog(@"something wrong, can't navigate to note %@", object);
+        //            NSBeep();
+        //            self.notesController.selectionIndex = NSNotFound;
+        //        }
         
     }
-
+    
 }
 
 - (void)pageControllerDidEndLiveTransition:(NSPageController *)pageController
@@ -4868,12 +4875,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         self.swipeTransitionConfirmed = NO;
         // want the selection to be visible in table, but only after transition is complete avoiding to block the animation
         [self.notesController.tableView scrollRowToVisible:self.notesController.tableView.selectedRow];
-
+        
         if (self.swipeNavigating) {
             
             if (!self.navigationObject || [self.navigationObject isEqualTo:[NSNull null]]) {
                 
-//                self.notesController.selectionIndex = NSNotFound;
+                //                self.notesController.selectionIndex = NSNotFound;
                 
             } else
                 // select here the wanted note, but defer scrolling the table to avoid blocking the animation
@@ -4883,11 +4890,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                     NSBeep();
                     self.notesController.selectionIndex = NSNotFound;
                 }
-
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.01 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.01 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                
                 [self.notesController scrollToSelection];
-//                [self.noteTextView.animator setHidden:NO];
+                //                [self.noteTextView.animator setHidden:NO];
                 
             });
             
@@ -4897,35 +4904,35 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // reset swiping flag
         self.swipeNavigating = NO;
         self.navigationObject = nil;
-
-//        // perform text selection and hilite when needed
-//        double delayInSeconds = 0.0;
-//        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
-//        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-//            if (self.swipeNavigating) {
-//                
-//                if ([self.navigationObject isEqualTo:[NSNull null]]) {
-//                    
-//                    self.notesController.selectionIndex = NSNotFound;
-//                    
-//                } else
-//                    // select here the wanted note, but defer scrolling the table to avoid blocking the animation
-//                    if (![self selectNotes:@[self.navigationObject] scrollingToSelection:NO]) {
-//                    // something wrong, can't find the wanted note
-//                    NSLog(@"something wrong, can't navigate to note %@", self.navigationObject);
-//                    NSBeep();
-//                    self.notesController.selectionIndex = NSNotFound;
-//                }
-//               
-//            }
-//            
-////            [self updateNoteText:[self selectedNote]];
-//            // reset swiping flag
-//            self.swipeNavigating = NO;
-//            self.navigationObject = nil;
-//            
-//        });
-
+        
+        //        // perform text selection and hilite when needed
+        //        double delayInSeconds = 0.0;
+        //        dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+        //        dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+        //            if (self.swipeNavigating) {
+        //                
+        //                if ([self.navigationObject isEqualTo:[NSNull null]]) {
+        //                    
+        //                    self.notesController.selectionIndex = NSNotFound;
+        //                    
+        //                } else
+        //                    // select here the wanted note, but defer scrolling the table to avoid blocking the animation
+        //                    if (![self selectNotes:@[self.navigationObject] scrollingToSelection:NO]) {
+        //                    // something wrong, can't find the wanted note
+        //                    NSLog(@"something wrong, can't navigate to note %@", self.navigationObject);
+        //                    NSBeep();
+        //                    self.notesController.selectionIndex = NSNotFound;
+        //                }
+        //               
+        //            }
+        //            
+        ////            [self updateNoteText:[self selectedNote]];
+        //            // reset swiping flag
+        //            self.swipeNavigating = NO;
+        //            self.navigationObject = nil;
+        //            
+        //        });
+        
     } else {
         // no UI job required, just reset the swiping flag
         self.swipeNavigating = NO;
@@ -4944,7 +4951,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (IBAction)addCategory:(id)sender {
     
     if ([[self document] checkAddCategoryRegistrationLimit:1 showWarning:YES]) {
-    
+        
         [self addCategory];
         
     }
@@ -4994,31 +5001,31 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (IBAction)addNote:(id)sender {
     
     // remove notes limit for unregistered apps
-//    if ([[self document] checkAddNoteRegistrationLimit:1 showWarning:YES]) {
+    //    if ([[self document] checkAddNoteRegistrationLimit:1 showWarning:YES]) {
     
     [self addEmptyNoteEditingName:YES];
-
-//    }
+    
+    //    }
     
 }
 
 - (IBAction)duplicateSelectedNotes:(id)sender
 {
-	
-	[self duplicateNotesAtIndexes:[self.notesController selectionIndexes]];
-	
+    
+    [self duplicateNotesAtIndexes:[self.notesController selectionIndexes]];
+    
 }
 
 - (IBAction)duplicateClickedNote:(id)sender
 {
-	
+    
     NSInteger clickedRow = [self.notesController clickedRow];
- 	
-	// make sure we select only the wanted row
-	if ([self.notesController.arrangedObjects indexValid:clickedRow]) {
+    
+    // make sure we select only the wanted row
+    if ([self.notesController.arrangedObjects indexValid:clickedRow]) {
         [self duplicateNotesAtIndexes:[NSIndexSet indexSetWithIndex:clickedRow]];
     }
-	
+    
 }
 
 - (IBAction)deleteSelectedNotes:(id)sender {
@@ -5036,8 +5043,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (IBAction)deleteFoundNotes:(id)sender
 {
     
-	[self.notesController deleteArrangedObjects];
-	
+    [self.notesController deleteArrangedObjects];
+    
 }
 
 - (IBAction)unlinkSelectedNotes:(id)sender
@@ -5090,18 +5097,18 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (IBAction)setNotesSortDescriptors:(id)sender
 {
     
-	NSString *columnIdentifier = nil;
-	
-	if ([sender tag] == 0) {
-		columnIdentifier = kNoteTitleColumnIdentifier;
-	} else if ([sender tag] == 1) {
-		columnIdentifier = kNoteCreatedColumnIdentifier;
-	} else {
-		columnIdentifier = kNoteModifiedColumnIdentifier;
-	}
-	
-	[self.notesController setSortColumn:columnIdentifier toKey:columnIdentifier];
-	
+    NSString *columnIdentifier = nil;
+    
+    if ([sender tag] == 0) {
+        columnIdentifier = kNoteTitleColumnIdentifier;
+    } else if ([sender tag] == 1) {
+        columnIdentifier = kNoteCreatedColumnIdentifier;
+    } else {
+        columnIdentifier = kNoteModifiedColumnIdentifier;
+    }
+    
+    [self.notesController setSortColumn:columnIdentifier toKey:columnIdentifier];
+    
 }
 
 - (IBAction)search:(id)sender
@@ -5121,16 +5128,16 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (IBAction)searchNotes:(id)sender {
     
-	if (self.searchInProgress) {
-		// we're already searching
-		return;
-	}
-
-	// save now the search preferences to remember the new search string
-//    [self saveSearchPreferences];
+    if (self.searchInProgress) {
+        // we're already searching
+        return;
+    }
+    
+    // save now the search preferences to remember the new search string
+    //    [self saveSearchPreferences];
     
     // filter the notes and try to mantain the current note selection if it satisfies the search criteria
-	[self filterNotes:self.searchString keepSelection:YES];
+    [self filterNotes:self.searchString keepSelection:YES];
     
 }
 
@@ -5160,14 +5167,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     BOOL backwardSearch = (tag == 0 ? YES : NO);
     
     // init bools from searchstyle options
-	BOOL searchFoundNotes = (self.searchStyle & searchStyleFoundNotes);
-	BOOL wrapAround = (self.searchStyle & searchStyleWrapAround);
-	[self findStringInNotes:self.searchString
-					upStart:NO
-			 backwardSearch:backwardSearch
-		   searchFoundNotes:searchFoundNotes
-				 wrapAround:wrapAround
-					  quiet:NO];
+    BOOL searchFoundNotes = (self.searchStyle & searchStyleFoundNotes);
+    BOOL wrapAround = (self.searchStyle & searchStyleWrapAround);
+    [self findStringInNotes:self.searchString
+                    upStart:NO
+             backwardSearch:backwardSearch
+           searchFoundNotes:searchFoundNotes
+                 wrapAround:wrapAround
+                      quiet:NO];
     
 }
 
@@ -5189,19 +5196,19 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             // sender is some other control, retrieve our search field menu
             menuItem = [[self.searchField.cell searchMenuTemplate] itemWithTag:mode];
         }
-		
+        
         // set new mode
         self.searchMode = mode;
         
         // update the check marks on menu and placeholder on field
-		[self updateSearchField:self.searchField withMenuItem:menuItem];
+        [self updateSearchField:self.searchField withMenuItem:menuItem];
         
-//        [self saveSearchPreferences];
+        //        [self saveSearchPreferences];
         
         // update filter
-		[self searchNotes:self.searchField];
-		
-	}
+        [self searchNotes:self.searchField];
+        
+    }
     
 }
 
@@ -5221,28 +5228,28 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (IBAction)exportSelectedNotes:(id)sender
 {
-	
+    
     [self.document exportNotes:self.selectedNotes];
-	
+    
 }
 
 - (IBAction)exportClickedNote:(id)sender
 {
-	
+    
     NSInteger clickedRow = [self.notesController clickedRow];
- 	
-	// make sure we select only the wanted row
-	if ([self.notesController.arrangedObjects indexValid:clickedRow]) {
+    
+    // make sure we select only the wanted row
+    if ([self.notesController.arrangedObjects indexValid:clickedRow]) {
         [self.document exportNotes:[[self.notesController arrangedObjects] objectsAtIndexes:[NSIndexSet indexSetWithIndex:clickedRow]]];
     }
-	
+    
 }
 
 - (IBAction)exportFoundNotes:(id)sender
 {
-	
-	[self.document exportNotes:[self.notesController arrangedObjects]];
-	
+    
+    [self.document exportNotes:[self.notesController arrangedObjects]];
+    
 }
 
 // Sidebar actions
@@ -5286,31 +5293,31 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (IBAction)setDefaultStyle:(id)sender {
     
-//    // use this custom method to work around changeAttributes losing image info where present
-//    [self.noteTextView setSelectedTextAttributes:self.document.defaultStringAttributes];
-
-	// invoke the changeAttributes method of NSTextView which in turn will invoke our convertAttributes method
-	[self.noteTextView changeAttributes:self];
+    //    // use this custom method to work around changeAttributes losing image info where present
+    //    [self.noteTextView setSelectedTextAttributes:self.document.defaultStringAttributes];
+    
+    // invoke the changeAttributes method of NSTextView which in turn will invoke our convertAttributes method
+    [self.noteTextView changeAttributes:self];
     
 }
 
 - (IBAction)resizeText:(id)sender {
     
-	// use the standard tag for resizing text, we get the proper tag from a NSSegmentedControl category returning the tag of the clicked segment
+    // use the standard tag for resizing text, we get the proper tag from a NSSegmentedControl category returning the tag of the clicked segment
     [[NSFontManager sharedFontManager] modifyFont:sender];
-	
+    
 }
 
 - (IBAction)toggleRuler:(id)sender {
     
-	// connect this action to the toolbar ruler button to get the toolbar validtion call
+    // connect this action to the toolbar ruler button to get the toolbar validtion call
     [self.noteTextView toggleRuler:sender];
-	
+    
 }
 
 - (IBAction)showSharingServicePicker:(id)sender
 {
-
+    
     // assume sender is a control
     NSControl *control = (NSControl *)sender;
     // get the control bounds
@@ -5364,14 +5371,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     [self.bottomBarController.view toggleAnimating:YES
                              withCompletionHandler:^{
-                                 
-                                 if ([self.window firstResponder] == self.window) {
-                                     
-                                     [self.window makeFirstResponder:self.noteTextView];
-                                     
-                                 }
-                                 
-                             }];
+        
+        if ([self.window firstResponder] == self.window) {
+            
+            [self.window makeFirstResponder:self.noteTextView];
+            
+        }
+        
+    }];
     
 }
 
