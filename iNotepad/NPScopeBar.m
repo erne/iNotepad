@@ -614,7 +614,7 @@
                 // hiding means negative offset
                 offset = -offset;
             }
-            
+
             if (animate) {
                 // animation required, perform it on group block
                 [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {

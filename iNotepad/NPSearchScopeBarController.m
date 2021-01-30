@@ -15,11 +15,16 @@
 // override view prop
 @dynamic view;
 
-// disabled for non vibrant scopebar
-//- (void)dealloc {
-//    // make sure to cleanup the scopebar
-//    [self.view cleanup];
-//}
+- (void)updateConstraints
+{
+    if (@available(macOS 11.0, *)) {
+        CGFloat top = self.view.window.contentView.safeAreaInsets.top;
+        [self.scopeBarConstraint setConstant:self.scopeBarConstraint.constant + top];
+        if (self.attachedViewConstraint) {
+            [self.attachedViewConstraint setConstant:self.attachedViewConstraint.constant + top];
+        }
+    }
+}
 
 - (void)updateSearchScopeBarForCategories:(NSArray *)categories
 {

@@ -161,6 +161,14 @@ extern NSString * const kDefaultCategoryIdentifier;
 
 // Toolbar
 /*!
+ Identifier for the toolbar item used to create a separator for the notes list.
+ */
+extern NSString * const kNotesSeparatorIdentifier;
+/*!
+ Identifier for the toolbar item used to toggle the sidebar.
+ */
+extern NSString * const kSidebarToolIdentifier;
+/*!
  Identifier for the toolbar item used to create a new note.
  */
 extern NSString * const kNewNoteToolIdentifier;
@@ -193,13 +201,25 @@ extern NSString * const kTextSizeToolIdentifier;
  */
 extern NSString * const kSpellCheckToolIdentifier;
 /*!
+ Identifier for the toolbar item used to handle printing.
+ */
+extern NSString * const kPrintToolIdentifier;
+/*!
  Identifier for the toolbar item used to handle the share panel.
  */
 extern NSString * const kShareToolIdentifier;
 /*!
  Identifier for the toolbar item used to handle the ruler bar.
  */
-extern NSString * const kRulerTool;
+extern NSString * const kRulerToolIdentifier;
+/*!
+ Identifier for the toolbar item used to open the fonts panel.
+ */
+extern NSString * const kFontsToolIdentifier;
+/*!
+ Identifier for the toolbar item used to open the colors pane.
+ */
+extern NSString * const kColorsToolIdentifier;
 /*!
  Identifier for the toolbar item used to handle the share panel.
  */

@@ -64,9 +64,9 @@
     
     // Separated segment style is OS 10 + only
     if (floor(NSAppKitVersionNumber) > NSAppKitVersionNumber10_9) {
-        NSSize minSize = toolItem.minSize;
-        minSize.width += 4;
-        [toolItem setMinSize:minSize];
+//        NSSize minSize = toolItem.minSize;
+//        minSize.width += 4;
+//        [toolItem setMinSize:minSize];
         [navigationButton setSegmentStyle:NSSegmentStyleSeparated];
     }
 

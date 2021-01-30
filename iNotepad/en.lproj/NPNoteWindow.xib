@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="14313.18" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="17701" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="14313.18"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="17701"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -21,7 +21,7 @@
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
             <rect key="contentRect" x="67" y="370" width="637" height="745"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1418"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1440"/>
             <value key="minSize" type="size" width="200" height="200"/>
             <view key="contentView" id="7">
                 <rect key="frame" x="0.0" y="0.0" width="637" height="745"/>
@@ -47,11 +47,11 @@
                                 </textView>
                             </subviews>
                         </clipView>
-                        <scroller key="horizontalScroller" hidden="YES" verticalHuggingPriority="750" doubleValue="0.8063063063063064" horizontal="YES" id="10">
+                        <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" doubleValue="0.8063063063063064" horizontal="YES" id="10">
                             <rect key="frame" x="-100" y="-100" width="87" height="18"/>
                             <autoresizingMask key="autoresizingMask"/>
                         </scroller>
-                        <scroller key="verticalScroller" verticalHuggingPriority="750" doubleValue="0.9285714285714286" horizontal="NO" id="11">
+                        <scroller key="verticalScroller" wantsLayer="YES" verticalHuggingPriority="750" doubleValue="0.9285714285714286" horizontal="NO" id="11">
                             <rect key="frame" x="622" y="1" width="16" height="721"/>
                             <autoresizingMask key="autoresizingMask"/>
                         </scroller>
@@ -76,7 +76,7 @@
                                 </connections>
                             </tokenField>
                             <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="255">
-                                <rect key="frame" x="18" y="4" width="40" height="17"/>
+                                <rect key="frame" x="18" y="4" width="40" height="16"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="36" id="267"/>
                                 </constraints>
@@ -113,12 +113,10 @@
             </view>
             <toolbar key="toolbar" implicitIdentifier="E6466927-9A6A-46EC-ADE3-8D29D5F55981" displayMode="iconAndLabel" sizeMode="regular" id="6">
                 <allowedToolbarItems>
-                    <toolbarItem implicitItemIdentifier="7F0B649A-647E-47E9-9FA6-ADCD4BC82369" explicitItemIdentifier="com.apimac.inotepad.showinlisttool" label="Show in List" paletteLabel="Show in List" toolTip="Show in main window llst" image="NSListViewTemplate" id="136" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                    <toolbarItem implicitItemIdentifier="7F0B649A-647E-47E9-9FA6-ADCD4BC82369" explicitItemIdentifier="com.apimac.inotepad.showinlisttool" label="Show in List" paletteLabel="Show in List" toolTip="Show in main window llst" image="NSListViewTemplate" sizingBehavior="auto" id="136" customClass="NPControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="137">
-                            <rect key="frame" x="15" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <rect key="frame" x="22" y="14" width="28" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="NSListViewTemplate" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="138">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -128,13 +126,11 @@
                             <action selector="showNoteInMainWindow:" target="-2" id="139"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="DADD3067-D1B9-4572-A5ED-9378741CF374" explicitItemIdentifier="com.apimac.inotepad.zoomtool" label="Zoom" paletteLabel="Zoom" id="3Mf-FK-XSf" customClass="NPControlToolBarItem">
+                    <toolbarItem implicitItemIdentifier="DADD3067-D1B9-4572-A5ED-9378741CF374" explicitItemIdentifier="com.apimac.inotepad.zoomtool" label="Zoom" paletteLabel="Zoom" sizingBehavior="auto" id="3Mf-FK-XSf" customClass="NPControlToolBarItem">
                         <nil key="toolTip"/>
-                        <size key="minSize" width="50" height="28"/>
-                        <size key="maxSize" width="65" height="28"/>
                         <popUpButton key="view" verticalHuggingPriority="750" id="61V-56-c1A">
-                            <rect key="frame" x="0.0" y="14" width="60" height="28"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <rect key="frame" x="0.0" y="14" width="74" height="25"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <popUpButtonCell key="cell" type="roundTextured" title="100%" bezelStyle="texturedRounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="border" tag="25" imageScaling="proportionallyDown" inset="2" pullsDown="YES" selectedItem="nMl-Nx-pyp" id="g1f-at-3bU">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="menu"/>
@@ -157,12 +153,10 @@
                             </connections>
                         </popUpButton>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="8B00081A-5B1A-47BF-9E36-CFEE8FF990F0" explicitItemIdentifier="com.apimac.inotepad.tagstool" label="Tags" paletteLabel="Tags" toolTip="Show the tags bar" image="Tags_Template" id="205" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                    <toolbarItem implicitItemIdentifier="8B00081A-5B1A-47BF-9E36-CFEE8FF990F0" explicitItemIdentifier="com.apimac.inotepad.tagstool" label="Tags" paletteLabel="Tags" toolTip="Show the tags bar" image="Tags_Template" sizingBehavior="auto" id="205" customClass="NPControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="206">
-                            <rect key="frame" x="0.0" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <rect key="frame" x="0.0" y="14" width="32" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="Tags_Template" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="207">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -172,12 +166,10 @@
                             <action selector="toggleTagsBar:" target="-2" id="209"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="F09C2CA2-C26B-490B-B007-73769935018A" explicitItemIdentifier="com.apimac.inotepad.rulertool" label="Ruler" paletteLabel="Ruler" toolTip="Show Ruler" image="Ruler_Template" id="132" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                    <toolbarItem implicitItemIdentifier="F09C2CA2-C26B-490B-B007-73769935018A" explicitItemIdentifier="com.apimac.inotepad.rulertool" label="Ruler" paletteLabel="Ruler" toolTip="Show Ruler" image="Ruler_Template" sizingBehavior="auto" id="132" customClass="NPControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="133">
-                            <rect key="frame" x="0.0" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <rect key="frame" x="4" y="14" width="28" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="Ruler_Template" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="134">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -187,13 +179,11 @@
                             <action selector="toggleRuler:" target="-2" id="272"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="EF7BB1BC-AD6C-4981-AE1C-FFA406EF600A" explicitItemIdentifier="com.apimac.inotepad.fontstool" label="Fonts" paletteLabel="Font" toolTip="Show Font Panel" image="Fonts_Template" id="110" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                    <toolbarItem implicitItemIdentifier="EF7BB1BC-AD6C-4981-AE1C-FFA406EF600A" explicitItemIdentifier="com.apimac.inotepad.fontstool" label="Fonts" paletteLabel="Font" toolTip="Show Font Panel" image="NSFontPanel" sizingBehavior="auto" id="110" customClass="NPControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="111">
-                            <rect key="frame" x="0.0" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                            <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="Fonts_Template" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="112">
+                            <rect key="frame" x="1" y="14" width="30" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
+                            <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="NSFontPanel" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="112">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
                             </buttonCell>
@@ -202,12 +192,10 @@
                             <action selector="orderFrontFontPanel:" target="-1" id="113"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="FF960F6E-3447-46F6-A757-1195BDAD55C2" explicitItemIdentifier="com.apimac.inotepad.colorstool" label="Colors" paletteLabel="Colors" toolTip="Show Color Panel" image="NSColorPanel" id="106" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                    <toolbarItem implicitItemIdentifier="FF960F6E-3447-46F6-A757-1195BDAD55C2" explicitItemIdentifier="com.apimac.inotepad.colorstool" label="Colors" paletteLabel="Colors" toolTip="Show Color Panel" image="NSColorPanel" sizingBehavior="auto" id="106" customClass="NPControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="107">
-                            <rect key="frame" x="0.0" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <rect key="frame" x="6" y="14" width="30" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="NSColorPanel" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="108">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -217,13 +205,11 @@
                             <action selector="orderFrontColorPanel:" target="-1" id="109"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="D83458E0-4111-45B6-B922-BFE29F9AC6B8" explicitItemIdentifier="com.apimac.notepad.textsizetool" label="Text Size" paletteLabel="Text Size" id="16" customClass="NPControlToolBarItem">
+                    <toolbarItem implicitItemIdentifier="D83458E0-4111-45B6-B922-BFE29F9AC6B8" explicitItemIdentifier="com.apimac.notepad.textsizetool" label="Text Size" paletteLabel="Text Size" sizingBehavior="auto" id="16" customClass="NPControlToolBarItem">
                         <nil key="toolTip"/>
-                        <size key="minSize" width="67" height="25"/>
-                        <size key="maxSize" width="71" height="28"/>
                         <segmentedControl key="view" verticalHuggingPriority="750" id="24">
-                            <rect key="frame" x="0.0" y="14" width="67" height="28"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <rect key="frame" x="0.0" y="14" width="75" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <segmentedCell key="cell" state="on" borderStyle="border" alignment="left" style="texturedSquare" trackingMode="momentary" id="25">
                                 <font key="font" metaFont="system"/>
                                 <segments>
@@ -239,12 +225,10 @@
                             <action selector="modifyFont:" target="100" id="101"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="89A52F54-2ADD-4D50-BA36-C5C7447C567B" explicitItemIdentifier="com.apimac.inotepad.defaultstyletool" label="Default" paletteLabel="Default Style" toolTip="Apply default style to selected text" image="Default_Template" id="119" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                    <toolbarItem implicitItemIdentifier="89A52F54-2ADD-4D50-BA36-C5C7447C567B" explicitItemIdentifier="com.apimac.inotepad.defaultstyletool" label="Default" paletteLabel="Default Style" toolTip="Apply default style to selected text" image="Default_Template" sizingBehavior="auto" id="119" customClass="NPControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="120">
-                            <rect key="frame" x="17" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <rect key="frame" x="24" y="14" width="28" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="Default_Template" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="121">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -254,12 +238,10 @@
                             <action selector="setDefaultStyle:" target="-2" id="122"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="F0D713D8-2AC7-4F92-90FB-EA199EBF719E" explicitItemIdentifier="com.apimac.inotepad.spellchecktool" label="Spelling" paletteLabel="Check Spelling" toolTip="Show Spelling Panel" image="Spelling_Template" id="114" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                    <toolbarItem implicitItemIdentifier="F0D713D8-2AC7-4F92-90FB-EA199EBF719E" explicitItemIdentifier="com.apimac.inotepad.spellchecktool" label="Spelling" paletteLabel="Check Spelling" toolTip="Show Spelling Panel" image="Spelling_Template" sizingBehavior="auto" id="114" customClass="NPControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="115">
-                            <rect key="frame" x="22" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <rect key="frame" x="29" y="14" width="28" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="Spelling_Template" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="116">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -269,12 +251,10 @@
                             <action selector="showGuessPanel:" target="-1" id="118"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="5653ACFC-3D39-48A7-93D4-19035D933F69" explicitItemIdentifier="com.apimac.inotepad.imagetool" label="Edit Image" paletteLabel="Edit Image" toolTip="Edit the selected image" image="TB_Image_Template" id="284" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                    <toolbarItem implicitItemIdentifier="5653ACFC-3D39-48A7-93D4-19035D933F69" explicitItemIdentifier="com.apimac.inotepad.imagetool" label="Edit Image" paletteLabel="Edit Image" toolTip="Edit the selected image" image="TB_Image_Template" sizingBehavior="auto" id="284" customClass="NPControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="285">
-                            <rect key="frame" x="11" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <rect key="frame" x="16" y="14" width="32" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="TB_Image_Template" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="286">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -284,12 +264,10 @@
                             <action selector="editImage:" target="-2" id="287"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="AA887C7E-8996-402B-9397-AF8AA1CB23FA" explicitItemIdentifier="com.apimac.inotepad.printtool" label="Print" paletteLabel="Print" toolTip="Print" image="Print_Template" id="140" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                    <toolbarItem implicitItemIdentifier="AA887C7E-8996-402B-9397-AF8AA1CB23FA" explicitItemIdentifier="com.apimac.inotepad.printtool" label="Print" paletteLabel="Print" toolTip="Print" image="Print_Template" sizingBehavior="auto" id="140" customClass="NPControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="141">
-                            <rect key="frame" x="0.0" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <rect key="frame" x="2" y="14" width="28" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="Print_Template" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="142">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -299,13 +277,11 @@
                             <action selector="printDocument:" target="-1" id="143"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="108087A6-1035-4627-8218-FB30A6C8C4A6" explicitItemIdentifier="com.apimac.inotepad.sharetool" label="Share" paletteLabel="Share" toolTip="Share Note" image="Share_Template" id="147" customClass="NPMouseDownActionControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                    <toolbarItem implicitItemIdentifier="108087A6-1035-4627-8218-FB30A6C8C4A6" explicitItemIdentifier="com.apimac.inotepad.sharetool" label="Share" paletteLabel="Share" toolTip="Share Note" image="NSShareTemplate" sizingBehavior="auto" id="147" customClass="NPMouseDownActionControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="148">
-                            <rect key="frame" x="0.0" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                            <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="Share_Template" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="149">
+                            <rect key="frame" x="6" y="14" width="27" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
+                            <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="NSShareTemplate" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="149">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
                             </buttonCell>
@@ -315,12 +291,10 @@
                             </connections>
                         </button>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="9CAD7FF9-244A-4D38-8327-2EA65E9A3950" explicitItemIdentifier="com.apimac.inotepad.infotool" label="Info" paletteLabel="Info" toolTip="Show Info Panel" image="Info_Template" id="154" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                    <toolbarItem implicitItemIdentifier="9CAD7FF9-244A-4D38-8327-2EA65E9A3950" explicitItemIdentifier="com.apimac.inotepad.infotool" label="Info" paletteLabel="Info" toolTip="Show Info Panel" image="Info_Template" sizingBehavior="auto" id="154" customClass="NPControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="155">
-                            <rect key="frame" x="0.0" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <rect key="frame" x="0.0" y="14" width="28" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="Info_Template" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="156">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -330,12 +304,10 @@
                             <action selector="toggleInfoPanel:" target="-1" id="157"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="F58525DD-010D-4A1C-92D8-A496C85CEA9B" explicitItemIdentifier="com.apimac.inotepad.deletetool" label="Delete Note" paletteLabel="Delete Note" toolTip="Delete This Note" image="Delete_Template" id="158" customClass="NPControlToolBarItem">
-                        <size key="minSize" width="42" height="25"/>
-                        <size key="maxSize" width="42" height="25"/>
+                    <toolbarItem implicitItemIdentifier="F58525DD-010D-4A1C-92D8-A496C85CEA9B" explicitItemIdentifier="com.apimac.inotepad.deletetool" label="Delete Note" paletteLabel="Delete Note" toolTip="Delete This Note" image="Delete_Template" sizingBehavior="auto" id="158" customClass="NPControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="159">
-                            <rect key="frame" x="14" y="14" width="42" height="25"/>
-                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                            <rect key="frame" x="21" y="14" width="28" height="23"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="Delete_Template" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="160">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -369,6 +341,7 @@
             <connections>
                 <outlet property="delegate" destination="-2" id="45"/>
             </connections>
+            <point key="canvasLocation" x="1" y="99"/>
         </window>
         <objectController id="274" customClass="NPTagsController">
             <declaredKeys>
@@ -409,14 +382,14 @@
     <resources>
         <image name="Default_Template" width="16" height="16"/>
         <image name="Delete_Template" width="16" height="16"/>
-        <image name="Fonts_Template" width="16" height="16"/>
         <image name="Info_Template" width="16" height="16"/>
         <image name="Larger_Template" width="16" height="16"/>
         <image name="NSColorPanel" width="32" height="32"/>
-        <image name="NSListViewTemplate" width="14" height="10"/>
+        <image name="NSFontPanel" width="32" height="32"/>
+        <image name="NSListViewTemplate" width="16" height="12"/>
+        <image name="NSShareTemplate" width="15" height="17"/>
         <image name="Print_Template" width="16" height="16"/>
         <image name="Ruler_Template" width="16" height="16"/>
-        <image name="Share_Template" width="16" height="16"/>
         <image name="Smaller_Template" width="16" height="16"/>
         <image name="Spelling_Template" width="16" height="16"/>
         <image name="TB_Image_Template" width="20" height="18"/>

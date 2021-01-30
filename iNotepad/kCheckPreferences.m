@@ -162,3 +162,38 @@
 }
 
 @end
+
+@implementation Paddle (NPPaddle)
+
++ (instancetype)NPSharedInstance
+{
+    return [self sharedInstanceWithVendorID:@"28973"
+                                     apiKey:@"bb655ae0fb005f95859daad1b4a70a6d"
+                                  productID:@"523760"
+                              configuration:[self NPPadConfiguration]
+                                   delegate:nil];
+}
+
++ (PADProductConfiguration *)NPPadConfiguration
+{
+    PADProductConfiguration *padConfiguration = [[PADProductConfiguration alloc] init];
+    padConfiguration.productName = @"iNotepad";
+    padConfiguration.vendorName = @"Apimac";
+    padConfiguration.trialType = PADProductTrialTimeLimited;
+    padConfiguration.trialLength = @(0);
+    
+    return padConfiguration;
+}
+
++ (PADProduct *)NPPadProduct
+{
+    PADProduct *product = [[PADProduct alloc] initWithProductID:@"523760"
+                                                    productType:PADProductTypeSDKProduct
+                                                  configuration:[self NPPadConfiguration]];
+    
+    product.willContinueAtTrialEnd = YES;
+
+    return product;
+}
+
+@end

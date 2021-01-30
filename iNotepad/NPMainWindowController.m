@@ -769,8 +769,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 //    [[NSNotificationCenter defaultCenter] removeObserver:self];
 
     // remove self as delegate of the split views
-    self.splitView.delegate = nil;
-    self.listsSplitView.delegate = nil;
+    if (@available(macOS 11.0, *)) {
+    } else {
+        self.splitView.delegate = nil;
+        self.listsSplitView.delegate = nil;
+    }
     
     // make sure to remove our layout manager from the text storage, this is important!
     [self.noteTextView.textStorage removeLayoutManager:self.noteTextView.layoutManager];
@@ -794,13 +797,114 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+- (void)awakeFromNib
+{
+    
+    [super awakeFromNib];
+    
+//    return;
+
+    // Bake the Big Sur look
+    if (@available(macOS 11.0, *)) {
+        // adopt the window full size content view mode
+        self.window.styleMask += NSWindowStyleMaskFullSizeContentView;
+        // make sure the scope bar resides into safe area
+        [self.searchScopeBarController updateConstraints];
+        // create the split view controller and install it as the content view of the window
+        NPMainSplitViewController *splitViewController = [[NPMainSplitViewController alloc] init];
+        splitViewController.splitView.wantsLayer = YES;
+        [self.window setContentViewController:splitViewController];
+        // update the split view hooks, both pointing to same splitview now
+        self.splitView = splitViewController.splitView;
+        self.listsSplitView = splitViewController.splitView;
+        
+        // create a view controller for the categories pane
+        NSViewController *categoriesViewController = [[NSViewController alloc] initWithNibName:nil
+                                                                                        bundle:nil];
+        categoriesViewController.view = self.categoriesPaneView;
+        // configure the categories pane as a sidebar
+        NSSplitViewItem *categoriesPane = [NSSplitViewItem sidebarWithViewController:categoriesViewController];
+        categoriesPane.holdingPriority = NSLayoutPriorityDefaultLow + 100;
+        
+        // create a view controller for the notes pane
+        NSViewController *notesViewController = [[NSViewController alloc] initWithNibName:nil
+                                                                                   bundle:nil];
+        notesViewController.view = self.notesPaneView;
+        // configure the notes pane as a content list
+        NSSplitViewItem *notesPane = [NSSplitViewItem contentListWithViewController:notesViewController];
+        notesPane.holdingPriority = NSLayoutPriorityDefaultLow + 50;
+        
+        // create a view controller for the note text content
+        NSViewController *notesTextViewController = [[NSViewController alloc] initWithNibName:nil
+                                                                                       bundle:nil];
+        notesTextViewController.view = self.noteTextPaneView;
+//        // Pin the split view to the safe area
+//        NSLayoutGuide *safeArea = self.noteTextPaneView.safeAreaLayoutGuide;
+//        [[self.noteTextView.enclosingScrollView.topAnchor constraintEqualToAnchor:safeArea.topAnchor] setActive:YES];
+        // configure the note text pane split item
+        NSSplitViewItem *noteTextPane = [NSSplitViewItem splitViewItemWithViewController:notesTextViewController];
+        noteTextPane.holdingPriority = NSLayoutPriorityDefaultLow;
+        // install the split items
+        splitViewController.splitViewItems = @[categoriesPane, notesPane, noteTextPane];
+        // configure the tracking separator
+//        [splitViewController installSeparatorWithIdentifier:@"CategoriesSeparator"
+//                                                    atIndex:0];
+        [splitViewController installSeparatorWithIdentifier:kNotesSeparatorIdentifier
+                                                    atIndex:1];
+        // get the toolbar
+        NSToolbar *toolbar = self.window.toolbar;
+//        toolbar.delegate = splitViewController;
+        // insert the separator into the toolbar
+//        [toolbar insertItemWithItemIdentifier:@"CategoriesSeparator"
+//                                      atIndex:0];
+//        [toolbar insertItemWithItemIdentifier:@"NotesSeparator"
+//                                      atIndex:0];
+        // install sidebar separator if needed
+//        [toolbar removeItemWithIdentifier:@"NotesSeparator"];
+//        return;
+        NSInteger sidebarSeparatorIndex = 0;
+        NSToolbarItem *sidebarSeparator = nil;
+        NSInteger notesSeparatorIndex = -1;
+        NSArray<NSToolbarItem *> *items = toolbar.items;
+        for (NSInteger index = 0; index < items.count; index += 1) {
+            NSToolbarItem *item = items[index];
+            if ([item.itemIdentifier isEqualToString:NSToolbarSidebarTrackingSeparatorItemIdentifier]) {
+                sidebarSeparatorIndex = index;
+                sidebarSeparator = item;
+            } else if ([item.itemIdentifier isEqualToString:kNotesSeparatorIdentifier]) {
+                notesSeparatorIndex = index;
+            }
+        }
+//        for (NSToolbarItem *item in toolbar.items) {
+//            if ([item.itemIdentifier isEqualToString:(NSString *)NSToolbarSidebarTrackingSeparatorItemIdentifier]) {
+//                sidebarSeparator = item;
+//                break;
+//            }
+//        }
+        if (!sidebarSeparator) {
+            [toolbar removeItemWithIdentifier:@"com.apimac.inotepad.sidebartool"];
+            [toolbar insertItemWithItemIdentifier:NSToolbarSidebarTrackingSeparatorItemIdentifier
+                                          atIndex:sidebarSeparatorIndex];
+            [toolbar insertItemWithItemIdentifier:@"com.apimac.inotepad.sidebartool"
+                                          atIndex:sidebarSeparatorIndex];
+        }
+        [toolbar removeItemWithIdentifier:kNotesSeparatorIdentifier];
+        if (notesSeparatorIndex == -1) {
+            notesSeparatorIndex = sidebarSeparatorIndex + 1;
+        }
+        [toolbar insertItemWithItemIdentifier:kNotesSeparatorIdentifier
+                                      atIndex:notesSeparatorIndex];
+    }
+
+}
+
 - (void)windowDidLoad
 {
     // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
     
     // make sure we call super
     [super windowDidLoad];
-    
+     
 #ifndef TIME_TRIAL
     if (!self.document.isCool) {
         [self insertTitlebarTeaser];
@@ -2565,7 +2669,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                                                   });
                                                   
                                               }];
-
             }
         } else {
             // Scope bar is already visible, no need to animate still hilite the match with some delay
@@ -2577,7 +2680,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                 
             });
         }
-        
     } else if (![self.searchScopeBarController scopeBarHidden]) {
         // no string to search, need to hide the scope bar
         // make sure we're not already toggling
@@ -2590,9 +2692,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                                               [self selectRange:matchedRange hilite:NO];
                                               
                                           }];
-            
         }
-        
     } else {
         // Scope bar is already hidden, no need to animate still hilite the match with some delay
         double delayInSeconds = 0.1;
@@ -2602,7 +2702,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             [self selectRange:matchedRange hilite:NO];
             
         });
-        
     }
     
 }
@@ -2651,15 +2750,23 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)setLockImage:(BOOL)value forToolbarItem:(NSToolbarItem *)item
 {
-    
-    if (value) {
-        [item setImage:[NSImage imageNamed:NSImageNameLockLockedTemplate]];
-//        [item setLabel:NSLocalizedString(@"Notes Protected", @"Notes Protected")];
+    NSImage *lockImage = nil;
+    if (@available(macOS 11.0, *)) {
+        if (value) {
+            lockImage = [NSImage imageWithSystemSymbolName:@"lock"
+                               accessibilityDescription:nil];
+        } else {
+            lockImage = [NSImage imageWithSystemSymbolName:@"lock.open"
+                               accessibilityDescription:nil];
+        }
     } else {
-        [item setImage:[NSImage imageNamed:NSImageNameLockUnlockedTemplate]];
-//        [item setLabel:NSLocalizedString(@"Protect Notes", @"Protect Notes")];
+        if (value) {
+            lockImage = [NSImage imageNamed:NSImageNameLockLockedTemplate];
+        } else {
+            lockImage = [NSImage imageNamed:NSImageNameLockUnlockedTemplate];
+        }
     }
-
+    [item setImage:lockImage];
 }
 
 #pragma mark Interface Validation
@@ -2952,10 +3059,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		return [self isNoteSelected];
 	}
     
- 	if ([[theItem itemIdentifier] isEqualToString:kRulerTool]) {
-        // enable ruler tool if Note text has focus
-		return focusOnNoteText;
-	}
+// 	if ([[theItem itemIdentifier] isEqualToString:kRulerToolIdentifier]) {
+//        // enable ruler tool if Note text has focus
+//		return focusOnNoteText;
+//	}
     
 //	if ([[theItem itemIdentifier] isEqualToString:kImageToolIdentifier]) {
 //        // enable image tool if Note text has focus
@@ -4044,6 +4151,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     if ([[item itemIdentifier] isEqualToString:kHistoryToolIdentifier]) {
         // it's the History navigator, ask our Page controller to add a menu to it
         [self.pageController setUpMenuForItem:item];
+//        if (@available(macOS 11.0, *)) {
+//            item.navigational = YES;
+//        }
         // we're done
         return;
     }
@@ -4065,6 +4175,67 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // we're done
         return;
     }
+    
+    if (@available(macOS 11.0, *)) {
+        if ([[item itemIdentifier] isEqualToString:kSidebarToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"sidebar.left"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kHistoryToolIdentifier]) {
+            if ([item.view isKindOfClass:NSSegmentedControl.class]) {
+                NSSegmentedControl *segmentedControl = (NSSegmentedControl *)item.view;
+                [segmentedControl setImage:[NSImage imageWithSystemSymbolName:@"chevron.backward"
+                                                     accessibilityDescription:nil]
+                                forSegment:0];
+                [segmentedControl setImage:[NSImage imageWithSystemSymbolName:@"chevron.forward"
+                                                     accessibilityDescription:nil]
+                                forSegment:1];
+            }
+        } else if ([[item itemIdentifier] isEqualToString:kTagsToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"tag"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kRulerToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"ruler"
+                                   accessibilityDescription:nil];
+//        } else if ([[item itemIdentifier] isEqualToString:kFontsToolIdentifier]) {
+//            item.image = [NSImage imageWithSystemSymbolName:@"textformat.alt"
+//                                   accessibilityDescription:nil];
+//        } else if ([[item itemIdentifier] isEqualToString:kColorsToolIdentifier]) {
+//            item.image = [NSImage imageWithSystemSymbolName:@"paintpalette"
+//                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kTextSizeToolIdentifier]) {
+            if ([item.view isKindOfClass:NSSegmentedControl.class]) {
+                NSSegmentedControl *segmentedControl = (NSSegmentedControl *)item.view;
+                [segmentedControl setImage:[NSImage imageWithSystemSymbolName:@"textformat.size.smaller"
+                                                     accessibilityDescription:nil]
+                                forSegment:0];
+                [segmentedControl setImage:[NSImage imageWithSystemSymbolName:@"textformat.size.larger"
+                                                     accessibilityDescription:nil]
+                                forSegment:1];
+            }
+        } else if ([[item itemIdentifier] isEqualToString:kDefaultStyleToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"textformat"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kSpellCheckToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"textformat.abc.dottedunderline"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kImageToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"photo"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kPrintToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"printer"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kNewNoteToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"square.and.pencil"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kInfoToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"info.circle"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kDeleteToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"trash"
+                                   accessibilityDescription:nil];
+        }
+    }
+
     
 }
 
@@ -4123,6 +4294,20 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 #endif
     
+    if (@available(macOS 11.0, *)) {
+        if ([itemIdentifier isEqualToString:kNotesSeparatorIdentifier]) {
+            if ([self.window.contentViewController isKindOfClass:NPMainSplitViewController.class]) {
+                NPMainSplitViewController *splitViewController = (NPMainSplitViewController *)self.window.contentViewController;
+                return [splitViewController toolbar:toolbar
+                              itemForItemIdentifier:itemIdentifier
+                          willBeInsertedIntoToolbar:flag];
+            } else {
+                // just pass a placeholder
+                return [[NSToolbarItem alloc] initWithItemIdentifier:itemIdentifier];
+            }
+        }
+    }
+
     return nil;
     
 }
@@ -4130,13 +4315,21 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar
 {
     
+    NSArray *separators = nil;
+    if (@available(macOS 11.0, *)) {
+        NPMainSplitViewController *splitViewController = (NPMainSplitViewController *)self.window.contentViewController;
+        separators = [splitViewController toolbarAllowedItemIdentifiers:toolbar];
+    }
+    
 #ifdef REG_REQUIRED
     
-    return (self.document.isCool ? @[kTagsToolIdentifier, kLockToolIdentifier, kImageToolIdentifier] : nil);
+    return (self.document.isCool ? [self.coolItems arrayByAddingObjectsFromArray:separators] : separators);
+//    return (self.document.isCool ? @[kTagsToolIdentifier, kLockToolIdentifier, kImageToolIdentifier] : nil);
     
 #endif
     
-    return @[kTagsToolIdentifier, kLockToolIdentifier, kImageToolIdentifier];
+    return [self.coolItems arrayByAddingObjectsFromArray:separators];
+    //@[kTagsToolIdentifier, kLockToolIdentifier, kImageToolIdentifier];
     
 }
 
@@ -4273,33 +4466,33 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 #pragma mark - Split View delegate
 
-- (NSRect)splitView:(NSSplitView *)splitView additionalEffectiveRectOfDividerAtIndex:(NSInteger)dividerIndex
-{
-    
-    // will return the splitter handle at the bottom of the list
-    
-    // check if the lists pane is collapsed
-    if ([[[splitView subviews] objectAtIndex:0] isHidden]) {
-        // lists collapsed, no rect needed
-        return NSZeroRect;
-    }
-    
-    NSRect splitRect, subViewRect;
-    CGFloat x, y;
-    
-    // get the frame of the affected view
-    subViewRect = [[[splitView subviews] objectAtIndex:dividerIndex] frame];
-    
-    // get coordinates of additional divider rect origin at the bottom right of the affected view
-    x = subViewRect.size.width - 15.00;
-    y = subViewRect.size.height - 23;
-    
-    // create the additional divider rect
-    splitRect = NSMakeRect(x, y, 15.00, 23.00);
-    
-    return splitRect;
-    
-}
+//- (NSRect)splitView:(NSSplitView *)splitView additionalEffectiveRectOfDividerAtIndex:(NSInteger)dividerIndex
+//{
+//
+//    // will return the splitter handle at the bottom of the list
+//
+//    // check if the lists pane is collapsed
+//    if ([[[splitView subviews] objectAtIndex:0] isHidden]) {
+//        // lists collapsed, no rect needed
+//        return NSZeroRect;
+//    }
+//
+//    NSRect splitRect, subViewRect;
+//    CGFloat x, y;
+//
+//    // get the frame of the affected view
+//    subViewRect = [[[splitView subviews] objectAtIndex:dividerIndex] frame];
+//
+//    // get coordinates of additional divider rect origin at the bottom right of the affected view
+//    x = subViewRect.size.width - 15.00;
+//    y = subViewRect.size.height - 23;
+//
+//    // create the additional divider rect
+//    splitRect = NSMakeRect(x, y, 15.00, 23.00);
+//
+//    return splitRect;
+//
+//}
 
 - (BOOL)splitView:(NSSplitView *)splitView canCollapseSubview:(NSView *)subview
 {
@@ -4325,6 +4518,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (BOOL)splitView:(NSSplitView *)splitView shouldCollapseSubview:(NSView *)subview forDoubleClickOnDividerAtIndex:(NSInteger)dividerIndex
 {
+    
+    // NEVER CALLED IN BIG SUR - APPEARS TO BE BROKEN
     
     // easy appkit method but forgets last divider position
     //    return !self.listsCollapsed;
@@ -4382,7 +4577,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // disable action while animating
         return;
     }
-    
     // we want to collapse the lists pane if it's not
     BOOL collapsePane = ![self.splitView isSubviewCollapsed:self.splitView.subviews[0]];
     
@@ -5257,6 +5451,14 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (IBAction)toggleLists:(id)sender
 {
     
+    if (@available(macOS 11.0, *)) {
+        // forward the call to first responder
+        [NSApp sendAction:@selector(toggleSidebar:)
+                       to:nil
+                     from:sender];
+        return;
+    }
+
     [self toggleLists];
     
 }
@@ -5464,5 +5666,47 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 //    //    [tokenFieldEditor replaceCharactersInRange:tokenFieldEditor.selectedRange withString:@""];
 //    
 //}
+
+@end
+
+API_AVAILABLE(macos(11.0))
+@interface NPMainSplitViewController ()
+@property (readwrite, nonatomic) NSMutableDictionary<NSToolbarItemIdentifier, NSTrackingSeparatorToolbarItem *> *separators;
+@end
+
+@implementation NPMainSplitViewController
+- (void)installSeparatorWithIdentifier:(NSToolbarItemIdentifier)identifier
+                               atIndex:(NSInteger)index
+{
+    NSTrackingSeparatorToolbarItem *item = [NSTrackingSeparatorToolbarItem trackingSeparatorToolbarItemWithIdentifier:identifier
+                                                                                                            splitView:self.splitView
+                                                                                                         dividerIndex:index];
+
+    if (!self.separators) {
+        self.separators = [NSMutableDictionary dictionaryWithDictionary:@{identifier: item}];
+    } else {
+        self.separators[identifier] = item;
+    }
+}
+
+// MARK: - Split View delegate
+
+// LEAVE IT TO DEFAULT BEHAVIOUR OF SPLIT VIEW CONTROLLER
+
+// MARK: - Toolbar delegate
+
+- (NSToolbarItem *)toolbar:(NSToolbar *)toolbar itemForItemIdentifier:(NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag {
+    return self.separators[itemIdentifier];
+}
+
+- (NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar
+{
+    return self.separators.allKeys;
+}
+
+- (NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar
+{
+    return @[];
+}
 
 @end

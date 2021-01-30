@@ -63,8 +63,8 @@
 //    [self.titleBar showAnimating:NO withContext:NULL];
 //    self.titleBar.allowWindowDrag = YES;
     
-    self.headerBar.startingColor = [NSColor colorWithCalibratedWhite:0.98 alpha:1.0];
-    self.headerBar.borderColor = [NSColor colorWithCalibratedWhite:0.75 alpha:1.0];
+//    self.headerBar.startingColor = [NSColor colorWithCalibratedWhite:0.98 alpha:1.0];
+//    self.headerBar.borderColor = [NSColor colorWithCalibratedWhite:0.75 alpha:1.0];
     [self.headerBar showAnimating:NO withContext:NULL];
     self.headerBar.allowWindowDrag = YES;
 

@@ -15,7 +15,7 @@
 
 #define CATEGORY_ICON [NSImage imageNamed:@"tagIcon"]  //[NSImage imageNamed:@"categoryIcon"]
 #define CATEGORY_ALL_ICON [NSImage imageNamed:@"allTagsIconTemplate"]   // [NSImage imageNamed:@"categoryAll"]
-#define CATEGORY_SMART_ICON [NSImage imageNamed:NSImageNameActionTemplate]   // [NSImage imageNamed:@"categorySmart"]
+#define CATEGORY_SMART_ICON [NSImage imageNamed:NSImageNameSmartBadgeTemplate] //NSImageNameActionTemplate]   // [NSImage imageNamed:@"categorySmart"]
 
 @implementation NPCategory (Additions)
 

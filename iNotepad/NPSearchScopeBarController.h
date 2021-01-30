@@ -58,4 +58,7 @@
 @property (weak) IBOutlet NSLayoutConstraint *scopeBarConstraint;
 @property (weak) IBOutlet NSLayoutConstraint *attachedViewConstraint;
 
+- (void)updateConstraints;
+
+
 @end

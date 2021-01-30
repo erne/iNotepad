@@ -536,12 +536,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     self.userName = @"";
     [self removePrefsInfo];
     
-#if defined (USE_PADDLE) // || defined (CHECK_PADDLE)
-    [Paddle.sharedInstance deactivateLicence];
-#elif defined (CHECK_PADDLE)
-    [Paddle.sharedInstance deactivateLicenceWithCompletionBlock:^(BOOL deactivated, NSString * _Nullable deactivateMessage) {
-        NSLog(@"Paddle deactivate meassage: %@", deactivateMessage);
-    }];
+#if defined (USE_PADDLE) || defined (CHECK_PADDLE)
 #else
     [self updateCoolMenuState];
 #endif
@@ -550,7 +545,23 @@ NSString * const kApplicationFolderName = @"iNotepad";
 
 - (IBAction)unCool:(id)sender {
     
+#ifdef USE_PADDLE //|| defined (CHECK_PADDLE)
+    [[Paddle NPPadProduct] deactivateWithCompletion:^(BOOL deactivated, NSError * _Nullable error) {
+        if (deactivated) {
+            // uncool only on success
+            [self unCool];
+        }
+    }];
+#else
+    // uncool straight away
     [self unCool];
+#if defined CHECK_PADDLE
+    // try to deactivate paddle also
+    [[Paddle NPPadProduct] deactivateWithCompletion:nil];
+#endif
+#endif
+
+//    [self unCool];
     
 }
 
@@ -560,40 +571,40 @@ NSString * const kApplicationFolderName = @"iNotepad";
 
 // redeem: D4C0E155
 
-- (int)failedAttemptsBeforeLicenceDestruction {
-    return 10;
-}
+//- (int)failedAttemptsBeforeLicenceDestruction {
+//    return 10;
+//}
+//
+//- (void)licenceActivated {
+//    // make sure to set these on main thread since they can have effect on the UI
+//    dispatch_async(dispatch_get_main_queue(), ^{
+//        self.userName = Paddle.sharedInstance.activatedEmail;
+//        self.isCool = YES;
+//
+//        NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
+//        NSString *thankYouMessage = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Thank you for registering %@.", @"Registration", @"Thank You Message"), appName];
+//
+//        [NSAlert showSheetModalForWindow:nil
+//                                 message:NSLocalizedStringFromTable(@"Activated", @"Registration", @"Activated")
+//                         informativeText:thankYouMessage
+//                              alertStyle:NSInformationalAlertStyle
+//                       cancelButtonTitle:nil
+//                       otherButtonTitles:nil
+//                  suppressionButtonTitle:nil
+//                               onDismiss:nil
+//                                onCancel:nil];
+//    });
+//}
+//
+//- (void)licenceDeactivated:(BOOL)deactivated message:(NSString *)deactivateMessage productId:(NSString *)productId {
+//    // make sure to set these on main thread since they can have effect on the UI
+//    dispatch_async(dispatch_get_main_queue(), ^{
+//        self.userName = @"";
+//        self.isCool = NO;
+//    });
+//}
 
-- (void)licenceActivated {
-    // make sure to set these on main thread since they can have effect on the UI
-    dispatch_async(dispatch_get_main_queue(), ^{
-        self.userName = Paddle.sharedInstance.activatedEmail;
-        self.isCool = YES;
-
-        NSString *appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDisplayName"];
-        NSString *thankYouMessage = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Thank you for registering %@.", @"Registration", @"Thank You Message"), appName];
-        
-        [NSAlert showSheetModalForWindow:nil
-                                 message:NSLocalizedStringFromTable(@"Activated", @"Registration", @"Activated")
-                         informativeText:thankYouMessage
-                              alertStyle:NSInformationalAlertStyle
-                       cancelButtonTitle:nil
-                       otherButtonTitles:nil
-                  suppressionButtonTitle:nil
-                               onDismiss:nil
-                                onCancel:nil];
-    });
-}
-
-- (void)licenceDeactivated:(BOOL)deactivated message:(NSString *)deactivateMessage productId:(NSString *)productId {
-    // make sure to set these on main thread since they can have effect on the UI
-    dispatch_async(dispatch_get_main_queue(), ^{
-        self.userName = @"";
-        self.isCool = NO;
-    });
-}
-
-#endif // US_PADDLE
+#endif // USE_PADDLE
 
 #pragma mark - version check
 
@@ -803,17 +814,10 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
 #if defined (USE_PADDLE) || defined (CHECK_PADDLE)
 
-    // Paddle implementation
-    Paddle *paddle = Paddle.sharedInstance;
-    paddle.productId = @"523760";
-    paddle.vendorId = @"28973";
-    paddle.apiKey = @"bb655ae0fb005f95859daad1b4a70a6d";
-    // crack safeguard
-    paddle.shouldRemoveAmbiguousLicenses = YES;
-    paddle.delegate = self;
-    
-    [PaddleAnalyticsKit disableTracking];
-    
+//    // Paddle implementation
+//    Paddle *paddle = Paddle.sharedInstance;
+//    paddle.delegate = self;
+        
 #endif // USE_PADDLE || CHECK_PADDLE
     
 #endif //XSTORE_LITE
@@ -899,46 +903,29 @@ NSString * const kApplicationFolderName = @"iNotepad";
 #if defined (USE_PADDLE) || defined (CHECK_PADDLE)
     
     if (!self.isCool) {
-        
         // the app is not registered so check paddle state
-
-        Paddle *paddle = Paddle.sharedInstance;
-
-        NSDictionary *productInfo = @{kPADCurrentPrice: @"29.95",
-                                      kPADDevName: @"Erne",
-                                      kPADCurrency: @"USD",
-                                      kPADImage: @"https://dl2.macupdate.com/images/icons256/59835.png?d=1515960717",
-                                      kPADProductName: @"iNotepad",
-                                      kPADTrialDuration: @"14",
-                                      kPADTrialText: @"Thanks for downloading iNotepad",
-                                      kPADProductImage: @"iNotepadIcon"
-                                      };
-        
+        PADProduct *product = [Paddle NPPadProduct];
+        Paddle *paddle = [Paddle NPSharedInstance];
+        [product refresh:^(NSDictionary * _Nullable productDelta, NSError * _Nullable error) {
+            if (product.activated) {
+                [product verifyActivationWithCompletion:^(PADVerificationState state, NSError * _Nullable error) {
+                    if (state == PADVerificationVerified) {
+                        NSLog(@"Verified");
+                    } else {
+                        NSLog(@"Not verified: %@", [error localizedDescription]);
+                    }
+                }];
+                self.isCool = YES;
+                self.userName = product.activationEmail;
+            } else {
 #ifdef USE_PADDLE
-        
-        [paddle startLicensing:productInfo timeTrial:YES withWindow:nil];
-        
-#else
-
-        [[Paddle sharedInstance] setWillShowLicensingWindow:NO];
-        [paddle startLicensingSilently:productInfo timeTrial:YES];
-
-#endif
-        
-        if (paddle.productActivated) {
-            [paddle verifyLicenceWithCompletionBlock:^(BOOL verified, NSError * _Nullable error) {
-                if (verified) {
-                    NSLog(@"Verified");
-                } else {
-                    NSLog(@"Not verified: %@", [error localizedDescription]);
-                }
-            }];
-            self.userName = paddle.activatedEmail;
-            self.isCool = YES;
-        }
-
-    }
+                [paddle showProductAccessDialogWithProduct:product];
 #endif // USE_PADDLE
+            }
+        }];
+    }
+#endif // (USE_PADDLE) || defined (CHECK_PADDLE)
+
 
 #ifndef USE_PADDLE
         

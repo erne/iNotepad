@@ -22,6 +22,7 @@
 #import "NSFileManager+Additions.h"
 #import "OverlayViewController.h"
 #import "OverlayWindowController.h"
+#import "NPPredicateTransformer.h"
 
 @interface NPDocument ()
 
@@ -390,6 +391,8 @@ const NSInteger BATCH_COUNT = 15;
     self = [super init];
     if (self) {
         // Add your subclass-specific initialization here.
+        
+        [NSValueTransformer setValueTransformer:[[NPPredicateTransformer alloc] init] forName:@"NPPredicateTransformer"];
 
         NSNotificationCenter *defaultCenter = [NSNotificationCenter defaultCenter];
         
@@ -2929,240 +2932,14 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     // make sure we're observing the correct note item (nil for multiple or no selection)
     [self updateObservedNote:noteItem];
     
+    // update the note window, title if it's open
+    [[self noteWindowControllerForNote:noteItem] synchronizeWindowTitleWithDocumentName];
+    
 	if ([self noteInfoNeeded]) {
 		// perform check at this designated method level so all callers can rely on it
 		[self updateInfoForNotes:notes];
 	}
-    
-//    @try {
-//        
-//        if (selectionCount == 0) {
-//            // no selection makes up for an empty info
-//            NSFont *infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
-//            NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
-//            NSString *noteName = [NSString stringWithFormat:NSLocalizedString(@"no note selected", @"No Note Selected Message"), selectionCount];
-//            NSAttributedString *headInfo = [[NSAttributedString alloc] initWithString:noteName
-//                                                                           attributes:attributes];
-//            self.noteInfo = @{@"headInfo": headInfo};
-//            
-//        } else if (selectionCount > 1) {
-//            // more than 1 note selected, generic info needed
-//            NSFont *infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
-//            NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
-//            NSString *noteName = [NSString stringWithFormat:NSLocalizedString(@"%d notes selected", @"multiple notes selected"), selectionCount];
-//            NSAttributedString *headInfo = [[NSAttributedString alloc] initWithString:noteName
-//                                                                           attributes:attributes];
-//            
-//            self.noteInfo = @{@"noteIcon": [NSImage imageNamed:@"MultiNotes"],
-//                              @"headInfo" : headInfo};
-//            
-//        } else {
-//            // 1 note selected, full info needed
-//            
-//            // init a label string and a size to use for calculate tab indent
-//            NSString *label = nil;
-//            NSSize labelSize;
-//            CGFloat labelOffset = 0.0;
-//            
-//            NSFont *infoFont = [NSFont systemFontOfSize:[NSFont smallSystemFontSize]];
-//            NSDictionary *attributes = [NSDictionary dictionaryWithObject:infoFont forKey:NSFontAttributeName];
-//            
-//            // create the attributed string for description
-//            // set up a date formatter
-//            NSDateFormatter *dateFormatter = [[NSDateFormatter alloc] init];
-//            [dateFormatter setDateStyle:NSDateFormatterFullStyle];
-//            [dateFormatter setTimeStyle:NSDateFormatterNoStyle];
-//            [dateFormatter setDoesRelativeDateFormatting:YES];
-//            
-//            // create the info
-//            label = NSLocalizedString(@"Created:", @"Created Label");
-//            labelSize = [label sizeWithAttributes:attributes]; // calculate the width of the label
-//            labelOffset = labelSize.width; // store it into labelOffset, it will then be used as right tab stop
-//            NSMutableString *infoString = [NSMutableString stringWithFormat:@"\t%@", label];
-//            [infoString appendFormat:@"\t%@\n", [dateFormatter stringFromDate:noteItem.noteCreated]];
-//            
-//            label = NSLocalizedString(@"Modified:", @"Modified Label");
-//            labelSize = [label sizeWithAttributes:attributes];
-//            labelOffset = fmax(labelOffset, labelSize.width); // make sure we use the maximum label width for labelOffset
-//            [infoString appendFormat:@"\t%@", label];
-//            [infoString appendFormat:@"\t%@", [dateFormatter stringFromDate:noteItem.noteModified]];
-//            
-//            // init an empty statistics string
-//            NSMutableString *statisticsString = [NSMutableString string];
-//            
-//            // init insert indexes
-//            NSUInteger statisticsInsertIndex = 0;
-//            NSUInteger averagesInsertIndex = 0;
-//            
-//#ifdef REG_REQUIRED
-//            if (self.isCool) {
-//#endif
-//                
-//                // get the text storage
-//                NSTextStorage *noteTextStorage = [noteDataProvider.noteTextView textStorage];
-//                
-//                statisticsInsertIndex = statisticsString.length;
-//                
-//                // count characters
-//                label = NSLocalizedString(@"Characters:", @"Characters Label");
-//                labelSize = [label sizeWithAttributes:attributes];
-//                labelOffset = fmax(labelOffset, labelSize.width);
-//                [statisticsString appendFormat:@"\t%@", label];
-//                [statisticsString appendFormat:@"\t%ld\n", (unsigned long)noteTextStorage.length];
-//                
-//                // count words
-//                label = NSLocalizedString(@"Words:", @"Words Label");
-//                labelSize = [label sizeWithAttributes:attributes];
-//                labelOffset = fmax(labelOffset, labelSize.width);
-//                [statisticsString appendFormat:@"\t%@", label];
-//                [statisticsString appendFormat:@"\t%ld\n", (unsigned long)noteTextStorage.words.count];
-//                
-//                // count paragraphs
-//                NSArray *paragraphs = noteTextStorage.paragraphs;
-//                label = NSLocalizedString(@"Paragraphs:", @"Paragraphs Label");
-//                labelSize = [label sizeWithAttributes:attributes];
-//                labelOffset = fmax(labelOffset, labelSize.width);
-//                [statisticsString appendFormat:@"\t%@", label];
-//                [statisticsString appendFormat:@"\t%ld\n", (unsigned long)paragraphs.count];
-//                
-//                // average paragraphs
-//                averagesInsertIndex = statisticsString.length;
-//                NSNumberFormatter *formatter = [[NSNumberFormatter alloc] init];
-//                formatter.numberStyle = NSNumberFormatterDecimalStyle;
-//                formatter.minimumFractionDigits = 0;
-//                formatter.maximumFractionDigits = 2;
-//                // characters
-//                double average = [[paragraphs valueForKeyPath:@"@avg.length"] doubleValue];
-//                label = NSLocalizedString(@"Characters:", @"Characters Label");
-//                labelSize = [label sizeWithAttributes:attributes];
-//                labelOffset = fmax(labelOffset, labelSize.width);
-//                [statisticsString appendFormat:@"\t%@", label];
-//                [statisticsString appendFormat:@"\t%@\n", [formatter stringFromNumber:@(average)]];
-//                
-//                // words
-//                average = [[paragraphs valueForKeyPath:@"@avg.words.@count"] doubleValue];
-//                label = NSLocalizedString(@"Words:", @"Words Label");
-//                labelSize = [label sizeWithAttributes:attributes];
-//                labelOffset = fmax(labelOffset, labelSize.width);
-//                [statisticsString appendFormat:@"\t%@", label];
-//                [statisticsString appendFormat:@"\t%@\n", [formatter stringFromNumber:@(average)]];
-//                
-//#ifdef REG_REQUIRED
-//            }
-//#endif
-//            
-//            CGFloat firstTabLocation = labelOffset; // will be used for a right tab stop
-//            CGFloat secondTabLocation = firstTabLocation + [@" " sizeWithAttributes:attributes].width; // will be used for a left tab stop
-//            
-//            // init a paragraph object
-//            NSMutableParagraphStyle *infoParagraphStyle = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
-//            // insert appropriate tab stops
-//            NSArray *tabStops = @[[[NSTextTab alloc] initWithType:NSRightTabStopType
-//                                                         location:firstTabLocation],
-//                                  [[NSTextTab alloc] initWithType:NSLeftTabStopType
-//                                                         location:secondTabLocation]];
-//            [infoParagraphStyle setTabStops:tabStops];
-//            // start at 0 left
-//            [infoParagraphStyle setFirstLineHeadIndent:0.00];
-//            // make sure wrapping lines indent correctly
-//            [infoParagraphStyle setHeadIndent:secondTabLocation];
-//            
-//            // set attributes for the info text
-//            attributes = @{NSFontAttributeName: infoFont,
-//                           NSForegroundColorAttributeName : [NSColor whiteColor],
-//                           NSParagraphStyleAttributeName : infoParagraphStyle};
-//            
-//            // create the attributed string for the info
-//            NSMutableAttributedString *info = [[NSMutableAttributedString alloc] initWithString:infoString attributes:attributes];
-//            
-//            // create the attributed string for the statistics
-//            NSMutableAttributedString *statistics = [[NSMutableAttributedString alloc] initWithString:statisticsString attributes:attributes];
-//            
-//#ifdef REG_REQUIRED
-//            if (self.isCool) {
-//#endif
-//                
-//                // init a paragraph object
-//                NSMutableParagraphStyle *titleParagraphStyle = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
-//                titleParagraphStyle.alignment = NSTextAlignmentCenter;
-//                
-//                // set attributes for the info text
-//                attributes = @{NSFontAttributeName: infoFont,
-//                               NSForegroundColorAttributeName: [NSColor lightGrayColor],
-//                               NSParagraphStyleAttributeName: titleParagraphStyle,
-//                               NSBaselineOffsetAttributeName: @(5)};
-//                
-//                // create the attributed string for the info
-//                NSMutableAttributedString *statisticsTitle = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@\n",
-//                                                                                                                NSLocalizedString(@"Statistics", @"Statistics")]
-//                                                                                                    attributes:attributes];
-//                
-//                // insert a title for statistics
-//                [statistics insertAttributedString:statisticsTitle atIndex:statisticsInsertIndex];
-//                
-//                // create the attributed string for the info
-//                NSMutableAttributedString *infoTitle = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"\n%@\n",
-//                                                                                                          NSLocalizedString(@"Averages per Paragraph", @"Averages per Paragraph")]
-//                                                                                              attributes:attributes];
-//                
-//                // insert a title for averages
-//                [statistics insertAttributedString:infoTitle atIndex:averagesInsertIndex + statisticsTitle.length];
-//                
-//#ifdef REG_REQUIRED
-//            } else {
-//                
-//                // display dates info instead of statistics
-//                statistics = info;
-//                
-//            }
-//#endif
-//            
-//            // now create the info header
-//            
-//            // set up the font
-//            infoFont = [NSFont boldSystemFontOfSize:[NSFont systemFontSize]];
-//            attributes = @{NSFontAttributeName: infoFont};
-//            
-//            // set up the note title
-//            NSString *noteName = noteItem.noteTitle;
-//            if (!noteName) {
-//                // if name not yet assigned use a placeholder
-//                noteName = NSLocalizedString(@"<New note>", @"New Note Placeholder");
-//            }
-//            
-//            // create the attributed string for info header
-//            NSMutableAttributedString *headInfo = [[NSMutableAttributedString alloc] initWithString:noteName
-//                                                                                         attributes:attributes];
-//            
-//            // get the linked Categories as a string
-//            NSString *categoriesString = [noteItem categoryNamesSeparatedBy:@"; "];
-//            if (categoriesString) {
-//                // got some linked categories, set a smaller font with a grey color
-//                infoFont = [NSFont systemFontOfSize:[NSFont smallSystemFontSize]];
-//                attributes = @{NSFontAttributeName: infoFont,
-//                               NSForegroundColorAttributeName: [NSColor lightGrayColor]};
-//                // add this info to the header
-//                [headInfo appendAttributedString:[[NSAttributedString alloc]
-//                                                  initWithString:[NSString stringWithFormat:@"\n%@", categoriesString]
-//                                                  attributes:attributes]];
-//            }
-//            
-//            dispatch_async(dispatch_get_main_queue(), ^{
-//                // set up the note info dictionary, will be used by bindings in the Info pane
-//                self.noteInfo = @{@"noteIcon": [NSImage imageNamed:@"Note"],
-//                                  @"headInfo": headInfo,
-//                                  @"statistics": statistics,
-//                                  @"info": info};
-//            });
-//            
-//        }
-//
-//    } @catch (NSException *exception) {
-//        
-//        return;
-//        
-//    }
-    
+        
 }
 
 - (void)updateInfoForNotes:(NSArray *)notes

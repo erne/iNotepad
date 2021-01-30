@@ -837,6 +837,16 @@
 		10E6337F199C99A400B18FC6 /* iNotepad.Help in Resources */ = {isa = PBXBuildFile; fileRef = 10E6337D199C99A400B18FC6 /* iNotepad.Help */; };
 		10E8F322173114390065D34F /* NPTextView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10E8F321173114390065D34F /* NPTextView.m */; };
 		10EB3DE91A90FFC10077E117 /* Icons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 100C90AF1A90F84000F81882 /* Icons.xcassets */; };
+		10ED264D2561B8CA00DB8C12 /* NPPredicateTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10ED264C2561B8CA00DB8C12 /* NPPredicateTransformer.m */; };
+		10ED264E2561B8CA00DB8C12 /* NPPredicateTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10ED264C2561B8CA00DB8C12 /* NPPredicateTransformer.m */; };
+		10ED264F2561B8CA00DB8C12 /* NPPredicateTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10ED264C2561B8CA00DB8C12 /* NPPredicateTransformer.m */; };
+		10ED26502561B8CA00DB8C12 /* NPPredicateTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10ED264C2561B8CA00DB8C12 /* NPPredicateTransformer.m */; };
+		10ED26512561B8CA00DB8C12 /* NPPredicateTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10ED264C2561B8CA00DB8C12 /* NPPredicateTransformer.m */; };
+		10ED26582562909200DB8C12 /* NPBackgroundColorView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10ED26572562909200DB8C12 /* NPBackgroundColorView.m */; };
+		10ED26592562909200DB8C12 /* NPBackgroundColorView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10ED26572562909200DB8C12 /* NPBackgroundColorView.m */; };
+		10ED265A2562909200DB8C12 /* NPBackgroundColorView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10ED26572562909200DB8C12 /* NPBackgroundColorView.m */; };
+		10ED265B2562909200DB8C12 /* NPBackgroundColorView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10ED26572562909200DB8C12 /* NPBackgroundColorView.m */; };
+		10ED265C2562909200DB8C12 /* NPBackgroundColorView.m in Sources */ = {isa = PBXBuildFile; fileRef = 10ED26572562909200DB8C12 /* NPBackgroundColorView.m */; };
 		10FABA6023BE6DEF004C4199 /* NPPasteboardCategoryRow.m in Sources */ = {isa = PBXBuildFile; fileRef = 10FABA5F23BE6DEF004C4199 /* NPPasteboardCategoryRow.m */; };
 		10FABA6123BE6DEF004C4199 /* NPPasteboardCategoryRow.m in Sources */ = {isa = PBXBuildFile; fileRef = 10FABA5F23BE6DEF004C4199 /* NPPasteboardCategoryRow.m */; };
 		10FABA6223BE6DEF004C4199 /* NPPasteboardCategoryRow.m in Sources */ = {isa = PBXBuildFile; fileRef = 10FABA5F23BE6DEF004C4199 /* NPPasteboardCategoryRow.m */; };
@@ -1210,6 +1220,10 @@
 		10E6337D199C99A400B18FC6 /* iNotepad.Help */ = {isa = PBXFileReference; lastKnownFileType = folder; path = iNotepad.Help; sourceTree = "<group>"; };
 		10E8F320173114390065D34F /* NPTextView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPTextView.h; sourceTree = "<group>"; };
 		10E8F321173114390065D34F /* NPTextView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPTextView.m; sourceTree = "<group>"; };
+		10ED264B2561B8CA00DB8C12 /* NPPredicateTransformer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NPPredicateTransformer.h; sourceTree = "<group>"; };
+		10ED264C2561B8CA00DB8C12 /* NPPredicateTransformer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NPPredicateTransformer.m; sourceTree = "<group>"; };
+		10ED26562562909200DB8C12 /* NPBackgroundColorView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NPBackgroundColorView.h; sourceTree = "<group>"; };
+		10ED26572562909200DB8C12 /* NPBackgroundColorView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NPBackgroundColorView.m; sourceTree = "<group>"; };
 		10EF88961A2E6F27007AD907 /* it */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = it; path = it.lproj/NPVersionCheckWindow.xib; sourceTree = "<group>"; };
 		10FABA5E23BE6DEF004C4199 /* NPPasteboardCategoryRow.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NPPasteboardCategoryRow.h; sourceTree = "<group>"; };
 		10FABA5F23BE6DEF004C4199 /* NPPasteboardCategoryRow.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NPPasteboardCategoryRow.m; sourceTree = "<group>"; };
@@ -1377,6 +1391,8 @@
 				10D2B88417C15F6D0084AF97 /* NPZeroToOneBasedIndexValueTransformer.m */,
 				1032470A1B67D3B000678639 /* NPAddEllipsisValueTransformer.h */,
 				1032470B1B67D3B000678639 /* NPAddEllipsisValueTransformer.m */,
+				10ED264B2561B8CA00DB8C12 /* NPPredicateTransformer.h */,
+				10ED264C2561B8CA00DB8C12 /* NPPredicateTransformer.m */,
 			);
 			name = Transformers;
 			sourceTree = "<group>";
@@ -1860,6 +1876,8 @@
 				10D74DD71F76A33E00C11FDA /* NPLayoutManager.m */,
 				10BC74EF1729A0C3006CEACB /* NPUnderpageView.h */,
 				10BC74F01729A0C3006CEACB /* NPUnderpageView.m */,
+				10ED26562562909200DB8C12 /* NPBackgroundColorView.h */,
+				10ED26572562909200DB8C12 /* NPBackgroundColorView.m */,
 				107797801823D8070031920C /* NPWindowControllerDelegate.h */,
 				1077977C1823C7E00031920C /* About Panel */,
 				103ECA561997BF5D0083F13F /* Add Category Popover */,
@@ -2026,7 +2044,7 @@
 			isa = PBXProject;
 			attributes = {
 				CLASSPREFIX = NP;
-				LastUpgradeCheck = 1130;
+				LastUpgradeCheck = 1210;
 				ORGANIZATIONNAME = "Ernesto Giannotta";
 				TargetAttributes = {
 					1003B91D1B7CDDFD007BCCAC = {
@@ -2511,6 +2529,7 @@
 				10BD2AE5202A2DC800BD0F80 /* NSString+Additions.m in Sources */,
 				1003B9671B7CDDFD007BCCAC /* NPSearchScopeBarController.m in Sources */,
 				1003B9681B7CDDFD007BCCAC /* NPFlashingView.m in Sources */,
+				10ED265C2562909200DB8C12 /* NPBackgroundColorView.m in Sources */,
 				1003B9691B7CDDFD007BCCAC /* NPNotesListBottomValueTransformer.m in Sources */,
 				1003B96A1B7CDDFD007BCCAC /* NPSubtitledTableCellView.m in Sources */,
 				1003B96B1B7CDDFD007BCCAC /* NPAddEllipsisValueTransformer.m in Sources */,
@@ -2526,6 +2545,7 @@
 				1003B9751B7CDDFD007BCCAC /* NPSetToArrayValueTransformer.m in Sources */,
 				1003B9761B7CDDFD007BCCAC /* NPFadingCap.m in Sources */,
 				1035795F23BA55480078898C /* NPPasteboardNoteRow.m in Sources */,
+				10ED26512561B8CA00DB8C12 /* NPPredicateTransformer.m in Sources */,
 				1003B9771B7CDDFD007BCCAC /* NPFetchedNotesCategory.m in Sources */,
 				1003B9781B7CDDFD007BCCAC /* NPInfoPanelController.m in Sources */,
 				1003B9791B7CDDFD007BCCAC /* NPTagsController.m in Sources */,
@@ -2542,6 +2562,7 @@
 				105005FA1912AF2C009CCBFE /* main.m in Sources */,
 				105005FB1912AF2C009CCBFE /* NPDocument.m in Sources */,
 				1070D14D199B6E5800C1A6E4 /* NPNotesListHeaderValueTransformer.m in Sources */,
+				10ED26502561B8CA00DB8C12 /* NPPredicateTransformer.m in Sources */,
 				10B89B1C1B64CFBB0048ACB2 /* NPRecentsWindowOpenOtherBoolToStringValueTransformer.m in Sources */,
 				105005FC1912AF2C009CCBFE /* EncodingManager.m in Sources */,
 				105005FD1912AF2C009CCBFE /* NPNote+Additions.m in Sources */,
@@ -2553,6 +2574,7 @@
 				105006011912AF2C009CCBFE /* NPSearchFieldCell.m in Sources */,
 				10FABA6323BE6DEF004C4199 /* NPPasteboardCategoryRow.m in Sources */,
 				105006021912AF2C009CCBFE /* NPDocumentPreference.m in Sources */,
+				10ED265B2562909200DB8C12 /* NPBackgroundColorView.m in Sources */,
 				105006031912AF2C009CCBFE /* NPDocumentPreference+Additions.m in Sources */,
 				105006041912AF2C009CCBFE /* NPAboutPanelController.m in Sources */,
 				105006051912AF2C009CCBFE /* NPRTFDataToAttributedStringTransformer.m in Sources */,
@@ -2731,6 +2753,7 @@
 				10BD2AE4202A2DC800BD0F80 /* NSString+Additions.m in Sources */,
 				109F79BF1CCDF14D001BF846 /* NPSearchScopeBarController.m in Sources */,
 				109F79C01CCDF14D001BF846 /* NPFlashingView.m in Sources */,
+				10ED265A2562909200DB8C12 /* NPBackgroundColorView.m in Sources */,
 				109F79C11CCDF14D001BF846 /* NPNotesListBottomValueTransformer.m in Sources */,
 				109F79C21CCDF14D001BF846 /* NPSubtitledTableCellView.m in Sources */,
 				109F79C31CCDF14D001BF846 /* NPAddEllipsisValueTransformer.m in Sources */,
@@ -2746,6 +2769,7 @@
 				109F79CD1CCDF14D001BF846 /* NPSetToArrayValueTransformer.m in Sources */,
 				109F79CE1CCDF14D001BF846 /* NPFadingCap.m in Sources */,
 				1035795D23BA55480078898C /* NPPasteboardNoteRow.m in Sources */,
+				10ED264F2561B8CA00DB8C12 /* NPPredicateTransformer.m in Sources */,
 				109F79CF1CCDF14D001BF846 /* NPFetchedNotesCategory.m in Sources */,
 				109F79D01CCDF14D001BF846 /* NPInfoPanelController.m in Sources */,
 				109F79D11CCDF14D001BF846 /* NPTagsController.m in Sources */,
@@ -2807,6 +2831,7 @@
 				10CE0A5217297CAB00D9637A /* NPFadingText.m in Sources */,
 				10BC74F11729A0C3006CEACB /* NPUnderpageView.m in Sources */,
 				109AE020172E73D0002A5B5B /* NSArray+Utilities.m in Sources */,
+				10ED26582562909200DB8C12 /* NPBackgroundColorView.m in Sources */,
 				10429A70193B39E5004E6E0F /* NPMouseDownActionButton.m in Sources */,
 				10E8F322173114390065D34F /* NPTextView.m in Sources */,
 				1015F9CE1929ED2E0066326D /* NPVersionCheck.m in Sources */,
@@ -2816,6 +2841,7 @@
 				1035795B23BA55480078898C /* NPPasteboardNoteRow.m in Sources */,
 				108847121CB1834E0039950E /* NPColorButtonCell.m in Sources */,
 				102005A6173FAA6B0060D5D2 /* NPNotesArrayController.m in Sources */,
+				10ED264D2561B8CA00DB8C12 /* NPPredicateTransformer.m in Sources */,
 				108C11BE1748CA0C00F92591 /* NPManagedObjectsArrayController.m in Sources */,
 				10A2DED5175BA40D0047091A /* NPMainWindow.m in Sources */,
 				10D6018F176F12DB0057DBBA /* NPProgressPanelController.m in Sources */,
@@ -2931,6 +2957,7 @@
 				10D1E9122028D4B800BA29DD /* NPFadingText.m in Sources */,
 				10D1E9132028D4B800BA29DD /* NPUnderpageView.m in Sources */,
 				10D1E9142028D4B800BA29DD /* NSArray+Utilities.m in Sources */,
+				10ED26592562909200DB8C12 /* NPBackgroundColorView.m in Sources */,
 				10D1E9152028D4B800BA29DD /* NPMouseDownActionButton.m in Sources */,
 				10D1E9162028D4B800BA29DD /* NPTextView.m in Sources */,
 				10D1E9172028D4B800BA29DD /* NPVersionCheck.m in Sources */,
@@ -2940,6 +2967,7 @@
 				1035795C23BA55480078898C /* NPPasteboardNoteRow.m in Sources */,
 				10D1E91B2028D4B800BA29DD /* NPColorButtonCell.m in Sources */,
 				10D1E91C2028D4B800BA29DD /* NPNotesArrayController.m in Sources */,
+				10ED264E2561B8CA00DB8C12 /* NPPredicateTransformer.m in Sources */,
 				10D1E91D2028D4B800BA29DD /* NPManagedObjectsArrayController.m in Sources */,
 				10D1E91E2028D4B800BA29DD /* NPMainWindow.m in Sources */,
 				10D1E91F2028D4B800BA29DD /* NPProgressPanelController.m in Sources */,
@@ -3355,13 +3383,13 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 152;
+				CURRENT_PROJECT_VERSION = 165;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "$(SRCROOT)/iNotepad/iNotepad inApp-Info.plist";
-				MARKETING_VERSION = 5.3;
+				MARKETING_VERSION = 5.5;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DXSTORE",
@@ -3385,14 +3413,14 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 152;
+				CURRENT_PROJECT_VERSION = 165;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_OPTIMIZATION_LEVEL = fast;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				INFOPLIST_FILE = "$(SRCROOT)/iNotepad/iNotepad inApp-Info.plist";
-				MARKETING_VERSION = 5.3;
+				MARKETING_VERSION = 5.5;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DXSTORE",
@@ -3428,6 +3456,7 @@
 				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
@@ -3481,6 +3510,7 @@
 				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
@@ -3547,6 +3577,7 @@
 		10CAAF4E16C7FDED00C505FD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ARCHS = "$(ARCHS_STANDARD)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_X86_VECTOR_INSTRUCTIONS = default;
@@ -3554,7 +3585,7 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 150;
+				CURRENT_PROJECT_VERSION = 164;
 				DEVELOPMENT_TEAM = C3HLT7SVE4;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -3566,7 +3597,7 @@
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "iNotepad/iNotepad-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MARKETING_VERSION = 5.;
+				MARKETING_VERSION = 5.5;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DCHECK_PADDLE",
@@ -3582,6 +3613,7 @@
 		10CAAF4F16C7FDED00C505FD /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ARCHS = "$(ARCHS_STANDARD)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_X86_VECTOR_INSTRUCTIONS = default;
@@ -3589,7 +3621,7 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 150;
+				CURRENT_PROJECT_VERSION = 164;
 				DEVELOPMENT_TEAM = C3HLT7SVE4;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -3602,7 +3634,7 @@
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				INFOPLIST_FILE = "iNotepad/iNotepad-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MARKETING_VERSION = 5.;
+				MARKETING_VERSION = 5.5;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DCHECK_PADDLE",

@@ -569,8 +569,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		// if nil it may be a new note, give it a temporary name
 		noteName = NSLocalizedString(@"<New note>", @"New Note Placeholder");
 	}
-	// delete the path extension from the default display name passed (that of our notepad DB document file), add an hyphen and our note name
-	return [[displayName stringByDeletingPathExtension] stringByAppendingFormat:@" - %@", noteName];
+    // delete the path extension from the default display name passed (that of our notepad DB document file)
+    NSString * title = [displayName stringByDeletingPathExtension];
+    if (@available(macOS 11.0, *)) {
+        self.window.subtitle = title;
+        return noteName;
+    } else {
+        // delete the path extension from the default display name passed (that of our notepad DB document file), add an hyphen and our note name
+        return [title stringByAppendingFormat:@" - %@", noteName];
+    }
     
 }
 
@@ -1153,6 +1160,53 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         return;
     }
     
+    if (@available(macOS 11.0, *)) {
+        if ([[item itemIdentifier] isEqualToString:kShowInListToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"list.bullet.rectangle"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kTagsToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"tag"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kRulerToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"ruler"
+                                   accessibilityDescription:nil];
+//        } else if ([[item itemIdentifier] isEqualToString:kFontsToolIdentifier]) {
+//            item.image = [NSImage imageWithSystemSymbolName:@"textformat.alt"
+//                                   accessibilityDescription:nil];
+//        } else if ([[item itemIdentifier] isEqualToString:kColorsToolIdentifier]) {
+//            item.image = [NSImage imageWithSystemSymbolName:@"paintpalette"
+//                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kTextSizeToolIdentifier]) {
+            if ([item.view isKindOfClass:NSSegmentedControl.class]) {
+                NSSegmentedControl *segmentedControl = (NSSegmentedControl *)item.view;
+                [segmentedControl setImage:[NSImage imageWithSystemSymbolName:@"textformat.size.smaller"
+                                                     accessibilityDescription:nil]
+                                forSegment:0];
+                [segmentedControl setImage:[NSImage imageWithSystemSymbolName:@"textformat.size.larger"
+                                                     accessibilityDescription:nil]
+                                forSegment:1];
+            }
+        } else if ([[item itemIdentifier] isEqualToString:kDefaultStyleToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"textformat"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kSpellCheckToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"textformat.abc.dottedunderline"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kImageToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"photo"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kPrintToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"printer"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kInfoToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"info.circle"
+                                   accessibilityDescription:nil];
+        } else if ([[item itemIdentifier] isEqualToString:kDeleteToolIdentifier]) {
+            item.image = [NSImage imageWithSystemSymbolName:@"trash"
+                                   accessibilityDescription:nil];
+        }
+    }
+    
 }
 
 
@@ -1174,15 +1228,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         return focusOnNoteText;
     }
     
-    //    if ([[theItem itemIdentifier] isEqualToString:kShareToolIdentifier]) {
-    //        // enable share tools if Note text has focus
-    //        return focusOnNoteText;
-    //    }
+//    if ([[theItem itemIdentifier] isEqualToString:kShareToolIdentifier]) {
+//        // enable share tools if Note text has focus
+//        return focusOnNoteText;
+//    }
     
-    if ([[theItem itemIdentifier] isEqualToString:kRulerTool]) {
-        // enable ruler tool if Note text has focus
-        return focusOnNoteText;
-    }
+//    if ([[theItem itemIdentifier] isEqualToString:kRulerToolIdentifier]) {
+//        // enable ruler tool if Note text has focus
+//        return focusOnNoteText;
+//    }
     
     if ([[theItem itemIdentifier] isEqualToString:kImageToolIdentifier]) {
         // enable image tool if Note text has focus

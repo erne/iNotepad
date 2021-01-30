@@ -11,7 +11,7 @@
 
 #if defined (USE_PADDLE) || defined (CHECK_PADDLE)
 #import "Paddle/Paddle.h"
-#import <Paddle/PaddleAnalyticsKit.h>
+//#import <Paddle/PaddleAnalyticsKit.h>
 
 /*!
  @class NPDocumentController

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="14313.18" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="17701" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="14313.18"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="17701"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -21,7 +21,7 @@
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
             <rect key="contentRect" x="67" y="370" width="637" height="745"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1418"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1440"/>
             <value key="minSize" type="size" width="200" height="200"/>
             <view key="contentView" id="7">
                 <rect key="frame" x="0.0" y="0.0" width="637" height="745"/>
@@ -47,11 +47,11 @@
                                 </textView>
                             </subviews>
                         </clipView>
-                        <scroller key="horizontalScroller" hidden="YES" verticalHuggingPriority="750" doubleValue="0.8063063063063064" horizontal="YES" id="10">
+                        <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" doubleValue="0.8063063063063064" horizontal="YES" id="10">
                             <rect key="frame" x="-100" y="-100" width="87" height="18"/>
                             <autoresizingMask key="autoresizingMask"/>
                         </scroller>
-                        <scroller key="verticalScroller" verticalHuggingPriority="750" doubleValue="0.9285714285714286" horizontal="NO" id="11">
+                        <scroller key="verticalScroller" wantsLayer="YES" verticalHuggingPriority="750" doubleValue="0.9285714285714286" horizontal="NO" id="11">
                             <rect key="frame" x="622" y="1" width="16" height="721"/>
                             <autoresizingMask key="autoresizingMask"/>
                         </scroller>
@@ -76,9 +76,9 @@
                                 </connections>
                             </tokenField>
                             <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="170">
-                                <rect key="frame" x="18" y="4" width="35" height="17"/>
+                                <rect key="frame" x="18" y="4" width="35" height="16"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="31" id="203"/>
+                                    <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="31" id="203"/>
                                 </constraints>
                                 <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Tag:" id="181">
                                     <font key="font" metaFont="system"/>
@@ -187,13 +187,13 @@
                             <action selector="toggleRuler:" target="-2" id="167"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="FE9C58C3-6BC6-4702-BEFE-A49DB84CD636" explicitItemIdentifier="com.apimac.inotepad.fontstool" label="Font" paletteLabel="Font" toolTip="Mostra il pannello dei font" image="Fonts_Template" id="114" customClass="NPControlToolBarItem">
+                    <toolbarItem implicitItemIdentifier="FE9C58C3-6BC6-4702-BEFE-A49DB84CD636" explicitItemIdentifier="com.apimac.inotepad.fontstool" label="Font" paletteLabel="Font" toolTip="Mostra il pannello dei font" image="NSFontPanel" id="114" customClass="NPControlToolBarItem">
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="25"/>
                         <button key="view" verticalHuggingPriority="750" id="115">
                             <rect key="frame" x="0.0" y="14" width="42" height="25"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                            <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="Fonts_Template" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="116">
+                            <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="NSFontPanel" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="116">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
                             </buttonCell>
@@ -299,13 +299,13 @@
                             <action selector="printDocument:" target="-1" id="143"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="BBB59F2B-FBDB-4EC4-9C14-C95AD75DF5A9" explicitItemIdentifier="com.apimac.inotepad.sharetool" label="Condividi" paletteLabel="Condividi" toolTip="Condividi la nota" image="Share_Template" id="145" customClass="NPMouseDownActionControlToolBarItem">
+                    <toolbarItem implicitItemIdentifier="BBB59F2B-FBDB-4EC4-9C14-C95AD75DF5A9" explicitItemIdentifier="com.apimac.inotepad.sharetool" label="Condividi" paletteLabel="Condividi" toolTip="Condividi la nota" image="NSShareTemplate" id="145" customClass="NPMouseDownActionControlToolBarItem">
                         <size key="minSize" width="42" height="25"/>
                         <size key="maxSize" width="42" height="25"/>
                         <button key="view" verticalHuggingPriority="750" id="146">
-                            <rect key="frame" x="7" y="14" width="42" height="25"/>
+                            <rect key="frame" x="8" y="14" width="42" height="25"/>
                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                            <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="Share_Template" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="147">
+                            <buttonCell key="cell" type="roundTextured" bezelStyle="texturedRounded" image="NSShareTemplate" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="147">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
                             </buttonCell>
@@ -410,14 +410,14 @@
     <resources>
         <image name="Default_Template" width="16" height="16"/>
         <image name="Delete_Template" width="16" height="16"/>
-        <image name="Fonts_Template" width="16" height="16"/>
         <image name="Info_Template" width="16" height="16"/>
         <image name="Larger_Template" width="16" height="16"/>
         <image name="NSColorPanel" width="32" height="32"/>
-        <image name="NSListViewTemplate" width="14" height="10"/>
+        <image name="NSFontPanel" width="32" height="32"/>
+        <image name="NSListViewTemplate" width="16" height="12"/>
+        <image name="NSShareTemplate" width="15" height="17"/>
         <image name="Print_Template" width="16" height="16"/>
         <image name="Ruler_Template" width="16" height="16"/>
-        <image name="Share_Template" width="16" height="16"/>
         <image name="Smaller_Template" width="16" height="16"/>
         <image name="Spelling_Template" width="16" height="16"/>
         <image name="TB_Image_Template" width="20" height="18"/>
