@@ -643,13 +643,17 @@
 
 - (void)zoomToFactor:(CGFloat)factor
 {
-    CGFloat scaleFactor = factor;
+    if (self.zooming) {
+        return;
+    }
+
+    CGFloat scaleFactor = trunc(factor * 100) / 100;
     
     // no negative values
     if (scaleFactor <= 0.0) {
         scaleFactor = 0.1;
     }
-    
+
     // don't repeatedly zoom in on 100%
     // prevet glitches
     if ((scaleFactor < 1.01 && scaleFactor > 0.99) && (self.oldScaleFactor < 1.01 && self.oldScaleFactor > 0.99)) {
@@ -668,6 +672,7 @@
     [self scaleUnitSquareToSize:[self convertSize:unitSize fromView:nil]];
     
     if (scaleFactor != unitSize.height) {
+        NSLog(@"scale factor %f", scaleFactor);
         // apply new scale factor
         [self scaleUnitSquareToSize:[self convertSize:NSMakeSize(scaleFactor, scaleFactor) fromView:nil]]; //NSMakeSize(scaleFactor, scaleFactor)];
     }
@@ -677,7 +682,7 @@
     self.oldScaleFactor = scaleFactor;
     
     // Handle details, mostly a hack to force refresh
-//    self.zooming = YES;
+    self.zooming = YES;
 
     dispatch_async(dispatch_get_main_queue(), ^{
         NSRect frame = self.window.frame;
@@ -699,7 +704,7 @@
                                                         object:@{kTextViewKey: self,
                                                                  kZoomFactorKey: [NSNumber numberWithFloat:factor]}];
 
-//    self.zooming = NO;
+    self.zooming = NO;
     
 }
 
@@ -710,8 +715,8 @@
 //    CGFloat zoomFactor = round((self.zoomFactor + event.magnification) * 1000) / 1000;
 //    [[NSNotificationCenter defaultCenter] postNotificationName:@"MagnifyTextView" object:@{@"textView": self,
 //                                                                                           @"zoomFactor": [NSNumber numberWithFloat:zoomFactor]}];
-
-    [self zoomToFactor:round((self.zoomFactor + event.magnification) * 1000) / 1000];
+    
+    [self zoomToFactor:self.zoomFactor + event.magnification]; //trunc((self.zoomFactor + event.magnification) * 100) / 100];
 }
 
 #pragma mark - Print

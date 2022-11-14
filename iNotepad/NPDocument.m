@@ -3083,7 +3083,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
             
             // set attributes for the info text
             attributes = @{NSFontAttributeName: infoFont,
-                           NSForegroundColorAttributeName : [NSColor whiteColor],
+                           NSForegroundColorAttributeName : [NSColor labelColor],
                            NSParagraphStyleAttributeName : infoParagraphStyle};
             
             // create the attributed string for the info
@@ -3102,7 +3102,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                 
                 // set attributes for the info text
                 attributes = @{NSFontAttributeName: infoFont,
-                               NSForegroundColorAttributeName: [NSColor lightGrayColor],
+                               NSForegroundColorAttributeName: [NSColor secondaryLabelColor],
                                NSParagraphStyleAttributeName: titleParagraphStyle,
                                NSBaselineOffsetAttributeName: @(5)};
                 
@@ -3154,7 +3154,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                 // got some linked categories, set a smaller font with a grey color
                 infoFont = [NSFont systemFontOfSize:[NSFont smallSystemFontSize]];
                 attributes = @{NSFontAttributeName: infoFont,
-                               NSForegroundColorAttributeName: [NSColor lightGrayColor]};
+                               NSForegroundColorAttributeName: [NSColor secondaryLabelColor]};
                 // add this info to the header
                 [headInfo appendAttributedString:[[NSAttributedString alloc]
                                                   initWithString:[NSString stringWithFormat:@"\n%@", categoriesString]

@@ -14,7 +14,7 @@
 #import "NPAboutPanelController.h"
 #import "NPMessageWindowController.h"
 #import "NPMainWindowController.h"
-#import "NSAlert+Blocks.m"
+#import "NSAlert+Blocks.h"
 
 //#import "RVNReceiptValidation.h"
 

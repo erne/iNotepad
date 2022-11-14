@@ -1536,17 +1536,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         [self.window center];
     }
     
-    CGFloat zoomFactor = [NPDocumentPreference prefIntegerForType:@"Window"
-                                                         withName:@"ZoomFactor"
-                                                     defaultValue:100
-                                           inManagedObjectContext:self.prefsContext] / 100.0;
-    // get the popup
-    NSToolbarItem *zoomTool = [[self.window toolbar] itemForIdentifier:kZoomToolIdentifier];
-    NSPopUpButton *zoomPopup = (NSPopUpButton *)zoomTool.view;
-    if (zoomPopup) {
-        [self zoomToFactor:zoomFactor];
-        [self updateZoomPopup:zoomPopup withFactor:zoomFactor];
-    }
+//    CGFloat zoomFactor = [NPDocumentPreference prefIntegerForType:@"Window"
+//                                                         withName:@"ZoomFactor"
+//                                                     defaultValue:100
+//                                           inManagedObjectContext:self.prefsContext] / 100.0;
+//    // get the popup
+//    NSToolbarItem *zoomTool = [[self.window toolbar] itemForIdentifier:kZoomToolIdentifier];
+//    NSPopUpButton *zoomPopup = (NSPopUpButton *)zoomTool.view;
+//    if (zoomPopup) {
+//        [self zoomToFactor:zoomFactor];
+//        [self updateZoomPopup:zoomPopup withFactor:zoomFactor];
+//    }
 
     // the splitters settings
 	[self loadSplitterFramesPreferences];
@@ -1853,16 +1853,11 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // update our search field interface
     [self updateSearchField:self.searchField withMenuItem:menuItem];
     
-    if (self.searchString.length > 0) {
-        // there's a string to be searched
-        [self filterNotes:self.searchString keepSelection:NO];
-    }
-    
     // Current notes ids
     data = [NPDocumentPreference prefBlobForType:@"Notes"
-                                              withName:@"List"
-                                          defaultValue:nil
-                                inManagedObjectContext:self.prefsContext];
+                                        withName:@"List"
+                                    defaultValue:nil
+                          inManagedObjectContext:self.prefsContext];
     
     if (data) {
         @try {
@@ -1901,6 +1896,23 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             // make sure to update the interface properly
             [self updateNoteText:note];
        }
+    }
+    
+    CGFloat zoomFactor = [NPDocumentPreference prefIntegerForType:@"Window"
+                                                         withName:@"ZoomFactor"
+                                                     defaultValue:100
+                                           inManagedObjectContext:self.prefsContext] / 100.0;
+    // get the popup
+    NSToolbarItem *zoomTool = [[self.window toolbar] itemForIdentifier:kZoomToolIdentifier];
+    NSPopUpButton *zoomPopup = (NSPopUpButton *)zoomTool.view;
+    if (zoomPopup) {
+        [self zoomToFactor:zoomFactor];
+        [self updateZoomPopup:zoomPopup withFactor:zoomFactor];
+    }
+    
+    if (self.searchString.length > 0) {
+        // there's a string to be searched
+        [self filterNotes:self.searchString keepSelection:NO];
     }
 
 }
