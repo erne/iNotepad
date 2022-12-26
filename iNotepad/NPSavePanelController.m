@@ -181,7 +181,7 @@ _Pragma("clang diagnostic pop")                                         \
 		// this makes sense only for plain text types and will be disabled otherwise
 		[self setShowExtensionCheckBox:[self showSaveEncodingsPopup]];
 		// if we have a preferred format we're handling a single note export
-		[self.addExtensionCheckbox setState:([[NSUserDefaults standardUserDefaults] boolForKey:kExportAddExtensionKey] ? NSOnState : NSOffState)];
+        [self.addExtensionCheckbox setState:([[NSUserDefaults standardUserDefaults] boolForKey:kExportAddExtensionKey] ? NSControlStateValueOn : NSControlStateValueOff)];
 	} else {
 		// we're handling multiple notes export
 		[self.addExtensionCheckbox setTitle:NSLocalizedString(@"Hide extension", @"Hide extension")];

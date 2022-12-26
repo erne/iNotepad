@@ -8,7 +8,7 @@
 
 #import <Foundation/Foundation.h>
 
-@protocol NPPasteboardNoteRowDelegate <NSFilePromiseProviderDelegate>
+@protocol NPPasteboardNoteDelegate <NSFilePromiseProviderDelegate>
 
 @required
 - (NSString *_Nonnull)fileType;
@@ -23,7 +23,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (readwrite, copy) NSIndexSet *rowIndex;
 
-- (instancetype)initWithRow:(NSIndexSet *_Nonnull)rowIndex andDelegate:(id<NPPasteboardNoteRowDelegate>_Nonnull)delegate;
+- (instancetype)initWithRow:(NSIndexSet *_Nonnull)rowIndex andDelegate:(id<NPPasteboardNoteDelegate>_Nonnull)delegate;
 
 @end
 

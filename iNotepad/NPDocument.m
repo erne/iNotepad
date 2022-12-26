@@ -23,6 +23,7 @@
 #import "OverlayViewController.h"
 #import "OverlayWindowController.h"
 #import "NPPredicateTransformer.h"
+#import "NPColorValueTransformer.h"
 
 @interface NPDocument ()
 
@@ -393,6 +394,7 @@ const NSInteger BATCH_COUNT = 15;
         // Add your subclass-specific initialization here.
         
         [NSValueTransformer setValueTransformer:[[NPPredicateTransformer alloc] init] forName:@"NPPredicateTransformer"];
+        [NSValueTransformer setValueTransformer:[[NPColorValueTransformer alloc] init] forName:@"NPColorValueTransformer"];
 
         NSNotificationCenter *defaultCenter = [NSNotificationCenter defaultCenter];
         
@@ -916,7 +918,8 @@ const NSInteger BATCH_COUNT = 15;
                                   @"zoomFactor": @(windowController.noteTextView.zoomFactor)}];
     }
     
-	NSData *windowsArrayData = [NSKeyedArchiver archivedDataWithRootObject:windowsArray];
+    NSData *windowsArrayData = [NSKeyedArchiver archivedDataWithRootObject:windowsArray requiringSecureCoding:YES error:nil];
+//    [NSKeyedArchiver archivedDataWithRootObject:windowsArray];
     [NPDocumentPreference setPrefBlob:windowsArrayData
                             forType:@"Window"
                            withName:@"SubWindows"
@@ -961,7 +964,26 @@ const NSInteger BATCH_COUNT = 15;
                                                  inManagedObjectContext:self.prefsContext];
     
     if (windowsArrayData) {
-        NSArray *windowsArray = [NSKeyedUnarchiver unarchiveObjectWithData:windowsArrayData];
+        NSSet *classes = [NSSet setWithArray:@[NSArray.class,
+                                               NSDictionary.class,
+                                               NSURL.class,
+                                               NSString.class,
+                                               NSNumber.class]];
+        
+//        unarchivedArrayOfObjectsOfClasses fails to decode NSDictionary inside the array
+//        if (@available(macOS 11.0, *)) {
+//            windowsArray = [NSKeyedUnarchiver unarchivedArrayOfObjectsOfClasses:classes
+//                                                                       fromData:windowsArrayData
+//                                                                          error:nil];
+//            //        [NSKeyedUnarchiver unarchiveObjectWithData:windowsArrayData];
+//        } else {
+            // Fallback on earlier versions
+
+        classes = [classes setByAddingObjectsFromArray:@[NSArray.class]];
+        NSArray *windowsArray = [NSKeyedUnarchiver unarchivedObjectOfClasses:classes
+                                                                    fromData:windowsArrayData
+                                                                       error:nil];
+        
         if (windowsArray) {
             // build a descriptor and sort the windows
             NSSortDescriptor *windowsSortDescriptor = [[NSSortDescriptor alloc] initWithKey:@"windowOrder"
@@ -993,7 +1015,7 @@ const NSInteger BATCH_COUNT = 15;
                             [noteWindowController zoomToFactor:[windowDictionary[@"zoomFactor"] floatValue]];
                         }
                     } else if (error)
-                        NSLog(@"Could note retrieve a note by ID. %@", error.localizedDescription);
+                        NSLog(@"Could not retrieve a note by ID. %@", error.localizedDescription);
                 }
             }
             
@@ -1002,7 +1024,7 @@ const NSInteger BATCH_COUNT = 15;
             }
             
         }
-       
+        
     }
     
 }
@@ -1134,7 +1156,11 @@ const NSInteger BATCH_COUNT = 15;
 	}
 	
 	// get the URL into an attributed string
-	NSAttributedString *importedString = [[NSAttributedString alloc] initWithURL:noteURL documentAttributes:NULL];
+	NSAttributedString *importedString = [[NSAttributedString alloc] initWithURL:noteURL
+                                                                         options:@{}
+                                                              documentAttributes:NULL
+                                                                           error:nil];
+//    [[NSAttributedString alloc] initWithURL:noteURL documentAttributes:NULL];
 	
 	if (!importedString) {
 		// no valid string, bail out
@@ -2562,7 +2588,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 		// get a window controller for the note
 		NPNoteWindowController *noteWindowController = [self openNoteWindow:note];
 		
-		if (([[NSApp currentEvent] modifierFlags] & NSShiftKeyMask) == NO) {
+        if (([[NSApp currentEvent] modifierFlags] & NSEventModifierFlagShift) == NO) {
 			[noteWindowController showWindow:self];
 		} else {
 			// shift click prevents to bring child to front

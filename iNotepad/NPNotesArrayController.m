@@ -185,7 +185,7 @@ const NSInteger kBatchCount = 15;
             // init drag operation mask
             [self.tableView setDraggingSourceOperationMask:NSDragOperationEvery forLocal:NO];
             // register to notice row indexes drags, needed for option drag duplication + notes drag + files drag
-            [self.tableView registerForDraggedTypes:@[kRowIndexesDataType, NSFilenamesPboardType]];
+            [self.tableView registerForDraggedTypes:@[kRowIndexesDataType, NSPasteboardTypeFileURL]];
             
             // leave vertical motion to multiple selection
             [self.tableView setVerticalMotionCanBeginDrag:NO];
@@ -802,7 +802,7 @@ const NSInteger kBatchCount = 15;
             [NSAlert showSheetModalForWindow:self.tableView.window
                                      message:NSLocalizedString(@"Can't remove notes when more than one category is selected", @"Can't remove notes when more than one category is selected")
                              informativeText:NSLocalizedString(@"Select only one category and try again", @"Select only one category and try again")
-                                  alertStyle:NSInformationalAlertStyle
+                                  alertStyle:NSAlertStyleInformational
                            cancelButtonTitle:nil
                            otherButtonTitles:@[NSLocalizedString(@"OK", @"OK")]
                       suppressionButtonTitle:nil
@@ -841,7 +841,7 @@ const NSInteger kBatchCount = 15;
         [NSAlert showSheetModalForWindow:self.tableView.window
                                  message:message
                          informativeText:selectedCategories
-                              alertStyle:NSWarningAlertStyle
+                              alertStyle:NSAlertStyleWarning
                        cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
                        otherButtonTitles:@[NSLocalizedString(@"Remove from Category", @"Remove Notes from Category"), NSLocalizedString(@"Delete", @"Delete")]
                   suppressionButtonTitle:nil
@@ -868,7 +868,7 @@ const NSInteger kBatchCount = 15;
         
         // check for option key pressed
         NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
-        BOOL optionPressed = ((flags & NSAlternateKeyMask) == NSAlternateKeyMask);
+        BOOL optionPressed = ((flags & NSEventModifierFlagOption) == NSEventModifierFlagOption);
         
        // warning delete all only if selection count is different from all objects count
         if (deleteAll || !optionPressed) {
@@ -888,7 +888,7 @@ const NSInteger kBatchCount = 15;
             [NSAlert showSheetModalForWindow:self.tableView.window
                                      message:message
                              informativeText:nil
-                                  alertStyle:NSWarningAlertStyle
+                                  alertStyle:NSAlertStyleWarning
                            cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
                            otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete")]
                       suppressionButtonTitle:nil
@@ -1363,6 +1363,27 @@ const NSInteger kBatchCount = 15;
 
 #pragma mark - Actions
 
+- (void)deleteRow:(NSInteger)row
+{
+    
+    if (![self canRemove]) {
+        
+        NSBeep();
+        
+    } else {
+                
+        if ([self.arrangedObjects indexValid:row]) {
+            
+            // call private method asking user how to handle deletion
+            [self attemptNotesDeletion:[self.arrangedObjects objectsAtIndexes:[NSIndexSet indexSetWithIndex:row]]
+                 askForCategoryRemoval:YES];
+            
+        }
+        
+    }
+    
+}
+
 - (IBAction)deleteSelection:(id)sender
 {
     
@@ -1377,12 +1398,14 @@ const NSInteger kBatchCount = 15;
     // get the clicked row
     NSInteger clickedRow = [self clickedRow];
     
-    NSArray *notes = self.arrangedObjects;
-    if ([notes indexValid:clickedRow]) {
-        // don't ask for category removal since this method gets called by contextual menu which uses different items for deleting and removing
-        [self attemptNotesDeletion:[notes objectsAtIndexes:[NSIndexSet indexSetWithIndex:clickedRow]]
-             askForCategoryRemoval:NO];
-    }
+    [self deleteRow:clickedRow];
+    
+//    NSArray *notes = self.arrangedObjects;
+//    if ([notes indexValid:clickedRow]) {
+//        // don't ask for category removal since this method gets called by contextual menu which uses different items for deleting and removing
+//        [self attemptNotesDeletion:[notes objectsAtIndexes:[NSIndexSet indexSetWithIndex:clickedRow]]
+//             askForCategoryRemoval:NO];
+//    }
 
 }
 
@@ -1513,7 +1536,7 @@ const NSInteger kBatchCount = 15;
         // must be files, accept the drop on a whole table level
         
         // check for files using Filenames pasteboard type, using URL pasteboard type will get only 1 item
-        NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSFilenamesPboardType];
+        NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSPasteboardTypeFileURL];
         
         // get them into a set
         NSSet *filePathsSet = [NSSet setWithArray:filePaths];
@@ -1587,7 +1610,10 @@ const NSInteger kBatchCount = 15;
         NSString *actionName;
 
         // get dragged notes indexes
-		NSIndexSet *rowIndexes = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+        NSIndexSet *rowIndexes = [NSKeyedUnarchiver unarchivedObjectOfClass:NSIndexSet.class
+                                                                   fromData:data
+                                                                      error:nil];
+//        [NSKeyedUnarchiver unarchiveObjectWithData:data];
         
         // get the dragging source
         id dragSource = [info draggingSource];
@@ -1652,7 +1678,7 @@ const NSInteger kBatchCount = 15;
 	}
     
     // if we reach here we likely have to deal with dragged files
-	NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSFilenamesPboardType];
+	NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSPasteboardTypeFileURL];
 	if (filePaths) {
 		
 		// need to pass an URLs array
@@ -1722,7 +1748,9 @@ const NSInteger kBatchCount = 15;
             
             NSData *data = [(NSPasteboardItem *)item  dataForType:kRowIndexesDataType];
             if (data) {
-                NSIndexSet *rowIndex = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+                NSIndexSet *rowIndex = [NSKeyedUnarchiver unarchivedObjectOfClass:NSIndexSet.class
+                                                                         fromData:data
+                                                                            error:nil];
                 [rowIndexes addIndexes:rowIndex];
             }
         }];
@@ -1746,34 +1774,36 @@ const NSInteger kBatchCount = 15;
 {
     
     // declare valid types for our drag
-    [pboard declareTypes:@[kRowIndexesDataType, NSFilenamesPboardType] owner:nil];
+    [pboard declareTypes:@[kRowIndexesDataType, NSPasteboardTypeFileURL] owner:nil];
     
 	// we drag the indexes for internal use and the file promises for external
-	NSData *data = [NSKeyedArchiver archivedDataWithRootObject:rowIndexes];
+	NSData *data = [NSKeyedArchiver archivedDataWithRootObject:rowIndexes
+                                         requiringSecureCoding:YES
+                                                         error:nil];
     
 	[pboard setData:data forType:kRowIndexesDataType];
 	
 	[pboard setPropertyList:[NSArray arrayWithObject:[self fileType]]
-					forType:NSFilesPromisePboardType];
+					forType:NSPasteboardTypeFileURL];
 	
 	return YES;
 }
 
 // Returns an array of filenames that represent theindexSet rows for a drag to dropDestination.
-- (NSArray *)tableView:(NSTableView *)aTableView namesOfPromisedFilesDroppedAtDestination:(NSURL *)dropDestination forDraggedRowsWithIndexes:(NSIndexSet *)indexSet
-{
-	
-	NSMutableArray *exportedFilesNames = [[NSMutableArray alloc] initWithCapacity:[indexSet count]];
-	
-    // time to create the promised files
-	[self exportNotes:[[self arrangedObjects] objectsAtIndexes:indexSet]
-                toURL:dropDestination
-   exportedFilesNames:exportedFilesNames];
-	
-    // return the names of the created files, this value may not be correct if the export is done in a thread
-	return exportedFilesNames;
-	
-}
+//- (NSArray *)tableView:(NSTableView *)aTableView namesOfPromisedFilesDroppedAtDestination:(NSURL *)dropDestination forDraggedRowsWithIndexes:(NSIndexSet *)indexSet
+//{
+//	
+//	NSMutableArray *exportedFilesNames = [[NSMutableArray alloc] initWithCapacity:[indexSet count]];
+//	
+//    // time to create the promised files
+//	[self exportNotes:[[self arrangedObjects] objectsAtIndexes:indexSet]
+//                toURL:dropDestination
+//   exportedFilesNames:exportedFilesNames];
+//	
+//    // return the names of the created files, this value may not be correct if the export is done in a thread
+//	return exportedFilesNames;
+//	
+//}
 
 #pragma mark - Table View Delegate
 

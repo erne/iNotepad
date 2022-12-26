@@ -1349,7 +1349,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	NSData *sortDescriptorsData;
  
     // notes sort
-	sortDescriptorsData = [NSKeyedArchiver archivedDataWithRootObject:[self.notesController sortDescriptors]];
+	sortDescriptorsData = [NSKeyedArchiver archivedDataWithRootObject:[self.notesController sortDescriptors]
+                                                requiringSecureCoding:YES
+                                                                error:nil];
+//    [NSKeyedArchiver archivedDataWithRootObject:[self.notesController sortDescriptors]];
     [NPDocumentPreference setPrefBlob:sortDescriptorsData
                             forType:@"Sidebar"
                            withName:@"NotesSortDescriptors"
@@ -1402,16 +1405,22 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // selection persistence
     
 	// Current categories ids
-    [NPDocumentPreference setPrefBlob:[NSKeyedArchiver archivedDataWithRootObject:[self selectedCategoryIDs]]
-                            forType:@"Notes"
-                           withName:@"Categories"
-             inManagedObjectContext:self.prefsContext];
+    [NPDocumentPreference setPrefBlob:[NSKeyedArchiver archivedDataWithRootObject:[self selectedCategoryIDs]
+                                                            requiringSecureCoding:YES
+                                                                            error:nil]
+//     [NSKeyedArchiver archivedDataWithRootObject:[self selectedCategoryIDs]]
+                              forType:@"Notes"
+                             withName:@"Categories"
+               inManagedObjectContext:self.prefsContext];
     
 	// Current notes ids
-    [NPDocumentPreference setPrefBlob:[NSKeyedArchiver archivedDataWithRootObject:[self selectedNoteIDs]]
-                            forType:@"Notes"
-                           withName:@"List"
-             inManagedObjectContext:self.prefsContext];
+    [NPDocumentPreference setPrefBlob:[NSKeyedArchiver archivedDataWithRootObject:[self selectedNoteIDs]
+                                                            requiringSecureCoding:YES
+                                                                            error:nil]
+     //     [NSKeyedArchiver archivedDataWithRootObject:[self selectedNoteIDs]]
+                              forType:@"Notes"
+                             withName:@"List"
+               inManagedObjectContext:self.prefsContext];
 
     // if save required, make sure prefs get saved in context
     if (save && self.prefsContext.persistentStoreCoordinator.persistentStores.count > 0) {
@@ -1523,10 +1532,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
   
     // the window settings
     NSString *savedWindowFrame = [NPDocumentPreference prefStringForType:@"Window"
-                                                              withName:@"Frame"
-                                                          defaultValue:nil
-                                                inManagedObjectContext:self.prefsContext];
-
+                                                                withName:@"Frame"
+                                                            defaultValue:nil
+                                                  inManagedObjectContext:self.prefsContext];
+    
     if (savedWindowFrame) {
 		[self.window setFrameFromString:savedWindowFrame];
 		// ensure window visibility
@@ -1593,13 +1602,25 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	if (data) {
 
         @try {
-            array = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+            if (@available(macOS 11.0, *)) {
+                array = [NSKeyedUnarchiver unarchivedArrayOfObjectsOfClass:NSSortDescriptor.class
+                                                                  fromData:data
+                                                                     error:nil];
+            } else {
+                // Fallback on earlier versions
+                array = [NSKeyedUnarchiver unarchivedObjectOfClasses:[NSSet setWithArray:@[NSArray.class, NSSortDescriptor.class]]
+                                                                  fromData:data
+                                                                     error:nil];
+            }
+//            [NSKeyedUnarchiver unarchiveObjectWithData:data];
             // make sure we have proper custom sort descriptor
             for (id descriptor in array) {
                 if (![descriptor isKindOfClass:[NPNotesArraySortDescriptor class]]) {
                     // invalidate the array
                     array = nil;
                     break;
+                } else {
+                    [(NPNotesArraySortDescriptor *)descriptor allowEvaluation];
                 }
             }
         }
@@ -1613,16 +1634,16 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 	}
 	
 	if (!array || [array count] == 0) {
-		// create the default descriptors here, this will ensure automatic sort will use our descriptor subclass
-		NPNotesArraySortDescriptor *sort1 = [[NPNotesArraySortDescriptor alloc] initWithKey:kNoteTitleColumnIdentifier
-                                                                                         ascending:YES
-                                                                                          selector:@selector(localizedCaseInsensitiveCompare:)];
-		NPNotesArraySortDescriptor *sort2 = [[NPNotesArraySortDescriptor alloc] initWithKey:kNoteCreatedColumnIdentifier
-                                                                                         ascending:YES
-                                                                                          selector:@selector(compare:)];
-		NPNotesArraySortDescriptor *sort3 = [[NPNotesArraySortDescriptor alloc] initWithKey:kNoteModifiedColumnIdentifier
-                                                                                         ascending:YES
-                                                                                          selector:@selector(compare:)];
+        // create the default descriptors here, this will ensure automatic sort will use our descriptor subclass
+        NPNotesArraySortDescriptor *sort1 = [[NPNotesArraySortDescriptor alloc] initWithKey:kNoteTitleColumnIdentifier
+                                                                                  ascending:YES
+                                                                                   selector:@selector(localizedCaseInsensitiveCompare:)];
+        NPNotesArraySortDescriptor *sort2 = [[NPNotesArraySortDescriptor alloc] initWithKey:kNoteCreatedColumnIdentifier
+                                                                                  ascending:YES
+                                                                                   selector:@selector(compare:)];
+        NPNotesArraySortDescriptor *sort3 = [[NPNotesArraySortDescriptor alloc] initWithKey:kNoteModifiedColumnIdentifier
+                                                                                  ascending:YES
+                                                                                   selector:@selector(compare:)];
 		array = @[sort1, sort2, sort3];
 	}
 	
@@ -1704,9 +1725,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // now get the string representing the rect containing the notes list pane
     rectString = [NPDocumentPreference prefStringForType:@"Splitter"
-                                              withName:@"NotesFrame"
-                                          defaultValue:nil
-                                inManagedObjectContext:self.prefsContext];
+                                                withName:@"NotesFrame"
+                                            defaultValue:nil
+                                  inManagedObjectContext:self.prefsContext];
     
     if (rectString) {        
         // get the rect from its string representation
@@ -1720,9 +1741,9 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // was the list collapsed?
     BOOL listsCollapsed = [NPDocumentPreference prefBooleanForType:@"Sidebar"
-                                                        withName:@"ListsCollapsed"
-                                                    defaultValue:NO
-                                          inManagedObjectContext:self.prefsContext];
+                                                          withName:@"ListsCollapsed"
+                                                      defaultValue:NO
+                                            inManagedObjectContext:self.prefsContext];
     
     if (listsCollapsed) {
         // collapse the lists pane
@@ -1791,13 +1812,23 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     // Current categories ids
     data = [NPDocumentPreference prefBlobForType:@"Notes"
-                                              withName:@"Categories"
-                                          defaultValue:nil
-                                inManagedObjectContext:self.prefsContext];
+                                        withName:@"Categories"
+                                    defaultValue:nil
+                          inManagedObjectContext:self.prefsContext];
     
     if (data) {
         @try {
-            array = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+            if (@available(macOS 11.0, *)) {
+                array = [NSKeyedUnarchiver unarchivedArrayOfObjectsOfClass:NSURL.class
+                                                                  fromData:data
+                                                                     error:nil];
+            } else {
+                // Fallback on earlier versions
+                array = [NSKeyedUnarchiver unarchivedObjectOfClasses:[NSSet setWithArray:@[NSArray.class, NSURL.class]]
+                                                            fromData:data
+                                                               error:nil];
+            }
+//            [NSKeyedUnarchiver unarchiveObjectWithData:data];
         }
         @catch (NSException *exception) {
             if ([exception.name isEqualToString:NSInvalidArchiveOperationException]) {
@@ -1861,7 +1892,17 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     if (data) {
         @try {
-            array = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+            if (@available(macOS 11.0, *)) {
+                array = [NSKeyedUnarchiver unarchivedArrayOfObjectsOfClass:NSURL.class
+                                                                  fromData:data
+                                                                     error:nil];
+            } else {
+                // Fallback on earlier versions
+                array = [NSKeyedUnarchiver unarchivedObjectOfClasses:[NSSet setWithArray:@[NSArray.class, NSURL.class]]
+                                                            fromData:data
+                                                               error:nil];
+            }
+//            array = [NSKeyedUnarchiver unarchiveObjectWithData:data];
         }
         @catch (NSException *exception) {
             if ([exception.name isEqualToString:NSInvalidArchiveOperationException]) {
@@ -1967,7 +2008,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         return;
     }
     
-    if (([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
+    if (([[NSApp currentEvent] modifierFlags] & NSEventModifierFlagOption)) {
         
         // if Option key pressed update the notes to check for hilite in the Categories controller
         self.categoriesController.notesToCheckIfContained = self.notesController.selectedObjects;
@@ -2086,7 +2127,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
     if (self.searchString.length > 0) {
         
-        if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
+        if (!([[NSApp currentEvent] modifierFlags] & NSEventModifierFlagOption)) {
             
             // if not Option key pressed reset the search string
             [self resetSearchIgnoringString:NO];
@@ -2443,7 +2484,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
             [self.noteTextView setFont:styleAttributes[NSFontAttributeName]];
             [self.noteTextView setTextColor:styleAttributes[NSForegroundColorAttributeName]];
             // set default alignment
-            [self.noteTextView setAlignment:NSNaturalTextAlignment];
+            [self.noteTextView setAlignment:NSTextAlignmentNatural];
         } else {
             // wait a cycle to give time for loading the text into the view
             double delayInSeconds = 0.1;
@@ -2724,10 +2765,10 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // update the check marks on menu items
     
     // the unselected menu item
-    [[menuItem.menu itemWithTag:(self.searchMode == searchModeEasy ? searchModeRegex : searchModeEasy)] setState:NSOffState];
+    [[menuItem.menu itemWithTag:(self.searchMode == searchModeEasy ? searchModeRegex : searchModeEasy)] setState:NSControlStateValueOff];
     
     // the selected menu item
-    [menuItem setState:NSOnState];
+    [menuItem setState:NSControlStateValueOn];
     
     // set the proper placeholder for the Search field
     [self.searchField.cell setPlaceholderString:[menuItem title]];
@@ -2995,7 +3036,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 		}
 		
         // update the check mark
-		[menuItem setState:([menuItem tag] == tag ? NSOnState : NSOffState)];
+        [menuItem setState:([menuItem tag] == tag ? NSControlStateValueOn : NSControlStateValueOff)];
 		
 	}
     
@@ -3540,8 +3581,8 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 			}
 		} else {
 			// put the matched string in the find pasteboard - Apple likes it
-			NSPasteboard *findPasteboard = [NSPasteboard pasteboardWithName:NSFindPboard];
-			[findPasteboard declareTypes:[NSArray arrayWithObject:NSStringPboardType] owner:nil];
+            NSPasteboard *findPasteboard = [NSPasteboard pasteboardWithName:NSPasteboardNameFind];
+            [findPasteboard declareTypes:[NSArray arrayWithObject:NSPasteboardTypeString] owner:nil];
 			NSString *foundString = nil;
 			@try {
 				foundString = [sourceString substringWithRange:matchedRange];
@@ -3551,7 +3592,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 			}
 			@finally {
                 if (foundString) {
-                    [findPasteboard setString:foundString forType:NSStringPboardType];
+                    [findPasteboard setString:foundString forType:NSPasteboardTypeString];
                 }
 			}
 		}
@@ -3619,7 +3660,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
         // create a paragraph
         NSMutableParagraphStyle *paragraphStyle = [[NSMutableParagraphStyle alloc] init];
         // align center
-        [paragraphStyle setAlignment:NSCenterTextAlignment];
+        [paragraphStyle setAlignment:NSTextAlignmentCenter];
         // derive a title and format it as underlined
         NSAttributedString *titleString = [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"\n%@\n\n", note.noteTitle]
                                                                           attributes:@{NSParagraphStyleAttributeName : paragraphStyle,

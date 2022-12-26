@@ -7,11 +7,11 @@
 //
 
 #import "NPPasteboardNoteRow.h"
-#import"NPNotesArrayController.h"
+#import "NPNotesArrayController.h"
 
 @implementation NPPasteboardNoteRow
 
-- (instancetype)initWithRow:(NSIndexSet *_Nonnull)rowIndex andDelegate:(id<NPPasteboardNoteRowDelegate>_Nonnull)delegate;
+- (instancetype)initWithRow:(NSIndexSet *_Nonnull)rowIndex andDelegate:(id<NPPasteboardNoteDelegate>_Nonnull)delegate;
 {
     self = [super init];
     if (self) {
@@ -24,7 +24,8 @@
 
 - (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type {
     if (type == kRowIndexesDataType) {
-        return [NSKeyedArchiver archivedDataWithRootObject:self.rowIndex];
+        return [NSKeyedArchiver archivedDataWithRootObject:self.rowIndex requiringSecureCoding:YES error:nil];
+//        [NSKeyedArchiver archivedDataWithRootObject:self.rowIndex];
     } else {
         return [super pasteboardPropertyListForType:type];
     }

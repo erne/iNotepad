@@ -237,8 +237,10 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
 	
 	// the selected font
-	NSFont *defaultFont = [NSKeyedUnarchiver unarchiveObjectWithData:[userDefaults objectForKey:kDefaultFontKey]];
-    NSColor *defaultColor = [NSKeyedUnarchiver unarchiveObjectWithData:[userDefaults objectForKey:kDefaultFontColorKey]];
+    NSFont *defaultFont = [NSKeyedUnarchiver unarchivedObjectOfClass:NSFont.class fromData:[userDefaults objectForKey:kDefaultFontKey] error:nil];
+//    [NSKeyedUnarchiver unarchiveObjectWithData:[userDefaults objectForKey:kDefaultFontKey]];
+    NSColor *defaultColor = [NSKeyedUnarchiver unarchivedObjectOfClass:NSColor.class fromData:[userDefaults objectForKey:kDefaultFontColorKey] error:nil];
+//    [NSKeyedUnarchiver unarchiveObjectWithData:[userDefaults objectForKey:kDefaultFontColorKey]];
     self.defaultFontText.font = defaultFont;
     self.defaultFontText.textColor = defaultColor;
     NSString *fontName = defaultFont.displayName;
@@ -448,7 +450,9 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     
     if (newFont) {
 		// got a valid font, store it into defaults
-		[[NSUserDefaults standardUserDefaults] setObject:[NSKeyedArchiver archivedDataWithRootObject:newFont] forKey:kDefaultFontKey];
+        [[NSUserDefaults standardUserDefaults] setObject:[NSKeyedArchiver archivedDataWithRootObject:newFont requiringSecureCoding:YES error:nil]
+                                                  forKey:kDefaultFontKey];
+//         setObject:[NSKeyedArchiver archivedDataWithRootObject:newFont] forKey:kDefaultFontKey];
 
         // update UI
         self.defaultFontText.font = newFont;
@@ -475,7 +479,9 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     
     if (newColor) {
 		// got a valid color, store it into defaults
-		[[NSUserDefaults standardUserDefaults] setObject:[NSKeyedArchiver archivedDataWithRootObject:newColor] forKey:kDefaultFontColorKey];
+        [[NSUserDefaults standardUserDefaults] setObject:[NSKeyedArchiver archivedDataWithRootObject:newColor requiringSecureCoding:YES error:nil]
+                                                  forKey:kDefaultFontColorKey];
+//         setObject:[NSKeyedArchiver archivedDataWithRootObject:newColor] forKey:kDefaultFontColorKey];
         
         // update UI
         self.defaultFontText.textColor = newColor;
@@ -556,7 +562,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     
     // check for option key pressed
     NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
-    BOOL optionPressed = ((flags & NSAlternateKeyMask) == NSAlternateKeyMask);
+    BOOL optionPressed = ((flags & NSEventModifierFlagOption) == NSEventModifierFlagOption);
     
     if (optionPressed) {
         // reset to system font
@@ -823,7 +829,7 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
             [NSAlert showSheetModalForWindow:self.window
                                      message:NSLocalizedStringFromTable(@"Registration code is invalid.", @"Registration", @"Invalid code")
                              informativeText:NSLocalizedStringFromTable(@"Check that it is typed exactly as the one that was sent to you in the registration confirmation email.", @"Registration", @"Check code typing")
-                                  alertStyle:NSWarningAlertStyle
+                                  alertStyle:NSAlertStyleWarning
                            cancelButtonTitle:nil
                            otherButtonTitles:@[NSLocalizedString(@"OK", @"OK")]
                       suppressionButtonTitle:nil

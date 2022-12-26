@@ -19,7 +19,8 @@
     // check data
     if ([self checkPref:prefDictionary[kPref]]) {
         
-        NSData *data = [NSKeyedArchiver archivedDataWithRootObject:prefDictionary];
+        NSData *data = [NSKeyedArchiver archivedDataWithRootObject:prefDictionary requiringSecureCoding:YES error:nil];
+//        [NSKeyedArchiver archivedDataWithRootObject:prefDictionary];
         
         if ([data writeToURL:URL atomically:YES]) {
             
@@ -143,18 +144,32 @@
 - (BOOL)checkPrefAtURL:(NSURL *)URL
 {
     
-    NSDictionary *prefDictionary = [NSKeyedUnarchiver unarchiveObjectWithFile:URL.path];
+    NSDictionary *prefDictionary;
     
+    if (@available(macOS 11.0, *)) {
+        prefDictionary = [NSKeyedUnarchiver unarchivedDictionaryWithKeysOfClasses: [NSSet setWithObject:NSString.class]
+                                                                 objectsOfClasses:[NSSet setWithObject:NSString.class]
+                                                                         fromData:[[NSData alloc] initWithContentsOfURL:URL]
+                                                                            error:nil];
+    } else {
+        // Fallback on earlier versions
+        prefDictionary = [NSKeyedUnarchiver unarchivedObjectOfClasses:[NSSet setWithArray:@[NSDictionary.class, NSString.class]]
+                                                             fromData:[[NSData alloc] initWithContentsOfURL:URL]
+                                                                error:nil];
+    }
+        
+        //    [NSKeyedUnarchiver unarchiveObjectWithFile:URL.path];
+        
     if (prefDictionary) {
         
         if ([[self class] checkPref:prefDictionary[kPref]]) {
             
             self.userName = prefDictionary[kUserName];
-
+            
             return YES;
             
         }
-        
+            
     }
     
     return NO;

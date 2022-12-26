@@ -853,7 +853,7 @@ completionsForSubstring:(NSString *)substring
 {
     
     // get the pasteboard string object
-    NSString *objectsString = [pboard stringForType:NSStringPboardType];
+    NSString *objectsString = [pboard stringForType:NSPasteboardTypeString];
     
     if (objectsString) {
         

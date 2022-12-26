@@ -112,7 +112,7 @@
         // draw the base image into the graphic context, that is our flipped image
         [self.baseImage drawAtPoint:NSZeroPoint
                            fromRect:NSMakeRect(0, 0, size.width, size.height)
-                          operation:NSCompositeDestinationOver
+                          operation:NSCompositingOperationDestinationOver
                            fraction:1.0];
         
         // drawing done, reset the graphic context

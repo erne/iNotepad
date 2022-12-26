@@ -38,6 +38,8 @@
  */
 - (void)setImage:(NSImage *)image forCellAtIndex:(NSUInteger)charIndex;
 
+- (NSFileWrapper *)selectedFileWrapper;
+
 /*!
  A controller to handle the editing of images attached to the text.
  */
@@ -773,13 +775,14 @@
 				if ([cell isKindOfClass:[NSCell class]]) {
 					if ([(NSCell *)cell image]) {
 						// the cell has an image, add image type to pasteboard
-						[types addObject:NSTIFFPboardType];
+                        [types addObject:NSPasteboardTypeTIFF];
 					}
 				}
                 
 				if ([attachment fileWrapper]) {
 					// attachment represents a file, add file promise to pasteboard
-					[types addObject:NSFilesPromisePboardType];
+//                    [types addObject:NSFilesPromisePboardType];
+                    [types addObject:NSFileContentsPboardType];
 				}
 				
 			}
@@ -823,7 +826,7 @@
     
     // got the right one
                 
-    if ([type isEqualToString:NSTIFFPboardType]) {
+    if ([type isEqualToString:NSPasteboardTypeTIFF]) {
         // we must provide an image
         
         id <NSTextAttachmentCell> cell = [attachment attachmentCell];
@@ -835,64 +838,109 @@
                 NSImage *image = [(NSCell *)cell image];
                 if (image) {
                     // store the tiff data into the pasteboard
-                    [pboard setData:[image TIFFRepresentation] forType:NSTIFFPboardType];
+                    [pboard setData:[image TIFFRepresentation] forType:NSPasteboardTypeTIFF];
                     // done
                     return YES;
                 }
             }
         }
     }
-    
-    if ([type isEqualToString:NSFilesPromisePboardType]) {
-        // must provide a file promise
-        
+
+    if ([type isEqualToString:NSFileContentsPboardType]) {
         // get the file wrapper
         NSFileWrapper *fileWrapper = [attachment fileWrapper];
+        NSString *fileType;
         
-        if (fileWrapper) {
-            // get the extension of the wrapper filename
-            NSString *ext = [[[attachment fileWrapper] preferredFilename] pathExtension];
-            if ([ext length] > 0) {
-                // use the extension to get the appropriate UTI
-                CFStringRef promisedTypeRef = UTTypeCreatePreferredIdentifierForTag(kUTTagClassFilenameExtension, (__bridge CFStringRef)ext, NULL);
-                // store the promise into the pasteboard property list
-                [pboard setPropertyList:@[(__bridge NSString *)promisedTypeRef]
-                                forType:NSFilesPromisePboardType];
-                // make sure to release the CF object
-                CFRelease(promisedTypeRef);
-                // done
-                return YES;
-            }
-            
+        // get the extension of the wrapper filename
+        NSString *ext = [[[attachment fileWrapper] preferredFilename] pathExtension];
+        if ([ext length] > 0) {
+            // use the extension to get the appropriate UTI
+            CFStringRef promisedTypeRef = UTTypeCreatePreferredIdentifierForTag(kUTTagClassFilenameExtension, (__bridge CFStringRef)ext, NULL);
+            // store the promise into the pasteboard property list
+            fileType = (__bridge NSString *)promisedTypeRef;
+            // make sure to release the CF object
+            CFRelease(promisedTypeRef);
+        }
+        
+        if (!fileType) {
             // try to use the HFS file type to get the appropriate UTI
             NSNumber *HFSType = fileWrapper.fileAttributes[NSFileHFSTypeCode];
             if (HFSType) {
                 CFStringRef OSTypeRef = UTCreateStringForOSType(HFSType.unsignedIntValue);
                 CFStringRef promisedTypeRef = UTTypeCreatePreferredIdentifierForTag(kUTTagClassOSType, OSTypeRef, NULL);
                 // store the promise into the pasteboard property list
-                [pboard setPropertyList:@[(__bridge NSString *)promisedTypeRef]
-                                forType:NSFilesPromisePboardType];
+                fileType = (__bridge NSString *)promisedTypeRef;
                 // make sure to release the CF objects
                 CFRelease(promisedTypeRef);
                 CFRelease(OSTypeRef);
-                // done
-                return YES;
-                
             }
-            
-            // try to use the file type
-            NSString *fileType = fileWrapper.fileAttributes[NSFileType];
-            if (fileType) {
-                // store the promise into the pasteboard property list
-                [pboard setPropertyList:@[fileType]
-                                forType:NSFilesPromisePboardType];
-                // done
-                return YES;
-            }
-            
         }
         
+        if (!fileType) {
+            // try to use the file type
+            fileType = fileWrapper.fileAttributes[NSFileType];
+        }
+        
+        NSFilePromiseProvider *filePromise = [[NSFilePromiseProvider alloc] initWithFileType:fileType
+                                                                                    delegate:self];
+        
+        [pboard clearContents];
+        
+        [pboard writeObjects:@[filePromise]];
+        
+        return YES;
     }
+    
+//    if ([type isEqualToString:NSFilesPromisePboardType]) {
+//        // must provide a file promise
+//
+//        // get the file wrapper
+//        NSFileWrapper *fileWrapper = [attachment fileWrapper];
+//
+//        if (fileWrapper) {
+//            // get the extension of the wrapper filename
+//            NSString *ext = [[[attachment fileWrapper] preferredFilename] pathExtension];
+//            if ([ext length] > 0) {
+//                // use the extension to get the appropriate UTI
+//                CFStringRef promisedTypeRef = UTTypeCreatePreferredIdentifierForTag(kUTTagClassFilenameExtension, (__bridge CFStringRef)ext, NULL);
+//                // store the promise into the pasteboard property list
+//                [pboard setPropertyList:@[(__bridge NSString *)promisedTypeRef]
+//                                forType:NSFilesPromisePboardType];
+//                // make sure to release the CF object
+//                CFRelease(promisedTypeRef);
+//                // done
+//                return YES;
+//            }
+//
+//            // try to use the HFS file type to get the appropriate UTI
+//            NSNumber *HFSType = fileWrapper.fileAttributes[NSFileHFSTypeCode];
+//            if (HFSType) {
+//                CFStringRef OSTypeRef = UTCreateStringForOSType(HFSType.unsignedIntValue);
+//                CFStringRef promisedTypeRef = UTTypeCreatePreferredIdentifierForTag(kUTTagClassOSType, OSTypeRef, NULL);
+//                // store the promise into the pasteboard property list
+//                [pboard setPropertyList:@[(__bridge NSString *)promisedTypeRef]
+//                                forType:NSFilesPromisePboardType];
+//                // make sure to release the CF objects
+//                CFRelease(promisedTypeRef);
+//                CFRelease(OSTypeRef);
+//                // done
+//                return YES;
+//
+//            }
+//
+//            // try to use the file type
+//            NSString *fileType = fileWrapper.fileAttributes[NSFileType];
+//            if (fileType) {
+//                // store the promise into the pasteboard property list
+//                [pboard setPropertyList:@[fileType]
+//                                forType:NSFilesPromisePboardType];
+//                // done
+//                return YES;
+//            }
+//
+//        }
+//
+//    }
     
 	
 	// nobody handled it
@@ -900,23 +948,19 @@
     
 }
 
-- (NSArray *)namesOfPromisedFilesDroppedAtDestination:(NSURL *)dropDestination
+- (NSFileWrapper *)selectedFileWrapper
 {
-	
-	// we have to fulfill our file promises
-    NSArray *namesArray = nil;
-    
-	NSRange selectedRange = [self selectedRange];
-	if (selectedRange.length != 1) {
+    NSRange selectedRange = [self selectedRange];
+    if (selectedRange.length != 1) {
         return nil;
     }
-		
+        
     // selected range is 1 character
     
     if (![[self textStorage] containsAttachments]) {
         return nil;
     }
-			
+            
     // we got attachments, check if one is currently selected
     NSTextAttachment *attachment = [[self textStorage] attribute:NSAttachmentAttributeName
                                                          atIndex:selectedRange.location
@@ -927,6 +971,36 @@
 
     // got the selected attachment, get the file wrapper of the attachment
     NSFileWrapper *fileWrapper = [attachment fileWrapper];
+    
+    return fileWrapper;
+}
+
+- (NSString *)filePromiseProvider:(NSFilePromiseProvider *)filePromiseProvider
+                  fileNameForType:(NSString *)fileType
+{
+    NSFileWrapper *fileWrapper = [self selectedFileWrapper];
+    
+//    NSRange selectedRange = [self selectedRange];
+//    if (selectedRange.length != 1) {
+//        return nil;
+//    }
+//
+//    // selected range is 1 character
+//
+//    if (![[self textStorage] containsAttachments]) {
+//        return nil;
+//    }
+//
+//    // we got attachments, check if one is currently selected
+//    NSTextAttachment *attachment = [[self textStorage] attribute:NSAttachmentAttributeName
+//                                                         atIndex:selectedRange.location
+//                                                  effectiveRange:NULL];
+//    if (!attachment) {
+//        return nil;
+//    }
+//
+//    // got the selected attachment, get the file wrapper of the attachment
+//    NSFileWrapper *fileWrapper = [attachment fileWrapper];
     if (!fileWrapper) {
         return nil;
     }
@@ -937,29 +1011,91 @@
         return nil;
     }
     
+    return fileName;
+    
+}
+
+- (void)filePromiseProvider:(NSFilePromiseProvider *)filePromiseProvider
+          writePromiseToURL:(NSURL *)url
+          completionHandler:(void (^)(NSError *errorOrNil))completionHandler
+{
+    NSFileWrapper *fileWrapper = [self selectedFileWrapper];
+
     // try to avoid overwrite existing files
-    NSFileManager *fileManager = [[NSFileManager alloc] init];
+//    NSFileManager *fileManager = [[NSFileManager alloc] init];
     
-    // get an unique name for the file
-    fileName = [fileManager uniqueFileName:fileName forPath:[dropDestination path]];
-    
-    // build an URL for the file
-    NSString *filePath = [[dropDestination path] stringByAppendingPathComponent:fileName];
-    NSURL *exportedFileURL = [NSURL fileURLWithPath:filePath isDirectory:fileWrapper.isDirectory];
     
     // ask the wrapper to write the file
-    if ([fileWrapper writeToURL:exportedFileURL
+    NSError *error;
+    [fileWrapper writeToURL:url
                         options:NSFileWrapperWritingAtomic
             originalContentsURL:nil
-                          error:nil]) {
-        
-        namesArray = [NSArray arrayWithObject:fileName];
-        
-    }
+                      error:&error];
     
-	return namesArray;
-	
+    completionHandler(error);
 }
+
+
+//- (NSArray *)namesOfPromisedFilesDroppedAtDestination:(NSURL *)dropDestination
+//{
+//	
+//	// we have to fulfill our file promises
+//    NSArray *namesArray = nil;
+//    
+//	NSRange selectedRange = [self selectedRange];
+//	if (selectedRange.length != 1) {
+//        return nil;
+//    }
+//		
+//    // selected range is 1 character
+//    
+//    if (![[self textStorage] containsAttachments]) {
+//        return nil;
+//    }
+//			
+//    // we got attachments, check if one is currently selected
+//    NSTextAttachment *attachment = [[self textStorage] attribute:NSAttachmentAttributeName
+//                                                         atIndex:selectedRange.location
+//                                                  effectiveRange:NULL];
+//    if (!attachment) {
+//        return nil;
+//    }
+//
+//    // got the selected attachment, get the file wrapper of the attachment
+//    NSFileWrapper *fileWrapper = [attachment fileWrapper];
+//    if (!fileWrapper) {
+//        return nil;
+//    }
+//    
+//    // got the file wrapper, get its file name
+//    NSString *fileName = [fileWrapper preferredFilename];
+//    if (!fileName) {
+//        return nil;
+//    }
+//    
+//    // try to avoid overwrite existing files
+//    NSFileManager *fileManager = [[NSFileManager alloc] init];
+//    
+//    // get an unique name for the file
+//    fileName = [fileManager uniqueFileName:fileName forPath:[dropDestination path]];
+//    
+//    // build an URL for the file
+//    NSString *filePath = [[dropDestination path] stringByAppendingPathComponent:fileName];
+//    NSURL *exportedFileURL = [NSURL fileURLWithPath:filePath isDirectory:fileWrapper.isDirectory];
+//    
+//    // ask the wrapper to write the file
+//    if ([fileWrapper writeToURL:exportedFileURL
+//                        options:NSFileWrapperWritingAtomic
+//            originalContentsURL:nil
+//                          error:nil]) {
+//        
+//        namesArray = [NSArray arrayWithObject:fileName];
+//        
+//    }
+//    
+//	return namesArray;
+//	
+//}
 
 //- (void)updateDraggingItemsForDrag:(id<NSDraggingInfo>)sender
 //{

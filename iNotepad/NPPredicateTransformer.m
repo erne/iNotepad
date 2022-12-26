@@ -11,17 +11,19 @@
 @implementation NPPredicateTransformer
 - (id)transformedValue:(id)value
 {
-    return [NSKeyedArchiver archivedDataWithRootObject:value];
+    return [NSKeyedArchiver archivedDataWithRootObject:value requiringSecureCoding:YES error:nil];
+//    [NSKeyedArchiver archivedDataWithRootObject:value];
 }
 
 - (id)reverseTransformedValue:(id)value
 {
-    if (@available(macOS 10.13, *)) {
-        return [NSKeyedUnarchiver unarchivedObjectOfClass:NSPredicate.class fromData:value error:nil];
-    } else {
+//    if (@available(macOS 10.13, *)) {
+//        return [NSKeyedUnarchiver unarchivedObjectOfClass:NSPredicate.class fromData:value error:nil];
+//    } else {
         // Fallback on earlier versions
-        return [NSKeyedUnarchiver unarchiveObjectWithData:value];
-    }
+    return [NSKeyedUnarchiver unarchivedObjectOfClass:NSPredicate.class fromData:value error:nil];
+//        [NSKeyedUnarchiver unarchiveObjectWithData:value];
+//    }
 }
 
 @end

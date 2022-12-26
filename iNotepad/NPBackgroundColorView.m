@@ -21,7 +21,7 @@
     if (self.backgroundColor) {
         // Fill view with a standard background color
         [self.backgroundColor set];
-        NSRectFillUsingOperation(dirtyRect, NSCompositeSourceOver);
+        NSRectFillUsingOperation(dirtyRect, NSCompositingOperationSourceOver);
     }
 }
 

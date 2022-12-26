@@ -9,6 +9,12 @@
 #import "NPTableManagedObjectsArrayController.h"
 #import "NPMainWindow.h"
 
+@interface NPTableManagedObjectsArrayController ()
+
+- (void)deleteRow:(NSInteger)row;
+
+@end
+
 @implementation NPTableManagedObjectsArrayController
 NSString * const kDropOperation = @"DropOperation";
 NSString * const kDropExternal = @"DropExternal";
@@ -111,6 +117,34 @@ NSString * const kDropCount = @"DropCount";
 	
 }
 
+- (void)deleteRow:(NSInteger)row
+{
+    
+    if (![self canRemove]) {
+        // complain with a beep
+        NSBeep();
+        
+    } else {
+        
+        if ([self.arrangedObjects indexValid:row]) {
+            // valid index
+            
+            // ask the delegate
+            if ([self.delegate respondsToSelector:@selector(tableArrayController:canDeleteObjects:)]) {
+                if (![self.delegate tableArrayController:self
+                                        canDeleteObjects:@[self.arrangedObjects[row]]]) {
+                    // the delegate denied the operation
+                    return;
+                }
+            }
+            
+            // remove the object associated with it
+            [self removeObjectAtArrangedObjectIndex:row];
+            
+        }
+    }
+}
+
 - (BOOL)selectObjects:(NSArray *)objects scrollingToSelection:(BOOL)scrollToSelection
 {
 
@@ -207,6 +241,30 @@ NSString * const kDropCount = @"DropCount";
 #pragma mark - Tableview delegate
 
 // NPTableview delegate methods
+
+- (NSArray<NSTableViewRowAction *> *)tableView:(NSTableView *)tableView
+                              rowActionsForRow:(NSInteger)row
+                                          edge:(NSTableRowActionEdge)edge
+{
+    if (edge == NSTableRowActionEdgeTrailing
+        && !tableView.enclosingScrollView.hasHorizontalScroller) {
+        
+        NSTableViewRowAction *deleteAction = [NSTableViewRowAction rowActionWithStyle:NSTableViewRowActionStyleDestructive
+                                                                                title:NSLocalizedString(@"Delete", @"Delete")
+                                                                              handler:^(NSTableViewRowAction *action, NSInteger row) {
+            
+            [self deleteRow:row];
+        }];
+        deleteAction.image = [NSImage imageNamed:@"Delete_Template"];
+        
+        return @[deleteAction];
+        
+    }
+    
+    return @[];
+    
+}
+
 - (void)deleteSelectionInTableView:(NPTableView *)tableView
 {
     
@@ -273,36 +331,39 @@ NSString * const kDropCount = @"DropCount";
     
 }
 
-
 - (IBAction)deleteClicked:(id)sender
 {
     
-    if (![self canRemove]) {
-        // complain with a beep
-        NSBeep();
-        
-    } else {
-        // get the clicked row
-        NSInteger clickedRow = [self clickedRow];
-        
-        if ([self.arrangedObjects indexValid:clickedRow]) {
-            // valid index
-            
-            // ask the delegate
-            if ([self.delegate respondsToSelector:@selector(tableArrayController:canDeleteObjects:)]) {
-                if (![self.delegate tableArrayController:self
-                                        canDeleteObjects:@[self.arrangedObjects[clickedRow]]]) {
-                    // the delegate denied the operation
-                    return;
-                }
-            }
-            
-            // remove the object associated with it
-            [self removeObjectAtArrangedObjectIndex:clickedRow];
-            
-        }
-        
-    }
+    // get the clicked row
+    NSInteger clickedRow = [self clickedRow];
+    [self deleteRow:clickedRow];
+    
+//    if (![self canRemove]) {
+//        // complain with a beep
+//        NSBeep();
+//
+//    } else {
+//        // get the clicked row
+//        NSInteger clickedRow = [self clickedRow];
+//
+//        if ([self.arrangedObjects indexValid:clickedRow]) {
+//            // valid index
+//
+//            // ask the delegate
+//            if ([self.delegate respondsToSelector:@selector(tableArrayController:canDeleteObjects:)]) {
+//                if (![self.delegate tableArrayController:self
+//                                        canDeleteObjects:@[self.arrangedObjects[clickedRow]]]) {
+//                    // the delegate denied the operation
+//                    return;
+//                }
+//            }
+//
+//            // remove the object associated with it
+//            [self removeObjectAtArrangedObjectIndex:clickedRow];
+//
+//        }
+//
+//    }
     
 }
 

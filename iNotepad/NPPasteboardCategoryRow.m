@@ -18,7 +18,8 @@
 
 - (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type {
     if (type == kRowIndexesDataType) {
-        return [NSKeyedArchiver archivedDataWithRootObject:self.rowIndex];
+        return [NSKeyedArchiver archivedDataWithRootObject:self.rowIndex requiringSecureCoding:YES error:nil];
+//        [NSKeyedArchiver archivedDataWithRootObject:self.rowIndex];
     } else if (type == NSPasteboardTypeString) {
         return [(id<NPPasteboardCategoryRowDelegate>)self.delegate stringForRow: self.rowIndex.firstIndex];
     } else {

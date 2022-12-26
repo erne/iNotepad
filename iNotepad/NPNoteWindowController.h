@@ -8,6 +8,7 @@
 
 #import "NPNoteDataProvider.h"
 #import "NPTextView.h"
+#import "NPPasteboardNoteRow.h"
 
 @class NPDocument;
 @class NPNote;
@@ -17,7 +18,7 @@
 /*!
  NSWindowController subclass to display the contents of a Note object.
  */
-@interface NPNoteWindowController : NSWindowController <NSWindowDelegate, NSMenuDelegate, NSToolbarDelegate, NPNoteDataProvider, NPTextViewDelegate, NSSharingServicePickerDelegate>
+@interface NPNoteWindowController : NSWindowController <NSWindowDelegate, NSMenuDelegate, NSToolbarDelegate, NPNoteDataProvider, NPTextViewDelegate, NPPasteboardNoteDelegate, NSSharingServicePickerDelegate, NSDraggingSource>
 
 /*!
  The designated initializer, takes a Note object as argument.

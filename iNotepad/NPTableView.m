@@ -169,8 +169,8 @@ sourceOperationMaskForDraggingContext:(NSDraggingContext)context
             return NSDragOperationCopy;
             break;
             
-            case NSDraggingContextWithinApplication:
-            default:
+        case NSDraggingContextWithinApplication:
+        default:
             
             return NSDragOperationEvery;
             break;

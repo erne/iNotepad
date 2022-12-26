@@ -453,7 +453,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
             // init drag operation mask
             [self.tableView setDraggingSourceOperationMask:NSDragOperationEvery forLocal:NO];
             // register to notice row indexes drags, needed for option drag duplication + notes drag + files drag
-            [self.tableView registerForDraggedTypes:@[kRowIndexesDataType, NSFilenamesPboardType]];
+            [self.tableView registerForDraggedTypes:@[kRowIndexesDataType, NSPasteboardTypeFileURL]];
 
         }
         
@@ -869,7 +869,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         [NSAlert showSheetModalForWindow:self.tableView.window
                                  message:message
                          informativeText:selectedCategories
-                              alertStyle:NSInformationalAlertStyle
+                              alertStyle:NSAlertStyleInformational
                        cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
                        otherButtonTitles:@[NSLocalizedString(@"Delete Others", @"Delete Other Selected Categories")]
                   suppressionButtonTitle:nil
@@ -972,7 +972,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
 
     // check for option key pressed
     NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
-    BOOL optionPressed = ((flags & NSAlternateKeyMask) == NSAlternateKeyMask);
+    BOOL optionPressed = ((flags & NSEventModifierFlagOption) == NSEventModifierFlagOption);
     
 	if (optionPressed) {
 		// option key pressed so don't bother with the dialog
@@ -1030,7 +1030,7 @@ const NSInteger kCategoriesListContextMenuDeleteTag = 202;
         [NSAlert showSheetModalForWindow:self.tableView.window
                                  message:message
                          informativeText:nil
-                              alertStyle:NSInformationalAlertStyle
+                              alertStyle:NSAlertStyleInformational
                        cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
                        otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete")]
                   suppressionButtonTitle:suppressionButtonTitle
@@ -1609,7 +1609,7 @@ createCategoryFolder:(BOOL)createCategoryFolder;
     
     // check for command key pressed
     NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
-    BOOL commandPressed = ((flags & NSCommandKeyMask) == NSCommandKeyMask);
+    BOOL commandPressed = ((flags & NSEventModifierFlagCommand) == NSEventModifierFlagCommand);
 
     // init accept drop flag to YES
     BOOL acceptDrop = YES;
@@ -1718,7 +1718,7 @@ createCategoryFolder:(BOOL)createCategoryFolder;
         
         if (acceptDrop) {
             // check for files using Filenames pasteboard type, using URL pasteboard type will get only 1 item
-            NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSFilenamesPboardType];
+            NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSPasteboardTypeFileURL];
             
             // get them into a set to be filtered
             NSSet *filePathsSet = [NSSet setWithArray:filePaths];
@@ -1844,7 +1844,10 @@ createCategoryFolder:(BOOL)createCategoryFolder;
                                          NSData *data = [(NSPasteboardItem *)item  dataForType:kRowIndexesDataType];
                                          
                                          if (data) {
-                                             NSIndexSet *rowIndex = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+                                             NSIndexSet *rowIndex = [NSKeyedUnarchiver unarchivedObjectOfClass:NSIndexSet.class
+                                                                                                      fromData:data
+                                                                                                         error:nil];
+//                                             [NSKeyedUnarchiver unarchiveObjectWithData:data];
                                              [rowIndexes addIndexes:rowIndex];
                                          }
                                      } else if ([item isKindOfClass:NSURL.class]) {
@@ -1901,7 +1904,7 @@ createCategoryFolder:(BOOL)createCategoryFolder;
 //	}
 	
     // no row index data, check for files
-    NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSFilenamesPboardType];
+    NSArray *filePaths = [[info draggingPasteboard] propertyListForType:NSPasteboardTypeFileURL];
 	if (filePaths) {
         
         return [self acceptDroppedFiles:filePaths
@@ -1922,45 +1925,48 @@ createCategoryFolder:(BOOL)createCategoryFolder;
 }
 
 // Returns a Boolean value that indicates whether a drag operation is allowed.
-- (BOOL)tableView:(NSTableView *)aTableView writeRowsWithIndexes:(NSIndexSet *)rowIndexes toPasteboard:(NSPasteboard *)pboard
-{
-    
-    // declare valid types for our drag
-    [pboard declareTypes:@[kRowIndexesDataType, NSFilesPromisePboardType, NSStringPboardType] owner:nil];
-
-	// we drag the indexes for internal use and the file promises for external
-	NSData *data = [NSKeyedArchiver archivedDataWithRootObject:rowIndexes];
-	[pboard setData:data forType:kRowIndexesDataType];
-    
-	[pboard setPropertyList:[NSArray arrayWithObject:[[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey]]
-					forType:NSFilesPromisePboardType];
-    
-    // add also comma separated string representation
-    NSArray *categoriesArray = [self.arrangedObjects objectsAtIndexes:rowIndexes];
-    NSArray *categoryNamesArray = [categoriesArray valueForKey:@"categoryName"];
-    NSString *categoryNames = [categoryNamesArray componentsJoinedByString:@"\n"]; //@","];
-    
-    [pboard setString:categoryNames forType:NSStringPboardType];
-	
-	return YES;
-    
-}
+//- (BOOL)tableView:(NSTableView *)aTableView writeRowsWithIndexes:(NSIndexSet *)rowIndexes toPasteboard:(NSPasteboard *)pboard
+//{
+//    
+//    // declare valid types for our drag
+//    [pboard declareTypes:@[kRowIndexesDataType, (NSPasteboardType)kPasteboardTypeFileURLPromise, NSPasteboardTypeString] owner:nil];
+//
+//	// we drag the indexes for internal use and the file promises for external
+//	NSData *data = [NSKeyedArchiver archivedDataWithRootObject:rowIndexes
+//                                         requiringSecureCoding:YES
+//                                                         error:nil];
+////    [NSKeyedArchiver archivedDataWithRootObject:rowIndexes];
+//	[pboard setData:data forType:kRowIndexesDataType];
+//    
+//	[pboard setPropertyList:[NSArray arrayWithObject:[[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey]]
+//					forType:(NSString *)kPasteboardTypeFileURLPromise];
+//    
+//    // add also comma separated string representation
+//    NSArray *categoriesArray = [self.arrangedObjects objectsAtIndexes:rowIndexes];
+//    NSArray *categoryNamesArray = [categoriesArray valueForKey:@"categoryName"];
+//    NSString *categoryNames = [categoryNamesArray componentsJoinedByString:@"\n"]; //@","];
+//    
+//    [pboard setString:categoryNames forType:(NSPasteboardType)kPasteboardTypeFileURLPromise];
+//	
+//	return YES;
+//    
+//}
 
 // Returns an array of filenames that represent theindexSet rows for a drag to dropDestination.
-- (NSArray *)tableView:(NSTableView *)aTableView namesOfPromisedFilesDroppedAtDestination:(NSURL *)dropDestination forDraggedRowsWithIndexes:(NSIndexSet *)indexSet
-{
-	
-	NSMutableArray *exportedFoldersNames = [[NSMutableArray alloc] initWithCapacity:[indexSet count]];
-	
-    // time to create the promised folders and their contents
-	[self exportNotesInCategories:[self.arrangedObjects objectsAtIndexes:indexSet]
-                            toURL:dropDestination
-             exportedFoldersNames:exportedFoldersNames];
-	
-    // return the names of the created folders
-	return exportedFoldersNames;
-	
-}
+//- (NSArray *)tableView:(NSTableView *)aTableView namesOfPromisedFilesDroppedAtDestination:(NSURL *)dropDestination forDraggedRowsWithIndexes:(NSIndexSet *)indexSet
+//{
+//	
+//	NSMutableArray *exportedFoldersNames = [[NSMutableArray alloc] initWithCapacity:[indexSet count]];
+//	
+//    // time to create the promised folders and their contents
+//	[self exportNotesInCategories:[self.arrangedObjects objectsAtIndexes:indexSet]
+//                            toURL:dropDestination
+//             exportedFoldersNames:exportedFoldersNames];
+//	
+//    // return the names of the created folders
+//	return exportedFoldersNames;
+//	
+//}
 
 // drop helper methods
 - (BOOL)acceptDroppedIndexes:(NSIndexSet *)rowIndexes
@@ -2037,7 +2043,7 @@ createCategoryFolder:(BOOL)createCategoryFolder;
             
             // check for option key pressed
             NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
-            BOOL optionPressed = ((flags & NSAlternateKeyMask) == NSAlternateKeyMask);
+            BOOL optionPressed = ((flags & NSEventModifierFlagOption) == NSEventModifierFlagOption);
             
             // init an index counter
             NSUInteger index = 0;
@@ -2150,7 +2156,7 @@ createCategoryFolder:(BOOL)createCategoryFolder;
         
         // check for option key pressed
         NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
-        BOOL optionPressed = ((flags & NSAlternateKeyMask) == NSAlternateKeyMask);
+        BOOL optionPressed = ((flags & NSEventModifierFlagOption) == NSEventModifierFlagOption);
         
         [self moveCategoriesAtIndexes:rowIndexes
                                 atRow:row
@@ -2440,6 +2446,27 @@ createCategoryFolder:(BOOL)createCategoryFolder;
 
 #pragma mark - Actions
 
+
+- (void)deleteRow:(NSInteger)row
+{
+    
+    if (![self canRemove]) {
+        
+        NSBeep();
+        
+    } else {
+                
+        if ([self.arrangedObjects indexValid:row]) {
+            
+            // call private method asking user how to handle deletion
+           [self attemptCategoriesDeletion:@[self.arrangedObjects[row]]];
+            
+        }
+        
+    }
+    
+}
+
 - (void)deleteSelection:(id)sender
 {
     
@@ -2453,22 +2480,26 @@ createCategoryFolder:(BOOL)createCategoryFolder;
 - (void)deleteClicked:(id)sender
 {
     
-    if (![self canRemove]) {
-        
-        NSBeep();
-        
-    } else {
-        
-        NSInteger clickedRow = [self clickedRow];
-        
-        if ([self.arrangedObjects indexValid:clickedRow]) {
-            
-            // call private method asking user how to handle deletion
-           [self attemptCategoriesDeletion:@[self.arrangedObjects[clickedRow]]];
-            
-        }
-        
-    }
+    NSInteger clickedRow = [self clickedRow];
+
+    [self deleteRow:clickedRow];
+    
+//    if (![self canRemove]) {
+//
+//        NSBeep();
+//
+//    } else {
+//
+//        NSInteger clickedRow = [self clickedRow];
+//
+//        if ([self.arrangedObjects indexValid:clickedRow]) {
+//
+//            // call private method asking user how to handle deletion
+//           [self attemptCategoriesDeletion:@[self.arrangedObjects[clickedRow]]];
+//
+//        }
+//
+//    }
     
 }
 

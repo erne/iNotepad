@@ -110,13 +110,16 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	[defaults setObject:[NSNumber numberWithFloat:72.0] forKey:kLeftRightPrintMargins];
 	
 	// init default note style
-	NSData *defaultFontData = [NSKeyedArchiver archivedDataWithRootObject:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
+    NSData *defaultFontData = [NSKeyedArchiver archivedDataWithRootObject:[NSFont systemFontOfSize:[NSFont systemFontSize]] requiringSecureCoding:YES error:nil];
+//    [NSKeyedArchiver archivedDataWithRootObject:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
 	[defaults setObject:defaultFontData forKey:kDefaultFontKey];
-    NSData *defaultFontColor = [NSKeyedArchiver archivedDataWithRootObject:[NSColor blackColor]];
+    NSData *defaultFontColor = [NSKeyedArchiver archivedDataWithRootObject:[NSColor blackColor] requiringSecureCoding:YES error:nil];
+//    [NSKeyedArchiver archivedDataWithRootObject:[NSColor blackColor]];
 	[defaults setObject:defaultFontColor forKey:kDefaultFontColorKey];
     
     // init default paragraph style
-    NSData *defaultParagraphStyle = [NSKeyedArchiver archivedDataWithRootObject:[NSParagraphStyle defaultParagraphStyle]];
+    NSData *defaultParagraphStyle = [NSKeyedArchiver archivedDataWithRootObject:[NSParagraphStyle defaultParagraphStyle] requiringSecureCoding:YES error:nil];
+//    [NSKeyedArchiver archivedDataWithRootObject:[NSParagraphStyle defaultParagraphStyle]];
     [defaults setObject:defaultParagraphStyle forKey:kDefaultParagraphStyleKey];
 
 	// store an initial value for ruler units identifier
@@ -322,7 +325,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
     [NSAlert showSheetModalForWindow:window
                              message:message
                      informativeText:infoString
-                          alertStyle:NSWarningAlertStyle
+                          alertStyle:NSAlertStyleWarning
                    cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
                    otherButtonTitles:@[purchaseButtonText]
               suppressionButtonTitle:nil
@@ -395,7 +398,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
         [NSAlert showSheetModalForWindow:nil
                                  message:NSLocalizedStringFromTable(@"Can't find Application Support folder.", @"Registration", @"Can't find Application Support folder")
                          informativeText:[error localizedDescription]
-                              alertStyle:NSCriticalAlertStyle
+                              alertStyle:NSAlertStyleCritical
                        cancelButtonTitle:nil
                        otherButtonTitles:@[NSLocalizedString(@"Quit", @"Quit")]
                   suppressionButtonTitle:nil
@@ -418,7 +421,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
             [NSAlert showSheetModalForWindow:nil
                                      message:NSLocalizedStringFromTable(@"Can't find Application Support folder.", @"Registration", @"Can't find Application Support folder")
                              informativeText:[error localizedDescription]
-                                  alertStyle:NSCriticalAlertStyle
+                                  alertStyle:NSAlertStyleCritical
                            cancelButtonTitle:nil
                            otherButtonTitles:@[NSLocalizedString(@"Quit", @"Quit")]
                       suppressionButtonTitle:nil
@@ -684,7 +687,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
         // error found, display it in an alert
         dispatch_async(dispatch_get_main_queue(), ^{
             NSAlert *alert = [NSAlert alertWithError:error];
-            alert.alertStyle = NSInformationalAlertStyle;
+            alert.alertStyle = NSAlertStyleInformational;
             BOOL showMore = (error.code != kVersionCheckErrorNoUpdates);
             NSModalResponse response = [alert runModal];
             if (showMore && response == NSAlertFirstButtonReturn) {
@@ -845,9 +848,11 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
     // default font
 	NSData *data = [userDefaults objectForKey:kDefaultFontKey];
-	NSFont *defaultFont = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+    NSFont *defaultFont = [NSKeyedUnarchiver unarchivedObjectOfClass:NSFont.class fromData:data error:nil];
+//    [NSKeyedUnarchiver unarchiveObjectWithData:data];
     data = [userDefaults objectForKey:kDefaultFontColorKey];
-    NSColor *defaultFontColor = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+    NSColor *defaultFontColor = [NSKeyedUnarchiver unarchivedObjectOfClass:NSColor.class fromData:data error:nil];
+//    [NSKeyedUnarchiver unarchiveObjectWithData:data];
     
 //    data = [userDefaults objectForKey:kDefaultParagraphStyleKey];
 //    NSParagraphStyle *defaultParagraphStyle = [NSKeyedUnarchiver unarchiveObjectWithData:data];
@@ -1081,7 +1086,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
 		if (![item onStateImage] && [window isDocumentEdited]) {
 			// we just add an edited dot if needed and no other mark is set
 			[item setOnStateImage:[NSImage imageNamed:@"editedImage"]];
-			[item setState:NSOnState];
+            [item setState:NSControlStateValueOn];
 		}
 		// add to menu
 		[menu addItem:item];
@@ -1106,7 +1111,7 @@ NSString * const kApplicationFolderName = @"iNotepad";
 			if (![item onStateImage] && [(id<NPNoteDataProvider>)controller noteDirty]) {
 				// add an edited dot if needed and no other mark is set
 				[item setOnStateImage:[NSImage imageNamed:@"editedImage"]];
-				[item setState:NSOnState];
+                [item setState:NSControlStateValueOn];
 			}
 			// add to menu
 			[menu addItem:item];
@@ -1288,8 +1293,9 @@ NSString * const kApplicationFolderName = @"iNotepad";
 		NSString *aboutTextPath = [[NSBundle mainBundle] pathForResource:@"AboutText" ofType:@"rtf"];
 
         // store the about file contents in an attributed string and pass it to controller
-		self.aboutPanelController.textToScroll = [[NSAttributedString alloc] initWithPath:aboutTextPath
-                                                                       documentAttributes:NULL];
+        self.aboutPanelController.textToScroll = [[NSAttributedString alloc] initWithURL:[[NSURL alloc] initFileURLWithPath:aboutTextPath]
+                                                                                 options:[[NSDictionary alloc] init]
+                                                                      documentAttributes:nil error:nil];
 
     }
     

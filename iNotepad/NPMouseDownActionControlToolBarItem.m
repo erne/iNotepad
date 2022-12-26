@@ -16,7 +16,7 @@
     [super awakeFromNib];
     
     NSControl *control = (NSControl *)self.view;
-    [control sendActionOn:NSLeftMouseDownMask];
+    [control sendActionOn:NSEventMaskLeftMouseDown];
     
 }
 

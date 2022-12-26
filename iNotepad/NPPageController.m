@@ -192,7 +192,7 @@
 		[item setTitle:itemTitle];
         
         // set the checkmark
-		[item setState:(index == self.selectedIndex ? NSOnState : NSOffState)];
+        [item setState:(index == self.selectedIndex ? NSControlStateValueOn : NSControlStateValueOff)];
 //        // set the target to self
 //		[item setTarget:self];
         // set the navigation action
@@ -202,7 +202,7 @@
 		// Clear History action item
 		[item setTitle:NSLocalizedString(@"Clear History", @"Clear History Item")];
         // clear the checkmark
-		[item setState:NSOffState];
+        [item setState:NSControlStateValueOff];
 //        // set the target to self
 //		[item setTarget:self];
         // set the clear history action
@@ -250,7 +250,7 @@
 		[item setTitle:itemTitle];
         
         // set the checkmark
-		[item setState:(index == self.selectedIndex ? NSOnState : NSOffState)];
+        [item setState:(index == self.selectedIndex ? NSControlStateValueOn : NSControlStateValueOff)];
 //        // set the target to self
 //		[item setTarget:self];
         // set the navigation action
@@ -273,7 +273,7 @@
     // Clear History action item
     [item setTitle:NSLocalizedString(@"Clear History", @"Clear History Item")];
     // clear the checkmark
-    [item setState:NSOffState];
+    [item setState:NSControlStateValueOff];
 //    // set the target to self
 //    [item setTarget:self];
     // set the clear history action

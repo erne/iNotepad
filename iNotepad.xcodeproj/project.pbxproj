@@ -378,6 +378,7 @@
 		10808B411A2B98600037E268 /* NPDocument.xib in Resources */ = {isa = PBXBuildFile; fileRef = 10CAAF2016C7FDED00C505FD /* NPDocument.xib */; };
 		1082AA3E171AEBFF006814AE /* NPWrappedPersistentDocument.m in Sources */ = {isa = PBXBuildFile; fileRef = 1082AA3C171AEBFF006814AE /* NPWrappedPersistentDocument.m */; };
 		1082AA42171AF8CE006814AE /* NSPersistentDocument+WrapperSUpport.m in Sources */ = {isa = PBXBuildFile; fileRef = 1082AA41171AF8CE006814AE /* NSPersistentDocument+WrapperSUpport.m */; };
+		10832B55294621A000A617CB /* NPColorValueTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10832B54294621A000A617CB /* NPColorValueTransformer.m */; };
 		1084004D17A57E490020DD90 /* NPCategoriesTableRowView.m in Sources */ = {isa = PBXBuildFile; fileRef = 1084004C17A57E490020DD90 /* NPCategoriesTableRowView.m */; };
 		10862FBF1A222FBC00D90003 /* NPRecentsWindowOpenOtherBoolToStringValueTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10862FBE1A222FBC00D90003 /* NPRecentsWindowOpenOtherBoolToStringValueTransformer.m */; };
 		10869FB4179C2D51001B78E3 /* NSView+Additions.m in Sources */ = {isa = PBXBuildFile; fileRef = 10869FB3179C2D51001B78E3 /* NSView+Additions.m */; };
@@ -549,6 +550,11 @@
 		10A1E7121B6D0ADF00B9FD15 /* NPTeaser.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A1E7101B6D0ADF00B9FD15 /* NPTeaser.m */; };
 		10A1E7161B6D2BE700B9FD15 /* NPTeaser.xib in Resources */ = {isa = PBXBuildFile; fileRef = 10A1E7191B6D2BE700B9FD15 /* NPTeaser.xib */; };
 		10A2DED5175BA40D0047091A /* NPMainWindow.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A2DED4175BA40D0047091A /* NPMainWindow.m */; };
+		10A56FC32933D93900645407 /* NPPasteboardNote.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A56FC22933D93900645407 /* NPPasteboardNote.m */; };
+		10A56FC42933D93900645407 /* NPPasteboardNote.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A56FC22933D93900645407 /* NPPasteboardNote.m */; };
+		10A56FC52933D93900645407 /* NPPasteboardNote.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A56FC22933D93900645407 /* NPPasteboardNote.m */; };
+		10A56FC62933D93900645407 /* NPPasteboardNote.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A56FC22933D93900645407 /* NPPasteboardNote.m */; };
+		10A56FC72933D93900645407 /* NPPasteboardNote.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A56FC22933D93900645407 /* NPPasteboardNote.m */; };
 		10A6639517BCC5D40084F2AF /* NPScopeBar.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A6639417BCC5D40084F2AF /* NPScopeBar.m */; };
 		10A6639817BCE84D0084F2AF /* NPSearchScopeBarController.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A6639717BCE84D0084F2AF /* NPSearchScopeBarController.m */; };
 		10A6A3EA19055EF900747DE7 /* NPSearchFieldCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 10A6A3E919055EF900747DE7 /* NPSearchFieldCell.m */; };
@@ -1042,6 +1048,8 @@
 		1082AA3C171AEBFF006814AE /* NPWrappedPersistentDocument.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPWrappedPersistentDocument.m; sourceTree = "<group>"; };
 		1082AA40171AF8CE006814AE /* NSPersistentDocument+WrapperSUpport.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSPersistentDocument+WrapperSUpport.h"; sourceTree = "<group>"; };
 		1082AA41171AF8CE006814AE /* NSPersistentDocument+WrapperSUpport.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSPersistentDocument+WrapperSUpport.m"; sourceTree = "<group>"; };
+		10832B53294621A000A617CB /* NPColorValueTransformer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NPColorValueTransformer.h; sourceTree = "<group>"; };
+		10832B54294621A000A617CB /* NPColorValueTransformer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NPColorValueTransformer.m; sourceTree = "<group>"; };
 		1084004B17A57E490020DD90 /* NPCategoriesTableRowView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPCategoriesTableRowView.h; sourceTree = "<group>"; };
 		1084004C17A57E490020DD90 /* NPCategoriesTableRowView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPCategoriesTableRowView.m; sourceTree = "<group>"; };
 		10862FBD1A222FBC00D90003 /* NPRecentsWindowOpenOtherBoolToStringValueTransformer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPRecentsWindowOpenOtherBoolToStringValueTransformer.h; sourceTree = "<group>"; };
@@ -1073,6 +1081,8 @@
 		10A1E7181B6D2BE700B9FD15 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/NPTeaser.xib; sourceTree = "<group>"; };
 		10A2DED3175BA40D0047091A /* NPMainWindow.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPMainWindow.h; sourceTree = "<group>"; };
 		10A2DED4175BA40D0047091A /* NPMainWindow.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPMainWindow.m; sourceTree = "<group>"; };
+		10A56FC22933D93900645407 /* NPPasteboardNote.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NPPasteboardNote.m; sourceTree = "<group>"; };
+		10A56FC82933D96500645407 /* NPPasteboardNote.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NPPasteboardNote.h; sourceTree = "<group>"; };
 		10A6639317BCC5D40084F2AF /* NPScopeBar.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPScopeBar.h; sourceTree = "<group>"; };
 		10A6639417BCC5D40084F2AF /* NPScopeBar.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NPScopeBar.m; sourceTree = "<group>"; };
 		10A6639617BCE84D0084F2AF /* NPSearchScopeBarController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NPSearchScopeBarController.h; sourceTree = "<group>"; };
@@ -1393,6 +1403,8 @@
 				1032470B1B67D3B000678639 /* NPAddEllipsisValueTransformer.m */,
 				10ED264B2561B8CA00DB8C12 /* NPPredicateTransformer.h */,
 				10ED264C2561B8CA00DB8C12 /* NPPredicateTransformer.m */,
+				10832B53294621A000A617CB /* NPColorValueTransformer.h */,
+				10832B54294621A000A617CB /* NPColorValueTransformer.m */,
 			);
 			name = Transformers;
 			sourceTree = "<group>";
@@ -1607,6 +1619,8 @@
 				10C9811017B8CE1500B27008 /* NPNoteWindowController.h */,
 				10C9811117B8CE1500B27008 /* NPNoteWindowController.m */,
 				1012E787190A535A00D7160E /* NPNoteWindow.xib */,
+				10A56FC82933D96500645407 /* NPPasteboardNote.h */,
+				10A56FC22933D93900645407 /* NPPasteboardNote.m */,
 			);
 			name = "Note Window";
 			sourceTree = "<group>";
@@ -2044,11 +2058,12 @@
 			isa = PBXProject;
 			attributes = {
 				CLASSPREFIX = NP;
-				LastUpgradeCheck = 1210;
+				LastUpgradeCheck = 1410;
 				ORGANIZATIONNAME = "Ernesto Giannotta";
 				TargetAttributes = {
 					1003B91D1B7CDDFD007BCCAC = {
 						DevelopmentTeam = C3HLT7SVE4;
+						LastSwiftMigration = 1410;
 						SystemCapabilities = {
 							com.apple.InAppPurchase = {
 								enabled = 1;
@@ -2060,6 +2075,7 @@
 					};
 					105005F81912AF2C009CCBFE = {
 						DevelopmentTeam = C3HLT7SVE4;
+						LastSwiftMigration = 1410;
 						SystemCapabilities = {
 							com.apple.iCloud = {
 								enabled = 1;
@@ -2068,9 +2084,11 @@
 					};
 					109F79731CCDF14D001BF846 = {
 						DevelopmentTeam = C3HLT7SVE4;
+						LastSwiftMigration = 1410;
 					};
 					10CAAF0716C7FDED00C505FD = {
 						DevelopmentTeam = C3HLT7SVE4;
+						LastSwiftMigration = 1410;
 						ProvisioningStyle = Automatic;
 						SystemCapabilities = {
 							com.apple.HardenedRuntime = {
@@ -2086,6 +2104,7 @@
 					};
 					10D1E8E62028D4B800BA29DD = {
 						DevelopmentTeam = C3HLT7SVE4;
+						LastSwiftMigration = 1410;
 					};
 				};
 			};
@@ -2475,6 +2494,7 @@
 				1003B9381B7CDDFD007BCCAC /* NSWindow+Additions.m in Sources */,
 				1003B9391B7CDDFD007BCCAC /* NPNotesArraySortDescriptor.m in Sources */,
 				1003B93A1B7CDDFD007BCCAC /* NPWrappedPersistentDocument.m in Sources */,
+				10A56FC72933D93900645407 /* NPPasteboardNote.m in Sources */,
 				1003B93B1B7CDDFD007BCCAC /* NPRoundedView.m in Sources */,
 				10D74DDB1F76A33E00C11FDA /* NPLayoutManager.m in Sources */,
 				1003B93C1B7CDDFD007BCCAC /* NSPersistentDocument+WrapperSUpport.m in Sources */,
@@ -2573,6 +2593,7 @@
 				105006001912AF2C009CCBFE /* NSAttributedString+Additions.m in Sources */,
 				105006011912AF2C009CCBFE /* NPSearchFieldCell.m in Sources */,
 				10FABA6323BE6DEF004C4199 /* NPPasteboardCategoryRow.m in Sources */,
+				10A56FC62933D93900645407 /* NPPasteboardNote.m in Sources */,
 				105006021912AF2C009CCBFE /* NPDocumentPreference.m in Sources */,
 				10ED265B2562909200DB8C12 /* NPBackgroundColorView.m in Sources */,
 				105006031912AF2C009CCBFE /* NPDocumentPreference+Additions.m in Sources */,
@@ -2699,6 +2720,7 @@
 				109F798F1CCDF14D001BF846 /* NSWindow+Additions.m in Sources */,
 				109F79901CCDF14D001BF846 /* NPNotesArraySortDescriptor.m in Sources */,
 				109F79911CCDF14D001BF846 /* NPWrappedPersistentDocument.m in Sources */,
+				10A56FC52933D93900645407 /* NPPasteboardNote.m in Sources */,
 				109F79921CCDF14D001BF846 /* NPRoundedView.m in Sources */,
 				10D74DDA1F76A33E00C11FDA /* NPLayoutManager.m in Sources */,
 				109F79931CCDF14D001BF846 /* NSPersistentDocument+WrapperSUpport.m in Sources */,
@@ -2803,6 +2825,7 @@
 				10D74DD81F76A33E00C11FDA /* NPLayoutManager.m in Sources */,
 				1032470C1B67D3B000678639 /* NPAddEllipsisValueTransformer.m in Sources */,
 				105005C21912616C009CCBFE /* kCheckPreferences.m in Sources */,
+				10A56FC32933D93900645407 /* NPPasteboardNote.m in Sources */,
 				10DF90071F6E82AF001D6518 /* NPTitlebarTeaserController.m in Sources */,
 				10D4893216DA31F300CB5EEA /* NPCategoriesArrayController.m in Sources */,
 				10429A74193B3E55004E6E0F /* NPMouseDownActionControlToolBarItem.m in Sources */,
@@ -2870,6 +2893,7 @@
 				10D4736D17B7D2DA00C828DE /* NPPrintPanelAccessoryViewController.m in Sources */,
 				10614F011802CEF3007AD819 /* NPInvisibleButtonsTableCellView.m in Sources */,
 				10C9811317B8CE1500B27008 /* NPNoteWindowController.m in Sources */,
+				10832B55294621A000A617CB /* NPColorValueTransformer.m in Sources */,
 				10A1E7121B6D0ADF00B9FD15 /* NPTeaser.m in Sources */,
 				10779784182415170031920C /* NPSavePanelController.m in Sources */,
 				10A6639517BCC5D40084F2AF /* NPScopeBar.m in Sources */,
@@ -2929,6 +2953,7 @@
 				10D1E8F92028D4B800BA29DD /* NPLayoutManager.m in Sources */,
 				10D1E8FA2028D4B800BA29DD /* NPAddEllipsisValueTransformer.m in Sources */,
 				10D1E8FB2028D4B800BA29DD /* kCheckPreferences.m in Sources */,
+				10A56FC42933D93900645407 /* NPPasteboardNote.m in Sources */,
 				10D1E8FC2028D4B800BA29DD /* NPTitlebarTeaserController.m in Sources */,
 				10D1E8FD2028D4B800BA29DD /* NPCategoriesArrayController.m in Sources */,
 				10D1E8FE2028D4B800BA29DD /* NPMouseDownActionControlToolBarItem.m in Sources */,
@@ -3271,11 +3296,14 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "$(SRCROOT)/iNotepad/iNotepad Lite-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DXSTORE",
@@ -3284,6 +3312,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.apimac.iNotepadLiteMac;
 				PRODUCT_NAME = "iNotepad Lite";
 				PROVISIONING_PROFILE = "";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
 			};
 			name = Debug;
@@ -3298,12 +3328,15 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_OPTIMIZATION_LEVEL = fast;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				INFOPLIST_FILE = "$(SRCROOT)/iNotepad/iNotepad Lite-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DXSTORE",
@@ -3314,6 +3347,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.apimac.iNotepadLiteMac;
 				PRODUCT_NAME = "iNotepad Lite";
 				PROVISIONING_PROFILE = "";
+				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
 			};
 			name = Release;
@@ -3328,11 +3362,14 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "iNotepad/iNotepad xStore-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_CFLAGS = (
 					"-DXSTORE",
 					"-DXSTORE_FULL",
@@ -3340,6 +3377,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.apimac.iNotepadMac;
 				PRODUCT_NAME = iNotepad;
 				PROVISIONING_PROFILE = "";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
 			};
 			name = Debug;
@@ -3354,12 +3393,15 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_OPTIMIZATION_LEVEL = fast;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				INFOPLIST_FILE = "iNotepad/iNotepad xStore-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_CFLAGS = (
 					"-DXSTORE",
 					"-DXSTORE_FULL",
@@ -3369,6 +3411,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.apimac.iNotepadMac;
 				PRODUCT_NAME = iNotepad;
 				PROVISIONING_PROFILE = "";
+				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
 			};
 			name = Release;
@@ -3383,13 +3426,16 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 169;
+				CURRENT_PROJECT_VERSION = 171;
+				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "$(SRCROOT)/iNotepad/iNotepad inApp-Info.plist";
-				MARKETING_VERSION = 5.7;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
+				MARKETING_VERSION = 5.8;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DXSTORE",
@@ -3399,6 +3445,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.apimac.iNotepadMac;
 				PRODUCT_NAME = iNotepad;
 				PROVISIONING_PROFILE = "";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
 			};
 			name = Debug;
@@ -3413,14 +3461,17 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 169;
+				CURRENT_PROJECT_VERSION = 171;
+				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_OPTIMIZATION_LEVEL = fast;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				INFOPLIST_FILE = "$(SRCROOT)/iNotepad/iNotepad inApp-Info.plist";
-				MARKETING_VERSION = 5.7;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
+				MARKETING_VERSION = 5.8;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DXSTORE",
@@ -3432,6 +3483,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.apimac.iNotepadMac;
 				PRODUCT_NAME = iNotepad;
 				PROVISIONING_PROFILE = "";
+				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
 			};
 			name = Release;
@@ -3464,6 +3516,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "-";
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
@@ -3518,6 +3571,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "-";
 				COPY_PHASE_STRIP = YES;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
@@ -3542,11 +3596,13 @@
 				ALWAYS_SEARCH_USER_PATHS = YES;
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepadImporter/iNotepadImporter-Prefix.pch";
 				INFOPLIST_FILE = "iNotepadImporter/iNotepadImporter-Info.plist";
 				INSTALL_PATH = "@executable_path/../Contents/Library/Spotlight";
 				LIBRARY_STYLE = BUNDLE;
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.apimac.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
@@ -3561,11 +3617,13 @@
 				ALWAYS_SEARCH_USER_PATHS = YES;
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepadImporter/iNotepadImporter-Prefix.pch";
 				INFOPLIST_FILE = "iNotepadImporter/iNotepadImporter-Info.plist";
 				INSTALL_PATH = "@executable_path/../Contents/Library/Spotlight";
 				LIBRARY_STYLE = BUNDLE;
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.apimac.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
@@ -3585,7 +3643,8 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 168;
+				CURRENT_PROJECT_VERSION = 170;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = C3HLT7SVE4;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -3597,8 +3656,8 @@
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "iNotepad/iNotepad-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
-				MARKETING_VERSION = 5.7;
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
+				MARKETING_VERSION = 5.8;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DCHECK_PADDLE",
@@ -3607,6 +3666,8 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
 			};
 			name = Debug;
@@ -3622,7 +3683,8 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 168;
+				CURRENT_PROJECT_VERSION = 170;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = C3HLT7SVE4;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -3635,8 +3697,8 @@
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				INFOPLIST_FILE = "iNotepad/iNotepad-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
-				MARKETING_VERSION = 5.7;
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
+				MARKETING_VERSION = 5.8;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DCHECK_PADDLE",
@@ -3645,6 +3707,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
 			};
 			name = Release;
@@ -3660,6 +3723,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 151;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = C3HLT7SVE4;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -3671,6 +3735,7 @@
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "iNotepad/iNotepad Paddle-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 5.3;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
@@ -3680,6 +3745,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.apimac.iNotepadMac;
 				PRODUCT_NAME = iNotepad;
 				PROVISIONING_PROFILE = "";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
 			};
 			name = Debug;
@@ -3695,6 +3762,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 151;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = C3HLT7SVE4;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -3707,6 +3775,7 @@
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				INFOPLIST_FILE = "iNotepad/iNotepad Paddle-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 5.3;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
@@ -3716,6 +3785,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.apimac.iNotepadMac;
 				PRODUCT_NAME = iNotepad;
 				PROVISIONING_PROFILE = "";
+				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
 			};
 			name = Release;

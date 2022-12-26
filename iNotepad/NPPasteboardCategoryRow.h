@@ -9,7 +9,7 @@
 #import <Foundation/Foundation.h>
 #import "NPPasteboardNoteRow.h"
 
-@protocol NPPasteboardCategoryRowDelegate <NPPasteboardNoteRowDelegate>
+@protocol NPPasteboardCategoryRowDelegate <NPPasteboardNoteDelegate>
 
 @required
 - (NSString *_Nullable)stringForRow:(NSUInteger)row;

@@ -15,7 +15,7 @@
 /*!
 NPTableManagedObjectsArrayController subclass managing an array of NPNote objects. It conforms to the NSMenuDelegate protocol to handle the Notes table contextual menu.
 */
-@interface NPNotesArrayController : NPTableManagedObjectsArrayController <NSMenuDelegate, NPPasteboardNoteRowDelegate>
+@interface NPNotesArrayController : NPTableManagedObjectsArrayController <NSMenuDelegate, NPPasteboardNoteDelegate>
 
 extern const NSInteger kNotesListContextMenuOpenSeparateWindowTag;
 

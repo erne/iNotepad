@@ -161,7 +161,7 @@
 			// composite it with the reflex
 			[image drawInRect:NSMakeRect(x, y, imageSize.width, imageSize.height)
 					 fromRect:NSZeroRect
-					operation:NSCompositeSourceIn
+                    operation:NSCompositingOperationSourceIn
 					 fraction:1.0
 			   respectFlipped:NO
 						hints:nil];
@@ -177,7 +177,7 @@
 		//  finally draw the reflex in the view
 		[reflex drawInRect:reflexRect
 				  fromRect:NSZeroRect
-				 operation:NSCompositeSourceOver
+                 operation:NSCompositingOperationSourceOver
 				  fraction:0.85];
         
 		if (self.welcomeString) {
@@ -204,7 +204,7 @@
             
 			[self.welcomeString drawInRect:NSMakeRect(0.0, 0.0, NSWidth(stringRect), NSHeight(stringRect)) withAttributes:textAttributes];
 			
-			[[NSGraphicsContext currentContext] setCompositingOperation:NSCompositeSourceIn];
+            [[NSGraphicsContext currentContext] setCompositingOperation:NSCompositingOperationSourceIn];
             
 			// create a gradient based on the inverse of the background gradient
 			NSGradient *stringGradient = [[NSGradient alloc] initWithStartingColor:[NSColor colorWithCalibratedWhite:0.05 alpha:1.0]
@@ -230,7 +230,7 @@
 			//  finally draw the string image in the view
 			[stringImage drawInRect:stringRect
                            fromRect:NSZeroRect
-                          operation:NSCompositeSourceOver
+                          operation:NSCompositingOperationSourceOver
                            fraction:0.95];
 			
 			[NSGraphicsContext restoreGraphicsState];

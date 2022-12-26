@@ -31,7 +31,7 @@
 	
     // check for option key pressed
     NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
-    BOOL optionPressed = (flags & NSAlternateKeyMask) == NSAlternateKeyMask;
+    BOOL optionPressed = (flags & NSEventModifierFlagOption) == NSEventModifierFlagOption;
 	
 	if (!_optionKeyPressed && optionPressed) {
 		_optionKeyPressed = YES;

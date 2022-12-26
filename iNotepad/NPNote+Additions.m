@@ -54,9 +54,15 @@ NSString *emptyNoteName = nil;
     // default font
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
     NSData *data = [userDefaults objectForKey:kDefaultFontKey];
-	NSFont *defaultFont = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+	NSFont *defaultFont = [NSKeyedUnarchiver unarchivedObjectOfClass:NSFont.class
+                                                            fromData:data
+                                                               error:nil];
+//    [NSKeyedUnarchiver unarchiveObjectWithData:data];
     data = [userDefaults objectForKey:kDefaultFontColorKey];
-    NSColor *defaultFontColor = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+    NSColor *defaultFontColor = [NSKeyedUnarchiver unarchivedObjectOfClass:NSColor.class
+                                                                  fromData:data
+                                                                     error:nil];
+//    [NSKeyedUnarchiver unarchiveObjectWithData:data];
 //    data = [userDefaults objectForKey:kDefaultParagraphStyleKey];
 //    NSParagraphStyle *defaultParagraphStyle = [NSKeyedUnarchiver unarchiveObjectWithData:data];
     

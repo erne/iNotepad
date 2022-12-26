@@ -71,7 +71,7 @@
     [NSAlert showSheetModalForWindow:nil
                              message:NSLocalizedStringFromTable(@"Version checking disabled.", @"Registration", @"Version checking disabled")
                      informativeText:NSLocalizedStringFromTable(@"You can enable version checking at any time in the preferences panel.", @"Registration", @"Version checking disabled details")
-                          alertStyle:NSInformationalAlertStyle
+                          alertStyle:NSAlertStyleInformational
                    cancelButtonTitle:nil
                    otherButtonTitles:@[NSLocalizedString(@"OK", @"OK"),
                                        NSLocalizedStringFromTable(@"Enable Checking", @"Registration", @"Enable Checking")]

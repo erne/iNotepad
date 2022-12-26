@@ -47,7 +47,7 @@
 /*!
  NSTextView subclass to display and edit the text contents of a Note object.
  */
-@interface NPTextView : NSTextView <NPImageViewControllerDelegate, NSEditor>
+@interface NPTextView : NSTextView <NPImageViewControllerDelegate, NSEditor, NSFilePromiseProviderDelegate>
 
 /*!
  A delegate object conforming to the NPTextViewDelegate protocol.

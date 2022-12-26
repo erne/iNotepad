@@ -180,12 +180,12 @@
         if (self.endingColor == nil || [self.startingColor isEqual:self.endingColor]) {
             // Fill view with a standard background color
             [self.startingColor set];
-            NSRectFillUsingOperation(rect, NSCompositeSourceOver); //(rect);
+            NSRectFillUsingOperation(rect, NSCompositingOperationSourceOver); //(rect);
         } else {
             
             NSGraphicsContext *context = [NSGraphicsContext currentContext];
             [context saveGraphicsState];
-            context.compositingOperation = NSCompositeSourceOver;
+            context.compositingOperation = NSCompositingOperationSourceOver;
  
             // Fill view with a top-down gradient
             // from startingColor to endingColor

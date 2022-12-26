@@ -17,6 +17,7 @@
 #import "NPTagsController.h"
 #import "NPClock.h"
 #import "NSToolbar+Additions.h"
+#import "NPPasteboardNote.h"
 
 @interface NPNoteWindowController ()
 
@@ -757,7 +758,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
     // check for option key pressed
     NSUInteger flags = [[NSApp currentEvent] modifierFlags]; // & NSDeviceIndependentModifierFlagsMask;
-    BOOL optionPressed = ((flags & NSAlternateKeyMask) == NSAlternateKeyMask);
+    BOOL optionPressed = ((flags & NSEventModifierFlagOption) == NSEventModifierFlagOption);
 
 	if (optionPressed) {
 		[[self document] closeAllNoteWindows];
@@ -1391,34 +1392,118 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+- (NSString *_Nonnull)fileType
+{
+    return [[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey];
+}
+
 - (BOOL)window:(NSWindow *)window shouldDragDocumentWithEvent:(NSEvent *)event from:(NSPoint)dragImageLocation withPasteboard:(NSPasteboard *)pasteboard
 {
     
-    // use the content view of the window as a proxy to drag a file promise from the title bar document icon using self as source
-    [[window contentView] dragPromisedFilesOfTypes:[NSArray arrayWithObject:[[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey]]
-                                          fromRect:NSMakeRect(dragImageLocation.x, dragImageLocation.y, 32, 32)
-                                            source:self
-                                         slideBack:YES
-                                             event:event];
+//    [pasteboard clearContents];
     
+    NPPasteboardNote *pasteBoardNote = [[NPPasteboardNote alloc] initWithNote:self.noteItem
+                                                                  andDelegate:self];
+    NSDraggingItem *item = [[NSDraggingItem alloc] initWithPasteboardWriter:pasteBoardNote];
+    
+//    [pasteboard writeObjects:@[pasteBoardNote]];
+    
+    // use the content view of the window as a proxy to drag a file promise from the title bar document icon using self as source
+    // declare valid types for our drag
+//    [pasteboard declareTypes:@[NSPasteboardTypeFileURL] owner:nil];
+//
+//    [pasteboard setPropertyList:[NSArray arrayWithObject:[[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey]]
+//                        forType:NSPasteboardTypeFileURL];
+    
+//    return YES;
+
+    NSImage *noteIcon = [[[self window] standardWindowButton:NSWindowDocumentIconButton] image];
+    
+    [item setDraggingFrame:NSMakeRect(dragImageLocation.x, dragImageLocation.y, 32, 32)
+                  contents:noteIcon];
+    
+    [[window contentView] beginDraggingSessionWithItems:@[item]
+                                                  event:event
+                                                 source:self];
+    
+//    [[window contentView] dragPromisedFilesOfTypes:[NSArray arrayWithObject:[[NSUserDefaults standardUserDefaults] stringForKey:kExportFileTypeKey]]
+//                                          fromRect:NSMakeRect(dragImageLocation.x, dragImageLocation.y, 32, 32)
+//                                            source:self
+//                                         slideBack:YES
+//                                             event:event];
+
     return NO;
     
 }
 
-- (NSArray *)namesOfPromisedFilesDroppedAtDestination:(NSURL *)dropDestination
+// MARK: - Dragging Source
+
+- (NSDragOperation)draggingSession:(NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context
 {
-    
-    // we're the drag source that will handle the drag of the title bar document icon
-    NSMutableArray *exportedFilesNames = [[NSMutableArray alloc] initWithCapacity:1];
-    
-    // tell our document controller to do the heavy lifting
-    [self.document exportNotes:[NSArray arrayWithObject:[self noteItem]]
-                         toURL:dropDestination
-            exportedFilesNames:exportedFilesNames];
-    
-    return exportedFilesNames;
-    
+    return NSDragOperationCopy;
 }
+
+- (void)draggingSession:(NSDraggingSession *)session endedAtPoint:(NSPoint)screenPoint operation:(NSDragOperation)operation
+{
+    if (operation == NSDragOperationDelete) {
+        [self deleteNote];
+    }
+}
+
+//- (NSArray *)namesOfPromisedFilesDroppedAtDestination:(NSURL *)dropDestination
+//{
+//
+//    // we're the drag source that will handle the drag of the title bar document icon
+//    NSMutableArray *exportedFilesNames = [[NSMutableArray alloc] initWithCapacity:1];
+//
+//    // tell our document controller to do the heavy lifting
+//    [self.document exportNotes:[NSArray arrayWithObject:[self noteItem]]
+//                         toURL:dropDestination
+//            exportedFilesNames:exportedFilesNames];
+//
+//    return exportedFilesNames;
+//
+//}
+
+//- (NSOperationQueue *)operationQueueForFilePromiseProvider:(NSFilePromiseProvider *)filePromiseProvider
+//{
+//    return [[NSOperationQueue alloc] init];
+//}
+
+- (void)filePromiseProvider:(NSFilePromiseProvider *)filePromiseProvider
+          writePromiseToURL:(NSURL *)url
+          completionHandler:(void (^)(NSError * _Nullable))completionHandler
+{
+    if ([filePromiseProvider isKindOfClass:[NPPasteboardNote class]]) {
+        
+        // tell our document controller to do the heavy lifting
+        [self.document exportNotes:[NSArray arrayWithObject:[self noteItem]]
+                             toURL:url
+                exportedFilesNames:nil];
+
+        completionHandler(nil);
+    }
+}
+
+- (NSString *_Nonnull)filePromiseProvider:(NSFilePromiseProvider *)filePromiseProvider
+                          fileNameForType:(NSString *)fileType
+{
+    NSString *noteName = NSLocalizedString(@"Note", @"Note");
+    NSString *ext = [[NSWorkspace sharedWorkspace] preferredFilenameExtensionForType:fileType];
+
+    if ([filePromiseProvider isKindOfClass:[NPPasteboardNote class]]) {
+        // get a name for the file
+        noteName = [[self.noteItem.noteTitle stringByReplacingOccurrencesOfString:@":" withString:@"-"]
+                    stringByReplacingOccurrencesOfString:@"/" withString:@"-"];
+    }
+
+    if (ext) {
+        // add the extension if we got one
+        noteName = [noteName stringByAppendingPathExtension:ext];
+    }
+    return noteName;
+}
+
 
 - (BOOL)window:(NSWindow *)window shouldPopUpDocumentPathMenu:(NSMenu *)menu
 {
@@ -1436,7 +1521,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     [newItem setTarget:self];
     [newItem setImage:[NSImage imageNamed:@"Note"]];
     [newItem setIndentationLevel:1];
-    [newItem setState:(([self.document selectedNote] == self.noteItem) ? NSOnState : NSOffState)];
+    [newItem setState:(([self.document selectedNote] == self.noteItem) ? NSControlStateValueOn : NSControlStateValueOff)];
     [menu insertItem:newItem atIndex:1];
     
     return YES;
@@ -1446,12 +1531,15 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (NSRect)windowWillUseStandardFrame:(NSWindow *)window defaultFrame:(NSRect)newFrame
 {
     
-    if ([[NSApp currentEvent] modifierFlags] & NSCommandKeyMask) {
+    if ([[NSApp currentEvent] modifierFlags] & NSEventModifierFlagCommand) {
         return newFrame;
     }
     
     // calculate the size of text
-    NSRect bestFrame = [self.noteTextView.textStorage boundingRectWithSize:newFrame.size options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingOneShot];
+    NSRect bestFrame = [self.noteTextView.textStorage boundingRectWithSize:newFrame.size
+                                                                   options:NSStringDrawingUsesLineFragmentOrigin
+                                                                   context:nil];
+//                        boundingRectWithSize:newFrame.size options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingOneShot];
     
     // get the content rect
     NSRect frame = [window contentRectForFrameRect:newFrame];
@@ -1539,12 +1627,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 // NPTextViewDelegate method
 - (IBAction)deleteSelectedNotes:(id)sender {
     
-    if (!([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask)) {
+    if (!([[NSApp currentEvent] modifierFlags] & NSEventModifierFlagOption)) {
         // no option key pressed, ask for confirmation
         [NSAlert showSheetModalForWindow:self.window
                                  message:NSLocalizedString(@"Do you want to delete the note contained in this window?", @"Delete Note in Window Message")
                          informativeText:nil
-                              alertStyle:NSWarningAlertStyle
+                              alertStyle:NSAlertStyleWarning
                        cancelButtonTitle:NSLocalizedString(@"Cancel", @"Cancel")
                        otherButtonTitles:@[NSLocalizedString(@"Delete", @"Delete")]
                   suppressionButtonTitle:nil
@@ -1581,12 +1669,12 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     [[self document] showNotesInMainWindowList:@[self.noteItem]];
     
     // shift click prevents to bring main to front
-    if (([[NSApp currentEvent] modifierFlags] & NSShiftKeyMask) == NO) {
+    if (([[NSApp currentEvent] modifierFlags] & NSEventModifierFlagShift) == NO) {
         [self showMainWindow:sender];
     }
     
     // option click closes this window
-    if ([[NSApp currentEvent] modifierFlags] & NSAlternateKeyMask) {
+    if ([[NSApp currentEvent] modifierFlags] & NSEventModifierFlagOption) {
         [self close];
     }
     
