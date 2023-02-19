@@ -1022,7 +1022,7 @@
                     <toolbarItem implicitItemIdentifier="5E6001B6-39B2-450A-B299-788A2A37018A" explicitItemIdentifier="com.apimac.inotepad.zoomtool" label="Zoom" paletteLabel="Zoom" title="100%" sizingBehavior="auto" id="21F-sk-bn9" customClass="NPControlToolBarItem">
                         <nil key="toolTip"/>
                         <popUpButton key="view" verticalHuggingPriority="750" id="XAi-eh-S8E">
-                            <rect key="frame" x="0.0" y="14" width="74" height="25"/>
+                            <rect key="frame" x="0.0" y="14" width="70" height="25"/>
                             <autoresizingMask key="autoresizingMask"/>
                             <popUpButtonCell key="cell" type="roundTextured" title="100%" bezelStyle="texturedRounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="border" tag="25" imageScaling="proportionallyDown" inset="2" pullsDown="YES" selectedItem="ptW-Gv-D7m" id="GyN-Hf-9Is">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>

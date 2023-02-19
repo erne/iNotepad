@@ -160,6 +160,7 @@
 		100C69EC1B691B87009A34A7 /* NPSharewareReminderWindow.xib in Resources */ = {isa = PBXBuildFile; fileRef = 103D5CAD19444F9E00233F3D /* NPSharewareReminderWindow.xib */; };
 		100C69ED1B691B9E009A34A7 /* NPSharewareReminderWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 106F3F2C1932455B00333066 /* NPSharewareReminderWindowController.m */; };
 		100C90B01A90F84000F81882 /* Icons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 100C90AF1A90F84000F81882 /* Icons.xcassets */; };
+		100E604E29A2922E00F4A39A /* NPColorValueTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 10832B54294621A000A617CB /* NPColorValueTransformer.m */; };
 		100F7BF017BE99BC001D7649 /* NPFlashingView.m in Sources */ = {isa = PBXBuildFile; fileRef = 100F7BEF17BE99BC001D7649 /* NPFlashingView.m */; };
 		100F7BF217BEA19D001D7649 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 100F7BF117BEA19D001D7649 /* QuartzCore.framework */; };
 		1012E77D190A4EAB00D7160E /* NPImageView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 1012E77F190A4EAB00D7160E /* NPImageView.xib */; };
@@ -2713,6 +2714,7 @@
 				109F79881CCDF14D001BF846 /* NPCategoriesArrayController.m in Sources */,
 				109F79891CCDF14D001BF846 /* NPCategoriesArraySortDescriptor.m in Sources */,
 				109F798A1CCDF14D001BF846 /* NPMouseDownActionControlToolBarItem.m in Sources */,
+				100E604E29A2922E00F4A39A /* NPColorValueTransformer.m in Sources */,
 				109F798B1CCDF14D001BF846 /* NPTableView.m in Sources */,
 				109F798C1CCDF14D001BF846 /* NPMainWindowController.m in Sources */,
 				109F798D1CCDF14D001BF846 /* NPControllerObjectProxy.m in Sources */,
