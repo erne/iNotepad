@@ -18,10 +18,12 @@
 }
 
 - (void)drawRect:(NSRect)dirtyRect {
+    [super drawRect:dirtyRect];
+    
     if (self.backgroundColor) {
         // Fill view with a standard background color
         [self.backgroundColor set];
-        NSRectFillUsingOperation(dirtyRect, NSCompositingOperationSourceOver);
+        NSRectFillUsingOperation(self.bounds, NSCompositingOperationSourceOver);
     }
 }
 

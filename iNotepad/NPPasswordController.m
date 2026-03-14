@@ -182,9 +182,9 @@ enum passMode {
     animation.animationBlockingMode = NSAnimationNonblockingThreaded;
     
     // let's run
-//    dispatch_async(dispatch_get_main_queue(), ^{
-    [animation startAnimation];
-//    });
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [animation startAnimation];
+    });
     
 }
 
@@ -223,7 +223,7 @@ enum passMode {
 			NSBeep();
             
             // animate the lock icon
-            [self vibrate];
+//            [self vibrate];
             
             // clear the password field
 			[self.passwordField setStringValue:@""];
@@ -270,7 +270,7 @@ enum passMode {
             // complain aurally
 			NSBeep();
             // complain visually
-            [self vibrate];
+//            [self vibrate];
             
 		}
 	}

@@ -24,8 +24,17 @@
 
 - (nullable id)pasteboardPropertyListForType:(nonnull NSPasteboardType)type {
     if (type == kRowIndexesDataType) {
-        return [NSKeyedArchiver archivedDataWithRootObject:self.rowIndex requiringSecureCoding:YES error:nil];
-//        [NSKeyedArchiver archivedDataWithRootObject:self.rowIndex];
+        NSError __autoreleasing *error = nil;
+        NSData *data = [NSKeyedArchiver archivedDataWithRootObject:self.rowIndex
+                                             requiringSecureCoding:YES
+                                                             error:&error];
+        
+        if (error) {
+            NSLog(@"failed to archive selected note: %@", error);
+            return nil;
+        } else {
+            return data;
+        }
     } else {
         return [super pasteboardPropertyListForType:type];
     }

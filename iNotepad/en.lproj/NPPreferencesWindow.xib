@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="21507" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="32700.99.1234" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="21507"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="22690"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -72,7 +72,7 @@
             <rect key="frame" x="0.0" y="0.0" width="540" height="331"/>
             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
             <subviews>
-                <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="fP1-DE-nDr">
+                <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="fP1-DE-nDr">
                     <rect key="frame" x="52" y="294" width="83" height="16"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Default Font:" id="gsG-Fj-awc">
                         <font key="font" metaFont="system"/>
@@ -80,7 +80,7 @@
                         <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                     </textFieldCell>
                 </textField>
-                <textField horizontalHuggingPriority="249" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="nD1-f5-hde">
+                <textField focusRingType="none" horizontalHuggingPriority="249" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="nD1-f5-hde">
                     <rect key="frame" x="75" y="246" width="361" height="40"/>
                     <constraints>
                         <constraint firstAttribute="height" constant="40" id="pJC-u7-cDG"/>
@@ -117,7 +117,7 @@
                         </binding>
                     </connections>
                 </colorWell>
-                <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="xZQ-e1-fK1">
+                <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="xZQ-e1-fK1">
                     <rect key="frame" x="63" y="221" width="75" height="17"/>
                     <constraints>
                         <constraint firstAttribute="height" constant="17" id="blh-lS-rSU"/>
@@ -149,7 +149,7 @@
                         <binding destination="bER-L5-ELi" name="selectedObject" keyPath="values.RulerUnits" previousBinding="dng-20-743" id="Z2m-Fc-dpY"/>
                     </connections>
                 </popUpButton>
-                <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Nim-FO-qh7">
+                <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Nim-FO-qh7">
                     <rect key="frame" x="30" y="157" width="108" height="16"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Export Format:" id="yq3-hx-zbf">
                         <font key="font" metaFont="system"/>
@@ -175,7 +175,7 @@
                         <binding destination="bER-L5-ELi" name="selectedObject" keyPath="values.ExportFileType" previousBinding="TR2-O4-gey" id="19P-Ub-fl1"/>
                     </connections>
                 </popUpButton>
-                <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="QaB-b9-bcP">
+                <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="QaB-b9-bcP">
                     <rect key="frame" x="30" y="105" width="108" height="16"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Export Encoding:" id="hXl-OD-MFJ">
                         <font key="font" metaFont="system"/>
@@ -183,7 +183,7 @@
                         <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                     </textFieldCell>
                 </textField>
-                <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="4ad-BY-RdR">
+                <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="4ad-BY-RdR">
                     <rect key="frame" x="30" y="90" width="170" height="14"/>
                     <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="(used only for plain text format)" id="Kwx-wT-T5E">
                         <font key="font" metaFont="label" size="11"/>
@@ -274,7 +274,7 @@
                     </constraints>
                     <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyUpOrDown" image="NSApplicationIcon" id="8Uh-x7-iAu"/>
                 </imageView>
-                <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="jxi-z9-Qzm">
+                <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="jxi-z9-Qzm">
                     <rect key="frame" x="282" y="219" width="150" height="16"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="iNotepad Registration" id="p8L-Qv-KVe">
                         <font key="font" metaFont="systemBold"/>
@@ -313,7 +313,7 @@
                                             <action selector="buy:" target="-2" id="5dL-QH-F2e"/>
                                         </connections>
                                     </button>
-                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="mVC-yC-XTs">
+                                    <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="mVC-yC-XTs">
                                         <rect key="frame" x="71" y="101" width="74" height="19"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Your Name:" id="Qk1-d1-Uff">
                                             <font key="font" metaFont="system"/>
@@ -324,7 +324,7 @@
                                             <binding destination="-2" name="value" keyPath="userNameLabel" id="veb-Ua-VCw"/>
                                         </connections>
                                     </textField>
-                                    <textField toolTip="enter your name" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="NRw-OW-fpo">
+                                    <textField toolTip="enter your name" focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="NRw-OW-fpo">
                                         <rect key="frame" x="73" y="73" width="238" height="21"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="dQq-dj-Ryr">
                                             <font key="font" metaFont="system"/>
@@ -335,7 +335,7 @@
                                             <outlet property="delegate" destination="-2" id="yfV-Yy-1hI"/>
                                         </connections>
                                     </textField>
-                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="MnU-lk-btx">
+                                    <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="MnU-lk-btx">
                                         <rect key="frame" x="71" y="49" width="113" height="16"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Registraton Code:" id="9w3-i8-nhb">
                                             <font key="font" metaFont="system"/>
@@ -343,7 +343,7 @@
                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                         </textFieldCell>
                                     </textField>
-                                    <textField toolTip="enter registration code" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="qWI-wX-ZBL">
+                                    <textField toolTip="enter registration code" focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="qWI-wX-ZBL">
                                         <rect key="frame" x="73" y="20" width="238" height="21"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="43s-nj-y6O">
                                             <font key="font" metaFont="system"/>
@@ -385,7 +385,7 @@
                                 <rect key="frame" x="0.0" y="0.0" width="327" height="160"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 <subviews>
-                                    <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="VtW-Gk-2ze">
+                                    <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="VtW-Gk-2ze">
                                         <rect key="frame" x="18" y="124" width="291" height="16"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="User Name" id="C3q-0w-ta9">
                                             <font key="font" metaFont="system"/>
@@ -396,7 +396,7 @@
                                             <binding destination="-2" name="value" keyPath="documentController.userName" id="gke-pK-39V"/>
                                         </connections>
                                     </textField>
-                                    <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="pl4-dw-pSI">
+                                    <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="pl4-dw-pSI">
                                         <rect key="frame" x="18" y="78" width="291" height="14"/>
                                         <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="App Name" id="1U4-mj-QBp">
                                             <font key="font" metaFont="label" size="11"/>
@@ -476,19 +476,19 @@
                 </button>
                 <button toolTip="Check now for new versions of iNotepad" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="DPP-Hd-qw5">
                     <rect key="frame" x="209" y="77" width="180" height="36"/>
-                    <constraints>
-                        <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="180" id="6s4-TN-tsu"/>
-                        <constraint firstAttribute="height" constant="34" id="ggy-oc-YYu"/>
-                    </constraints>
                     <buttonCell key="cell" type="smallSquare" title="Check Now" bezelStyle="smallSquare" imagePosition="overlaps" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="NlD-wb-T9q">
                         <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                         <font key="font" metaFont="system"/>
                     </buttonCell>
+                    <constraints>
+                        <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="180" id="6s4-TN-tsu"/>
+                        <constraint firstAttribute="height" constant="34" id="ggy-oc-YYu"/>
+                    </constraints>
                     <connections>
                         <action selector="checkVersion:" target="-1" id="IiO-9T-RGj"/>
                     </connections>
                 </button>
-                <textField verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="a5b-1p-vhn">
+                <textField focusRingType="none" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="a5b-1p-vhn">
                     <rect key="frame" x="169" y="117" width="354" height="28"/>
                     <constraints>
                         <constraint firstAttribute="height" constant="28" id="Jxp-gq-Qtk"/>
@@ -514,7 +514,7 @@
                         <constraint firstAttribute="height" constant="16" id="upH-4f-aI8"/>
                     </constraints>
                 </progressIndicator>
-                <textField verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="L3q-Jf-GxK">
+                <textField focusRingType="none" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="L3q-Jf-GxK">
                     <rect key="frame" x="186" y="56" width="337" height="14"/>
                     <textFieldCell key="cell" controlSize="small" selectable="YES" sendsActionOnEndEditing="YES" title="Update details:" allowsEditingTextAttributes="YES" id="9S3-SF-Feu">
                         <font key="font" metaFont="label" size="11"/>
@@ -571,7 +571,7 @@
                                 <rect key="frame" x="0.0" y="0.0" width="311" height="170"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 <subviews>
-                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="2II-dP-lvb">
+                                    <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="2II-dP-lvb">
                                         <rect key="frame" x="-2" y="141" width="134" height="16"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Enable Pro Features" id="GY3-ZW-hNZ">
                                             <font key="font" metaFont="systemBold"/>
@@ -579,7 +579,7 @@
                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                         </textFieldCell>
                                     </textField>
-                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="I3J-sd-QGt">
+                                    <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="I3J-sd-QGt">
                                         <rect key="frame" x="-2" y="48" width="315" height="85"/>
                                         <constraints>
                                             <constraint firstAttribute="height" constant="85" id="Xpc-Hs-qAQ"/>
@@ -595,7 +595,7 @@
                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                                         </textFieldCell>
                                     </textField>
-                                    <textField hidden="YES" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="19a-jS-uve">
+                                    <textField hidden="YES" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="19a-jS-uve">
                                         <rect key="frame" x="224" y="12" width="69" height="16"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Purchased" id="WfY-W4-dEw">
                                             <font key="font" metaFont="system"/>
@@ -610,7 +610,7 @@
                                             </binding>
                                         </connections>
                                     </textField>
-                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="MSx-Id-zKv">
+                                    <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="MSx-Id-zKv">
                                         <rect key="frame" x="-2" y="0.0" width="158" height="40"/>
                                         <constraints>
                                             <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="154" id="REJ-b1-RX8"/>
@@ -626,13 +626,13 @@
                                     </textField>
                                     <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cn0-GN-Ery" customClass="NPRolloverButton">
                                         <rect key="frame" x="191" y="3" width="107" height="33"/>
-                                        <constraints>
-                                            <constraint firstAttribute="height" constant="21" id="15u-uU-65x"/>
-                                        </constraints>
                                         <buttonCell key="cell" type="push" title="BUY NOW" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="OCQ-Z1-QBa">
                                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                             <font key="font" metaFont="system"/>
                                         </buttonCell>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="21" id="15u-uU-65x"/>
+                                        </constraints>
                                         <connections>
                                             <action selector="buy:" target="-2" id="E7l-VS-lXm"/>
                                             <binding destination="-2" name="hidden" keyPath="documentController.isCool" previousBinding="2KP-84-v95" id="oex-sc-VoQ"/>
@@ -681,7 +681,7 @@
                                             <binding destination="-2" name="animate" keyPath="self.animateActivity" id="0P2-Q6-lgW"/>
                                         </connections>
                                     </progressIndicator>
-                                    <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="jHN-K1-w7C" userLabel="Request Status Label">
+                                    <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="jHN-K1-w7C" userLabel="Request Status Label">
                                         <rect key="frame" x="89" y="39" width="134" height="16"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="Waiting for purchase" id="OVZ-gs-zXs">
                                             <font key="font" metaFont="system"/>
@@ -711,7 +711,7 @@
                         <binding destination="-2" name="selectedIndex" keyPath="self.registrationTabIndex" id="2Va-8C-RIx"/>
                     </connections>
                 </tabView>
-                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ZbS-In-2mT">
+                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" setsMaxLayoutWidthAtFirstLayout="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ZbS-In-2mT">
                     <rect key="frame" x="207" y="55" width="303" height="48"/>
                     <constraints>
                         <constraint firstAttribute="width" constant="299" id="etJ-wH-dYP"/>
@@ -728,7 +728,7 @@ you used for your initial purchase.</string>
                         <binding destination="-2" name="hidden" keyPath="documentController.isCool" id="Gu7-9O-q88"/>
                     </connections>
                 </textField>
-                <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="d9d-yA-YMY" userLabel="Already purchased">
+                <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="d9d-yA-YMY" userLabel="Already purchased">
                     <rect key="frame" x="207" y="111" width="134" height="16"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="Already purchased?" id="pq3-5n-3sm">
                         <font key="font" metaFont="systemBold"/>

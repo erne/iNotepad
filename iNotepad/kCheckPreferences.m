@@ -19,9 +19,14 @@
     // check data
     if ([self checkPref:prefDictionary[kPref]]) {
         
-        NSData *data = [NSKeyedArchiver archivedDataWithRootObject:prefDictionary requiringSecureCoding:YES error:nil];
-//        [NSKeyedArchiver archivedDataWithRootObject:prefDictionary];
-        
+        NSError __autoreleasing *error = nil;
+        NSData *data = [NSKeyedArchiver archivedDataWithRootObject:prefDictionary
+                                             requiringSecureCoding:YES
+                                                             error:&error];
+        if (error) {
+            NSLog(@"failed saving preferences: %@", error);
+            return false;
+        }
         if ([data writeToURL:URL atomically:YES]) {
             
             [URL setResourceValue:@(YES)

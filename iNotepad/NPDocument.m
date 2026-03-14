@@ -918,7 +918,8 @@ const NSInteger BATCH_COUNT = 15;
                                   @"zoomFactor": @(windowController.noteTextView.zoomFactor)}];
     }
     
-    NSData *windowsArrayData = [NSKeyedArchiver archivedDataWithRootObject:windowsArray requiringSecureCoding:YES error:nil];
+    NSData *windowsArrayData = [NSKeyedArchiver archivedDataWithRootObject:windowsArray
+                                                     requiringSecureCoding:YES error:nil];
 //    [NSKeyedArchiver archivedDataWithRootObject:windowsArray];
     [NPDocumentPreference setPrefBlob:windowsArrayData
                             forType:@"Window"
@@ -2021,6 +2022,48 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 	
 }
 
+- (BOOL)zipODT:(NSURL *)noteURL {
+    NSURL *tempURL = [NSFileManager.defaultManager temporaryDirectory];
+    tempURL = [tempURL URLByAppendingPathComponent:@"TempODT.odt"];
+    [NSFileManager.defaultManager removeItemAtURL:tempURL error:nil];
+
+    NSTask *zip = [[NSTask alloc] init];
+    zip.executableURL = [NSURL fileURLWithPath:@"/usr/bin/zip"];    
+    zip.currentDirectoryURL = noteURL;
+    [zip setArguments:@[@"-0", @"-X", tempURL.path, @"mimetype"]];
+    [zip launch];
+    [zip waitUntilExit];
+    
+    NSInteger status = [zip terminationStatus];
+    [zip terminate];
+    BOOL success = (status == 0);
+    
+    if (success) {
+        zip = [[NSTask alloc] init];
+        zip.currentDirectoryURL = noteURL;
+        zip.executableURL = [NSURL fileURLWithPath:@"/usr/bin/zip"];
+        [zip setArguments:@[@"-r", tempURL.path, @".", @"-i", @"*", @"-x", @"mimetype"]];
+        [zip launch];
+        [zip waitUntilExit];
+    }
+    
+    status = [zip terminationStatus];
+    [zip terminate];
+    success = (status == 0);
+    
+    NSError *__autoreleasing error;
+    if (!success) {
+        [NSFileManager.defaultManager removeItemAtURL:tempURL error:&error];
+    } else {
+        success = [NSFileManager.defaultManager removeItemAtURL:noteURL error:&error];
+        if (success) {
+            success = [NSFileManager.defaultManager moveItemAtURL:tempURL toURL:noteURL error:&error];
+        }
+    }
+    
+    return success;
+}
+
 - (BOOL)exportString:(NSAttributedString *)stringToExport toURL:(NSURL *)noteURL asType:(NSString *)type
 {
 	
@@ -2063,7 +2106,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
 		//noteFile = [[[noteFile fileWrappers] allValues] objectAtIndex:0];
 		
 	}
-    
+
 	NSNumber *extensionHidden = [[NSUserDefaults standardUserDefaults] objectForKey:@"NSNavLastUserSetHideExtensionButtonState"];
 	if (extensionHidden) {
 		// if we want to hide the extension we must set up a file attributes dictionary
@@ -2078,10 +2121,15 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
                    originalContentsURL:nil
                                  error:&error];
     
+    if ([type isEqualToString:NSOpenDocumentTextDocumentType]) {
+        // ODT exporter will create a folder wrapper
+        // We need to zip it to make it visible to other apps
+        success = [self zipODT:noteURL];
+    }
+    
     if (!success) {
         NSLog(@"%@", [error localizedDescription]);
     }
-    
     return success;
 	
 }
@@ -2841,7 +2889,7 @@ completionHandler:(void (^)(NSArray *addedNotes))completionHandler;
     if (!setUpPrintInfoDefaults) {
 		// set these on first call
 		setUpPrintInfoDefaults = YES;
-		[printInfo setHorizontalPagination:NSFitPagination];
+        [printInfo setHorizontalPagination:NSPrintingPaginationModeFit];
 		[printInfo setHorizontallyCentered:NO];
 		[printInfo setVerticallyCentered:NO];
     }

@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 46;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -2058,8 +2058,9 @@
 		10CAAF0016C7FDED00C505FD /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
+				BuildIndependentTargetsInParallel = YES;
 				CLASSPREFIX = NP;
-				LastUpgradeCheck = 1410;
+				LastUpgradeCheck = 1430;
 				ORGANIZATIONNAME = "Ernesto Giannotta";
 				TargetAttributes = {
 					1003B91D1B7CDDFD007BCCAC = {
@@ -2084,7 +2085,6 @@
 						};
 					};
 					109F79731CCDF14D001BF846 = {
-						DevelopmentTeam = C3HLT7SVE4;
 						LastSwiftMigration = 1410;
 					};
 					10CAAF0716C7FDED00C505FD = {
@@ -3304,7 +3304,10 @@
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "$(SRCROOT)/iNotepad/iNotepad Lite-Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
@@ -3337,7 +3340,10 @@
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				INFOPLIST_FILE = "$(SRCROOT)/iNotepad/iNotepad Lite-Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
@@ -3370,7 +3376,10 @@
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "iNotepad/iNotepad xStore-Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_CFLAGS = (
 					"-DXSTORE",
@@ -3402,7 +3411,10 @@
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				INFOPLIST_FILE = "iNotepad/iNotepad xStore-Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_CFLAGS = (
 					"-DXSTORE",
@@ -3428,23 +3440,27 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 171;
+				CURRENT_PROJECT_VERSION = 181;
 				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = C3HLT7SVE4;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "$(SRCROOT)/iNotepad/iNotepad inApp-Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 5.8;
+				MARKETING_VERSION = 6.2;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DXSTORE",
 					"-DXSTORE_INAPP",
 					"-DXSTORE_LITE",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.apimac.iNotepadMac;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.apimac.${PRODUCT_NAME:rfc1034identifier}Mac";
 				PRODUCT_NAME = iNotepad;
 				PROVISIONING_PROFILE = "";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -3463,17 +3479,21 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 171;
+				CURRENT_PROJECT_VERSION = 181;
 				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = C3HLT7SVE4;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_OPTIMIZATION_LEVEL = fast;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				INFOPLIST_FILE = "$(SRCROOT)/iNotepad/iNotepad inApp-Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 5.8;
+				MARKETING_VERSION = 6.2;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DXSTORE",
@@ -3482,7 +3502,7 @@
 					"-DYES_I_HAVE_READ_THE_WARNING_AND_I_ACCEPT_THE_RISK",
 					"-DVERIFY_RECEIPT",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.apimac.iNotepadMac;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.apimac.${PRODUCT_NAME:rfc1034identifier}Mac";
 				PRODUCT_NAME = iNotepad;
 				PROVISIONING_PROFILE = "";
 				SWIFT_VERSION = 5.0;
@@ -3645,7 +3665,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 170;
+				CURRENT_PROJECT_VERSION = 180;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = C3HLT7SVE4;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -3657,9 +3677,12 @@
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "iNotepad/iNotepad-Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 5.8;
+				MARKETING_VERSION = 6.2;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DCHECK_PADDLE",
@@ -3685,7 +3708,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 170;
+				CURRENT_PROJECT_VERSION = 180;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = C3HLT7SVE4;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -3698,9 +3721,12 @@
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				INFOPLIST_FILE = "iNotepad/iNotepad-Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 5.8;
+				MARKETING_VERSION = 6.2;
 				OTHER_CFLAGS = (
 					"-DREG_REQUIRED",
 					"-DCHECK_PADDLE",
@@ -3736,7 +3762,10 @@
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "iNotepad/iNotepad Paddle-Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 5.3;
 				OTHER_CFLAGS = (
@@ -3776,7 +3805,10 @@
 				GCC_PREFIX_HEADER = "iNotepad/iNotepad-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = NS_BLOCK_ASSERTIONS;
 				INFOPLIST_FILE = "iNotepad/iNotepad Paddle-Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 5.3;
 				OTHER_CFLAGS = (

@@ -448,14 +448,6 @@ Private method to get the current note selected text.
  */
 @property (readwrite, nonatomic) BOOL shouldDisplayMessageOnNote;
 
-//// panel properties
-///*!
-// @var imageViewController
-// 
-// A strong reference to the image view controller.
-// */
-//@property (strong, nonatomic) NPImageViewController *imageViewController;
-
 // Status properties
 /*!
  @var preferencesInited
@@ -693,81 +685,6 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)dealloc
 {
-    
-    // we're about to die, make sure no table refers to us as delegate - crash when restoring versions
-//    self.notesController.delegate = nil;
-//    self.categoriesController.delegate = nil;
-    
-    // remove as observer
-    // useful undo debug tool
-//    [[NSNotificationCenter defaultCenter] removeObserver:self.observer];
-//    
-//    // text editing options
-//    NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"smartCopyPaste"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"smartQuotes"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"smartLinks"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"checkSpelling"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"checkGrammar"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"autoCorrectSpelling"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"textReplacement"];
-//    
-//    [userDefaults removeObserver:self
-//                      forKeyPath:@"smartDashes"];
-//
-//    // lists selection
-//    [self.notesController removeObserver:self
-//                              forKeyPath:@"selectionIndexes"
-//                                 context:KVO_CONTEXT_NOTES_SELECTION_CHANGED];
-//    
-//    [self.categoriesController removeObserver:self
-//                                   forKeyPath:@"selectionIndexes"
-//                                      context:KVO_CONTEXT_CATEGORIES_SELECTION_CHANGED];
-//    
-//    // lists options
-//    [self removeObserver:self
-//              forKeyPath:@"showNoteCreatedColumn"
-//                 context:KVO_CONTEXT_SHOW_NOTE_CREATED_COLUMN_CHANGED];
-//    
-//    [self removeObserver:self
-//              forKeyPath:@"showNoteModifiedColumn"
-//                 context:KVO_CONTEXT_SHOW_NOTE_MODIFIED_COLUMN_CHANGED];
-//    
-//    [self removeObserver:self
-//              forKeyPath:@"showRecentNotesCategory"
-//                 context:KVO_CONTEXT_SHOW_RECENT_CATEGORY_CHANGED];
-//    
-//    [self removeObserver:self
-//              forKeyPath:@"showNoCategory"
-//                 context:KVO_CONTEXT_SHOW_NO_CATEGORY_CHANGED];
-    
-//    [self.categoriesTokenField removeObserver:self
-//                                   forKeyPath:@"objectValue"
-//     context:KVO_CONTEXT_CATEGORIES_TOKEN_FIELD_CHANGED];
-//    
-//    // Selected Categories name
-//    NSIndexSet *allIndexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, [self.lastSelectedCategories count])];
-//    [self.lastSelectedCategories removeObserver:self
-//                           fromObjectsAtIndexes:allIndexes
-//                                     forKeyPath:@"categoryName"];
-//
-//    // unregister notifications
-//    [[NSNotificationCenter defaultCenter] removeObserver:self];
-
     // remove self as delegate of the split views
     if (@available(macOS 11.0, *)) {
     } else {
@@ -779,21 +696,21 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     [self.noteTextView.textStorage removeLayoutManager:self.noteTextView.layoutManager];
 
     // nil the textView (unsafe_unretained)
-    _noteTextView = nil;
+    self.noteTextView = nil;
     
     // nil the outlets
-    _categoriesController = nil;
-    _notesController = nil;
-    _pageController = nil;
-    _searchScopeBarController = nil;
-    _bottomBarController = nil;
-    _splitView = nil;
-    _listsSplitView = nil;
-    _listsSplitViewConstraint = nil;
-    _messageView = nil;
-    _turnaroundView = nil;
-    _searchField = nil;
-    _lockToolbarButton = nil;
+    self.categoriesController = nil;
+    self.notesController = nil;
+    self.pageController = nil;
+    self.searchScopeBarController = nil;
+    self.bottomBarController = nil;
+    self.splitView = nil;
+    self.listsSplitView = nil;
+    self.listsSplitViewConstraint = nil;
+    self.messageView = nil;
+    self.turnaroundView = nil;
+    self.searchField = nil;
+    self.lockToolbarButton = nil;
     
 }
 
@@ -806,6 +723,18 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
     // Bake the Big Sur look
     if (@available(macOS 11.0, *)) {
+        
+        // get panes since IBOutlets are not set on some devices
+        if (!self.categoriesPaneView) {
+            self.categoriesPaneView = self.listsSplitView.arrangedSubviews[0];
+        }
+        if (!self.notesPaneView) {
+            self.notesPaneView = self.listsSplitView.arrangedSubviews[1];
+        }
+        if (!self.noteTextPaneView) {
+            self.noteTextPaneView = self.splitView.arrangedSubviews[1];
+        }
+
         // adopt the window full size content view mode
         self.window.styleMask += NSWindowStyleMaskFullSizeContentView;
         // make sure the scope bar resides into safe area
@@ -1344,19 +1273,22 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 
 - (void)storeSortPreferencesSaving:(BOOL)save
 {
-
+    NSError __autoreleasing *error = nil;
 	// sort prefs
 	NSData *sortDescriptorsData;
  
     // notes sort
 	sortDescriptorsData = [NSKeyedArchiver archivedDataWithRootObject:[self.notesController sortDescriptors]
                                                 requiringSecureCoding:YES
-                                                                error:nil];
-//    [NSKeyedArchiver archivedDataWithRootObject:[self.notesController sortDescriptors]];
-    [NPDocumentPreference setPrefBlob:sortDescriptorsData
-                            forType:@"Sidebar"
-                           withName:@"NotesSortDescriptors"
-             inManagedObjectContext:self.prefsContext];
+                                                                error:&error];
+    if (error) {
+        NSLog(@"failed to archive sort desctiptors: %@", error);
+    } else {
+        [NPDocumentPreference setPrefBlob:sortDescriptorsData
+                                forType:@"Sidebar"
+                               withName:@"NotesSortDescriptors"
+                 inManagedObjectContext:self.prefsContext];
+    }
 
     // if save required, make sure prefs get saved in context
     if (save && self.prefsContext.persistentStoreCoordinator.persistentStores.count > 0) {
@@ -1403,24 +1335,32 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 {
     
     // selection persistence
-    
+    NSError __autoreleasing *error = nil;
 	// Current categories ids
-    [NPDocumentPreference setPrefBlob:[NSKeyedArchiver archivedDataWithRootObject:[self selectedCategoryIDs]
-                                                            requiringSecureCoding:YES
-                                                                            error:nil]
-//     [NSKeyedArchiver archivedDataWithRootObject:[self selectedCategoryIDs]]
-                              forType:@"Notes"
-                             withName:@"Categories"
-               inManagedObjectContext:self.prefsContext];
+    NSData *selectedCategoryData = [NSKeyedArchiver archivedDataWithRootObject:[self selectedCategoryIDs]
+                                                         requiringSecureCoding:YES
+                                                                         error:&error];
+    if (error) {
+        NSLog(@"failed to archive selected category: %@", error);
+    } else {
+        [NPDocumentPreference setPrefBlob:selectedCategoryData
+                                  forType:@"Notes"
+                                 withName:@"Categories"
+                   inManagedObjectContext:self.prefsContext];
+    }
     
 	// Current notes ids
-    [NPDocumentPreference setPrefBlob:[NSKeyedArchiver archivedDataWithRootObject:[self selectedNoteIDs]
-                                                            requiringSecureCoding:YES
-                                                                            error:nil]
-     //     [NSKeyedArchiver archivedDataWithRootObject:[self selectedNoteIDs]]
-                              forType:@"Notes"
-                             withName:@"List"
-               inManagedObjectContext:self.prefsContext];
+    NSData *selectedNotesData = [NSKeyedArchiver archivedDataWithRootObject:[self selectedNoteIDs]
+                                                      requiringSecureCoding:YES
+                                                                      error:&error];
+    if (error) {
+        NSLog(@"failed to archive selected notes: %@", error);
+    } else {
+        [NPDocumentPreference setPrefBlob:selectedNotesData
+                                  forType:@"Notes"
+                                 withName:@"List"
+                   inManagedObjectContext:self.prefsContext];
+    }
 
     // if save required, make sure prefs get saved in context
     if (save && self.prefsContext.persistentStoreCoordinator.persistentStores.count > 0) {
@@ -1667,6 +1607,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     // start with a hidden ruler
     [self.noteTextView setRulerVisible:NO];
 
+//    [self setupTextView];
     
     // ruler options stored on a document specific basis
     BOOL showRuler = [NPDocumentPreference prefBooleanForType:@"Notes"
@@ -1674,7 +1615,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
                                                  defaultValue:NO
                                        inManagedObjectContext:self.prefsContext];
 
-    // must give some time to let the window appear and correctly update the notes list, (.25 seems to be enough, why? quien sabe...)
+//     must give some time to let the window appear and correctly update the notes list, (.25 seems to be enough, why? quien sabe...)
     double delayInSeconds = 0.25;
     dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
     dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
@@ -3176,6 +3117,35 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
     
 }
 
+- (void)setupTextView
+{
+    // ruler options stored on a document specific basis
+    BOOL showRuler = [NPDocumentPreference prefBooleanForType:@"Notes"
+                                                     withName:@"RulerVisible"
+                                                 defaultValue:NO
+                                       inManagedObjectContext:self.prefsContext];
+
+    // make sure to start with no control focused
+    [self.window makeFirstResponder:nil];
+    
+    // set focus on the Note text field, needed to correctly display the ruler
+    [self.window makeFirstResponder:self.noteTextView];
+
+    if (showRuler) {
+        // want a ruler
+        [self.noteTextView setRulerVisible:showRuler];
+    }
+    
+    if ([self.window.toolbar isVisible]) {
+        // default focus on the search field, but only if toolbar is visible
+        [self.window makeFirstResponder:self.searchField];
+    }
+    
+    // load the lists preferences
+    [self loadListsPreferences];
+//    [self loadPreferences];
+}
+
 - (NSManagedObjectContext *)prefsContext
 {
     
@@ -4368,7 +4338,7 @@ static void* const KVO_CONTEXT_TEXT_OPTIONS_CHANGED = (void *)@"KVO_CONTEXT_TEXT
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar
 {
     
-    NSArray *separators = nil;
+    NSArray *separators = @[];
     if (@available(macOS 11.0, *)) {
         NPMainSplitViewController *splitViewController = (NPMainSplitViewController *)self.window.contentViewController;
         separators = [splitViewController toolbarAllowedItemIdentifiers:toolbar];

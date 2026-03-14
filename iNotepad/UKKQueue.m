@@ -367,7 +367,7 @@ static UKKQueue * gUKKQueueSharedQueueSingleton = nil;
 						
 						
 						// Erne change, need the new path in case name or location changed
-						NSString *newPath;
+						NSString *newPath = nil;
 						char pathbuf[PATH_MAX];
 						if (fcntl((int)ev.ident, F_GETPATH, pathbuf) >= 0) {
 							newPath = [[[NSString stringWithUTF8String:pathbuf] retain] autorelease];
@@ -492,5 +492,4 @@ static UKKQueue * gUKKQueueSharedQueueSingleton = nil;
 }
 
 @end
-
 

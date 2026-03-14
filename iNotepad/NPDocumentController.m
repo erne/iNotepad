@@ -53,7 +53,7 @@
 
 #ifndef XSTORE
 - (NSURL *)coolFileUrl;
-- (NSURL *)applicationSupportFolder;
+//- (NSURL *)applicationSupportFolder;
 - (BOOL)checkPreferences:(NSURL *)preferencesURL;
 
 // version check
@@ -110,16 +110,27 @@ NSString * const kApplicationFolderName = @"iNotepad";
 	[defaults setObject:[NSNumber numberWithFloat:72.0] forKey:kLeftRightPrintMargins];
 	
 	// init default note style
-    NSData *defaultFontData = [NSKeyedArchiver archivedDataWithRootObject:[NSFont systemFontOfSize:[NSFont systemFontSize]] requiringSecureCoding:YES error:nil];
-//    [NSKeyedArchiver archivedDataWithRootObject:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
+    NSError __autoreleasing *error = nil;
+    NSData *defaultFontData = [NSKeyedArchiver archivedDataWithRootObject:[NSFont systemFontOfSize:[NSFont systemFontSize]]
+                                                    requiringSecureCoding:YES
+                                                                    error:&error];
+    if (error) {
+        NSLog(@"failed to archive font: %@", error);
+    }
 	[defaults setObject:defaultFontData forKey:kDefaultFontKey];
-    NSData *defaultFontColor = [NSKeyedArchiver archivedDataWithRootObject:[NSColor blackColor] requiringSecureCoding:YES error:nil];
-//    [NSKeyedArchiver archivedDataWithRootObject:[NSColor blackColor]];
+
+    NSData *defaultFontColor = [NSKeyedArchiver archivedDataWithRootObject:[NSColor blackColor]
+                                                     requiringSecureCoding:YES
+                                                                     error:&error];
 	[defaults setObject:defaultFontColor forKey:kDefaultFontColorKey];
     
     // init default paragraph style
-    NSData *defaultParagraphStyle = [NSKeyedArchiver archivedDataWithRootObject:[NSParagraphStyle defaultParagraphStyle] requiringSecureCoding:YES error:nil];
-//    [NSKeyedArchiver archivedDataWithRootObject:[NSParagraphStyle defaultParagraphStyle]];
+    NSData *defaultParagraphStyle = [NSKeyedArchiver archivedDataWithRootObject:[NSParagraphStyle defaultParagraphStyle]
+                                                          requiringSecureCoding:YES
+                                                                          error:&error];
+    if (error) {
+        NSLog(@"failed to archive paragraph style: %@", error);
+    }
     [defaults setObject:defaultParagraphStyle forKey:kDefaultParagraphStyleKey];
 
 	// store an initial value for ruler units identifier
@@ -164,6 +175,11 @@ NSString * const kApplicationFolderName = @"iNotepad";
     
     [[NSNotificationCenter defaultCenter] removeObserver:self];
 
+}
+
+- (BOOL)applicationSupportsSecureRestorableState:(NSApplication *)app
+{
+    return YES;
 }
 
 // override the addDocument method

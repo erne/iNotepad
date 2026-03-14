@@ -174,13 +174,14 @@
     return self.allowWindowDrag;
 }
 
-- (void)drawRect:(NSRect)rect {
+- (void)drawRect:(NSRect)dirtyRect {
+    [super drawRect:dirtyRect];
     
     if (self.startingColor) {
         if (self.endingColor == nil || [self.startingColor isEqual:self.endingColor]) {
             // Fill view with a standard background color
             [self.startingColor set];
-            NSRectFillUsingOperation(rect, NSCompositingOperationSourceOver); //(rect);
+            NSRectFillUsingOperation(self.bounds, NSCompositingOperationSourceOver); //(rect);
         } else {
             
             NSGraphicsContext *context = [NSGraphicsContext currentContext];

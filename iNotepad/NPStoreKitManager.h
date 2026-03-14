@@ -59,6 +59,8 @@ typedef NS_ENUM(NSUInteger, StoreKitStatus) {
 - (void)checkAvailableProducts:(id<NPStoreKitManagerRequestDelegate>)requestDelegate;
 - (void)purchaseProduct:(SKProduct *)product withDelegate:(id<NPStoreKitManagerTransactionDelegate>)transactionDelegate;
 - (void)restorePurchasesWithDelegate:(id<NPStoreKitManagerRequestDelegate>)requestDelegate;
-
+- (BOOL)paymentQueue:(SKPaymentQueue *)queue
+shouldAddStorePayment:(SKPayment *)payment
+          forProduct:(SKProduct *)product;
 
 @end

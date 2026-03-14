@@ -94,6 +94,8 @@
  */
 - (BOOL)checkAddCategoryRegistrationLimit:(NSInteger)categoriesToAdd showWarning:(BOOL)showWarning;
 
+- (NSURL *)applicationSupportFolder;
+
 #ifdef REG_REQUIRED
 #ifndef TIME_TRIAL
 

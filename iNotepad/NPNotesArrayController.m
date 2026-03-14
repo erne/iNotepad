@@ -797,7 +797,7 @@ const NSInteger kBatchCount = 15;
     if (![self canDelete]) {
         
         NSBeep();
-        if ([self.categoriesController.selection valueForKeyPath:@"categoryName"] == NSMultipleValuesMarker) {
+        if ([self.categoriesController.selection valueForKeyPath:@"categoryName"] == NSBindingSelectionMarker.multipleValuesSelectionMarker) {
             // we have more than one Category object selected, tell it to the user
             [NSAlert showSheetModalForWindow:self.tableView.window
                                      message:NSLocalizedString(@"Can't remove notes when more than one category is selected", @"Can't remove notes when more than one category is selected")
@@ -1776,15 +1776,21 @@ const NSInteger kBatchCount = 15;
     // declare valid types for our drag
     [pboard declareTypes:@[kRowIndexesDataType, NSPasteboardTypeFileURL] owner:nil];
     
+    NSError __autoreleasing *error = nil;
 	// we drag the indexes for internal use and the file promises for external
 	NSData *data = [NSKeyedArchiver archivedDataWithRootObject:rowIndexes
                                          requiringSecureCoding:YES
-                                                         error:nil];
+                                                         error:&error];
     
-	[pboard setData:data forType:kRowIndexesDataType];
-	
-	[pboard setPropertyList:[NSArray arrayWithObject:[self fileType]]
-					forType:NSPasteboardTypeFileURL];
+    if (error) {
+        NSLog(@"failed to archive selected notes: %@", error);
+        return NO;
+    } else {
+        [pboard setData:data forType:kRowIndexesDataType];
+        
+        [pboard setPropertyList:[NSArray arrayWithObject:[self fileType]]
+                        forType:NSPasteboardTypeFileURL];
+    }
 	
 	return YES;
 }

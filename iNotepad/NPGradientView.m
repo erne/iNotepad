@@ -43,7 +43,7 @@
     
 	// a dividing line at bottom
 	[self.borderColor set];
-	[NSBezierPath strokeLineFromPoint:NSZeroPoint toPoint:NSMakePoint([self frame].size.width, 0.00)];
+	[NSBezierPath strokeLineFromPoint:NSZeroPoint toPoint:NSMakePoint([self bounds].size.width, 0.00)];
 	
 	if (self.sourceImageView) {
 		

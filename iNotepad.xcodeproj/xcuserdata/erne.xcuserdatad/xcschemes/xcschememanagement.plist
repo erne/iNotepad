@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>SchemeUserState</key>
+	<dict>
+		<key>iNotepad Lite.xcscheme</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>4</integer>
+		</dict>
+		<key>iNotepad Paddle.xcscheme</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>1</integer>
+		</dict>
+		<key>iNotepad copy.xcscheme</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>6</integer>
+		</dict>
+		<key>iNotepad inApp.xcscheme</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>2</integer>
+		</dict>
+		<key>iNotepad xStore Built.xcscheme</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>6</integer>
+		</dict>
+		<key>iNotepad xStore.xcscheme</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>3</integer>
+		</dict>
+		<key>iNotepad.xcscheme</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>0</integer>
+		</dict>
+		<key>iNotepadImporter.xcscheme</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>5</integer>
+		</dict>
+	</dict>
+	<key>SuppressBuildableAutocreation</key>
+	<dict>
+		<key>1003B91D1B7CDDFD007BCCAC</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>105005F81912AF2C009CCBFE</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>109F79731CCDF14D001BF846</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>10CAAF0716C7FDED00C505FD</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>10CAAF2C16C7FDED00C505FD</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>10D1E8E62028D4B800BA29DD</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+	</dict>
+</dict>
+</plist>

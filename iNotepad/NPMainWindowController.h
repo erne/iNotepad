@@ -127,14 +127,14 @@
  
  The button to be used as the view of the lock item in the toolbar.
  */
-@property (strong) IBOutlet NSButton * _Nullable lockToolbarButton;
+@property (weak) IBOutlet NSButton * _Nullable lockToolbarButton;
 
 /*!
  @var editImageToolbarButton
  
  The button to be used as the view of the edit image item in the toolbar.
  */
-@property (strong) IBOutlet NSButton * _Nullable editImageToolbarButton;
+@property (weak) IBOutlet NSButton * _Nullable editImageToolbarButton;
 
 
 /*!
@@ -142,7 +142,7 @@
  
  The button to be used as the view of the tags item in the toolbar.
  */
-@property (strong) IBOutlet NSButton * _Nullable tagsToolbarButton;
+@property (weak) IBOutlet NSButton * _Nullable tagsToolbarButton;
 
 ///*!
 // @var navigationTool
@@ -230,6 +230,8 @@
  Returns our document manager
  */
 - (NPDocument *_Nonnull)document;
+
+- (void)setupTextView;
 
 /*!
  Public method used to end any editing currently in progress in the Main Window.
@@ -356,7 +358,7 @@
  Returns a single selected note object.
  If more than one note is selected, nil will be returned.
  */
-- (NPNote *_Nonnull)selectedNote;
+- (NPNote *_Nullable)selectedNote;
 
 /*!
  Selects the passed note objects and scrolls the Note list to show the selection if required.

@@ -11,8 +11,16 @@
 @implementation NPPredicateTransformer
 - (id)transformedValue:(id)value
 {
-    return [NSKeyedArchiver archivedDataWithRootObject:value requiringSecureCoding:YES error:nil];
-//    [NSKeyedArchiver archivedDataWithRootObject:value];
+    NSError __autoreleasing *error = nil;
+    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:value
+                                         requiringSecureCoding:YES
+                                                         error:&error];
+    if (error) {
+        NSLog(@"failed trasforming data: %@", error);
+        return nil;
+    }
+
+    return data;
 }
 
 - (id)reverseTransformedValue:(id)value

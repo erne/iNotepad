@@ -38,7 +38,7 @@
 - (void)setBackgroundStyle:(NSBackgroundStyle)backgroundStyle
 {
     [super setBackgroundStyle:backgroundStyle];
-    if (backgroundStyle == NSBackgroundStyleDark) {
+    if (backgroundStyle == NSBackgroundStyleEmphasized) {
         self.subtitleField.textColor = [NSColor colorWithCalibratedWhite:0.90 alpha:1.0];
     } else {
         self.subtitleField.textColor = self.subtitleTextColor;

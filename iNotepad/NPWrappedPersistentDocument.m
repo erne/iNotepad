@@ -18,8 +18,6 @@
                           ofType:(NSString *)inTypeName
                            error:(NSError **)outError;
 
-//@property (strong, nonatomic) NSPersistentStore *persistentStore;
-
 @end
 
 /*

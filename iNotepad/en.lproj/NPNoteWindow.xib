@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="17701" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="24128" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="17701"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="24128"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -21,7 +20,7 @@
             <windowCollectionBehavior key="collectionBehavior" fullScreenPrimary="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
             <rect key="contentRect" x="67" y="370" width="637" height="745"/>
-            <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1440"/>
+            <rect key="screenRect" x="0.0" y="0.0" width="1440" height="902"/>
             <value key="minSize" type="size" width="200" height="200"/>
             <view key="contentView" id="7">
                 <rect key="frame" x="0.0" y="0.0" width="637" height="745"/>
@@ -52,7 +51,7 @@
                             <autoresizingMask key="autoresizingMask"/>
                         </scroller>
                         <scroller key="verticalScroller" wantsLayer="YES" verticalHuggingPriority="750" doubleValue="0.9285714285714286" horizontal="NO" id="11">
-                            <rect key="frame" x="622" y="1" width="16" height="721"/>
+                            <rect key="frame" x="621" y="1" width="17" height="721"/>
                             <autoresizingMask key="autoresizingMask"/>
                         </scroller>
                     </scrollView>
@@ -75,7 +74,7 @@
                                     <outlet property="delegate" destination="274" id="279"/>
                                 </connections>
                             </tokenField>
-                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="255">
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="255">
                                 <rect key="frame" x="18" y="4" width="40" height="16"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="36" id="267"/>
@@ -111,7 +110,7 @@
                     <constraint firstItem="163" firstAttribute="leading" secondItem="7" secondAttribute="leading" constant="-1" id="195"/>
                 </constraints>
             </view>
-            <toolbar key="toolbar" implicitIdentifier="E6466927-9A6A-46EC-ADE3-8D29D5F55981" displayMode="iconAndLabel" sizeMode="regular" id="6">
+            <toolbar key="toolbar" implicitIdentifier="E6466927-9A6A-46EC-ADE3-8D29D5F55981" showsBaselineSeparator="NO" displayMode="iconAndLabel" sizeMode="regular" id="6">
                 <allowedToolbarItems>
                     <toolbarItem implicitItemIdentifier="7F0B649A-647E-47E9-9FA6-ADCD4BC82369" explicitItemIdentifier="com.apimac.inotepad.showinlisttool" label="Show in List" paletteLabel="Show in List" toolTip="Show in main window llst" image="NSListViewTemplate" sizingBehavior="auto" id="136" customClass="NPControlToolBarItem">
                         <button key="view" verticalHuggingPriority="750" id="137">
@@ -126,14 +125,14 @@
                             <action selector="showNoteInMainWindow:" target="-2" id="139"/>
                         </connections>
                     </toolbarItem>
-                    <toolbarItem implicitItemIdentifier="DADD3067-D1B9-4572-A5ED-9378741CF374" explicitItemIdentifier="com.apimac.inotepad.zoomtool" label="Zoom" paletteLabel="Zoom" sizingBehavior="auto" id="3Mf-FK-XSf" customClass="NPControlToolBarItem">
+                    <toolbarItem implicitItemIdentifier="DADD3067-D1B9-4572-A5ED-9378741CF374" explicitItemIdentifier="com.apimac.inotepad.zoomtool" label="Zoom" paletteLabel="Zoom" title="100%" sizingBehavior="auto" id="3Mf-FK-XSf" customClass="NPControlToolBarItem">
                         <nil key="toolTip"/>
                         <popUpButton key="view" verticalHuggingPriority="750" id="61V-56-c1A">
-                            <rect key="frame" x="0.0" y="14" width="74" height="25"/>
+                            <rect key="frame" x="0.0" y="14" width="82" height="24"/>
                             <autoresizingMask key="autoresizingMask"/>
                             <popUpButtonCell key="cell" type="roundTextured" title="100%" bezelStyle="texturedRounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="border" tag="25" imageScaling="proportionallyDown" inset="2" pullsDown="YES" selectedItem="nMl-Nx-pyp" id="g1f-at-3bU">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                <font key="font" metaFont="menu"/>
+                                <font key="font" metaFont="message"/>
                                 <menu key="menu" id="oBA-xf-dGU">
                                     <items>
                                         <menuItem title="100%" tag="25" hidden="YES" id="nMl-Nx-pyp"/>
@@ -208,7 +207,7 @@
                     <toolbarItem implicitItemIdentifier="D83458E0-4111-45B6-B922-BFE29F9AC6B8" explicitItemIdentifier="com.apimac.notepad.textsizetool" label="Text Size" paletteLabel="Text Size" sizingBehavior="auto" id="16" customClass="NPControlToolBarItem">
                         <nil key="toolTip"/>
                         <segmentedControl key="view" verticalHuggingPriority="750" id="24">
-                            <rect key="frame" x="0.0" y="14" width="75" height="23"/>
+                            <rect key="frame" x="0.0" y="14" width="65" height="24"/>
                             <autoresizingMask key="autoresizingMask"/>
                             <segmentedCell key="cell" state="on" borderStyle="border" alignment="left" style="texturedSquare" trackingMode="momentary" id="25">
                                 <font key="font" metaFont="system"/>
@@ -386,8 +385,8 @@
         <image name="Larger_Template" width="16" height="16"/>
         <image name="NSColorPanel" width="32" height="32"/>
         <image name="NSFontPanel" width="32" height="32"/>
-        <image name="NSListViewTemplate" width="16" height="12"/>
-        <image name="NSShareTemplate" width="15" height="17"/>
+        <image name="NSListViewTemplate" width="21" height="15"/>
+        <image name="NSShareTemplate" width="19" height="23"/>
         <image name="Print_Template" width="16" height="16"/>
         <image name="Ruler_Template" width="16" height="16"/>
         <image name="Smaller_Template" width="16" height="16"/>

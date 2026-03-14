@@ -42,6 +42,11 @@ NSString * const kDropCount = @"DropCount";
     
 }
 
+- (void)dealloc
+{
+    self.tableView = nil;
+}
+
 - (BOOL)isTableEditing
 {
     

@@ -39,11 +39,13 @@
 - (void)drawRect:(NSRect)dirtyRect
 {
     // Drawing code here.
+    [super drawRect:dirtyRect];
+    
     if (!self.useVibrancy) {
     
         [[NSColor underPageBackgroundColor] setFill];
         
-        NSRectFill(dirtyRect);
+        NSRectFill(self.bounds);
 
     }
     

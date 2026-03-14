@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="21507" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="24128" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="21507"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="24128"/>
     </dependencies>
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="NSApplication">
@@ -145,8 +145,8 @@
                                     </binding>
                                 </connections>
                             </menuItem>
-                            <menuItem title="Import…" id="576">
-                                <modifierMask key="keyEquivalentModifierMask"/>
+                            <menuItem title="Import…" keyEquivalent="i" id="576">
+                                <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
                                 <connections>
                                     <action selector="importNotes:" target="-1" id="577"/>
                                 </connections>
@@ -155,14 +155,12 @@
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <menu key="submenu" id="579">
                                     <items>
-                                        <menuItem title="Export Note…" id="580">
-                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                        <menuItem title="Export Note…" keyEquivalent="e" id="580">
                                             <connections>
                                                 <action selector="exportSelectedNotes:" target="-1" id="583"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Export Found Notes…" id="581">
-                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                        <menuItem title="Export Found Notes…" keyEquivalent="E" id="581">
                                             <connections>
                                                 <action selector="exportFoundNotes:" target="-1" id="592"/>
                                             </connections>

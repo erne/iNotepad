@@ -252,10 +252,11 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     
 #ifdef XSTORE_LITE
 	
-	// MacStore will not allow registration or update check
-	[[[self window] toolbar] removeItemAtIndex:1];
-	[[[self window] toolbar] removeItemAtIndex:1];
-	
+    // MacStore will not allow registration or update check
+    if (self.window.toolbar.visibleItems.count == 4) {
+        [[[self window] toolbar] removeItemAtIndex:1];
+        [[[self window] toolbar] removeItemAtIndex:1];
+    }
     // default text for the buy button
     self.purchaseButtonLabel = NSLocalizedString(@"BUY NOW", @"BUY NOW");
     
@@ -314,10 +315,11 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 #elif defined XSTORE_FULL
     
     // MacStore Full will not allow store, registration or update check
-    [[[self window] toolbar] removeItemAtIndex:1];
-    [[[self window] toolbar] removeItemAtIndex:1];
-    [[[self window] toolbar] removeItemAtIndex:1];
-    
+    if (self.window.toolbar.visibleItems.count == 4) {
+        [[[self window] toolbar] removeItemAtIndex:1];
+        [[[self window] toolbar] removeItemAtIndex:1];
+        [[[self window] toolbar] removeItemAtIndex:1];
+    }
     // 1 pane in dictionary
     self.panesDictionary = @{kGeneralPane: self.generalPane};
     
@@ -325,8 +327,9 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
 #else
 	
     // site app does not support in app purchase
-    [[[self window] toolbar] removeItemAtIndex:3];
-
+    if (self.window.toolbar.visibleItems.count == 4) {
+        [[[self window] toolbar] removeItemAtIndex:3];
+    }
     // 3 panes in dictionary
 	self.panesDictionary = @{kGeneralPane: self.generalPane,
                              kUpdatesPane: self.updatesPane,
@@ -450,9 +453,16 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     
     if (newFont) {
 		// got a valid font, store it into defaults
-        [[NSUserDefaults standardUserDefaults] setObject:[NSKeyedArchiver archivedDataWithRootObject:newFont requiringSecureCoding:YES error:nil]
-                                                  forKey:kDefaultFontKey];
-//         setObject:[NSKeyedArchiver archivedDataWithRootObject:newFont] forKey:kDefaultFontKey];
+        NSError __autoreleasing *error = nil;
+        NSData *fontData = [NSKeyedArchiver archivedDataWithRootObject:newFont
+                                                 requiringSecureCoding:YES
+                                                                 error:&error];
+        if (error) {
+            NSLog(@"failed archiving font data: %@", error);
+        } else {
+            [[NSUserDefaults standardUserDefaults] setObject:fontData
+                                                      forKey:kDefaultFontKey];
+        }
 
         // update UI
         self.defaultFontText.font = newFont;
@@ -479,10 +489,19 @@ static void* const KVO_CONTEXT_IS_COOL_CHANGED = (void *)@"KVO_CONTEXT_IS_COOL_C
     
     if (newColor) {
 		// got a valid color, store it into defaults
-        [[NSUserDefaults standardUserDefaults] setObject:[NSKeyedArchiver archivedDataWithRootObject:newColor requiringSecureCoding:YES error:nil]
-                                                  forKey:kDefaultFontColorKey];
-//         setObject:[NSKeyedArchiver archivedDataWithRootObject:newColor] forKey:kDefaultFontColorKey];
+        NSError __autoreleasing *error = nil;
+        NSData *colorData = [NSKeyedArchiver archivedDataWithRootObject:newColor
+                                                  requiringSecureCoding:YES
+                                                                  error:&error];
+
+        if (error) {
+            NSLog(@"failed archiving color data: %@", error);
+            return;
+        }
         
+        [[NSUserDefaults standardUserDefaults] setObject:colorData
+                                                  forKey:kDefaultFontColorKey];
+                
         // update UI
         self.defaultFontText.textColor = newColor;
         self.defaultFontColorWell.color = newColor;

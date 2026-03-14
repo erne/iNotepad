@@ -10,6 +10,7 @@
 #import "NSFileManager+Additions.h"
 #import "NPControlToolBarItem.h"
 #import "NPLayoutManager.h"
+#import "NPMainWindowController.h"
 
 @interface NPTextView ()
 
@@ -84,6 +85,11 @@
     self.zoomFactor = 1.0;
     self.zooming = NO;
 }
+
+//- (void)viewDidMoveToWindow
+//{
+//    [(NPMainWindowController *)self.window.windowController textViewDidLoad];
+//}
 
 // notify our delegate of our responder status
 - (BOOL)becomeFirstResponder
@@ -857,9 +863,8 @@
             // use the extension to get the appropriate UTI
             CFStringRef promisedTypeRef = UTTypeCreatePreferredIdentifierForTag(kUTTagClassFilenameExtension, (__bridge CFStringRef)ext, NULL);
             // store the promise into the pasteboard property list
-            fileType = (__bridge NSString *)promisedTypeRef;
-            // make sure to release the CF object
-            CFRelease(promisedTypeRef);
+            fileType = (__bridge_transfer NSString *)promisedTypeRef;
+            // No need to CFRelease when using __bridge_transfer
         }
         
         if (!fileType) {
@@ -869,9 +874,7 @@
                 CFStringRef OSTypeRef = UTCreateStringForOSType(HFSType.unsignedIntValue);
                 CFStringRef promisedTypeRef = UTTypeCreatePreferredIdentifierForTag(kUTTagClassOSType, OSTypeRef, NULL);
                 // store the promise into the pasteboard property list
-                fileType = (__bridge NSString *)promisedTypeRef;
-                // make sure to release the CF objects
-                CFRelease(promisedTypeRef);
+                fileType = (__bridge_transfer NSString *)promisedTypeRef;
                 CFRelease(OSTypeRef);
             }
         }
@@ -979,36 +982,15 @@
                   fileNameForType:(NSString *)fileType
 {
     NSFileWrapper *fileWrapper = [self selectedFileWrapper];
-    
-//    NSRange selectedRange = [self selectedRange];
-//    if (selectedRange.length != 1) {
-//        return nil;
-//    }
-//
-//    // selected range is 1 character
-//
-//    if (![[self textStorage] containsAttachments]) {
-//        return nil;
-//    }
-//
-//    // we got attachments, check if one is currently selected
-//    NSTextAttachment *attachment = [[self textStorage] attribute:NSAttachmentAttributeName
-//                                                         atIndex:selectedRange.location
-//                                                  effectiveRange:NULL];
-//    if (!attachment) {
-//        return nil;
-//    }
-//
-//    // got the selected attachment, get the file wrapper of the attachment
-//    NSFileWrapper *fileWrapper = [attachment fileWrapper];
+
     if (!fileWrapper) {
-        return nil;
+        return @"Attachment";
     }
     
     // got the file wrapper, get its file name
     NSString *fileName = [fileWrapper preferredFilename];
     if (!fileName) {
-        return nil;
+        return @"Attachment";
     }
     
     return fileName;
