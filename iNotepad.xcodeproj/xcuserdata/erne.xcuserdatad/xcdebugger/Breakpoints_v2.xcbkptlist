@@ -38,15 +38,6 @@
             symbolName = "LAYOUT_CONSTRAINTS_NOT_SATISFIABLE"
             moduleName = "">
             <Locations>
-               <Location
-                  uuid = "318CC9F6-4241-40F6-8C3D-43328852D47B - ca5a5abeb0dbd6ce"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "LAYOUT_CONSTRAINTS_NOT_SATISFIABLE"
-                  moduleName = "AppKit"
-                  usesParentBreakpointCondition = "Yes">
-               </Location>
             </Locations>
          </BreakpointContent>
       </BreakpointProxy>
